@@ -456,16 +456,12 @@
           </div>
         </article>`).join("");
     }
-    /* UKM terstruktur: tab horizontal rapi + satu wadah direktori kompak (tap untuk detail) */
-    let cat = UKM[0].cat;
-    const draw = () => {
-      const cur = UKM.find((u) => u.cat === cat) || UKM[0];
-      $("#ukm-chips").innerHTML = UKM.map((u) => `
-        <button type="button" class="chip ukm-tab" data-c="${esc(u.cat)}" aria-pressed="${u.cat === cur.cat}">
-          <span>${esc(u.cat)}</span><small>${u.items.length}</small>
-        </button>`).join("");
-      $("#ukm-panel").innerHTML = `
-        <div class="ukm-shell" style="--fc:${cur.color}">
+    /* UKM terstruktur: klik bidang untuk buka tepat di bawahnya, klik lagi untuk tutup */
+    let cat = null;
+    const ukmWrap = $("#ukm-chips");
+    const renderUkmShell = (cur) => `
+      <div class="ukm-stage" id="ukm-stage" role="region" aria-labelledby="utab-${esc(cur.id)}" aria-live="polite" style="--fc:${cur.color}">
+        <div class="ukm-shell">
           <div class="ukm-head">
             <figure class="ukm-head__fig">
               <img src="${cur.img}" alt="${esc(cur.alt)}" width="720" height="405" loading="lazy" decoding="async">
@@ -479,7 +475,7 @@
             </div>
           </div>
           <div class="ukm-dir">${cur.items.map((u, idx) => `
-            <details class="ukm-row"${idx === 0 ? " open" : ""}>
+            <details class="ukm-row">
               <summary class="ukm-row__sum">
                 <span class="ukm-row__num">${String(idx + 1).padStart(2, "0")}</span>
                 <span class="ukm-row__title">
@@ -494,11 +490,40 @@
                 ${u.ig ? `<a class="ukm-ig" href="https://instagram.com/${esc(u.ig)}" target="_blank" rel="noopener">Instagram @${esc(u.ig)} ↗</a>` : ""}
               </div>
             </details>`).join("")}</div>
-        </div>`;
+        </div>
+      </div>`;
+    const draw = () => {
+      const cur = cat ? UKM.find((u) => u.cat === cat) : null;
+      ukmWrap.innerHTML = UKM.map((u, idx) => {
+        const on = !!(cur && u.cat === cur.cat);
+        return `<button type="button" class="ukm-cat${on ? " is-active" : ""}" id="utab-${esc(u.id)}" data-c="${esc(u.cat)}" aria-expanded="${on}"${on ? ' aria-controls="ukm-stage"' : ""} style="--fc:${u.color}">
+          <span class="ukm-cat__top">
+            <span class="ukm-cat__num">0${idx + 1}</span>
+            <span class="ukm-cat__cnt">${u.items.length} UKM</span>
+          </span>
+          <strong class="ukm-cat__name">${esc(u.cat)}</strong>
+          <span class="ukm-cat__foot"><span>Bidang resmi UM</span><span class="ukm-cat__state">${on ? "Tutup daftar ↑" : "Lihat daftar ↓"}</span></span>
+        </button>${on ? renderUkmShell(cur) : ""}`;
+      }).join("");
     };
-    $("#ukm-chips").addEventListener("click", (e) => {
+    ukmWrap.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"); if (!b) return;
-      cat = b.dataset.c; draw();
+      const clicked = b.dataset.c;
+      if (clicked === cat) {
+        cat = null;
+        draw();
+        trackEvent("ukm_category_close", { category: clicked });
+        return;
+      }
+      cat = clicked;
+      draw();
+      if (window.innerWidth < 640) {
+        const hit = UKM.find((u) => u.cat === cat);
+        requestAnimationFrame(() => {
+          const el = hit ? $("#utab-" + hit.id) : null;
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
       trackEvent("ukm_category", { category: cat });
     });
     draw();

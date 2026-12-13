@@ -884,7 +884,42 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   background: var(--c-bg-alt); border: 1px solid var(--c-border); color: var(--c-text);
 }
 
-/* UKM Terstruktur — Satu Wadah Direktori Rapi (Mobile & Desktop) */
+/* UKM Terstruktur — Kartu Bidang Toggle Buka/Tutup (Inline di HP, Grid 3×2 di Tablet/Desktop) */
+.ukm-cats { display: grid; gap: 10px; margin: 12px 0 8px; }
+.ukm-cat {
+  position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left;
+  padding: 14px 16px; border-radius: 20px; border: 1.5px solid var(--c-border); background: #fff;
+  color: var(--c-text); cursor: pointer; min-height: 48px; box-shadow: var(--shadow-sm);
+  scroll-margin-top: calc(18px + env(safe-area-inset-top));
+  transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.ukm-cat:hover { transform: translateY(-2px); border-color: var(--fc); box-shadow: var(--shadow); }
+.ukm-cat__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ukm-cat__num {
+  display: inline-block; padding: 3px 9px; border-radius: 99px; font: 800 .74rem var(--font-head);
+  letter-spacing: .06em; color: var(--fc); background: color-mix(in srgb, var(--fc) 12%, #fff);
+}
+.ukm-cat__cnt {
+  padding: 3px 9px; border-radius: 99px; font: 700 .72rem var(--font-head); font-variant-numeric: tabular-nums;
+  background: var(--c-bg-alt); color: var(--c-text-soft); border: 1px solid var(--c-border);
+}
+.ukm-cat__name { font: 800 1.08rem var(--font-head); color: var(--c-text); line-height: 1.24; }
+.ukm-cat__foot {
+  margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; font: 700 .76rem var(--font-head); color: var(--c-text-soft);
+}
+.ukm-cat__state { color: var(--fc); white-space: nowrap; }
+.ukm-cat.is-active {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(140deg, var(--fc) 0%, color-mix(in srgb, var(--fc) 60%, #061433) 100%);
+  box-shadow: 0 18px 34px -12px color-mix(in srgb, var(--fc) 62%, transparent);
+}
+.ukm-cat.is-active .ukm-cat__num { background: rgba(255, 255, 255, .20); color: #fff; }
+.ukm-cat.is-active .ukm-cat__cnt { background: rgba(255, 183, 3, .22); color: #FFE394; border-color: rgba(255, 183, 3, .42); }
+.ukm-cat.is-active .ukm-cat__name { color: #fff; }
+.ukm-cat.is-active .ukm-cat__foot, .ukm-cat.is-active .ukm-cat__state { color: #FFE394; }
+
+.ukm-stage { margin: 2px 0 8px; min-width: 0; animation: pathIn .24s ease; }
 .ukm-shell {
   border-radius: 26px; overflow: hidden; background: #fff;
   border: 1px solid var(--c-border); border-top: 5px solid var(--fc);
@@ -1262,6 +1297,9 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .path-tabs { grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .path-tab { order: 1; }
   .path-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
+  .ukm-cats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ukm-cat { order: 1; }
+  .ukm-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
   .path-subs--4 { grid-template-columns: repeat(2, 1fr); }
   /* Tablet & Desktop: galeri sinematik dengan caption overlay di atas foto */
   .slide { background: #061433; border: 0; display: block; }
@@ -1361,7 +1399,7 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .faq-layout__side { position: sticky; top: 100px; }
   .vibe-strip { grid-template-columns: repeat(4, 1fr); padding: 20px; }
   .spots-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .path-tab { scroll-margin-top: 96px; }
+  .path-tab, .ukm-cat { scroll-margin-top: 96px; }
   .footer { padding: 64px 32px 44px; }
   .footer__grid { grid-template-columns: 1.55fr 1fr 1.15fr; gap: 44px; padding-bottom: 34px; }
   .footer__about { grid-column: auto; }
