@@ -222,13 +222,13 @@ window.initQuiz = function () {
       x.fillText("The Learning University", tx, 130);
     }
 
-    /* Pill kaca elegan di kanan atas (bersih, tanpa miring/stiker kaku) */
+    /* Pill kaca elegan di kanan atas */
     x.fillStyle = "rgba(255, 255, 255, 0.10)";
     x.strokeStyle = "rgba(255, 255, 255, 0.24)"; x.lineWidth = 1.6;
-    roundRect(x, 810, 82, 202, 50, 25); x.fill(); x.stroke();
-    x.fillStyle = "#FFB703"; x.beginPath(); x.arc(838, 107, 6.5, 0, Math.PI * 2); x.fill();
+    roundRect(x, 836, 82, 176, 50, 25); x.fill(); x.stroke();
+    x.fillStyle = "#FFB703"; x.beginPath(); x.arc(864, 107, 6.5, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#FFFFFF"; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("UM EXPO '26", 856, 114);
+    x.fillText("UM EXPO", 884, 114);
 
     /* 3. Hero Editorial Modern + Cakra dalam Aura Bercahaya (tanpa balon alay) */
     x.fillStyle = "#FFD15C"; x.font = "800 19px 'Plus Jakarta Sans', sans-serif";
