@@ -66,7 +66,7 @@ const CAKRA = {
     "Banyak prodi bisa lintas jurusan kok — tinggal cek aturan SNPMB & Mandiri!",
   ],
   footerQuotes: [
-    "Sampai jumpa di Kampus UM Malang ya! ✦",
+    "Sampai jumpa di Kampus UM ya! ✦",
     "Semangat pejuang PTN! Cakra tunggu di Malang!",
     "Jangan lupa unduh kartu hasil Quiz-mu buat Story!",
     "Klik tombol Flashmob UM biar makin semangat jelajah!",
