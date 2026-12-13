@@ -816,6 +816,7 @@
       setupActiveNav(); setupReveal();
       if (window.initQuiz) initQuiz();
       if (window.initCalculator) initCalculator();
+      if (window.initInteractive) initInteractive();
       trackEvent("page_view", { path: location.pathname });
     });
   });

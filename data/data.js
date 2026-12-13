@@ -805,3 +805,65 @@ const PRODI_PROFILES = [
   { lvl: "D4", n: "Perpustakaan Digital", v: [2, 3, 1, 2, 1, 5] },
   { lvl: "D4", n: "Teknologi Rekayasa Otomotif", v: [5, 3, 0, 1, 2, 2] },
 ];
+
+/* ==========================================================
+   FITUR INTERAKTIF: Pita Marquee, Adu 2 Prodi, Mitos vs Fakta & Paspor Misi
+   ========================================================== */
+const MARQUEE_ITEMS = [
+  "10 Fakultas · 80 Prodi S1 & D4",
+  "Daya Tampung 2026: 13.101 Kursi",
+  "SNBP & SNBT Bebas IPI (Uang Pangkal)",
+  "Akreditasi Institusi Unggul · BAN-PT",
+  "UKT 7 Golongan Mulai Rp500 Rb/Smt",
+  "30+ UKM Aktif · 6 Bidang Minat",
+  "3 Kawasan Kampus: Malang & Blitar",
+  "Coba Quiz Minat, Adu 2 Prodi & Mitos vs Fakta!",
+];
+
+const DUEL_PRESETS = [
+  { label: "Manajemen vs Akuntansi", a: "s1-manajemen", b: "s1-akuntansi" },
+  { label: "Informatika vs Elektro", a: "s1-teknik-informatika", b: "s1-teknik-elektro" },
+  { label: "Kedokteran vs Gizi", a: "s1-kedokteran", b: "s1-gizi" },
+  { label: "Psikologi vs Ilkom", a: "s1-psikologi", b: "s1-ilmu-komunikasi" },
+  { label: "Hukum vs DKV", a: "s1-hukum", b: "s1-desain-komunikasi-visual" },
+];
+
+const MYTHS = [
+  {
+    q: "Kuliah di UM otomatis wajib jadi guru setelah lulus.",
+    isFact: false,
+    ans: "Banyak banget prodi non-kependidikan di UM — mulai dari Kedokteran, Manajemen, Akuntansi, Teknik Informatika, Hukum, Psikologi, DKV, Ilmu Komunikasi, Sains Aktuaria, hingga 11 prodi D4 Vokasi!",
+  },
+  {
+    q: "Mahasiswa jalur SNBP dan SNBT di UM bebas uang pangkal (IPI).",
+    isFact: true,
+    ans: "Tepat! Jalur SNBP dan SNBT di UM 100% bebas IPI — kamu hanya membayar UKT per semester sesuai golongan. IPI hanya berlaku di Seleksi Mandiri dan dibayar sekali.",
+  },
+  {
+    q: "Lulusan SMK nggak bisa daftar program sarjana (S1) di UM.",
+    isFact: false,
+    ans: "Bisa dong! Lulusan SMA, MA, SMK, maupun MAK punya kesempatan yang sama mendaftar prodi S1 maupun D4 di UM lewat SNBP, SNBT, dan Seleksi Mandiri.",
+  },
+  {
+    q: "Semua prodi S1 & D4 di UM punya opsi UKT mulai Rp500 ribu per semester.",
+    isFact: true,
+    ans: "Benar! Tarif UKT dibagi 7 golongan sesuai kemampuan ekonomi keluarga — Golongan 1 Rp500.000 dan Golongan 2 Rp1.000.000 berlaku di seluruh 80 prodi S1 & D4 UM.",
+  },
+  {
+    q: "Kampus UM cuma ada di satu lokasi di Jl. Semarang saja.",
+    isFact: false,
+    ans: "UM punya 3 kawasan kampus: Kampus 1 (Jl. Semarang, Malang), Kampus 2 (Sawojajar, Malang), dan Kampus 3 (Kota Blitar).",
+  },
+  {
+    q: "UM sudah berstatus PTN-BH dengan Akreditasi Institusi Unggul dari BAN-PT.",
+    isFact: true,
+    ans: "Fakta resmi! Universitas Negeri Malang berstatus PTN-BH dengan Akreditasi Institusi Unggul dari BAN-PT yang berlaku hingga 6 Mei 2030.",
+  },
+];
+
+const MISSIONS = [
+  { id: "quiz",  title: "Tes Quiz Minat Prodi",  desc: "Selesaikan 7 pertanyaan RIASEC untuk menemukan Top 3 prodi UM.", href: "#quiz",       cta: "Main Quiz" },
+  { id: "duel",  title: "Adu 2 Prodi UM",        desc: "Bandingkan daya tampung, keketatan & UKT 2 prodi pilihanmu.",    href: "#prodi-duel", cta: "Coba Duel" },
+  { id: "myth",  title: "Tebak Mitos vs Fakta",  desc: "Mainkan kartu flip 3D Mitos vs Fakta tentang kuliah di UM.",     href: "#myth-game",  cta: "Main Kartu" },
+  { id: "ukt",   title: "Cek Tarif UKT & IPI",   desc: "Lihat rincian resmi UKT Gol. 1–7 dan IPI Mandiri prodi incaran.", href: "#biaya",     cta: "Cek UKT" },
+];
