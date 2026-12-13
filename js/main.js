@@ -4,7 +4,8 @@
 
   /* ---------- Analitik + API ---------- */
   const sid = (() => { try { return sessionStorage.sid || (sessionStorage.sid = Math.random().toString(36).slice(2)); } catch (e) { return "na"; } })();
-  const apiOn = () => typeof API_BASE === "string" && API_BASE && location.protocol.startsWith("http");
+  const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const apiOn = () => typeof API_BASE === "string" && API_BASE && location.protocol.startsWith("http") && (API_BASE.startsWith("http") || isLocal());
   window.apiPost = function (path, body) {
     if (!apiOn()) return Promise.reject(new Error("API nonaktif"));
     return fetch(API_BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
