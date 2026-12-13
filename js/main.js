@@ -100,6 +100,7 @@
   }
 
   /* ---------- Strip angka ---------- */
+  let introReady = false;
   function renderStats() {
     $("#stats-grid").innerHTML = STATS.map((s, i) => `
       <div class="card stat reveal" style="transition-delay:${i * 80}ms"><span class="stat__ico">${icon(s.icon)}</span>
@@ -108,26 +109,37 @@
         <div class="stat__label">${esc(s.label)}</div></div>`).join("");
   }
   function animateCount(el) {
+    if (el.dataset.counted === "1") return;
+    el.dataset.counted = "1";
     const target = +el.dataset.count, suf = el.dataset.suffix || "";
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = target.toLocaleString("id-ID") + suf; return; }
     const t0 = performance.now();
     (function tick(t) {
-      const p = Math.min((t - t0) / 1400, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString("id-ID") + suf;
+      const p = Math.min((t - t0) / 1550, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 4))).toLocaleString("id-ID") + suf;
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
   function setupReveal() {
     document.querySelectorAll(".section .container > *, .stat").forEach((e) => e.classList.add("reveal"));
     const els = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-visible")); document.querySelectorAll("[data-count]").forEach(animateCount); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("is-visible");
-      e.target.querySelectorAll("[data-count]").forEach(animateCount);
-      io.unobserve(e.target);
-    }), { threshold: 0.1 });
-    els.forEach((e) => io.observe(e));
+    const arm = () => {
+      if (!("IntersectionObserver" in window)) {
+        els.forEach((e) => e.classList.add("is-visible"));
+        document.querySelectorAll("[data-count]").forEach(animateCount);
+        return;
+      }
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-visible");
+        e.target.querySelectorAll("[data-count]").forEach(animateCount);
+        io.unobserve(e.target);
+      }), { threshold: 0.12 });
+      els.forEach((e) => io.observe(e));
+    };
+    /* Tunda reveal & animasi angka 0→target sampai intro pembuka selesai terangkat */
+    if (introReady) arm();
+    else window.addEventListener("um:intro-ready", arm, { once: true });
   }
 
   /* ---------- Jurusan: grid 10 fakultas & dialog prodi ---------- */
@@ -772,11 +784,17 @@
       try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }
       catch (e) { window.scrollTo(0, 0); }
     };
+    const markIntroReady = () => {
+      if (introReady) return;
+      introReady = true;
+      window.dispatchEvent(new Event("um:intro-ready"));
+    };
     goTop();
-    if (!el) { document.body.classList.remove("is-intro"); return; }
+    if (!el) { document.body.classList.remove("is-intro"); markIntroReady(); return; }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.hidden = true;
       document.body.classList.remove("is-intro");
+      markIntroReady();
       return;
     }
 
@@ -792,6 +810,8 @@
       el.classList.add("is-exit");
       window.dispatchEvent(new Event("scroll"));
       trackEvent("intro_complete", { manual: !!fromGesture });
+      /* Mulai animasi angka & reveal tepat setelah tirai intro terangkat agar terlihat jelas */
+      setTimeout(() => { markIntroReady(); }, 520);
       setTimeout(() => { el.hidden = true; goTop(); window.dispatchEvent(new Event("scroll")); }, 740);
     }
 
