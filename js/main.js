@@ -592,13 +592,74 @@
 
     const off = $("#contact-official");
     if (off) {
-      off.innerHTML = `<h3>Media Resmi &amp; Lokasi Kampus</h3>
-        <h4>Portal &amp; Media Sosial Resmi UM</h4>
-        <div class="link-tiles link-tiles--2">${c.social.map((s) => `<a class="link-tile" href="${s.href}" target="_blank" rel="noopener"><span><strong>${esc(s.label)}</strong><small>${ph(s.text)}</small></span><span aria-hidden="true">↗</span></a>`).join("")}</div>
-        <h4>Lokasi Kampus Universitas Negeri Malang</h4>
-        <ul class="campus-locs">${(c.campuses || []).map((k, idx) => `
-          <li><span class="campus-loc__num">0${idx + 1}</span><div><strong>${esc(k.name)}</strong><span>${esc(k.addr)}</span></div></li>`).join("")}</ul>
-        ${c.mapsHref ? `<a class="btn btn--secondary wa mt-xs" href="${c.mapsHref}" target="_blank" rel="noopener">Lihat Kampus 1 di Google Maps ↗</a>` : ""}`;
+      off.innerHTML = `<h3>Portal &amp; Media Resmi UM</h3>
+        <p class="small">Pantau pengumuman resmi jadwal seleksi, akreditasi, beasiswa, dan kegiatan mahasiswa langsung dari kanal resmi UM.</p>
+        <div class="link-tiles link-tiles--2 mt-xs">${c.social.map((s) => `<a class="link-tile" href="${s.href}" target="_blank" rel="noopener"><span><strong>${esc(s.label)}</strong><small>${ph(s.text)}</small></span><span aria-hidden="true">↗</span></a>`).join("")}</div>`;
+    }
+
+    /* Peta Interaktif Google Maps Kampus 1, 2 & 3 UM */
+    const mapBox = $("#campus-maps");
+    const list = c.campuses || [];
+    if (mapBox && list.length) {
+      let curIdx = 0;
+      const drawMap = () => {
+        const active = list[curIdx] || list[0];
+        mapBox.innerHTML = `
+          <div class="cmap-head">
+            <div>
+              <span class="eyebrow">Peta Interaktif · Google Maps</span>
+              <h3>Lokasi Kampus 1, 2 &amp; 3 Universitas Negeri Malang</h3>
+            </div>
+            <p class="small">Pilih salah satu kampus untuk melihat titik lokasi di Google Maps, detail fungsi kawasan, serta langsung buka rute navigasi.</p>
+          </div>
+          <div class="cmap-layout">
+            <div class="cmap-list" role="tablist" aria-label="Pilih lokasi kampus UM">
+              ${list.map((k, idx) => {
+                const on = idx === curIdx;
+                return `<button type="button" class="cmap-item${on ? " is-active" : ""}" role="tab" aria-selected="${on}" data-cidx="${idx}">
+                  <div class="cmap-item__top">
+                    <span class="cmap-item__num">0${idx + 1}</span>
+                    <span class="cmap-item__city">${esc(k.city || "")}</span>
+                  </div>
+                  <strong>${esc(k.name)}</strong>
+                  <span class="cmap-item__addr">${esc(k.addr)}</span>
+                  ${k.focus ? `<p class="cmap-item__focus">${esc(k.focus)}</p>` : ""}
+                </button>`;
+              }).join("")}
+            </div>
+            <div class="cmap-stage">
+              <div class="cmap-frame">
+                <iframe
+                  title="Peta Google Maps ${esc(active.name)}"
+                  src="${esc(active.embedUrl)}"
+                  loading="lazy"
+                  allowfullscreen
+                  referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
+              <div class="cmap-bar">
+                <div class="cmap-bar__info">
+                  <strong>${esc(active.name)}</strong>
+                  ${active.access ? `<p>${esc(active.access)}</p>` : ""}
+                  ${active.coords ? `<small>Koordinat: ${esc(active.coords)}</small>` : ""}
+                </div>
+                <div class="cmap-actions">
+                  <a class="btn btn--primary" href="${esc(active.dirUrl || active.mapsUrl)}" target="_blank" rel="noopener">Rute Google Maps →</a>
+                  <a class="btn btn--secondary" href="${esc(active.mapsUrl)}" target="_blank" rel="noopener">Buka Peta ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      };
+      mapBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cidx]");
+        if (!btn) return;
+        const idx = +btn.dataset.cidx;
+        if (idx === curIdx || !list[idx]) return;
+        curIdx = idx;
+        drawMap();
+        trackEvent("campus_map_select", { campus: list[idx].id || list[idx].name });
+      });
+      drawMap();
     }
     document.addEventListener("click", (e) => { const a = e.target.closest("[data-wa]"); if (a) trackEvent("whatsapp_click", { href: a.getAttribute("href") }); });
   }
