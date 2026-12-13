@@ -12,7 +12,7 @@ data/story-assets.js aset logo UM & Cakra (Data URI bebas CORS untuk unduh Story
 js/main.js          render, navigasi, jurusan, jalur, FAQ, kontak, trackEvent
 js/quiz.js          quiz RIASEC + kartu hasil canvas
 js/calculator.js    cek tarif resmi UKT (Gol. 1–7) & IPI Mandiri per prodi
-assets/audio/       lagu Mars UM (autoplay + looping, diatur di SITE.bgm)
+assets/audio/       lagu Flashmob UM (autoplay + looping, diatur di SITE.bgm)
 admin/index.html    panel admin (butuh backend)
 server/server.js    API + static server + SQLite
 ```
@@ -55,7 +55,7 @@ Ubah blok `:root` di `css/style.css` (`--c-primary`, `--c-accent`, `--f-1..8`). 
 
 ## Checklist placeholder yang masih perlu diisi
 - [x] Logo UM resmi (`assets/img/logo-um.png` & `assets/img/logo-um-tlu.png`) terpasang di navbar, hero mobile, footer, favicon, panel admin, dan kartu hasil quiz
-- [x] Lagu Mars UM (`assets/audio/mars-um.m4a`) terpasang dengan autoplay, looping, fallback otomatis saat interaksi pertama, dan tombol kontrol melayang (volume/sumber bisa diubah di `SITE.bgm` pada `data/data.js`)
+- [x] Lagu Flashmob UM (`assets/audio/flashmob-um.mp3`) terpasang dengan autoplay, looping, fallback otomatis saat interaksi pertama, dan tombol kontrol melayang (volume/sumber bisa diubah di `SITE.bgm` pada `data/data.js`)
 - [x] Maskot Cakra per fakultas (`assets/img/mascot-*.png`) terpasang lengkap di pojok modal daftar prodi untuk seluruh 10 fakultas S1/D4 (`FIP, FS, FMIPA, FEB, FT, FIK, FIS, FPsi, FV, FK`)
 - [x] Maskot utama **Cakra** (`assets/img/cakra-{welcome,quiz,guide,wave}.webp`) hadir dengan 4 pose lucu & interaktif di Hero, Quiz (bereaksi tiap soal & merayakan hasil), FAQ (bereaksi saat pertanyaan dibuka), dan Footer (teks & pose diatur di `CAKRA` pada `data/data.js`)
 - [x] Daya tampung 2026, keketatan 2025, UKT (Gol. 1–7), & IPI Mandiri untuk seluruh 80 prodi S1 & D4

@@ -69,12 +69,34 @@
   }
   function setupActiveNav() {
     const links = document.querySelectorAll("[data-nav]");
-    const set = (id) => links.forEach((l) => l.dataset.nav === id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
+    let curId = "";
+    const set = (id) => {
+      if (!id || id === curId) return;
+      curId = id;
+      links.forEach((l) => l.dataset.nav === id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
+    };
     const secs = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
-    set("beranda");
-    if (!("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set(e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
-    secs.forEach((s) => io.observe(s));
+    if (!secs.length) return;
+    /* Urutkan berdasarkan posisi aktual di halaman (quiz di atas jurusan) agar scroll-spy akurat */
+    const ordered = () => secs.slice().sort((a, b) => a.offsetTop - b.offsetTop);
+    const sync = () => {
+      const list = ordered();
+      const docH = document.documentElement.scrollHeight;
+      if (window.scrollY + window.innerHeight >= docH - 90) { set(list[list.length - 1].id); return; }
+      const probe = window.scrollY + Math.min(220, window.innerHeight * 0.36);
+      let active = list[0].id;
+      for (const s of list) { if (s.offsetTop <= probe) active = s.id; else break; }
+      set(active);
+    };
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; sync(); });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    sync();
   }
 
   /* ---------- Strip angka ---------- */
@@ -214,106 +236,123 @@
     });
   }
 
-  /* ---------- Jalur masuk (fokus detail per jalur) + wizard ---------- */
+  /* ---------- Jalur masuk (detail tepat di bawah tab aktif di HP, 3-kolom di desktop) + wizard ---------- */
   function renderPaths() {
     $("#adm-note").innerHTML = `<strong>Penting:</strong> ${esc(ADMISSION.note)} Informasi resmi: lihat situs UM.`;
-    const tabsEl = $("#paths"), stageEl = $("#path-stage");
-    let activeId = ADMISSION.paths[0].id;
+    const tabsEl = $("#paths");
+    let activeId = null;
+
+    function renderPanel(cur) {
+      const subN = (cur.subItems || []).length;
+      const subMod = subN === 5 ? " path-subs--5" : subN === 4 ? " path-subs--4" : " path-subs--3";
+      return `
+        <div class="path-stage" id="path-stage" role="region" aria-labelledby="ptab-${cur.id}" aria-live="polite" style="--fc:${cur.color}">
+          <article class="path-panel">
+            <div class="path-hero">
+              <div class="path-hero__top">
+                <span class="path-hero__cat">${esc(cur.category || cur.name)}</span>
+                <span class="path-hero__ipi">${esc(cur.ipiBadge || "")}</span>
+              </div>
+              <h3>${esc(cur.name)} — ${esc(cur.full)}</h3>
+              <p class="path-hero__aud">${esc(cur.audience || cur.basis)}</p>
+              ${cur.specs ? `<div class="path-specs">${cur.specs.map((sp) => `
+                <div class="path-spec">
+                  <span>${esc(sp.l)}</span>
+                  <strong>${esc(sp.v)}</strong>
+                  <small>${esc(sp.s)}</small>
+                </div>`).join("")}</div>` : ""}
+            </div>
+
+            <div class="path-body">
+              ${subN ? `<div class="path-block">
+                <h4 class="path-h">${esc(cur.subTitle || "Detail Jalur")}</h4>
+                <div class="path-subs${subMod}">${cur.subItems.map((it) => `
+                  <div class="path-sub">
+                    <span class="path-sub__badge">${esc(it.badge)}</span>
+                    <h5>${esc(it.title)}</h5>
+                    <p>${esc(it.desc)}</p>
+                  </div>`).join("")}</div>
+              </div>` : ""}
+
+              <div class="path-cols">
+                ${cur.steps && cur.steps.length ? `<div class="path-block">
+                  <h4 class="path-h">Alur Pendaftaran</h4>
+                  <ol class="path-steps">${cur.steps.map((st, k) => `
+                    <li>
+                      <span class="path-step__n">${k + 1}</span>
+                      <div><strong>${esc(st.t)}</strong><p>${esc(st.d)}</p></div>
+                    </li>`).join("")}</ol>
+                </div>` : ""}
+
+                <div class="path-block">
+                  <h4 class="path-h">Syarat &amp; Ketentuan Utama</h4>
+                  <ul class="path-req">${cur.req.map((r) => `<li>${ph(r)}</li>`).join("")}</ul>
+
+                  <h4 class="path-h mt-xs">Jadwal &amp; Linimasa</h4>
+                  <ol class="timeline">${cur.dates.map((d) => `<li><span class="tl-l">${esc(d.l)}</span><span>${ph(d.v)}</span></li>`).join("")}</ol>
+
+                  <p class="tip"><strong>Catatan penting:</strong> ${esc(cur.tip)}</p>
+
+                  <div class="path-actions">
+                    ${cur.portal ? `<a class="btn btn--primary" href="${cur.portal.href}" target="_blank" rel="noopener">${esc(cur.portal.label)} ↗</a>` : ""}
+                    <a class="btn btn--secondary" href="#biaya">Cek Tarif UKT &amp; IPI ↓</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>`;
+    }
 
     function draw() {
-      const cur = ADMISSION.paths.find((x) => x.id === activeId) || ADMISSION.paths[0];
+      const cur = activeId ? ADMISSION.paths.find((x) => x.id === activeId) : null;
       tabsEl.innerHTML = ADMISSION.paths.map((p, idx) => {
-        const on = p.id === cur.id;
-        return `<button type="button" class="path-tab${on ? " is-active" : ""}" role="tab" id="ptab-${p.id}" aria-selected="${on}" aria-controls="path-stage" data-pid="${p.id}" style="--fc:${p.color}">
+        const on = !!(cur && p.id === cur.id);
+        return `<button type="button" class="path-tab${on ? " is-active" : ""}" id="ptab-${p.id}" aria-expanded="${on}"${on ? ' aria-controls="path-stage"' : ""} data-pid="${p.id}" style="--fc:${p.color}">
           <span class="path-tab__top">
             <span class="path-tab__num">0${idx + 1}</span>
             <span class="path-tab__ipi">${esc(p.ipiBadge || "")}</span>
           </span>
           <strong class="path-tab__name">${esc(p.name)}</strong>
           <span class="path-tab__tag">${esc(p.tagline || p.full)}</span>
-          <span class="path-tab__foot"><span>Kuota 2026: ${esc(p.quotaShort || "")}</span><span class="path-tab__state">${on ? "Sedang dilihat" : "Lihat detail →"}</span></span>
-        </button>`;
+          <span class="path-tab__foot"><span>Kuota 2026: ${esc(p.quotaShort || "")}</span><span class="path-tab__state">${on ? "Tutup detail ↑" : "Lihat detail ↓"}</span></span>
+        </button>${on ? renderPanel(cur) : ""}`;
       }).join("");
-
-      const subN = (cur.subItems || []).length;
-      const subMod = subN === 5 ? " path-subs--5" : subN === 4 ? " path-subs--4" : " path-subs--3";
-      stageEl.setAttribute("aria-labelledby", "ptab-" + cur.id);
-      stageEl.style.setProperty("--fc", cur.color);
-      stageEl.innerHTML = `
-        <article class="path-panel">
-          <div class="path-hero">
-            <div class="path-hero__top">
-              <span class="path-hero__cat">${esc(cur.category || cur.name)}</span>
-              <span class="path-hero__ipi">${esc(cur.ipiBadge || "")}</span>
-            </div>
-            <h3>${esc(cur.name)} — ${esc(cur.full)}</h3>
-            <p class="path-hero__aud">${esc(cur.audience || cur.basis)}</p>
-            ${cur.specs ? `<div class="path-specs">${cur.specs.map((sp) => `
-              <div class="path-spec">
-                <span>${esc(sp.l)}</span>
-                <strong>${esc(sp.v)}</strong>
-                <small>${esc(sp.s)}</small>
-              </div>`).join("")}</div>` : ""}
-          </div>
-
-          <div class="path-body">
-            ${subN ? `<div class="path-block">
-              <h4 class="path-h">${esc(cur.subTitle || "Detail Jalur")}</h4>
-              <div class="path-subs${subMod}">${cur.subItems.map((it) => `
-                <div class="path-sub">
-                  <span class="path-sub__badge">${esc(it.badge)}</span>
-                  <h5>${esc(it.title)}</h5>
-                  <p>${esc(it.desc)}</p>
-                </div>`).join("")}</div>
-            </div>` : ""}
-
-            <div class="path-cols">
-              ${cur.steps && cur.steps.length ? `<div class="path-block">
-                <h4 class="path-h">Alur Pendaftaran</h4>
-                <ol class="path-steps">${cur.steps.map((st, k) => `
-                  <li>
-                    <span class="path-step__n">${k + 1}</span>
-                    <div><strong>${esc(st.t)}</strong><p>${esc(st.d)}</p></div>
-                  </li>`).join("")}</ol>
-              </div>` : ""}
-
-              <div class="path-block">
-                <h4 class="path-h">Syarat &amp; Ketentuan Utama</h4>
-                <ul class="path-req">${cur.req.map((r) => `<li>${ph(r)}</li>`).join("")}</ul>
-
-                <h4 class="path-h mt-xs">Jadwal &amp; Linimasa</h4>
-                <ol class="timeline">${cur.dates.map((d) => `<li><span class="tl-l">${esc(d.l)}</span><span>${ph(d.v)}</span></li>`).join("")}</ol>
-
-                <p class="tip"><strong>Catatan penting:</strong> ${esc(cur.tip)}</p>
-
-                <div class="path-actions">
-                  ${cur.portal ? `<a class="btn btn--primary" href="${cur.portal.href}" target="_blank" rel="noopener">${esc(cur.portal.label)} ↗</a>` : ""}
-                  <a class="btn btn--secondary" href="#biaya">Cek Tarif UKT &amp; IPI ↓</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>`;
     }
 
+    const focusActiveTab = (id) => {
+      const t = $("#ptab-" + id);
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     tabsEl.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-pid]"); if (!b || b.dataset.pid === activeId) return;
-      activeId = b.dataset.pid;
+      const b = e.target.closest("[data-pid]"); if (!b) return;
+      const clicked = b.dataset.pid;
+      /* Klik tab yang sedang terbuka untuk menutup detailnya kembali */
+      if (clicked === activeId) {
+        activeId = null;
+        draw();
+        trackEvent("admission_tab_close", { path: clicked });
+        return;
+      }
+      activeId = clicked;
       draw();
+      /* Di layar HP (stack vertikal), gulir rapi ke kartu jalur yang baru dibuka agar tidak loncat */
+      if (window.innerWidth < 640) requestAnimationFrame(() => focusActiveTab(activeId));
       trackEvent("admission_tab", { path: activeId });
     });
     tabsEl.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+      if (!e.target.closest("[data-pid]")) return;
       const ids = ADMISSION.paths.map((p) => p.id);
-      let idx = ids.indexOf(activeId);
-      if (e.key === "ArrowRight") idx = (idx + 1) % ids.length;
-      else if (e.key === "ArrowLeft") idx = (idx - 1 + ids.length) % ids.length;
+      const curBtn = e.target.closest("[data-pid]");
+      let idx = ids.indexOf(curBtn ? curBtn.dataset.pid : activeId);
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") idx = (idx + 1) % ids.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") idx = (idx - 1 + ids.length) % ids.length;
       else if (e.key === "Home") idx = 0;
       else if (e.key === "End") idx = ids.length - 1;
       e.preventDefault();
-      activeId = ids[idx];
-      draw();
-      const focusTab = $("#ptab-" + activeId);
+      const focusTab = $("#ptab-" + ids[idx]);
       if (focusTab) focusTab.focus();
     });
 
@@ -321,7 +360,7 @@
       if (!ADMISSION.paths.some((p) => p.id === id)) return;
       activeId = id;
       draw();
-      stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      requestAnimationFrame(() => focusActiveTab(id));
     };
 
     draw();
@@ -405,42 +444,57 @@
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
       $("#campus-spots").innerHTML = CAMPUS_SPOTS.map((s) => `
         <article class="card spot" style="--fc:${s.color}">
-          <div class="spot__top">
-            <span class="spot__ic">${icon(s.icon)}</span>
+          ${s.img ? `<figure class="spot__media">
+            <img src="${esc(s.img)}" alt="${esc(s.alt || s.title)}" width="640" height="400" loading="lazy" decoding="async">
             <span class="spot__tag">${esc(s.tag)}</span>
+            ${s.credit ? `<figcaption class="spot__credit">${esc(s.credit)}</figcaption>` : ""}
+          </figure>` : `<div class="spot__top"><span class="spot__ic">${icon(s.icon)}</span><span class="spot__tag">${esc(s.tag)}</span></div>`}
+          <div class="spot__body">
+            <h4>${esc(s.title)}</h4>
+            <p>${esc(s.desc)}</p>
+            <div class="spot__chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
           </div>
-          <h4>${esc(s.title)}</h4>
-          <p>${esc(s.desc)}</p>
-          <div class="spot__chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
         </article>`).join("");
     }
-    /* UKM detail per bidang */
+    /* UKM terstruktur: tab horizontal rapi + satu wadah direktori kompak (tap untuk detail) */
     let cat = UKM[0].cat;
     const draw = () => {
       const cur = UKM.find((u) => u.cat === cat) || UKM[0];
-      $("#ukm-chips").innerHTML = UKM.map((u) => `<button type="button" class="chip" data-c="${esc(u.cat)}" aria-pressed="${u.cat === cur.cat}">${esc(u.cat)}</button>`).join("");
+      $("#ukm-chips").innerHTML = UKM.map((u) => `
+        <button type="button" class="chip ukm-tab" data-c="${esc(u.cat)}" aria-pressed="${u.cat === cur.cat}">
+          <span>${esc(u.cat)}</span><small>${u.items.length}</small>
+        </button>`).join("");
       $("#ukm-panel").innerHTML = `
-        <div class="card ukm-banner" style="--fc:${cur.color}">
-          <figure class="ukm-banner__fig">
-            <img src="${cur.img}" alt="${esc(cur.alt)}" width="720" height="405" loading="lazy" decoding="async">
-            <figcaption class="small">Ilustrasi bidang ${esc(cur.cat)}</figcaption>
-          </figure>
-          <div class="ukm-banner__txt">
-            <span class="ukm-badge" style="background:${cur.color}">${esc(cur.cat)} · ${cur.items.length} kelompok UKM</span>
-            <h4>Bidang ${esc(cur.cat)}</h4>
-            <p>${esc(cur.summary)}</p>
-          </div>
-        </div>
-        <ul class="ukm-grid">${cur.items.map((u) => `
-          <li class="card ukm-card" style="--fc:${cur.color}">
-            <div class="ukm-card__head">
-              <strong>${esc(u.name)}</strong>
-              <span class="ukm-focus">${esc(u.focus)}</span>
+        <div class="ukm-shell" style="--fc:${cur.color}">
+          <div class="ukm-head">
+            <figure class="ukm-head__fig">
+              <img src="${cur.img}" alt="${esc(cur.alt)}" width="720" height="405" loading="lazy" decoding="async">
+              <figcaption class="ukm-head__cap">Ilustrasi · Bidang ${esc(cur.cat)}</figcaption>
+            </figure>
+            <div class="ukm-head__txt">
+              <span class="ukm-badge" style="background:${cur.color}">${esc(cur.cat)} · ${cur.items.length} UKM</span>
+              <h4>Bidang ${esc(cur.cat)}</h4>
+              <p>${esc(cur.summary)}</p>
+              <span class="ukm-hint">Ketuk nama UKM di bawah untuk melihat rincian kegiatan</span>
             </div>
-            <p>${esc(u.desc)}</p>
-            <p class="ukm-act"><strong>Kegiatan:</strong> ${esc(u.activities)}</p>
-            ${u.ig ? `<a class="ukm-ig" href="https://instagram.com/${esc(u.ig)}" target="_blank" rel="noopener">Instagram @${esc(u.ig)} ↗</a>` : ""}
-          </li>`).join("")}</ul>`;
+          </div>
+          <div class="ukm-dir">${cur.items.map((u, idx) => `
+            <details class="ukm-row"${idx === 0 ? " open" : ""}>
+              <summary class="ukm-row__sum">
+                <span class="ukm-row__num">${String(idx + 1).padStart(2, "0")}</span>
+                <span class="ukm-row__title">
+                  <strong>${esc(u.name)}</strong>
+                  <small>${esc(u.focus)}</small>
+                </span>
+                <span class="ukm-row__tog" aria-hidden="true"></span>
+              </summary>
+              <div class="ukm-row__body">
+                <p>${esc(u.desc)}</p>
+                <p class="ukm-act"><strong>Kegiatan:</strong> ${esc(u.activities)}</p>
+                ${u.ig ? `<a class="ukm-ig" href="https://instagram.com/${esc(u.ig)}" target="_blank" rel="noopener">Instagram @${esc(u.ig)} ↗</a>` : ""}
+              </div>
+            </details>`).join("")}</div>
+        </div>`;
     };
     $("#ukm-chips").addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"); if (!b) return;
@@ -513,13 +567,13 @@
     }).catch(() => {});
   }
 
-  /* ---------- Audio latar Mars UM (autoplay + looping + kontrol elegan) ---------- */
+  /* ---------- Audio latar Flashmob UM (autoplay + looping + iOS unlock) ---------- */
   function setupBgm() {
     const audio = $("#bgm-mars"), btn = $("#bgm-toggle");
     if (!audio || !btn) return;
     const cfg = (typeof SITE !== "undefined" && SITE.bgm) || {};
     if (cfg.src && audio.getAttribute("src") !== cfg.src) audio.src = cfg.src;
-    const title = cfg.title || "Mars UM";
+    const title = cfg.title || "Flashmob UM";
     audio.loop = true;
     audio.volume = typeof cfg.volume === "number" ? cfg.volume : 0.45;
     const label = btn.querySelector(".bgm-label");
@@ -533,15 +587,16 @@
         label.textContent = title;
         btn.setAttribute("aria-label", "Jeda lagu " + title);
       } else if (st === "waiting") {
-        label.textContent = "Putar " + title;
+        label.textContent = "Putar Lagu";
         btn.setAttribute("aria-label", "Putar lagu " + title);
       } else {
-        label.textContent = title + " · Jeda";
+        label.textContent = "Lagu · Jeda";
         btn.setAttribute("aria-label", "Putar kembali lagu " + title);
       }
     }
 
-    const unlockEvts = ["pointerdown", "touchstart", "click", "keydown"];
+    /* Sertakan touchend agar iOS Safari membuka kunci autoplay pada sentuhan pertama */
+    const unlockEvts = ["pointerdown", "touchstart", "touchend", "click", "keydown"];
     let unlockBound = false;
     function unbindUnlock() {
       if (!unlockBound) return;
