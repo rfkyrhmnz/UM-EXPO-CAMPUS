@@ -1,4 +1,4 @@
-/* interactive.js — Adu 2 Prodi UM, Mitos vs Fakta 3D Flip, Paspor Calon Maba, Confetti, Marquee & Scroll Progress */
+/* interactive.js — Bandingkan 2 Prodi UM, Marquee Sorotan Resmi, Scroll Progress, Confetti Quiz & Spotlight */
 window.initInteractive = function () {
   "use strict";
   const { $, esc } = UI;
@@ -38,7 +38,7 @@ window.initInteractive = function () {
   }
 
   /* ==========================================================
-     3. CANVAS CONFETTI CELEBRATION BURST (Zero idle CPU)
+     3. CANVAS CONFETTI CELEBRATION BURST (untuk hasil Quiz Minat)
      ========================================================== */
   let confettiRaf = null;
   window.burstConfetti = function (ox, oy) {
@@ -59,8 +59,8 @@ window.initInteractive = function () {
 
     const cx = typeof ox === "number" ? ox : W / 2;
     const cy = typeof oy === "number" ? oy : Math.min(H * 0.42, 340);
-    const palette = ["#FFB703", "#0B3C8C", "#38BDF8", "#10B981", "#F43F5E", "#FFE082", "#FFFFFF"];
-    const parts = Array.from({ length: 68 }, () => {
+    const palette = ["#FFB703", "#0B3C8C", "#38BDF8", "#10B981", "#FFE082", "#FFFFFF"];
+    const parts = Array.from({ length: 64 }, () => {
       const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
       const spd = 5 + Math.random() * 11;
       return {
@@ -74,7 +74,7 @@ window.initInteractive = function () {
         vr: (Math.random() - 0.5) * 0.28,
         col: palette[Math.floor(Math.random() * palette.length)],
         life: 1,
-        decay: 0.011 + Math.random() * 0.008,
+        decay: 0.012 + Math.random() * 0.008,
       };
     });
 
@@ -102,100 +102,7 @@ window.initInteractive = function () {
   };
 
   /* ==========================================================
-     4. PASPOR CALON MABA UM (Gamifikasi 4 Stempel Misi)
-     ========================================================== */
-  const STORE_KEY = "um_expo_missions_v1";
-  const loadDone = () => {
-    try { const a = JSON.parse(sessionStorage.getItem(STORE_KEY) || "[]"); return Array.isArray(a) ? new Set(a) : new Set(); }
-    catch (e) { return new Set(); }
-  };
-  const saveDone = (set) => {
-    try { sessionStorage.setItem(STORE_KEY, JSON.stringify([...set])); } catch (e) {}
-  };
-
-  function setupPassport() {
-    const fab = $("#passport-fab"), dlg = $("#passport-dialog"), toast = $("#xp-toast");
-    if (!fab || !dlg || typeof MISSIONS === "undefined") return;
-    const done = loadDone();
-    let toastTimer = null;
-
-    function showToast(msg, gold) {
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.toggle("is-gold", !!gold);
-      toast.classList.add("is-show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("is-show"), 3200);
-    }
-
-    function renderFab() {
-      const n = done.size, total = MISSIONS.length, full = n >= total;
-      fab.classList.toggle("is-complete", full);
-      fab.innerHTML = `<span class="pass-fab__ic" aria-hidden="true">${full ? "★" : "✦"}</span><span class="pass-fab__txt">${full ? "Siap UM!" : "Misi"} <strong>${n}/${total}</strong></span>`;
-      fab.setAttribute("aria-label", `Buka Paspor Calon Maba UM (${n} dari ${total} misi selesai)`);
-    }
-
-    function renderDialog() {
-      const n = done.size, total = MISSIONS.length, pct = Math.round((n / total) * 100), full = n >= total;
-      dlg.innerHTML = `
-        <div class="pass-head">
-          <div class="pass-head__info">
-            <span class="pass-pill">${full ? "★ PASPOR LENGKAP" : "✦ PASPOR CALON MABA"}</span>
-            <h3 id="passport-title">${full ? "Kamu Siap Jadi Maba UM!" : "Kumpulkan 4 Stempel Expo"}</h3>
-            <p>${full ? "Keren! Kamu sudah mencoba semua fitur interaktif UM Expo." : "Coba fitur seru di web ini untuk membuka seluruh stempel."}</p>
-          </div>
-          <button type="button" class="dlg__close" data-close aria-label="Tutup paspor">✕</button>
-        </div>
-        <div class="pass-body">
-          <div class="pass-prog">
-            <div class="pass-prog__top"><span>Progres Penjelajahan</span><strong>${n} / ${total} Stempel (${pct}%)</strong></div>
-            <div class="pass-prog__bar"><span style="width:${pct}%"></span></div>
-          </div>
-          <ul class="pass-list">${MISSIONS.map((m, idx) => {
-            const ok = done.has(m.id);
-            return `<li class="pass-item${ok ? " is-done" : ""}">
-              <span class="pass-stamp" aria-hidden="true">${ok ? "✓" : "0" + (idx + 1)}</span>
-              <div class="pass-item__txt">
-                <strong>${esc(m.title)}</strong>
-                <small>${esc(m.desc)}</small>
-              </div>
-              ${ok ? `<span class="pass-ok">Tercapai</span>` : `<a class="pass-go" href="${m.href}" data-pass-jump>${esc(m.cta)} →</a>`}
-            </li>`;
-          }).join("")}</ul>
-        </div>`;
-    }
-
-    window.unlockMission = function (id) {
-      const m = MISSIONS.find((x) => x.id === id);
-      if (!m || done.has(id)) return;
-      done.add(id);
-      saveDone(done);
-      renderFab();
-      fab.classList.remove("is-pop"); void fab.offsetWidth; fab.classList.add("is-pop");
-      if (done.size >= MISSIONS.length) {
-        showToast("★ Paspor Lengkap 4/4! Kamu Siap Jadi Maba UM!", true);
-        if (window.burstConfetti) window.burstConfetti();
-      } else {
-        showToast(`✦ Stempel Terbuka: ${m.title} (${done.size}/${MISSIONS.length})`, false);
-      }
-      trackEvent("mission_unlock", { mission: id, total: done.size });
-    };
-
-    fab.addEventListener("click", () => {
-      renderDialog();
-      dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
-      trackEvent("passport_open", { done: done.size });
-    });
-    dlg.addEventListener("click", (e) => {
-      if (e.target === dlg || e.target.closest("[data-close]") || e.target.closest("[data-pass-jump]")) {
-        if (dlg.open) dlg.close();
-      }
-    });
-    renderFab();
-  }
-
-  /* ==========================================================
-     5. ADU 2 PRODI UM (Head-to-Head Official Data Comparison)
+     4. BANDINGKAN 2 PRODI UM (Data Resmi Transparan & Detail)
      ========================================================== */
   function setupProdiDuel() {
     const root = $("#prodi-duel");
@@ -214,11 +121,11 @@ window.initInteractive = function () {
     root.innerHTML = `
       <div class="duel-head">
         <div>
-          <span class="eyebrow">Interaktif · Bandingkan Prodi</span>
-          <h3>Adu 2 Prodi UM</h3>
-          <p class="duel-lead">Bingung pilih di antara dua jurusan? Adu langsung Daya Tampung 2026, Keketatan 2025, UKT, dan IPI Mandiri resminya di sini.</p>
+          <span class="eyebrow">Transparan &amp; Detail · 80 Prodi Resmi</span>
+          <h3>Bandingkan 2 Prodi UM</h3>
+          <p class="duel-lead">Masih menimbang dua pilihan jurusan? Bandingkan langsung Daya Tampung 2026, rasio keketatan 2025, UKT Gol. 1–7, dan IPI Mandiri secara berdampingan.</p>
         </div>
-        <button type="button" class="btn btn--accent duel-rand" id="duel-rand">Acak Duel 🎲</button>
+        <button type="button" class="btn btn--secondary duel-rand" id="duel-rand">Acak Prodi ↻</button>
       </div>
       ${presets.length ? `<div class="duel-presets" aria-label="Contoh perbandingan cepat">${presets.map((pr, idx) => `
         <button type="button" class="duel-preset" data-da="${esc(pr.a)}" data-db="${esc(pr.b)}"${idx === 0 ? ' aria-pressed="true"' : ""}>${esc(pr.label)}</button>`).join("")}</div>` : ""}
@@ -247,6 +154,12 @@ window.initInteractive = function () {
       });
     }
 
+    const oddsText = (k) => {
+      if (!k || k <= 0) return "";
+      const ratio = Math.max(1, Math.round(100 / k));
+      return `${k.toLocaleString("id-ID", { minimumFractionDigits: 1 })}% (≈ 1 dari ${ratio} pendaftar)`;
+    };
+
     function renderBoard(isUserAction) {
       const A = byId(selA.value), B = byId(selB.value);
       const colA = A.f.ink || (A.f.color === "#FFFFFF" ? "#0B3C8C" : A.f.color);
@@ -260,7 +173,6 @@ window.initInteractive = function () {
       const kMax = Math.max(1, A.p.ketat, B.p.ketat);
       const kPctA = Math.max(8, Math.round((A.p.ketat / kMax) * 100));
       const kPctB = Math.max(8, Math.round((B.p.ketat / kMax) * 100));
-      /* Semakin kecil % keketatan = semakin ketat persaingan; semakin besar = peluang lebih longgar */
       const kNote = A.p.ketat === B.p.ketat ? "Tingkat persaingan setara"
         : (A.p.ketat < B.p.ketat ? `${A.p.n} lebih ketat · ${B.p.n} peluang lebih longgar` : `${B.p.n} lebih ketat · ${A.p.n} peluang lebih longgar`);
 
@@ -314,11 +226,11 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${A.p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%</strong></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${esc(oddsText(A.p.ketat))}</strong></div>
                 <div class="duel-track"><span style="width:${kPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${B.p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%</strong></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${esc(oddsText(B.p.ketat))}</strong></div>
                 <div class="duel-track"><span style="width:${kPctB}%"></span></div>
               </div>
             </div>
@@ -343,10 +255,7 @@ window.initInteractive = function () {
         </div>`;
 
       syncPresetState();
-      if (isUserAction) {
-        if (window.unlockMission) window.unlockMission("duel");
-        trackEvent("prodi_duel", { a: A.p.n, b: B.p.n });
-      }
+      if (isUserAction) trackEvent("prodi_compare", { a: A.p.n, b: B.p.n });
     }
 
     selA.addEventListener("change", () => renderBoard(true));
@@ -373,114 +282,7 @@ window.initInteractive = function () {
   }
 
   /* ==========================================================
-     6. MINI-GAME "MITOS vs FAKTA UM" (3D Flip Cards + Skor)
-     ========================================================== */
-  function setupMythGame() {
-    const box = $("#myth-game");
-    if (!box || typeof MYTHS === "undefined" || !MYTHS.length) return;
-
-    let idx = 0, score = 0, answered = false, results = [];
-
-    function render() {
-      const total = MYTHS.length;
-      if (idx >= total) {
-        const rank = score >= 5 ? "Pakar Kampus UM!" : score >= 3 ? "Calon Maba Keren!" : "Makin Kenal UM!";
-        box.innerHTML = `
-          <div class="myth-done">
-            <img class="myth-done__cakra" src="assets/img/cakra-wave.webp" alt="Cakra merayakan hasil tebak Mitos vs Fakta" width="112" height="109" loading="lazy" decoding="async">
-            <span class="eyebrow eyebrow--dark">Selesai · Mitos vs Fakta UM</span>
-            <h3>${esc(rank)}</h3>
-            <p class="myth-score-big">${score}<span> / ${total} Tepat</span></p>
-            <p class="myth-done__sub">Sekarang kamu makin paham fakta asli kuliah di Universitas Negeri Malang — nol salah paham lagi!</p>
-            <div class="myth-done__dots" aria-hidden="true">${results.map((ok) => `<span class="${ok ? "is-ok" : "is-no"}">${ok ? "✓" : "×"}</span>`).join("")}</div>
-            <div class="myth-done__actions">
-              <button type="button" class="btn btn--accent" id="myth-replay">Main Lagi ↻</button>
-              <a class="btn btn--glass" href="#quiz">Lanjut ke Quiz Minat →</a>
-            </div>
-          </div>`;
-        if (window.unlockMission) window.unlockMission("myth");
-        if (window.burstConfetti) window.burstConfetti();
-        trackEvent("myth_game_complete", { score, total });
-        return;
-      }
-
-      const m = MYTHS[idx];
-      answered = false;
-      box.innerHTML = `
-        <div class="myth-top">
-          <div class="myth-dots" aria-hidden="true">${MYTHS.map((_, k) => {
-            const cls = k < idx ? (results[k] ? "is-ok" : "is-no") : (k === idx ? "is-cur" : "");
-            return `<span class="${cls}"></span>`;
-          }).join("")}</div>
-          <span class="myth-score">Skor: <strong>${score}/${total}</strong></span>
-        </div>
-
-        <div class="myth-scene">
-          <div class="myth-card" id="myth-card">
-            <div class="myth-face myth-front">
-              <div class="myth-front__head">
-                <span class="myth-step">Kartu ${idx + 1} dari ${total}</span>
-                <span class="myth-tag">Tebak yuk!</span>
-              </div>
-              <p class="myth-q">"${esc(m.q)}"</p>
-              <div class="myth-btns">
-                <button type="button" class="myth-btn myth-btn--myth" data-pick="false">
-                  <span aria-hidden="true">✕</span> MITOS
-                </button>
-                <button type="button" class="myth-btn myth-btn--fact" data-pick="true">
-                  <span aria-hidden="true">✓</span> FAKTA
-                </button>
-              </div>
-            </div>
-
-            <div class="myth-face myth-back" id="myth-back" aria-live="polite"></div>
-          </div>
-        </div>`;
-    }
-
-    box.addEventListener("click", (e) => {
-      if (e.target.closest("#myth-replay")) {
-        idx = 0; score = 0; results = []; render();
-        return;
-      }
-      if (e.target.closest("#myth-next")) {
-        idx++; render();
-        return;
-      }
-      const btn = e.target.closest("[data-pick]");
-      if (!btn || answered) return;
-      answered = true;
-      const pick = btn.dataset.pick === "true";
-      const m = MYTHS[idx];
-      const right = pick === m.isFact;
-      if (right) score++;
-      results.push(right);
-
-      const back = $("#myth-back", box), card = $("#myth-card", box);
-      if (back) {
-        back.innerHTML = `
-          <div class="myth-verdict ${right ? "is-right" : "is-wrong"}">
-            <span>${right ? "✓ TEPAT SEKALI!" : "✦ HAMPIR TEPAT!"}</span>
-            <strong class="myth-stamp ${m.isFact ? "is-fact" : "is-myth"}">${m.isFact ? "FAKTA" : "MITOS"}</strong>
-          </div>
-          <p class="myth-ans">${esc(m.ans)}</p>
-          <button type="button" class="btn btn--accent myth-next" id="myth-next">
-            ${idx + 1 < MYTHS.length ? "Kartu Berikutnya →" : "Lihat Skor Akhir →"}
-          </button>`;
-      }
-      if (card) card.classList.add("is-flipped");
-      if (right && window.burstConfetti) {
-        const r = btn.getBoundingClientRect();
-        window.burstConfetti(r.left + r.width / 2, r.top);
-      }
-      trackEvent("myth_answer", { idx: idx + 1, right });
-    });
-
-    render();
-  }
-
-  /* ==========================================================
-     7. POINTER SPOTLIGHT GLOW ON CARDS (Desktop hover only)
+     5. POINTER SPOTLIGHT GLOW ON CARDS (Desktop hover only)
      ========================================================== */
   function setupSpotlightHover() {
     if (reducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -495,8 +297,6 @@ window.initInteractive = function () {
 
   setupScrollProgress();
   setupMarquee();
-  setupPassport();
   setupProdiDuel();
-  setupMythGame();
   setupSpotlightHover();
 };

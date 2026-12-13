@@ -68,10 +68,7 @@ window.initCalculator = function () {
       </div>
       <p class="small mt-xs">${esc(UKT.note)}</p>`;
 
-    if (track) {
-      trackEvent("calculator_click", { faculty: f.short, prodi: p.n });
-      if (window.unlockMission) window.unlockMission("ukt");
-    }
+    if (track) trackEvent("calculator_click", { faculty: f.short, prodi: p.n });
   }
 
   facSel.addEventListener("change", () => { fillProdi(); update(true); });

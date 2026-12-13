@@ -104,7 +104,6 @@ window.initQuiz = function () {
     const res = compute(); window.__quizResult = res;
     if (window.setCakraQuiz) window.setCakraQuiz("done");
     if (window.burstConfetti) window.burstConfetti();
-    if (window.unlockMission) window.unlockMission("quiz");
     trackEvent("quiz_complete");
     trackEvent("quiz_result", { top3: res.ranked.map((r) => `${r.lvl} ${r.n}:${r.pct}`) });
     apiPost("/quiz-results", { top: res.ranked.map((r) => ({ prodi: `${r.lvl} ${r.n}`, pct: r.pct })), dims: res.top.map((t) => t[0]) }).catch(() => {});
