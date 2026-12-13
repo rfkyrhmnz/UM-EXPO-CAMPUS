@@ -10,13 +10,66 @@
   <meta name="theme-color" content="#040E26">
   <link rel="icon" type="image/png" href="assets/img/logo-um.png">
   <link rel="apple-touch-icon" href="assets/img/logo-um.png">
+  <link rel="preload" as="image" href="assets/img/cakra-wave.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="is-intro">
   <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <!-- Intro Animasi Cakra — Cinematic UM Splash -->
+  <div class="intro" id="intro-splash" role="dialog" aria-modal="true" aria-label="Animasi pembuka UM Expo">
+    <div class="intro__bg" aria-hidden="true">
+      <span class="intro__orb intro__orb--1"></span>
+      <span class="intro__orb intro__orb--2"></span>
+      <span class="intro__grid"></span>
+      <span class="intro__wave"></span>
+    </div>
+
+    <button type="button" class="intro__skip" id="intro-skip">Lewati →</button>
+
+    <div class="intro__stage">
+      <div class="intro__brand">
+        <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="32" height="32">
+        <span class="brand-sep" aria-hidden="true"></span>
+        <img class="brand-logo brand-logo--tlu" data-logo="brand" src="assets/img/logo-um-tlu.png" alt="Logo UM The Learning University" width="38" height="31">
+      </div>
+
+      <div class="intro__portal">
+        <span class="intro__pulse intro__pulse--1" aria-hidden="true"></span>
+        <span class="intro__pulse intro__pulse--2" aria-hidden="true"></span>
+        <span class="intro__orbit" aria-hidden="true"><i></i></span>
+        <span class="intro__glow" aria-hidden="true"></span>
+        <div class="intro__sparks" aria-hidden="true">
+          <i style="--a:18deg;--d:112px;--dl:.30s;--c:#FFB703"></i>
+          <i style="--a:62deg;--d:128px;--dl:.35s;--c:#38BDF8"></i>
+          <i style="--a:114deg;--d:118px;--dl:.32s;--c:#FFE082"></i>
+          <i style="--a:158deg;--d:126px;--dl:.37s;--c:#FFFFFF"></i>
+          <i style="--a:206deg;--d:114px;--dl:.34s;--c:#FFB703"></i>
+          <i style="--a:248deg;--d:130px;--dl:.38s;--c:#38BDF8"></i>
+          <i style="--a:294deg;--d:116px;--dl:.31s;--c:#FFE082"></i>
+          <i style="--a:338deg;--d:124px;--dl:.36s;--c:#FFFFFF"></i>
+        </div>
+        <img class="intro__cakra" src="assets/img/cakra-wave.webp" alt="Cakra, Maskot Universitas Negeri Malang" width="184" height="178" fetchpriority="high">
+      </div>
+
+      <div class="intro__copy">
+        <span class="intro__kicker">Universitas Negeri Malang</span>
+        <h2 class="intro__title">Temukan Jalurmu <em>di UM.</em></h2>
+        <p class="intro__sub">Halo, aku Cakra — siap jelajah 10 fakultas &amp; 80 prodi bareng?</p>
+      </div>
+
+      <div class="intro__foot">
+        <div class="intro__bar" aria-hidden="true"><span></span></div>
+        <button type="button" class="intro__go" id="intro-go">
+          <span>Mulai Jelajah</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating Glass Pill Navbar (Desktop) -->
   <div class="topbar-wrap">

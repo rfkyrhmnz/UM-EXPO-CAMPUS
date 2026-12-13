@@ -674,7 +674,53 @@
       }
     });
 
+    window.unlockBgmFromGesture = () => {
+      if (!userPaused && audio.paused) tryPlay(true);
+    };
     tryPlay(false);
+  }
+
+  /* ---------- Intro Animasi Pembuka Cakra ---------- */
+  function setupIntro() {
+    const el = $("#intro-splash");
+    if (!el) { document.body.classList.remove("is-intro"); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.hidden = true;
+      document.body.classList.remove("is-intro");
+      return;
+    }
+
+    let closed = false, autoTimer = null;
+    function closeIntro(fromGesture) {
+      if (closed) return;
+      closed = true;
+      clearTimeout(autoTimer);
+      if (fromGesture && window.unlockBgmFromGesture) window.unlockBgmFromGesture();
+      el.classList.add("is-exit");
+      document.body.classList.remove("is-intro");
+      document.body.classList.add("intro-done");
+      trackEvent("intro_complete", { manual: !!fromGesture });
+      setTimeout(() => { el.hidden = true; }, 740);
+    }
+
+    const goBtn = $("#intro-go"), skipBtn = $("#intro-skip");
+    if (goBtn) goBtn.addEventListener("click", (e) => { e.stopPropagation(); closeIntro(true); });
+    if (skipBtn) skipBtn.addEventListener("click", (e) => { e.stopPropagation(); closeIntro(true); });
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      closeIntro(true);
+    });
+    document.addEventListener("keydown", function onKey(e) {
+      if (closed) { document.removeEventListener("keydown", onKey); return; }
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        document.removeEventListener("keydown", onKey);
+        closeIntro(true);
+      }
+    });
+
+    /* Selesai otomatis tepat saat progress bar penuh (3,25 detik) */
+    autoTimer = setTimeout(() => closeIntro(false), 3250);
   }
 
   /* ---------- Maskot Cakra Interaktif (Hero, Quiz, FAQ & Footer) ---------- */
@@ -763,6 +809,7 @@
   /* ---------- Init ---------- */
   document.addEventListener("DOMContentLoaded", () => {
     setupBgm();
+    setupIntro();
     applyOverrides().then(() => {
       renderHero(); renderNav(); renderStats(); setupFaculties(); renderPaths(); setupWizard();
       renderScholarships(); setupCampus(); renderFaq(); renderContact(); setupCakra();

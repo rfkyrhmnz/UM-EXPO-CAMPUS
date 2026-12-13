@@ -53,6 +53,192 @@ body {
   background: var(--c-bg); padding-bottom: 0;
   overflow-x: clip;
 }
+body.is-intro { overflow: hidden; }
+
+/* ---------- Intro Animasi Pembuka Cakra (60fps GPU, iOS-safe) ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 999; width: 100%; height: 100vh; height: 100dvh;
+  display: grid; place-items: center; overflow: hidden; color: #fff;
+  padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 38%, #0E378F 0%, #061847 52%, #030A20 100%);
+  -webkit-transform: translateZ(0); transform: translateZ(0);
+  transition: transform .7s cubic-bezier(.72, 0, .18, 1), border-radius .7s cubic-bezier(.72, 0, .18, 1), opacity .55s ease;
+  will-change: transform, opacity;
+}
+.intro.is-exit {
+  transform: translateY(-106%); border-bottom-left-radius: 44px; border-bottom-right-radius: 44px;
+  pointer-events: none;
+}
+.intro[hidden] { display: none !important; }
+.intro__bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.intro__orb {
+  position: absolute; border-radius: 50%; filter: blur(56px); opacity: .62;
+  animation: introOrb 5.5s ease-in-out infinite alternate;
+}
+.intro__orb--1 { width: 320px; height: 320px; top: -80px; right: -70px; background: rgba(255, 183, 3, .45); }
+.intro__orb--2 { width: 340px; height: 340px; bottom: -100px; left: -90px; background: rgba(56, 189, 248, .38); animation-delay: -2.2s; }
+.intro__grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at 50% 44%, #000 18%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 50% 44%, #000 18%, transparent 74%);
+}
+.intro__wave {
+  position: absolute; left: -12%; right: -12%; bottom: -90px; height: 260px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 183, 3, .22), transparent 72%);
+  animation: introWave 4.2s ease-in-out infinite alternate;
+}
+.intro__skip {
+  position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px; z-index: 4;
+  min-height: 40px; padding: 6px 15px; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .24);
+  color: #DCE8FF; font: 700 .8rem var(--font-head);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .18s, color .18s, border-color .18s;
+  animation: introFadeIn .5s ease .35s both;
+}
+.intro__skip:hover { background: rgba(255, 255, 255, .20); color: #fff; border-color: rgba(255, 183, 3, .6); }
+
+.intro__stage {
+  position: relative; z-index: 2; width: min(460px, 100%);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+}
+.intro__brand {
+  display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, .96); box-shadow: 0 12px 30px rgba(3, 10, 32, .40);
+  animation: introSlideUp .65s cubic-bezier(.22, 1, .36, 1) .12s both;
+}
+.intro__brand .brand-logo--emblem { width: 30px; height: 30px; }
+.intro__brand .brand-logo--tlu { width: 36px; height: 29px; }
+
+.intro__portal {
+  position: relative; width: 224px; height: 204px; display: grid; place-items: center; margin: 4px 0;
+}
+.intro__glow {
+  position: absolute; width: 176px; height: 176px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 198, 66, .66) 0%, rgba(56, 189, 248, .28) 54%, transparent 74%);
+  animation: introGlowIn .75s cubic-bezier(.22, 1, .36, 1) .05s both, introGlowPulse 2.8s ease-in-out .85s infinite alternate;
+}
+.intro__pulse {
+  position: absolute; width: 148px; height: 148px; border-radius: 50%;
+  border: 2px solid rgba(255, 183, 3, .62); opacity: 0;
+  animation: introPulse 1.7s cubic-bezier(.16, 1, .3, 1) .28s infinite;
+}
+.intro__pulse--2 { border-color: rgba(56, 189, 248, .55); animation-delay: .85s; }
+.intro__orbit {
+  position: absolute; width: 214px; height: 214px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .20);
+  transform: rotateX(66deg) rotateZ(0deg);
+  animation: introFadeIn .6s ease .25s both, introOrbitSpin 4.5s linear .25s infinite;
+}
+.intro__orbit i {
+  position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px;
+  border-radius: 50%; background: var(--c-accent);
+  box-shadow: 0 0 14px #FFB703, 0 0 24px rgba(255, 183, 3, .8);
+}
+.intro__sparks { position: absolute; inset: 0; pointer-events: none; }
+.intro__sparks i {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%; background: var(--c, #FFB703); box-shadow: 0 0 12px var(--c, #FFB703);
+  opacity: 0;
+  animation: introSpark 1.15s cubic-bezier(.16, 1, .3, 1) var(--dl, .32s) both;
+}
+.intro__cakra {
+  position: relative; z-index: 3; width: 168px; height: 163px; object-fit: contain;
+  filter: drop-shadow(0 18px 28px rgba(3, 10, 32, .56));
+  animation: introCakraIn .86s cubic-bezier(.18, 1.32, .32, 1) .14s both, introCakraFloat 2.6s ease-in-out 1.05s infinite;
+  transition: transform .42s cubic-bezier(.22, 1.2, .36, 1), opacity .35s ease;
+}
+.intro.is-exit .intro__cakra { transform: translateY(-42px) scale(1.12) rotate(-5deg); opacity: 0; }
+
+.intro__copy { display: grid; gap: 7px; justify-items: center; }
+.intro__kicker {
+  font: 800 .74rem var(--font-head); letter-spacing: .18em; text-transform: uppercase; color: #FFD15C;
+  animation: introSlideUp .6s cubic-bezier(.22, 1, .36, 1) .48s both;
+}
+.intro__title {
+  margin: 0; color: #fff; font: 800 clamp(1.75rem, 7.2vw, 2.55rem)/1.12 var(--font-head); letter-spacing: -.03em;
+  animation: introSlideUp .68s cubic-bezier(.22, 1, .36, 1) .60s both;
+}
+.intro__title em {
+  font-style: normal;
+  background: linear-gradient(100deg, #FFE499 0%, #FFB703 45%, #FFF3C4 62%, #FFB703 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: introShimmer 2.4s linear 1s infinite;
+}
+.intro__sub {
+  margin: 0; max-width: 34ch; color: #CFE0FF; font: 500 .94rem/1.5 var(--font-body);
+  animation: introSlideUp .65s cubic-bezier(.22, 1, .36, 1) .74s both;
+}
+
+.intro__foot {
+  width: min(260px, 86%); display: grid; gap: 14px; justify-items: center; margin-top: 4px;
+  animation: introFadeIn .6s ease .86s both;
+}
+.intro__bar {
+  width: 100%; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .16); overflow: hidden;
+}
+.intro__bar span {
+  display: block; height: 100%; width: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #38BDF8, #FFB703, #FFE499);
+  box-shadow: 0 0 12px rgba(255, 183, 3, .8);
+  animation: introBarFill 2.85s cubic-bezier(.25, .6, .35, 1) .32s forwards;
+}
+.intro__go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 10px 26px; border-radius: 999px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, var(--c-accent), #FF9F00); color: var(--c-primary-dark);
+  font: 800 .94rem var(--font-head);
+  box-shadow: 0 12px 30px -6px rgba(255, 183, 3, .62);
+  transition: transform .18s ease, box-shadow .2s ease;
+}
+.intro__go:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -6px rgba(255, 183, 3, .78); }
+.intro__go:active { transform: scale(.96); }
+
+@keyframes introOrb { from { transform: translate(0, 0) scale(1); } to { transform: translate(22px, -18px) scale(1.12); } }
+@keyframes introWave { from { transform: translateY(10px) scaleX(1); } to { transform: translateY(-10px) scaleX(1.06); } }
+@keyframes introGlowIn { from { transform: scale(.25); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes introGlowPulse { from { transform: scale(.94); opacity: .82; } to { transform: scale(1.08); opacity: 1; } }
+@keyframes introPulse {
+  0% { transform: scale(.45); opacity: .85; }
+  100% { transform: scale(1.68); opacity: 0; }
+}
+@keyframes introOrbitSpin {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateZ(360deg); }
+}
+@keyframes introSpark {
+  0% { transform: rotate(var(--a)) translateX(12px) scale(.2); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) scale(0); opacity: 0; }
+}
+@keyframes introCakraIn {
+  0% { opacity: 0; transform: translateY(84px) scale(.38) rotate(-14deg); }
+  58% { opacity: 1; transform: translateY(-12px) scale(1.08, .95) rotate(4deg); }
+  80% { transform: translateY(4px) scale(.97, 1.03) rotate(-2deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes introCakraFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+@keyframes introSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes introFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes introShimmer { from { background-position: 200% 0; } to { background-position: -20% 0; } }
+@keyframes introBarFill { from { width: 0%; } to { width: 100%; } }
+@media (min-width: 768px) {
+  .intro__portal { width: 260px; height: 236px; }
+  .intro__glow { width: 210px; height: 210px; }
+  .intro__orbit { width: 252px; height: 252px; }
+  .intro__cakra { width: 196px; height: 190px; }
+}
 main { overflow-x: clip; background: var(--c-bg); }
 img, svg { max-width: 100%; display: block; }
 button { margin: 0; font-family: inherit; -webkit-tap-highlight-color: transparent; }
@@ -1267,6 +1453,8 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .intro { display: none !important; }
+  body.is-intro { overflow: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
   .fac, .fac:hover, .btn:hover, .prodi:hover, .path:hover, .ukm-card:hover, .slide:hover img { transform: none !important; }
