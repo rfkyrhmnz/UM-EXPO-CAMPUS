@@ -827,3 +827,102 @@ const DUEL_PRESETS = [
   { label: "Psikologi vs Ilkom", a: "s1-psikologi", b: "s1-ilmu-komunikasi" },
   { label: "Hukum vs DKV", a: "s1-hukum", b: "s1-desain-komunikasi-visual" },
 ];
+
+/* ==========================================================
+   AKREDITASI RESMI PRODI (sumber: BPM UM / bpm.um.ac.id)
+   + ESTIMASI ACUAN RAPOR SNBP (bawah–atas) & SKOR UTBK (non-resmi)
+   Catatan: UM & SNPMB TIDAK merilis passing grade resmi. Rentang rapor SNBP
+   dan skor UTBK di bawah adalah estimasi acuan belajar berbasis keketatan 2025
+   & tren pendaftar (bisa kamu ubah per prodi di PRODI_EST_OVERRIDES).
+   ========================================================== */
+const EST_DISCLAIMER = "UM & SNPMB tidak merilis passing grade resmi. Rentang rata-rata rapor SNBP (terendah–tertinggi) & skor UTBK di bawah adalah estimasi acuan belajar berdasarkan keketatan 2025 & tren pendaftar.";
+const AKR_SOURCE_URL = "https://bpm.um.ac.id/akreditasi/";
+
+/* Akreditasi resmi per prodi (hanya tulis yang bukan "Unggul"; default prodi lainnya = "Unggul" sesuai data BPM UM) */
+const PRODI_AKR = {
+  "s1-ilmu-perpustakaan": "Baik",
+  "s1-bahasa-dan-sastra-inggris": "A",
+  "s1-pendidikan-bahasa-mandarin": "Baik Sekali",
+  "s1-desain-komunikasi-visual": "A",
+  "s1-sains-aktuaria": "Minimum (Prodi Baru)",
+  "s1-teknik-sipil": "Baik Sekali",
+  "s1-arsitektur": "Minimum (Prodi Baru)",
+  "s1-teknik-lingkungan": "Pertama",
+  "s1-teknik-elektro": "Baik Sekali",
+  "s1-pendidikan-tata-busana": "A",
+  "s1-hukum": "Minimum (Prodi Baru)",
+  "s1-sejarah": "A",
+  "s1-ilmu-komunikasi": "Terakreditasi",
+  "s1-pariwisata": "Minimum (Prodi Baru)",
+  "d4-perpustakaan-digital": "Baik",
+  "d4-animasi": "B",
+  "d4-manajemen-pemasaran": "Baik Sekali",
+  "d4-akuntansi": "Baik Sekali",
+  "d4-teknologi-rekayasa-otomotif": "Baik",
+  "d4-teknologi-rekayasa-dan-pemeliharaan-bangunan-sipil": "Baik",
+  "d4-teknologi-rekayasa-manufaktur": "Baik Sekali",
+  "d4-teknologi-rekayasa-pembangkit-energi": "Baik Sekali",
+  "d4-teknologi-rekayasa-sistem-elektronika": "Baik",
+  "d4-tata-boga": "B",
+  "d4-desain-mode": "Baik",
+  "s1-kedokteran": "Baik",
+  "s1-kebidanan": "Baik",
+};
+
+/* Override estimasi acuan [raporBawah, raporAtas, utbkBawah, utbkAtas] untuk prodi favorit/spesifik (sumber tren survei peserta) */
+const PRODI_EST_OVERRIDES = {
+  "s1-kedokteran":              [89.5, 94.5, 690, 745],
+  "s1-keperawatan":             [87.5, 92.5, 625, 678],
+  "s1-kebidanan":               [85.5, 90.5, 595, 645],
+  "s1-teknik-informatika":      [88.5, 93.0, 655, 692],
+  "s1-gizi":                    [87.5, 92.0, 615, 660],
+  "s1-teknik-industri":         [87.0, 91.5, 645, 688],
+  "s1-teknik-mesin":            [86.5, 91.0, 640, 685],
+  "s1-teknik-elektro":          [86.0, 90.5, 630, 675],
+  "s1-teknik-sipil":            [86.0, 90.5, 620, 665],
+  "s1-arsitektur":              [86.0, 90.5, 615, 660],
+  "s1-teknik-lingkungan":       [86.0, 90.5, 615, 655],
+  "s1-bioteknologi":            [86.0, 90.5, 610, 650],
+  "s1-ilmu-komunikasi":         [87.0, 91.5, 615, 655],
+  "s1-manajemen":               [86.5, 91.5, 615, 660],
+  "s1-akuntansi":               [86.0, 91.0, 610, 655],
+  "s1-psikologi":               [86.5, 91.0, 615, 658],
+  "s1-hukum":                   [85.5, 90.5, 605, 648],
+  "s1-kesehatan-masyarakat":    [86.0, 90.5, 605, 650],
+  "s1-desain-komunikasi-visual":[85.5, 90.5, 598, 645],
+  "s1-pendidikan-guru-sekolah-dasar": [85.5, 90.5, 595, 642],
+  "d4-manajemen-pemasaran":     [85.5, 90.0, 598, 642],
+  "d4-akuntansi":               [85.5, 90.0, 596, 640],
+  "d4-tata-boga":               [85.0, 89.5, 590, 635],
+};
+
+/* Pasangkan otomatis akreditasi resmi & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
+FACULTIES.forEach((f) => {
+  f.prodi.forEach((p) => {
+    p.akr = PRODI_AKR[p.id] || "Unggul";
+    const ov = PRODI_EST_OVERRIDES[p.id];
+    if (ov) {
+      p.snbpEst = [ov[0], ov[1]];
+      p.utbkEst = [ov[2], ov[3]];
+      return;
+    }
+    const k = typeof p.ketat === "number" ? p.ketat : 18;
+    const isD4 = p.lvl === "D4";
+    if (k < 8) {
+      p.snbpEst = isD4 ? [85.0, 89.5] : [86.0, 90.8];
+      p.utbkEst = isD4 ? [590, 635]   : [610, 655];
+    } else if (k < 13) {
+      p.snbpEst = isD4 ? [84.0, 88.5] : [85.0, 89.8];
+      p.utbkEst = isD4 ? [575, 620]   : [590, 638];
+    } else if (k < 20) {
+      p.snbpEst = isD4 ? [83.0, 87.5] : [83.8, 88.6];
+      p.utbkEst = isD4 ? [555, 600]   : [570, 618];
+    } else if (k < 30) {
+      p.snbpEst = isD4 ? [81.8, 86.5] : [82.5, 87.2];
+      p.utbkEst = isD4 ? [535, 582]   : [545, 595];
+    } else {
+      p.snbpEst = [80.8, 85.8];
+      p.utbkEst = [518, 568];
+    }
+  });
+});

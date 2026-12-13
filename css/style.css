@@ -12,8 +12,8 @@
   --c-primary-soft: #E9F0FC;
   --c-accent: #FFB703;
   --c-accent-dark: #D99600;
-  --c-bg: #FFFFFF;
-  --c-bg-alt: #F4F7FC;
+  --c-bg: #EEF3FB;
+  --c-bg-alt: #E5EEFC;
   --c-text: #10203F;
   --c-text-soft: #3D4B68;
   --c-border: rgba(11, 60, 140, .12);
@@ -40,7 +40,7 @@
   --shadow-sm: 0 4px 16px -4px rgba(6, 20, 51, .08);
   --shadow-lg: 0 26px 56px -14px rgba(6, 20, 51, .18);
   --nav-h: 76px;
-  --maxw: 1180px;
+  --maxw: 1220px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -257,14 +257,130 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
 .skip-link:focus { top: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Layout & Editorial Headers ---------- */
-.section { padding: 56px 18px; position: relative; }
+/* ---------- Layout, Latar Atmosferik & Editorial Headers ---------- */
+.section {
+  padding: 58px 18px; position: relative; overflow: clip; isolation: isolate;
+  background:
+    radial-gradient(760px circle at 96% 8%, rgba(11, 60, 140, .14), transparent 56%),
+    radial-gradient(680px circle at 4% 86%, rgba(255, 183, 3, .17), transparent 54%),
+    radial-gradient(540px circle at 10% 18%, rgba(56, 189, 248, .12), transparent 52%),
+    linear-gradient(172deg, #F6F9FF 0%, #EAF1FE 52%, #FDF8EB 100%);
+  border-top: 1px solid rgba(11, 60, 140, .08);
+}
+.section::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(rgba(11, 60, 140, .14) 1.25px, transparent 1.25px),
+    radial-gradient(circle at 86% 78%, rgba(255, 183, 3, .16) 0%, transparent 34%),
+    radial-gradient(circle at 14% 28%, rgba(44, 49, 146, .12) 0%, transparent 36%);
+  background-size: 28px 28px, 100% 100%, 100% 100%;
+  opacity: .72;
+}
+.section > .container { position: relative; z-index: 1; }
+
+/* Section Tinted Biru UM + Tekstur Foto Arsitektur Kampus */
 .section--alt {
   background:
-    radial-gradient(circle at 94% 10%, rgba(11, 60, 140, .055), transparent 44%),
-    radial-gradient(circle at 6% 92%, rgba(255, 183, 3, .065), transparent 42%),
-    var(--c-bg-alt);
+    radial-gradient(780px circle at 8% 12%, rgba(11, 60, 140, .18), transparent 54%),
+    radial-gradient(720px circle at 94% 88%, rgba(255, 183, 3, .20), transparent 52%),
+    radial-gradient(620px circle at 88% 14%, rgba(56, 189, 248, .16), transparent 50%),
+    linear-gradient(155deg, #DCE8FD 0%, #EBF2FF 48%, #DDE7FB 100%);
 }
+.section--alt::before {
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  opacity: .16; filter: saturate(1.12) contrast(1.04);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .9) 50%, rgba(0, 0, 0, .55) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .9) 50%, rgba(0, 0, 0, .55) 100%);
+}
+.section--alt::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(rgba(11, 60, 140, .14) 1px, transparent 1px);
+  background-size: 32px 32px; opacity: .55;
+}
+#jurusan::before { background-image: url("../assets/img/gedung-fisika-fmipa.jpg"); background-position: center 40%; }
+#daftar::before {
+  background-image:
+    url("../assets/img/ekonomi-um.jpg"),
+    radial-gradient(rgba(11, 60, 140, .11) 1.2px, transparent 1.2px);
+  background-size: cover, 28px 28px;
+  background-position: center 35%, 0 0;
+  opacity: .11; filter: saturate(1.08);
+}
+#faq::before {
+  background-image:
+    radial-gradient(rgba(11, 60, 140, .15) 1.25px, transparent 1.25px),
+    radial-gradient(560px circle at 6% 30%, rgba(255, 183, 3, .22), transparent 55%),
+    radial-gradient(640px circle at 95% 70%, rgba(11, 60, 140, .18), transparent 55%);
+  background-size: 26px 26px, 100% 100%, 100% 100%;
+  opacity: .85;
+}
+#kontak::before { background-image: url("../assets/img/gerbang-semarang.jpg"); background-position: center 45%; opacity: .19; }
+
+/* Section Showcase Gelap Berlatar Foto Kampus UM (Suasana Kampus & UKM) */
+.section--showcase {
+  background: #061433; color: #fff;
+  border-top: 3px solid var(--c-accent);
+  border-bottom: 3px solid rgba(255, 183, 3, .55);
+}
+.section--showcase::before {
+  background: url("../assets/img/graha-cakrawala.jpg") center 28% / cover no-repeat;
+  opacity: .38; filter: saturate(1.22) contrast(1.06);
+  transform: scale(1.03);
+}
+.section--showcase::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(760px circle at 8% 12%, rgba(255, 183, 3, .28), transparent 52%),
+    radial-gradient(740px circle at 92% 46%, rgba(56, 189, 248, .24), transparent 52%),
+    radial-gradient(680px circle at 16% 88%, rgba(99, 102, 241, .28), transparent 54%),
+    linear-gradient(170deg, rgba(5, 18, 52, .80) 0%, rgba(11, 48, 126, .72) 48%, rgba(6, 19, 54, .86) 100%);
+}
+.section--showcase .eyebrow {
+  background: rgba(255, 183, 3, .16); border-color: rgba(255, 183, 3, .46); color: #FFE394;
+}
+.section--showcase h2,
+.section--showcase .sub-h { color: #fff; }
+.section--showcase .sub-h {
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.section--showcase .sub-h::before {
+  content: ""; width: 10px; height: 10px; border-radius: 3px; flex: none;
+  background: linear-gradient(135deg, var(--c-accent), #FFE082);
+  box-shadow: 0 0 12px rgba(255, 183, 3, .75);
+}
+.section--showcase .lead { color: #DCE8FF; }
+.section--showcase .carousel__nav .btn {
+  background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .34);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.section--showcase .carousel__nav .btn:hover {
+  background: var(--c-accent); color: var(--c-primary-dark); border-color: var(--c-accent);
+}
+.section--showcase .c-dot { background: rgba(255, 255, 255, .34); }
+.section--showcase .c-dot.is-on { background: var(--c-accent); }
+.section--showcase .carousel__count { color: #DCE8FF; }
+.section--showcase .vibe-strip {
+  background: rgba(6, 19, 54, .58);
+  backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, .20);
+  box-shadow: 0 24px 54px rgba(2, 8, 26, .42);
+}
+.section--showcase .spot,
+.section--showcase .ukm-cat,
+.section--showcase .ukm-shell {
+  color: var(--c-text);
+  box-shadow: 0 20px 44px -12px rgba(2, 8, 26, .48);
+  border-color: rgba(255, 255, 255, .22);
+}
+.section--showcase .ukm-join {
+  background:
+    radial-gradient(420px circle at 96% 12%, rgba(255, 183, 3, .26), transparent 58%),
+    rgba(6, 19, 54, .66);
+  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 183, 3, .42);
+  box-shadow: 0 24px 54px rgba(2, 8, 26, .48);
+}
+
 .container { max-width: var(--maxw); margin: 0 auto; }
 .mt { margin-top: 56px; }
 .mt-s { margin-top: 38px; }
@@ -699,11 +815,33 @@ img.hero__img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: co
 .prodi[data-white="true"]::before { background: linear-gradient(180deg, #FFFFFF, #CBD7F2); border-right: 2px solid var(--c-primary); }
 .prodi:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--fc-glow) 40%, transparent); }
 .prodi__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.prodi__badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .prodi__fac { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; }
-.badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font: 700 .76rem var(--font-head); line-height: 1.3; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font: 700 .75rem var(--font-head); line-height: 1.3; }
 .badge--tight { background: #FEE2E2; color: #991B1B; }
 .badge--med { background: #FEF3C7; color: #854D0E; }
 .badge--open { background: #DCFCE7; color: #166534; }
+.badge--akr-top { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+.badge--akr-high { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+.badge--akr-mid { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
+.badge--akr-new { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+.est-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 9px;
+  font-variant-numeric: tabular-nums;
+}
+.est-box {
+  background: #F8FAFF; border: 1px solid var(--c-border); border-radius: 11px; padding: 8px 10px;
+}
+.est-box__lbl {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  font: 700 .72rem var(--font-head); color: var(--c-text-soft);
+}
+.est-box__lbl em {
+  font-style: normal; font-size: .66rem; padding: 1px 6px; border-radius: 99px;
+  background: #FEF3C7; color: #92400E; font-weight: 700;
+}
+.est-box strong { display: block; font: 800 .98rem var(--font-head); color: var(--c-primary-dark); margin-top: 2px; }
+.est-box small { display: block; font-size: .72rem; color: var(--c-text-soft); }
 .dt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
 .dt-grid > div { background: rgba(255,255,255,.94); border: 1px solid var(--c-border); border-radius: 10px; padding: 6px 8px; text-align: center; }
 .dt-grid span { display: block; font-size: .74rem; color: var(--c-text-soft); font-weight: 600; }
@@ -1261,68 +1399,101 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 .campus-locs span { display: block; font-size: .84rem; color: var(--c-text-soft); line-height: 1.4; }
 .card, .prodi, .res, .link-tile { overflow-wrap: anywhere; }
 
-/* ---------- FOOTER — Flagship Responsive Editorial (iOS-safe, zero white gap) ---------- */
+/* ---------- FOOTER — Estetik Frosted-Glass di atas Foto Udara Kampus UM ---------- */
 .footer {
   position: relative; overflow: hidden; text-align: left; font-size: .92rem; color: #fff;
-  padding: 46px 18px calc(152px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(620px circle at 92% 8%, rgba(255, 183, 3, .16), transparent 55%),
-    radial-gradient(520px circle at 8% 92%, rgba(44, 49, 146, .50), transparent 58%),
-    linear-gradient(155deg, #040E26 0%, #0A2E73 56%, #1C2778 100%);
+  padding: 36px 16px calc(152px + env(safe-area-inset-bottom));
+  background: #040E26;
   border-top: 3px solid var(--c-accent);
 }
+/* Latar foto udara Kampus 1 & Graha Rektorat UM agar tidak polos */
 .footer::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, .10) 1px, transparent 1px);
-  background-size: 26px 26px; opacity: .55;
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: url("../assets/img/kampus-udara.jpg") center 44% / cover no-repeat;
+  filter: saturate(1.22) contrast(1.06);
+  opacity: .72;
+  transform: scale(1.03);
+}
+/* Lapisan gradasi biru UM + cahaya emas hangat agar foto kampus terlihat jelas tapi teks tetap kontras */
+.footer::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(660px circle at 92% 8%, rgba(255, 183, 3, .38), transparent 52%),
+    radial-gradient(580px circle at 8% 92%, rgba(56, 189, 248, .32), transparent 54%),
+    linear-gradient(155deg, rgba(6, 22, 64, .58) 0%, rgba(11, 52, 134, .46) 52%, rgba(22, 34, 108, .60) 100%);
 }
 .footer > * { position: relative; z-index: 1; }
 .footer a { color: #DCE7FF; }
-.footer__grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 16px; padding-bottom: 28px;
+
+.footer__card {
+  padding: 24px 18px 20px; border-radius: 28px;
+  background: rgba(5, 16, 46, .74);
+  backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 28px 64px rgba(2, 8, 26, .48), inset 0 1px 0 rgba(255, 255, 255, .18);
 }
-.footer__about { grid-column: 1 / -1; }
-.footer__col { min-width: 0; }
+.footer__hero {
+  display: grid; gap: 18px; padding-bottom: 22px; margin-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+.footer__id { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
 .footer__brand {
-  display: inline-flex; align-items: center; gap: 11px;
-  background: #fff; padding: 8px 14px; border-radius: 16px; margin-bottom: 14px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+  display: inline-flex; align-items: center; gap: 11px; flex: none;
+  background: #fff; padding: 8px 14px; border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
 }
 .footer__brand .brand-logo--emblem { width: 36px; height: 36px; }
 .footer__brand .brand-logo--tlu { width: 42px; height: 34px; }
-.footer__uni { margin: 0 0 6px; font: 800 1.18rem var(--font-head); color: #fff; }
-.footer__desc { margin: 0 0 16px; color: #CFE0FF; line-height: 1.55; max-width: 44ch; font-size: .9rem; }
+.footer__id-txt { min-width: 0; }
+.footer__uni { margin: 0 0 4px; font: 800 1.2rem var(--font-head); color: #fff; }
+.footer__desc { margin: 0; color: #CFE0FF; line-height: 1.52; max-width: 46ch; font-size: .88rem; }
+
+.footer__cols {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px; padding-bottom: 22px;
+}
+.footer__col { min-width: 0; }
+.footer__col--loc { grid-column: 1 / -1; }
 .footer__h {
-  margin: 0 0 10px; font: 800 .76rem var(--font-head); letter-spacing: .1em;
+  margin: 0 0 10px; font: 800 .75rem var(--font-head); letter-spacing: .11em;
   text-transform: uppercase; color: #FFD15C;
 }
 .footer__links { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
 .footer__links a {
   display: inline-flex; align-items: center; min-height: 36px; padding: 3px 0;
-  color: #DCE7FF; text-decoration: none; font: 500 .88rem var(--font-body);
+  color: #E2ECFF; text-decoration: none; font: 500 .88rem var(--font-body);
   transition: color .16s ease, transform .16s ease;
 }
 .footer__links a:hover { color: #FFD15C; transform: translateX(3px); }
-.footer__addr {
-  margin: 12px 0 0; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, .14);
-  font-size: .78rem; line-height: 1.5; color: #B8CAED;
+.footer__loc-box {
+  padding: 15px 16px; border-radius: 18px;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14);
+  display: grid; gap: 8px;
 }
+.footer__akr-pill {
+  display: inline-flex; align-items: center; gap: 7px; justify-self: start;
+  padding: 4px 11px; border-radius: 999px; font: 700 .74rem var(--font-head);
+  background: rgba(255, 183, 3, .16); border: 1px solid rgba(255, 183, 3, .42); color: #FFE394;
+}
+.footer__akr-pill i { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
+.footer__addr { margin: 0; font-size: .85rem; line-height: 1.5; color: #E2ECFF; }
+.footer__tel { margin: 0; font-size: .82rem; font-weight: 600; color: #B8CAED; }
+
 .footer__bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px;
-  padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .16);
+  padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14);
 }
-.footer__meta { display: grid; gap: 4px; min-width: 0; flex: 1 1 220px; }
+.footer__meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
 .footer__copy { margin: 0; font: 700 .86rem var(--font-head); color: #fff; }
 .footer__upd { margin: 0; font-size: .78rem; line-height: 1.45; color: #B8CAED; }
 .footer__top {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  min-height: 44px; padding: 0 16px;
-  border-radius: 999px; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .24);
+  min-height: 44px; padding: 0 18px;
+  border-radius: 999px; background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .26);
   color: #fff; text-decoration: none; font: 700 .82rem var(--font-head); white-space: nowrap;
   transition: background .16s ease, border-color .16s ease, transform .16s ease;
 }
-.footer__top:hover { background: rgba(255, 183, 3, .22); border-color: var(--c-accent); color: #FFE394; transform: translateY(-2px); }
+.footer__top:hover { background: rgba(255, 183, 3, .24); border-color: var(--c-accent); color: #FFE394; transform: translateY(-2px); }
 
 /* ---------- Floating Audio Pill (Flashmob UM) ---------- */
 .bgm-fab {
@@ -1566,7 +1737,8 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   transition: transform .18s ease, box-shadow .2s ease;
 }
 .duel-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.duel-card__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.duel-card__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.duel-card__tags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .duel-side-tag { font: 800 .7rem var(--font-head); letter-spacing: .08em; color: var(--c-text-soft); }
 .duel-fac-tag {
   padding: 3px 10px; border-radius: 99px; font: 800 .74rem var(--font-head);
@@ -1612,9 +1784,17 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   background: linear-gradient(90deg, var(--dc), color-mix(in srgb, var(--dc) 62%, #FFB703));
   transition: width .48s cubic-bezier(.22, 1, .36, 1);
 }
+.duel-range {
+  position: relative; height: 9px; border-radius: 99px; background: #E3EBF9; overflow: hidden;
+}
+.duel-range span {
+  position: absolute; top: 0; bottom: 0; border-radius: 99px;
+  background: linear-gradient(90deg, var(--dc), #FFB703);
+  transition: left .48s cubic-bezier(.22, 1, .36, 1), width .48s cubic-bezier(.22, 1, .36, 1);
+}
 @media (prefers-reduced-motion: reduce) {
   .marquee__track { animation: none !important; }
-  .duel-track span { transition: none !important; }
+  .duel-track span, .duel-range span { transition: none !important; }
 }
 
 /* ---------- Responsif Tablet & Desktop ---------- */
@@ -1748,12 +1928,14 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .vibe-strip { grid-template-columns: repeat(4, 1fr); padding: 20px; }
   .spots-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .path-tab, .ukm-cat { scroll-margin-top: 96px; }
-  .footer { padding: 64px 32px 44px; }
-  .footer__grid { grid-template-columns: 1.55fr 1fr 1.15fr; gap: 44px; padding-bottom: 34px; }
-  .footer__about { grid-column: auto; }
+  .footer { padding: 56px 32px 86px; }
+  .footer__card { padding: 34px 36px 26px; }
+  .footer__hero { grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding-bottom: 26px; margin-bottom: 26px; }
+  .footer__id { flex-direction: row; align-items: center; gap: 18px; }
+  .footer__cols { grid-template-columns: 1fr 1fr 1.2fr; gap: 36px; padding-bottom: 26px; }
+  .footer__col--loc { grid-column: auto; }
   .footer__links a { font-size: .92rem; }
-  .footer__addr { font-size: .82rem; }
-  .footer__bar { padding-right: 176px; }
+  .footer__bar { padding-right: 0; }
   .footer__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
 }
 @media (min-width: 1080px) {

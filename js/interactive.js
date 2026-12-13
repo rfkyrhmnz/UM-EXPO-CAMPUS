@@ -159,6 +159,15 @@ window.initInteractive = function () {
       const ratio = Math.max(1, Math.round(100 / k));
       return `${k.toLocaleString("id-ID", { minimumFractionDigits: 1 })}% (≈ 1 dari ${ratio} pendaftar)`;
     };
+    const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const akrCls = (a) => /^(Unggul|A)$/i.test(a) ? "badge--akr-top" : /Baik Sekali/i.test(a) ? "badge--akr-high" : /^(Baik|B|Terakreditasi)$/i.test(a) ? "badge--akr-mid" : "badge--akr-new";
+    /* Posisi range bar pada skala 75–100 (Rapor) dan 450–800 (UTBK) */
+    const rangeStyle = (lo, hi, minS, maxS) => {
+      const span = maxS - minS;
+      const left = Math.max(0, Math.min(92, ((lo - minS) / span) * 100));
+      const width = Math.max(8, Math.min(100 - left, ((hi - lo) / span) * 100));
+      return `left:${left.toFixed(1)}%;width:${width.toFixed(1)}%`;
+    };
 
     function renderBoard(isUserAction) {
       const A = byId(selA.value), B = byId(selB.value);
@@ -178,12 +187,17 @@ window.initInteractive = function () {
 
       const uktMaxA = A.p.ukt[A.p.ukt.length - 1], uktMaxB = B.p.ukt[B.p.ukt.length - 1];
       const uMax = Math.max(1, uktMaxA, uktMaxB);
+      const sA = A.p.snbpEst || [82, 87], sB = B.p.snbpEst || [82, 87];
+      const uA = A.p.utbkEst || [540, 595], uB = B.p.utbkEst || [540, 595];
 
       const cardSide = (item, col, side) => `
         <div class="duel-card" style="--dc:${col}">
           <div class="duel-card__top">
             <span class="duel-side-tag">PRODI ${side}</span>
-            <span class="duel-fac-tag">${esc(item.f.short)}</span>
+            <div class="duel-card__tags">
+              ${item.p.akr ? `<span class="badge ${akrCls(item.p.akr)}">${esc(item.p.akr)}</span>` : ""}
+              <span class="duel-fac-tag">${esc(item.f.short)}</span>
+            </div>
           </div>
           <h4>${esc(item.p.lvl)} ${esc(item.p.n)}</h4>
           <p class="duel-fac-name">${esc(item.f.name)}</p>
@@ -238,6 +252,40 @@ window.initInteractive = function () {
 
           <div class="duel-row">
             <div class="duel-row__head">
+              <strong>Rata-rata Rapor SNBP <small>(terendah – tertinggi)</small></strong>
+              <span class="duel-badge duel-badge--warm">Estimasi Acuan</span>
+            </div>
+            <div class="duel-bars">
+              <div class="duel-bar-item" style="--dc:${colA}">
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${fmtDec(sA[0])} – ${fmtDec(sA[1])}</strong></div>
+                <div class="duel-range"><span style="${rangeStyle(sA[0], sA[1], 75, 100)}"></span></div>
+              </div>
+              <div class="duel-bar-item" style="--dc:${colB}">
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${fmtDec(sB[0])} – ${fmtDec(sB[1])}</strong></div>
+                <div class="duel-range"><span style="${rangeStyle(sB[0], sB[1], 75, 100)}"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="duel-row">
+            <div class="duel-row__head">
+              <strong>Skor UTBK-SNBT <small>(terendah – tertinggi, skala 1000)</small></strong>
+              <span class="duel-badge duel-badge--warm">Estimasi Acuan</span>
+            </div>
+            <div class="duel-bars">
+              <div class="duel-bar-item" style="--dc:${colA}">
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${uA[0]} – ${uA[1]}</strong></div>
+                <div class="duel-range"><span style="${rangeStyle(uA[0], uA[1], 450, 800)}"></span></div>
+              </div>
+              <div class="duel-bar-item" style="--dc:${colB}">
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${uB[0]} – ${uB[1]}</strong></div>
+                <div class="duel-range"><span style="${rangeStyle(uB[0], uB[1], 450, 800)}"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="duel-row">
+            <div class="duel-row__head">
               <strong>Tarif UKT Gol. 1–7 &amp; IPI Mandiri</strong>
               <span class="duel-badge">SNBP &amp; SNBT Bebas IPI</span>
             </div>
@@ -252,7 +300,8 @@ window.initInteractive = function () {
               </div>
             </div>
           </div>
-        </div>`;
+        </div>
+        <p class="small mt-xs"><strong>Catatan:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""} Cek status SK akreditasi terbaru di <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">bpm.um.ac.id/akreditasi ↗</a>.</p>`;
 
       syncPresetState();
       if (isUserAction) trackEvent("prodi_compare", { a: A.p.n, b: B.p.n });

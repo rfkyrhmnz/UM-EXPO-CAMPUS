@@ -138,6 +138,12 @@
     const lbl = k < 10 ? "Sangat ketat" : k <= 20 ? "Ketat" : "Peluang besar";
     return `<span class="badge ${cls}">Keketatan 2025: ${k.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% · ${lbl}</span>`;
   };
+  const akrBadge = (a) => {
+    if (!a) return "";
+    const cls = /^(Unggul|A)$/i.test(a) ? "badge--akr-top" : /Baik Sekali/i.test(a) ? "badge--akr-high" : /^(Baik|B|Terakreditasi)$/i.test(a) ? "badge--akr-mid" : "badge--akr-new";
+    return `<span class="badge ${cls}">Akreditasi: ${esc(a)}</span>`;
+  };
+  const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const qCell = (label, baru, awal) => `<div><span>${label}</span><strong>${baru}</strong>${baru !== awal ? `<small>awal ${awal}</small>` : ""}</div>`;
   const facVars = (f) => {
     const bg = f.bg || [f.color, f.color];
@@ -148,13 +154,17 @@
     const q = p.cap;
     const uktMin = p.ukt ? rpShort(p.ukt[0]) : PH, uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : PH;
     const ipiTxt = p.ipi ? `${rpShort(p.ipi[0])} / ${rpShort(p.ipi[1])}` : PH;
+    const snbp = p.snbpEst, utbk = p.utbkEst;
     return `<li class="prodi" style="${facVars(f)}" ${f.color.toUpperCase() === "#FFFFFF" ? 'data-white="true"' : ""}>
       <div class="prodi__top">
         <div>
           <strong>${esc(p.lvl)} ${esc(p.n)}</strong>
           <span class="meta prodi__fac"><span class="fac__dot" aria-hidden="true"></span>${esc(f.short)} · ${esc(f.name)}</span>
         </div>
-        ${ketatBadge(p.ketat)}
+        <div class="prodi__badges">
+          ${akrBadge(p.akr)}
+          ${ketatBadge(p.ketat)}
+        </div>
       </div>
       ${q ? `<div class="dt-grid" aria-label="Daya tampung 2026">
         <div class="dt-total"><span>DT 2026</span><strong>${q.dt}</strong></div>
@@ -162,6 +172,18 @@
         ${qCell("SNBT", q.snbtBaru, q.snbt)}
         ${qCell("Mandiri", q.mandiriBaru, q.mandiri)}
       </div>` : `<span class="meta">Daya tampung: ${ph(PH)}</span>`}
+      ${snbp && utbk ? `<div class="est-grid" aria-label="Estimasi acuan rapor SNBP dan skor UTBK">
+        <div class="est-box">
+          <span class="est-box__lbl">Rapor SNBP <em>Estimasi</em></span>
+          <strong>${fmtDec(snbp[0])} – ${fmtDec(snbp[1])}</strong>
+          <small>Bawah ${fmtDec(snbp[0])} · Atas ${fmtDec(snbp[1])}</small>
+        </div>
+        <div class="est-box">
+          <span class="est-box__lbl">Skor UTBK <em>Estimasi</em></span>
+          <strong>${utbk[0]} – ${utbk[1]}</strong>
+          <small>Bawah ${utbk[0]} · Atas ${utbk[1]}</small>
+        </div>
+      </div>` : ""}
       <div class="prodi__fee">
         <span>UKT Gol. 1–7: <strong>${uktMin} – ${uktMax}</strong>/smt</span>
         <span>IPI Mandiri: <strong>${ipiTxt}</strong></span>
@@ -196,7 +218,8 @@
         <button class="dlg__close" type="button" aria-label="Tutup" data-close>✕</button>
       </div></div>
       <div class="dlg__body"><ul class="prodi-list">${f.prodi.map((p) => prodiCard(p, f)).join("")}</ul>
-      <p class="small">Kuota SNBP/SNBT/Mandiri menampilkan kuota terbaru pasca-SNBP (angka "awal" adalah kuota semula). Keketatan 2025: semakin kecil %, semakin ketat. Sumber: seleksi.um.ac.id.</p></div>`;
+      <p class="small"><strong>Sumber resmi:</strong> Daya tampung 2026, keketatan 2025, UKT &amp; IPI dari seleksi.um.ac.id; Akreditasi Prodi dari <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">BPM UM (bpm.um.ac.id) ↗</a>.</p>
+      <p class="small mt-xs"><strong>Catatan estimasi:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""}</p></div>`;
     d.showModal ? d.showModal() : d.setAttribute("open", "");
     trackEvent("faculty_open", { faculty: f.short });
   }
@@ -680,9 +703,15 @@
     tryPlay(false);
   }
 
-  /* ---------- Intro Animasi Pembuka Cakra ---------- */
+  /* ---------- Intro Animasi Pembuka Cakra (selesai intro selalu mulai di Beranda paling atas) ---------- */
   function setupIntro() {
     const el = $("#intro-splash");
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const goTop = () => {
+      try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }
+      catch (e) { window.scrollTo(0, 0); }
+    };
+    goTop();
     if (!el) { document.body.classList.remove("is-intro"); return; }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.hidden = true;
@@ -696,11 +725,13 @@
       closed = true;
       clearTimeout(autoTimer);
       if (fromGesture && window.unlockBgmFromGesture) window.unlockBgmFromGesture();
-      el.classList.add("is-exit");
       document.body.classList.remove("is-intro");
       document.body.classList.add("intro-done");
+      goTop();
+      el.classList.add("is-exit");
+      window.dispatchEvent(new Event("scroll"));
       trackEvent("intro_complete", { manual: !!fromGesture });
-      setTimeout(() => { el.hidden = true; }, 740);
+      setTimeout(() => { el.hidden = true; goTop(); window.dispatchEvent(new Event("scroll")); }, 740);
     }
 
     const goBtn = $("#intro-go"), skipBtn = $("#intro-skip");
