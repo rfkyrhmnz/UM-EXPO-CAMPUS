@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Temukan Jalurmu di UM — Expo Pendidikan</title>
+  <meta name="description" content="Kenali Universitas Negeri Malang: quiz jurusan, 80 prodi S1 & D4, jalur masuk, UKT/IPI resmi, UKM, dan beasiswa.">
+  <meta name="theme-color" content="#061433">
+  <link rel="icon" type="image/png" href="assets/img/logo-um.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-um.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <!-- Floating Glass Pill Navbar (Desktop) -->
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="topbar__brand" href="#beranda" aria-label="Universitas Negeri Malang — UM Expo">
+        <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="38" height="38">
+        <span class="brand-sep" aria-hidden="true"></span>
+        <img class="brand-logo brand-logo--tlu" data-logo="brand" src="assets/img/logo-um-tlu.png" alt="Logo UM The Learning University" width="44" height="36">
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="topbar__title"><strong>UM Expo</strong><small>Universitas Negeri Malang</small></span>
+      </a>
+      <nav aria-label="Navigasi utama"><ul id="topbar-list"></ul></nav>
+    </header>
+  </div>
+
+  <main id="konten">
+    <!-- 1. HERO — Deep UM Architectural Stage -->
+    <section class="hero" id="beranda" aria-labelledby="hero-title">
+      <div class="hero__inner container">
+        <div class="hero__copy">
+          <div class="hero__brand">
+            <span class="hero__logos">
+              <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="32" height="32">
+              <span class="brand-sep" aria-hidden="true"></span>
+              <img class="brand-logo brand-logo--tlu" data-logo="brand" src="assets/img/logo-um-tlu.png" alt="Logo UM The Learning University" width="38" height="31">
+            </span>
+            <span class="hero__brand-txt"><strong>Universitas Negeri Malang</strong><small>UM Expo</small></span>
+          </div>
+          <h1 id="hero-title"></h1>
+          <p class="hero__lead" id="hero-sub"></p>
+          <div class="hero__cta">
+            <a class="btn btn--accent" id="cta-primary" href="#quiz"></a>
+            <a class="btn btn--glass" id="cta-secondary" href="#jurusan"></a>
+          </div>
+          <p class="hero__akr" id="accreditation"></p>
+        </div>
+
+        <figure class="hero__fig">
+          <div class="hero__frame">
+            <img id="hero-img" class="hero__img" alt="" width="800" height="600" fetchpriority="high">
+            <span class="hero__float hero__float--top" aria-hidden="true"><span class="live-dot"></span>Akreditasi Unggul · BAN-PT</span>
+            <span class="hero__float" aria-hidden="true"><strong>80 Prodi</strong><small>10 Fakultas · 13.101 Kursi</small></span>
+            <button type="button" class="cakra-hero" id="cakra-hero" data-cakra="hero" aria-label="Sapa Cakra, maskot Universitas Negeri Malang">
+              <span class="cakra-bubble" id="cakra-hero-say">Halo! Aku Cakra, yuk kenalan sama UM!</span>
+              <img src="assets/img/cakra-welcome.webp" alt="Cakra, Maskot Universitas Negeri Malang" width="128" height="138" decoding="async">
+            </button>
+          </div>
+          <figcaption class="hero__credit" id="hero-credit"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. STRIP ANGKA — Floating Bento Dock -->
+    <section class="stats" aria-label="UM dalam angka">
+      <div class="stats__dock">
+        <div class="stats__grid" id="stats-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. QUIZ — Editorial Split Interactive Console -->
+    <section class="section" id="quiz" aria-labelledby="quiz-title">
+      <div class="container quiz-split">
+        <div class="quiz-split__info">
+          <span class="eyebrow">01 · Fitur andalan</span>
+          <h2 id="quiz-title">Kamu Cocok Jurusan Apa?</h2>
+          <p class="lead">7 pertanyaan situasional singkat berbasis 6 dimensi minat RIASEC — langsung keluar 3 prodi UM paling cocok plus kartu yang siap dibagikan ke Story.</p>
+          <div class="riasec-pills" aria-hidden="true">
+            <span>Realistic</span><span>Investigative</span><span>Artistic</span><span>Social</span><span>Enterprising</span><span>Conventional</span>
+          </div>
+          <div class="cakra-card" id="cakra-quiz-card">
+            <button type="button" class="cakra-avatar" data-cakra="quiz" aria-label="Sapa Cakra teman quiz">
+              <img id="cakra-quiz-img" src="assets/img/cakra-quiz.webp" alt="Cakra siap menemani quiz minat prodi UM" width="92" height="109" loading="lazy" decoding="async">
+            </button>
+            <div class="cakra-dialog">
+              <span class="cakra-tag">Cakra · Teman Quiz</span>
+              <p id="cakra-quiz-say">Bingung pilih jurusan? Jawab 7 soal santai bareng Cakra yuk!</p>
+            </div>
+          </div>
+          <p class="small">Ini panduan awal berdasarkan minat, bukan tes psikologi resmi.</p>
+        </div>
+        <div class="card quiz" id="quiz-box" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 4. JURUSAN — Direct Editorial Grid of 10 Official UM Faculty Flags -->
+    <section class="section section--alt" id="jurusan" aria-labelledby="jur-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">02 · Jelajah</span>
+            <h2 id="jur-title">Fakultas &amp; Prodi</h2>
+          </div>
+          <p class="lead">Pilih fakultas untuk membuka daftar lengkap 80 program studi S1 &amp; D4 beserta Daya Tampung 2026, Keketatan 2025, UKT, dan IPI Mandiri.</p>
+        </div>
+        <div class="fac-grid" id="fac-grid"></div>
+        <p class="small mt-xs">Sumber: tabel resmi seleksi.um.ac.id (Total Daya Tampung 2026: 13.101 kursi). Keketatan 2025 = rasio daya tampung dibanding peminat (semakin kecil persennya, semakin ketat persaingannya).</p>
+      </div>
+    </section>
+
+    <!-- 5 & 6. DAFTAR: JALUR + WIZARD + BIAYA + BEASISWA -->
+    <section class="section" id="daftar" aria-labelledby="jalur-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">03 · Jalur masuk</span>
+            <h2 id="jalur-title">Tiga Jalan Menuju UM</h2>
+          </div>
+          <p class="notice" id="adm-note"></p>
+        </div>
+        <div class="path-tabs" id="paths" role="tablist" aria-label="Pilih jalur masuk UM untuk melihat detail lengkap"></div>
+        <div class="path-stage" id="path-stage" role="tabpanel" aria-live="polite"></div>
+
+        <!-- Dark-Luxe Interactive Path Wizard -->
+        <div class="wizard" id="wizard" aria-live="polite"></div>
+
+        <!-- Biaya Kuliah & Beasiswa -->
+        <div class="sec-head mt">
+          <div>
+            <span class="eyebrow">04 · Biaya &amp; Beasiswa</span>
+            <h2 id="biaya">Biaya Kuliah &amp; Beasiswa</h2>
+          </div>
+          <p class="notice">UKT dibagi <strong>7 golongan sesuai kemampuan ekonomi keluarga</strong> (mulai <strong>Rp500.000/semester</strong> di seluruh prodi), dan jalur <strong>SNBP/SNBT bebas IPI</strong>. Informasi resmi: seleksi.um.ac.id.</p>
+        </div>
+
+        <div class="calc-shell" id="calc">
+          <div class="calc__side">
+            <span class="eyebrow eyebrow--dark">Tarif resmi UM</span>
+            <h3>Cek UKT &amp; IPI Prodi</h3>
+            <div class="calc__row">
+              <label for="calc-fac">Fakultas</label>
+              <select class="input input--dark" id="calc-fac"></select>
+            </div>
+            <div class="calc__row">
+              <label for="calc-prodi">Program Studi</label>
+              <select class="input input--dark" id="calc-prodi"></select>
+            </div>
+            <div id="calc-meta"></div>
+          </div>
+          <div class="calc__out" id="calc-out" aria-live="polite"></div>
+        </div>
+
+        <h3 class="sub-h mt-s">Pilihan Beasiswa di UM</h3>
+        <div class="schol" id="schol"></div>
+      </div>
+    </section>
+
+    <!-- 7. KEHIDUPAN KAMPUS & UKM -->
+    <section class="section section--alt" id="kampus" aria-labelledby="kampus-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">05 · Kehidupan kampus</span>
+            <h2 id="kampus-title">Suasana Kampus &amp; UKM UM</h2>
+          </div>
+          <p class="lead">Jelajahi foto asli sudut-sudut ikonik UM, fasilitas mahasiswa di Kota Malang, serta 6 bidang Unit Kegiatan Mahasiswa resmi.</p>
+        </div>
+
+        <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Galeri kampus"></div>
+        <div class="vibe-strip" id="campus-vibes" aria-label="Keunggulan suasana kuliah di UM dan Malang"></div>
+
+        <h3 class="sub-h mt-s">Fasilitas &amp; Spot Ikonik Kampus UM</h3>
+        <div class="spots-grid" id="campus-spots"></div>
+
+        <h3 class="sub-h mt-s">Unit Kegiatan Mahasiswa (UKM)</h3>
+        <div class="chips" id="ukm-chips" role="group" aria-label="Kategori UKM"></div>
+        <div id="ukm-panel" aria-live="polite"></div>
+        <div class="ukm-join" id="ukm-join"></div>
+      </div>
+    </section>
+
+    <!-- 8. FAQ — 2-Column Sticky Editorial Layout -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-layout">
+        <div class="faq-layout__side">
+          <span class="eyebrow">06 · Tanya jawab</span>
+          <h2 id="faq-title">Sering Ditanyakan</h2>
+          <p class="lead">Jawaban singkat untuk hal-hal yang paling sering bikin siswa SMA/SMK dan orang tua penasaran soal kuliah di UM.</p>
+          <a class="btn btn--secondary mt-xs" href="#kontak">Hubungi kanal resmi UM →</a>
+          <div class="cakra-card cakra-card--guide" id="cakra-faq-card">
+            <button type="button" class="cakra-avatar" data-cakra="faq" aria-label="Sapa Cakra panduan kampus">
+              <img src="assets/img/cakra-guide.webp" alt="Cakra membawa buku panduan kampus UM" width="90" height="116" loading="lazy" decoding="async">
+            </button>
+            <div class="cakra-dialog">
+              <span class="cakra-tag">Cakra · Panduan Kampus</span>
+              <p id="cakra-faq-say">Penasaran soal kuliah di UM? Klik pertanyaannya, Cakra siap bantu!</p>
+            </div>
+          </div>
+        </div>
+        <div id="faq-list" class="faq"></div>
+      </div>
+    </section>
+
+    <!-- 9. KONTAK & KANAL RESMI UM -->
+    <section class="section section--alt" id="kontak" aria-labelledby="kon-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">07 · Kanal resmi</span>
+            <h2 id="kon-title">Kontak &amp; Kanal Resmi UM</h2>
+          </div>
+          <p class="lead">Punya pertanyaan seputar jurusan, jadwal seleksi, UKT, atau pendaftaran? Langsung hubungi kanal dan media resmi Universitas Negeri Malang.</p>
+        </div>
+        <div class="contact-grid">
+          <div class="card" id="contact-info"></div>
+          <div class="card" id="contact-official"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__col footer__about">
+          <div class="footer__brand">
+            <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="44" height="44" loading="lazy" decoding="async">
+            <span class="brand-sep" aria-hidden="true"></span>
+            <img class="brand-logo brand-logo--tlu" data-logo="brand" src="assets/img/logo-um-tlu.png" alt="Logo UM The Learning University" width="52" height="42" loading="lazy" decoding="async">
+          </div>
+          <p class="footer__uni">Universitas Negeri Malang</p>
+          <p class="footer__desc">The Learning University — panduan interaktif mengenal 10 fakultas, 80 prodi S1 &amp; D4, jalur masuk, tarif UKT &amp; IPI, hingga suasana kampus di Kota Malang.</p>
+          <div class="cakra-footer">
+            <button type="button" class="cakra-footer__btn" data-cakra="footer" aria-label="Sapa Cakra di footer">
+              <img src="assets/img/cakra-wave.webp" alt="Cakra melambai ramah dengan bintang emas" width="76" height="74" loading="lazy" decoding="async">
+            </button>
+            <div class="cakra-footer__txt">
+              <span class="cakra-footer__tag">Cakra · Maskot UM</span>
+              <p class="cakra-footer__say" id="cakra-footer-say">Sampai jumpa di Kampus UM Malang ya! ✦</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__h">Jelajahi</h3>
+          <ul class="footer__links">
+            <li><a href="#beranda">Beranda</a></li>
+            <li><a href="#quiz">Quiz Minat Prodi</a></li>
+            <li><a href="#jurusan">10 Fakultas &amp; 80 Prodi</a></li>
+            <li><a href="#daftar">Tiga Jalan Menuju UM</a></li>
+            <li><a href="#biaya">Tarif UKT, IPI &amp; Beasiswa</a></li>
+            <li><a href="#kampus">Suasana Kampus &amp; UKM</a></li>
+            <li><a href="#faq">Sering Ditanyakan (FAQ)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__h">Tautan Resmi UM</h3>
+          <ul class="footer__links">
+            <li><a href="https://um.ac.id" target="_blank" rel="noopener">um.ac.id ↗</a></li>
+            <li><a href="https://seleksi.um.ac.id" target="_blank" rel="noopener">seleksi.um.ac.id ↗</a></li>
+            <li><a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">kemahasiswaan.um.ac.id ↗</a></li>
+            <li><a href="https://instagram.com/universitasnegerimalang" target="_blank" rel="noopener">@universitasnegerimalang ↗</a></li>
+            <li><a href="https://instagram.com/simaba_um" target="_blank" rel="noopener">@simaba_um ↗</a></li>
+          </ul>
+          <p class="footer__addr">Jl. Semarang No. 5, Sumbersari, Lowokwaru, Kota Malang 65145 · Telp. (0341) 551312</p>
+        </div>
+      </div>
+
+      <div class="footer__bar">
+        <p class="footer__copy">&copy; 2026 UM Expo · Universitas Negeri Malang</p>
+        <p class="footer__upd" id="last-updated"></p>
+        <a class="footer__top" href="#beranda">Ke atas ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="fac-dialog" aria-labelledby="fac-dialog-title"></dialog>
+  <audio id="bgm-mars" src="assets/audio/mars-um.m4a" autoplay loop preload="auto" playsinline></audio>
+  <button type="button" class="bgm-fab" id="bgm-toggle" aria-label="Putar atau jeda Mars UM" aria-pressed="false" data-state="idle">
+    <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="bgm-label">Mars UM</span>
+  </button>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi bawah"></nav>
+
+  <script src="data/data.js"></script>
+  <script src="data/story-assets.js" defer></script>
+  <script src="js/main.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>

@@ -1,0 +1,789 @@
+/* ==========================================================
+   data/data.js — SEMUA konten yang bisa berubah ada di sini.
+   Edit nilai di bawah tanpa menyentuh logika (js/*.js).
+
+   SUMBER DATA RESMI (diunggah dari seleksi.um.ac.id):
+   - Daya Tampung 2026 (kuota awal & kuota baru pasca-SNBP) & Keketatan 2025 (80 prodi S1 & D4)
+   - Tarif UKT Golongan 1–7 & IPI Jalur Mandiri (IPI 1 & IPI 2) per program studi
+   Data non-tabel (jadwal tahun berjalan, biaya hidup Malang, info stan) tetap diberi label jelas.
+   Placeholder format [ISI_...] = perlu diisi manual sebelum expo.
+   ========================================================== */
+
+const PH = "[ISI_DATA_RESMI]";
+const OFFICIAL = { site: "https://um.ac.id", pmb: "https://seleksi.um.ac.id", kip: "https://kip-kuliah.kemdikbud.go.id" };
+
+const SITE = {
+  name: "UM Expo",
+  university: "Universitas Negeri Malang",
+  hero: {
+    title: "Temukan Jalurmu di UM",
+    subtitle:
+      "Bingung pilih jurusan? Coba quiz minat, cek daya tampung & keketatan 80 prodi S1/D4, serta lihat tarif UKT & IPI resminya — semua di satu tempat.",
+    imageLabel: "Foto Kampus Universitas Negeri Malang",
+    ctaPrimary: { label: "Mulai Quiz", href: "#quiz" },
+    ctaSecondary: { label: "Lihat Jurusan", href: "#jurusan" },
+  },
+  bgm: {
+    src: "assets/audio/mars-um.m4a",
+    title: "Mars UM",
+    volume: 0.45,
+  },
+  lastUpdated: "13 Desember 2026 (Daya Tampung 2026, Keketatan 2025, UKT & IPI resmi UM)",
+};
+
+/* Maskot resmi UM: Cakra — pose & dialog interaktif (bisa diubah teks/gambarnya di sini) */
+const CAKRA = {
+  poses: {
+    welcome: "assets/img/cakra-welcome.webp",
+    quiz:    "assets/img/cakra-quiz.webp",
+    guide:   "assets/img/cakra-guide.webp",
+    wave:    "assets/img/cakra-wave.webp",
+  },
+  heroQuotes: [
+    "Halo! Aku Cakra, yuk kenalan sama UM!",
+    "UM punya 10 fakultas & 80 prodi S1/D4 lho!",
+    "Jalur SNBP & SNBT di UM bebas IPI!",
+    "Coba Quiz Minat biar makin yakin pilih prodi!",
+    "Malang adem & seru banget buat kuliah!",
+  ],
+  quizSteps: [
+    "Pilihan pertama keren! Lanjut yuk~",
+    "Ooh menarik nih gaya belajarmu!",
+    "Mantap! Cakra catat dulu minatmu ya~",
+    "Sudah setengah jalan, gas terus!",
+    "Cakra mulai kebayang prodi cocok buatmu!",
+    "Dikit lagi nih, tinggal 1 soal lagi!",
+  ],
+  quizStart: "Bingung pilih jurusan? Jawab 7 soal santai bareng Cakra yuk!",
+  quizDone:  "Yeay ketemu! Ini Top 3 prodi UM paling nyambung buat kamu!",
+  faqDefault: "Penasaran soal kuliah di UM? Klik pertanyaannya, Cakra siap bantu!",
+  faqReplies: [
+    "Tenang! Banyak banget prodi non-kependidikan di UM kok!",
+    "Bisa dong! Lulusan SMK & SMA punya peluang yang sama di UM!",
+    "S1 fokus akademik, D4 fokus praktik — keduanya setara sarjana!",
+    "Di sekitar UM banyak kos nyaman & kuliner ramah mahasiswa!",
+    "Malang terkenal sejuk dan nyaman banget untuk merantau!",
+    "Ada 7 golongan UKT & beasiswa KIP Kuliah biar kuliah tetap tenang!",
+  ],
+  footerQuotes: [
+    "Sampai jumpa di Kampus UM Malang ya! ✦",
+    "Semangat pejuang PTN! Cakra tunggu di Malang!",
+    "Jangan lupa unduh kartu hasil Quiz-mu buat Story!",
+    "Klik tombol Mars UM biar makin semangat jelajah!",
+  ],
+};
+
+const NAV = [
+  { id: "beranda", label: "Beranda", icon: "home" },
+  { id: "jurusan", label: "Jurusan", icon: "book" },
+  { id: "quiz",    label: "Quiz",    icon: "spark" },
+  { id: "daftar",  label: "Daftar",  icon: "path" },
+  { id: "kontak",  label: "Kontak",  icon: "chat" },
+];
+
+/* Strip angka. value null = tampil placeholder */
+const STATS = [
+  { label: "Fakultas",              value: 10,    suffix: "",  icon: "building" },
+  { label: "Prodi S1 & D4",         value: 80,    suffix: "",  icon: "book" },
+  { label: "Daya Tampung 2026",     value: 13101, suffix: "",  icon: "award" },
+  { label: "Mahasiswa aktif",       value: 40000, suffix: "+", icon: "users" },
+];
+const ACCREDITATION = "Akreditasi institusi: Unggul (BAN-PT, berlaku hingga 6 Mei 2030)";
+
+/* Filter minat */
+const INTERESTS = [
+  { id: "pendidikan", label: "Pendidikan" }, { id: "teknologi", label: "Teknologi" },
+  { id: "sains", label: "Sains" },           { id: "kesehatan", label: "Kesehatan" },
+  { id: "sosial", label: "Sosial" },         { id: "bahasa", label: "Bahasa" },
+  { id: "seni", label: "Seni" },             { id: "olahraga", label: "Olahraga" },
+  { id: "bisnis", label: "Bisnis" },
+];
+
+/* Helper ringkas:
+   prodi(nama, jenjang, [minat], dt2026, [snbp, snbpBaru, snbt, snbtBaru, mandiri, mandiriBaru],
+         keketatan2025, [ukt1..7 dalam ribu], [ipi1, ipi2 dalam ribu], aliasPencarian) */
+const prodi = (n, lvl, tags, dt, q, ketat, uktK, ipiK, alias = "") => ({
+  id: (lvl + "-" + n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+  n, lvl, tags, alias,
+  cap: { dt, snbp: q[0], snbpBaru: q[1], snbt: q[2], snbtBaru: q[3], mandiri: q[4], mandiriBaru: q[5] },
+  ketat,
+  ukt: uktK.map((v) => v * 1000),
+  ipi: ipiK.map((v) => v * 1000),
+});
+
+/* Daftar lengkap 10 Fakultas & 80 Prodi S1/D4 UM (data resmi Daya Tampung 2026, Keketatan 2025, UKT & IPI) */
+const FACULTIES = [
+  { id: "fip", name: "Fakultas Ilmu Pendidikan", short: "FIP", color: "#FFFFFF", bg: ["#FFFFFF", "#EBF1FC"], onBg: "#0B2559", ink: "#0B3C8C", flag: "Putih", light: true, mascot: "assets/img/mascot-fip.png",
+    blurb: "Calon guru SD, PAUD, konselor, manajemen & teknologi pendidikan.",
+    prodi: [
+      prodi("Bimbingan dan Konseling", "S1", ["pendidikan", "sosial"], 215, [60, 59, 70, 71, 85, 85], 10.9, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "BK"),
+      prodi("Teknologi Pendidikan", "S1", ["pendidikan", "teknologi"], 205, [62, 60, 70, 72, 73, 73], 26.8, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "TEP"),
+      prodi("Manajemen Pendidikan", "S1", ["pendidikan", "bisnis"], 210, [59, 49, 74, 84, 77, 77], 21.0, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "AP"),
+      prodi("Pendidikan Nonformal", "S1", ["pendidikan", "sosial"], 180, [76, 36, 71, 111, 33, 33], 47.8, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "PLS Non Formal"),
+      prodi("Pendidikan Guru Sekolah Dasar", "S1", ["pendidikan"], 435, [118, 112, 140, 146, 177, 177], 12.2, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "PGSD"),
+      prodi("Pendidikan Guru Pendidikan Anak Usia Dini", "S1", ["pendidikan"], 160, [65, 50, 60, 75, 35, 35], 26.7, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "PGPAUD PAUD"),
+      prodi("Pendidikan Khusus", "S1", ["pendidikan", "sosial"], 155, [55, 51, 58, 62, 42, 42], 29.3, [500, 1000, 3500, 4250, 4750, 5250, 5750], [20000, 25000], "PLB"),
+    ] },
+
+  { id: "fs", name: "Fakultas Sastra", short: "FS", color: "#FFF100", bg: ["#FFF100", "#FFE247"], onBg: "#10203F", ink: "#8A6B00", flag: "Kuning", light: true, mascot: "assets/img/mascot-fs.png",
+    blurb: "Bahasa Indonesia & asing, sastra, perpustakaan, seni, dan desain.",
+    prodi: [
+      prodi("Pendidikan Bahasa, Sastra Indonesia dan Daerah", "S1", ["bahasa", "pendidikan"], 195, [55, 53, 63, 65, 77, 77], 14.0, [500, 1000, 3500, 4250, 4750, 5250, 5500], [22000, 27000], "PBSID"),
+      prodi("Bahasa dan Sastra Indonesia", "S1", ["bahasa"], 160, [45, 41, 56, 60, 59, 59], 16.2, [500, 1000, 3500, 4250, 4650, 5050, 5500], [18000, 23000], "Sastra Indonesia"),
+      prodi("Ilmu Perpustakaan", "S1", ["sosial", "bahasa"], 155, [47, 46, 50, 51, 58, 58], 17.7, [500, 1000, 3500, 4250, 4700, 5150, 5400], [17000, 22000]),
+      prodi("Pendidikan Bahasa Inggris", "S1", ["bahasa", "pendidikan"], 175, [46, 45, 55, 56, 74, 74], 11.2, [500, 1000, 3500, 4250, 4750, 5400, 5700], [23000, 28000]),
+      prodi("Bahasa dan Sastra Inggris", "S1", ["bahasa"], 145, [40, 38, 46, 48, 59, 59], 8.0, [500, 1000, 3500, 4250, 4750, 5250, 5700], [22000, 27000], "Sastra Inggris"),
+      prodi("Pendidikan Bahasa Arab", "S1", ["bahasa", "pendidikan"], 180, [72, 61, 74, 85, 34, 34], 21.3, [500, 1000, 3500, 4250, 4500, 5000, 5400], [18000, 23000]),
+      prodi("Pendidikan Bahasa Jerman", "S1", ["bahasa", "pendidikan"], 120, [42, 38, 42, 46, 36, 36], 30.2, [500, 1000, 3500, 4250, 4750, 5250, 5500], [18000, 23000]),
+      prodi("Pendidikan Bahasa Mandarin", "S1", ["bahasa", "pendidikan"], 100, [36, 34, 36, 38, 28, 28], 20.2, [500, 1000, 3500, 4250, 4750, 5250, 5500], [18000, 23000]),
+      prodi("Pendidikan Seni Rupa", "S1", ["seni", "pendidikan"], 140, [55, 53, 55, 57, 30, 30], 25.8, [500, 1000, 3500, 4250, 4750, 5250, 5700], [22000, 27000]),
+      prodi("Pendidikan Seni Pertunjukan", "S1", ["seni", "pendidikan"], 160, [58, 58, 58, 58, 44, 44], 40.9, [500, 1000, 3500, 4250, 4750, 5350, 5700], [22000, 27000], "Tari Musik"),
+      prodi("Desain Komunikasi Visual", "S1", ["seni", "teknologi"], 215, [52, 52, 72, 72, 91, 91], 11.3, [500, 1000, 3500, 4250, 4750, 5400, 5800], [25000, 30000], "DKV"),
+    ] },
+
+  { id: "fmipa", name: "Fakultas Matematika dan IPA", short: "FMIPA", color: "#00A551", bg: ["#00A551", "#25C76F"], onBg: "#042111", ink: "#007539", flag: "Hijau", light: true, mascot: "assets/img/mascot-fmipa.png",
+    blurb: "Matematika, aktuaria, sains murni, bioteknologi, gizi, dan pendidikan IPA.",
+    prodi: [
+      prodi("Pendidikan Matematika", "S1", ["sains", "pendidikan"], 220, [80, 79, 86, 87, 54, 54], 21.1, [500, 1000, 3500, 4250, 4750, 5250, 5750], [25000, 30000]),
+      prodi("Matematika", "S1", ["sains"], 200, [78, 73, 76, 81, 46, 46], 23.8, [500, 1000, 3500, 4250, 4750, 5400, 6000], [25000, 30000]),
+      prodi("Sains Aktuaria", "S1", ["sains", "bisnis"], 120, [42, 42, 40, 40, 38, 38], 25.9, [500, 1000, 3500, 4250, 5500, 7050, 8600], [25000, 30000]),
+      prodi("Pendidikan Fisika", "S1", ["sains", "pendidikan"], 180, [76, 65, 71, 82, 33, 33], 40.4, [500, 1000, 3500, 4250, 4750, 5250, 5750], [22500, 27500]),
+      prodi("Fisika", "S1", ["sains"], 180, [76, 57, 71, 90, 33, 33], 36.2, [500, 1000, 3500, 4250, 4750, 5400, 6000], [22500, 27500]),
+      prodi("Pendidikan Kimia", "S1", ["sains", "pendidikan"], 168, [71, 69, 66, 68, 31, 31], 25.4, [500, 1000, 3500, 4250, 4750, 5250, 5750], [25000, 30000]),
+      prodi("Kimia", "S1", ["sains"], 168, [51, 49, 59, 61, 58, 58], 20.7, [500, 1000, 3500, 4250, 4750, 5400, 6000], [25000, 30000]),
+      prodi("Pendidikan Biologi", "S1", ["sains", "pendidikan"], 130, [46, 46, 50, 50, 34, 34], 14.1, [500, 1000, 3500, 4250, 4750, 5250, 5750], [25000, 30000]),
+      prodi("Biologi", "S1", ["sains"], 130, [37, 36, 46, 47, 47, 47], 15.1, [500, 1000, 3500, 4250, 4750, 5400, 6000], [25000, 30000]),
+      prodi("Bioteknologi", "S1", ["sains", "teknologi"], 85, [24, 25, 27, 27, 34, 33], 5.6, [500, 1000, 3500, 4250, 4750, 5400, 6000], [25000, 30000]),
+      prodi("Gizi", "S1", ["sains", "kesehatan"], 95, [26, 25, 31, 32, 38, 38], 3.9, [500, 1000, 3500, 4250, 5000, 5750, 7000], [22500, 27500], "Ilmu Gizi"),
+      prodi("Pendidikan Ilmu Pengetahuan Alam", "S1", ["sains", "pendidikan"], 220, [75, 69, 80, 86, 65, 65], 16.1, [500, 1000, 3500, 4250, 4500, 5000, 5250], [22500, 27500], "Pendidikan IPA"),
+    ] },
+
+  { id: "feb", name: "Fakultas Ekonomi dan Bisnis", short: "FEB", color: "#477EBB", bg: ["#3B6FA8", "#234A78"], onBg: "#FFFFFF", ink: "#2A5D96", flag: "Biru", mascot: "assets/img/mascot-feb.png",
+    blurb: "Manajemen, akuntansi, ekonomi pembangunan, bisnis, dan pendidikan ekonomi.",
+    prodi: [
+      prodi("Pendidikan Bisnis", "S1", ["bisnis", "pendidikan"], 120, [42, 39, 42, 45, 36, 36], 23.0, [500, 1000, 3500, 4250, 4750, 5250, 5750], [22000, 27000], "Tata Niaga"),
+      prodi("Pendidikan Administrasi Perkantoran", "S1", ["bisnis", "pendidikan"], 175, [49, 48, 56, 57, 70, 70], 11.8, [500, 1000, 3500, 4250, 4750, 5250, 5750], [24500, 29500], "ADP"),
+      prodi("Manajemen", "S1", ["bisnis"], 335, [81, 75, 105, 111, 149, 149], 6.2, [500, 1000, 3500, 4250, 5000, 5850, 6500], [27500, 32500]),
+      prodi("Pendidikan Akuntansi", "S1", ["bisnis", "pendidikan"], 140, [41, 41, 48, 48, 51, 51], 22.1, [500, 1000, 3500, 4250, 4750, 5250, 5750], [24500, 29500]),
+      prodi("Akuntansi", "S1", ["bisnis"], 295, [68, 68, 94, 94, 133, 133], 8.6, [500, 1000, 3500, 4250, 5000, 6000, 6950], [27500, 32500]),
+      prodi("Pendidikan Ekonomi", "S1", ["bisnis", "pendidikan"], 160, [45, 42, 56, 59, 59, 59], 18.4, [500, 1000, 3500, 4250, 4750, 5250, 5750], [24500, 29500]),
+      prodi("Ekonomi Pembangunan", "S1", ["bisnis", "sosial"], 205, [52, 48, 65, 69, 88, 88], 9.8, [500, 1000, 3500, 4250, 5000, 5850, 6750], [27500, 32500], "EKP"),
+    ] },
+
+  { id: "ft", name: "Fakultas Teknik", short: "FT", color: "#EC1F25", bg: ["#D9191F", "#9E0E13"], onBg: "#FFFFFF", ink: "#C4141A", flag: "Merah", mascot: "assets/img/mascot-ft.png",
+    blurb: "Rekayasa, informatika, arsitektur, tata boga/busana, dan pendidikan teknik.",
+    prodi: [
+      prodi("Pendidikan Teknik Mesin", "S1", ["teknologi", "pendidikan"], 160, [55, 53, 66, 68, 39, 39], 34.4, [500, 1000, 3500, 4250, 4500, 5500, 6000], [25000, 30000], "PTM"),
+      prodi("Pendidikan Teknik Otomotif", "S1", ["teknologi", "pendidikan"], 140, [55, 48, 55, 62, 30, 30], 28.1, [500, 1000, 3500, 4250, 4500, 5500, 6000], [25000, 30000], "PTO"),
+      prodi("Teknik Mesin", "S1", ["teknologi"], 135, [35, 34, 43, 44, 57, 57], 6.3, [500, 1000, 3500, 4250, 4500, 6000, 7000], [30000, 35000]),
+      prodi("Teknik Industri", "S1", ["teknologi", "bisnis"], 135, [35, 34, 43, 44, 57, 57], 4.3, [500, 1000, 3500, 4250, 4500, 6000, 7500], [30000, 35000]),
+      prodi("Pendidikan Teknik Bangunan", "S1", ["teknologi", "pendidikan"], 140, [48, 43, 54, 59, 38, 38], 37.1, [500, 1000, 3500, 4250, 4500, 5500, 6000], [25000, 30000], "PTB"),
+      prodi("Teknik Sipil", "S1", ["teknologi"], 165, [44, 42, 52, 54, 69, 69], 6.8, [500, 1000, 3500, 4250, 4500, 6000, 7500], [30000, 35000]),
+      prodi("Arsitektur", "S1", ["teknologi", "seni"], 95, [25, 24, 33, 34, 37, 37], 8.6, [500, 1000, 3500, 4250, 5200, 6600, 8000], [30000, 35000]),
+      prodi("Teknik Lingkungan", "S1", ["teknologi", "sains"], 80, [23, 22, 26, 27, 31, 31], 5.5, [500, 1000, 3500, 4250, 5200, 6600, 8000], [30000, 35000]),
+      prodi("Pendidikan Teknik Informatika", "S1", ["teknologi", "pendidikan"], 120, [34, 29, 42, 47, 44, 44], 14.4, [500, 1000, 3500, 4250, 4500, 5500, 6500], [25000, 30000], "PTI"),
+      prodi("Pendidikan Teknik Elektro", "S1", ["teknologi", "pendidikan"], 120, [42, 40, 42, 44, 36, 36], 31.6, [500, 1000, 3500, 4250, 4500, 5500, 6500], [25000, 30000], "PTE"),
+      prodi("Teknik Informatika", "S1", ["teknologi"], 135, [32, 32, 43, 43, 60, 60], 3.5, [500, 1000, 3500, 4250, 4500, 6000, 7500], [30000, 35000], "TI IT"),
+      prodi("Teknik Elektro", "S1", ["teknologi"], 135, [38, 38, 43, 43, 54, 54], 7.4, [500, 1000, 3500, 4250, 4500, 6000, 7500], [30000, 35000]),
+      prodi("Pendidikan Tata Boga", "S1", ["pendidikan", "seni"], 120, [34, 32, 42, 44, 44, 44], 11.9, [500, 1000, 3500, 4250, 4500, 5500, 6000], [25000, 30000], "Kuliner"),
+      prodi("Pendidikan Tata Busana", "S1", ["pendidikan", "seni"], 120, [38, 36, 44, 46, 38, 38], 13.8, [500, 1000, 3500, 4250, 4500, 5500, 6000], [25000, 30000], "Fashion"),
+    ] },
+
+  { id: "fik", name: "Fakultas Ilmu Keolahragaan", short: "FIK", color: "#50B6E7", bg: ["#50B6E7", "#80D2F7"], onBg: "#07223B", ink: "#0D6EA0", flag: "Biru Muda", light: true, mascot: "assets/img/mascot-fik.png",
+    blurb: "Pendidikan jasmani, kepelatihan, ilmu olahraga, dan kesehatan masyarakat.",
+    prodi: [
+      prodi("Pendidikan Jasmani, Kesehatan dan Rekreasi", "S1", ["olahraga", "pendidikan"], 280, [79, 78, 90, 91, 111, 111], 19.6, [500, 1000, 3500, 4250, 5000, 5500, 5750], [22500, 27500], "PJKR"),
+      prodi("Kesehatan Masyarakat", "S1", ["kesehatan", "sosial"], 415, [110, 109, 130, 131, 175, 175], 9.0, [500, 1000, 3500, 4250, 5000, 6000, 6500], [25000, 30000], "IKM Kesmas"),
+      prodi("Ilmu Keolahragaan", "S1", ["olahraga", "sains"], 180, [56, 54, 60, 62, 64, 64], 26.0, [500, 1000, 3500, 4250, 5000, 5500, 6000], [22500, 27500], "IKOR"),
+      prodi("Pendidikan Kepelatihan Olahraga", "S1", ["olahraga", "pendidikan"], 200, [56, 53, 66, 69, 78, 78], 20.7, [500, 1000, 3500, 4250, 5000, 5500, 5750], [22500, 27500], "PKO"),
+    ] },
+
+  { id: "fis", name: "Fakultas Ilmu Sosial", short: "FIS", color: "#A1248F", bg: ["#A1248F", "#6E1261"], onBg: "#FFFFFF", ink: "#8A1B7A", flag: "Ungu", mascot: "assets/img/mascot-fis.png",
+    blurb: "Hukum, ilmu komunikasi, pariwisata, geografi, sejarah, sosiologi, dan PPKn.",
+    prodi: [
+      prodi("Pendidikan Pancasila dan Kewarganegaraan", "S1", ["sosial", "pendidikan"], 205, [66, 65, 82, 83, 57, 57], 21.3, [500, 1000, 3500, 4250, 4500, 5250, 5750], [17500, 22500], "PPKn"),
+      prodi("Hukum", "S1", ["sosial"], 200, [47, 43, 63, 67, 90, 90], 8.2, [500, 1000, 3500, 4250, 5200, 6600, 8000], [30000, 35000], "Ilmu Hukum"),
+      prodi("Pendidikan Geografi", "S1", ["sosial", "pendidikan", "sains"], 205, [68, 63, 72, 77, 65, 65], 25.1, [500, 1000, 3500, 4250, 4750, 5250, 5750], [17500, 22500]),
+      prodi("Geografi", "S1", ["sosial", "sains"], 175, [49, 49, 62, 62, 64, 64], 18.4, [500, 1000, 3500, 4250, 4500, 5500, 6000], [20000, 25000]),
+      prodi("Pendidikan Sejarah", "S1", ["sosial", "pendidikan"], 190, [72, 63, 75, 84, 43, 43], 25.2, [500, 1000, 3500, 4250, 4500, 5250, 5750], [17500, 22500]),
+      prodi("Sejarah", "S1", ["sosial"], 100, [35, 33, 35, 37, 30, 30], 17.6, [500, 1000, 3500, 4250, 4750, 5250, 5750], [17500, 22500], "Ilmu Sejarah"),
+      prodi("Pendidikan Ilmu Pengetahuan Sosial", "S1", ["sosial", "pendidikan"], 150, [45, 39, 53, 59, 52, 52], 19.1, [500, 1000, 3500, 4250, 4500, 4800, 5000], [17500, 22500], "Pendidikan IPS"),
+      prodi("Pendidikan Sosiologi", "S1", ["sosial", "pendidikan"], 180, [56, 51, 65, 70, 59, 59], 16.5, [500, 1000, 3500, 4250, 4500, 5000, 5500], [17500, 22500]),
+      prodi("Ilmu Komunikasi", "S1", ["sosial", "seni"], 195, [48, 47, 61, 62, 86, 86], 5.2, [500, 1000, 3500, 4250, 4750, 5500, 6000], [20000, 25000], "Ilkom"),
+      prodi("Pariwisata", "S1", ["sosial", "bisnis"], 140, [38, 36, 44, 46, 58, 58], 7.4, [500, 1000, 3500, 4250, 5200, 6600, 8000], [25000, 30000]),
+    ] },
+
+  { id: "fpsi", name: "Fakultas Psikologi", short: "FPsi", color: "#EA028C", bg: ["#D4027E", "#960058"], onBg: "#FFFFFF", ink: "#BD0070", flag: "Magenta", mascot: "assets/img/mascot-fpsi.png",
+    blurb: "Psikologi: memahami perilaku manusia, perkembangan, dan kesehatan mental.",
+    prodi: [
+      prodi("Psikologi", "S1", ["sosial", "sains", "kesehatan"], 415, [100, 98, 130, 132, 185, 185], 7.7, [500, 1000, 3500, 4250, 5000, 5500, 6500], [25000, 30000]),
+    ] },
+
+  { id: "fv", name: "Fakultas Vokasi", short: "FV", color: "#F38221", bg: ["#F38221", "#FFA34D"], onBg: "#1C0F02", ink: "#B04F00", flag: "Oranye", light: true, mascot: "assets/img/mascot-fv.png",
+    blurb: "11 program Sarjana Terapan (D4) yang berorientasi praktik dan siap kerja.",
+    prodi: [
+      prodi("Perpustakaan Digital", "D4", ["teknologi", "sosial"], 105, [34, 30, 37, 41, 34, 34], 6.2, [500, 1000, 3500, 4250, 4700, 5150, 5400], [20000, 25000]),
+      prodi("Animasi", "D4", ["seni", "teknologi"], 140, [44, 42, 58, 60, 38, 38], 17.2, [500, 1000, 3500, 4250, 4750, 5400, 5800], [25000, 30000]),
+      prodi("Manajemen Pemasaran", "D4", ["bisnis"], 145, [41, 39, 50, 52, 54, 54], 2.9, [500, 1000, 3500, 4250, 5000, 5850, 6500], [20000, 25000], "Marketing"),
+      prodi("Akuntansi", "D4", ["bisnis"], 145, [41, 40, 50, 51, 54, 54], 3.1, [500, 1000, 3500, 4250, 5000, 6000, 6950], [20000, 25000]),
+      prodi("Teknologi Rekayasa Otomotif", "D4", ["teknologi"], 100, [32, 31, 38, 39, 30, 30], 13.7, [500, 1000, 3500, 4250, 4500, 5500, 6500], [25000, 30000], "TRO"),
+      prodi("Teknologi Rekayasa dan Pemeliharaan Bangunan Sipil", "D4", ["teknologi"], 120, [35, 33, 46, 48, 39, 39], 6.2, [500, 1000, 3500, 4250, 4500, 6000, 7000], [25000, 30000], "TRPBS Pengelolaan Bangunan Sipil"),
+      prodi("Teknologi Rekayasa Manufaktur", "D4", ["teknologi"], 105, [31, 31, 40, 40, 34, 34], 8.9, [500, 1000, 3500, 4250, 4500, 6000, 7000], [25000, 30000], "TRM"),
+      prodi("Teknologi Rekayasa Pembangkit Energi", "D4", ["teknologi"], 105, [35, 33, 35, 37, 35, 35], 10.9, [500, 1000, 3500, 4250, 4500, 6000, 7000], [25000, 30000], "TRPE"),
+      prodi("Teknologi Rekayasa Sistem Elektronika", "D4", ["teknologi"], 105, [31, 29, 37, 39, 37, 37], 11.3, [500, 1000, 3500, 4250, 4500, 5500, 6500], [25000, 30000], "TRSE"),
+      prodi("Tata Boga", "D4", ["seni", "bisnis"], 115, [38, 35, 41, 44, 36, 36], 4.0, [500, 1000, 3500, 4250, 4500, 5500, 6500], [25000, 30000], "Kuliner"),
+      prodi("Desain Mode", "D4", ["seni"], 105, [40, 35, 40, 45, 25, 25], 21.2, [500, 1000, 3500, 4250, 4500, 5500, 6500], [25000, 30000], "Fashion"),
+    ] },
+
+  { id: "fk", name: "Fakultas Kedokteran", short: "FK", color: "#86A371", bg: ["#86A371", "#A4BF8F"], onBg: "#0D1F07", ink: "#476634", flag: "Hijau Sage", light: true, mascot: "assets/img/mascot-fk.png",
+    blurb: "Kedokteran, keperawatan, dan kebidanan beserta pendidikan profesi.",
+    prodi: [
+      prodi("Kedokteran", "S1", ["kesehatan", "sains"], 50, [11, 11, 16, 16, 23, 23], 2.4, [500, 1000, 7500, 12000, 17500, 20000, 23500], [200000, 225000], "Dokter"),
+      prodi("Keperawatan", "S1", ["kesehatan", "sosial"], 50, [11, 9, 16, 18, 23, 23], 2.3, [500, 1000, 5000, 7000, 8000, 10000, 12500], [35000, 40000], "Ners Perawat"),
+      prodi("Kebidanan", "S1", ["kesehatan", "sosial"], 50, [11, 9, 16, 18, 23, 23], 5.9, [500, 1000, 5000, 7000, 8000, 10000, 12500], [35000, 40000], "Bidan"),
+    ] },
+];
+
+/* Jalur masuk. Tanggal = ACUAN tahun 2026; jadwal tahun berikutnya cek seleksi.um.ac.id */
+const ADMISSION = {
+  note: "Tanggal di bawah adalah acuan tahun 2026. Jadwal tahun berikutnya belum dirilis — selalu cek seleksi.um.ac.id.",
+  paths: [
+    {
+      id: "snbp", name: "SNBP", full: "Seleksi Nasional Berdasarkan Prestasi", color: "#0B3C8C",
+      category: "Jalur 01 · Seleksi Nasional (Tanpa Tes Tulis)",
+      tagline: "Rapor semester 1–5 & prestasi",
+      quotaShort: "4.001 kursi",
+      ipiBadge: "Bebas IPI",
+      audience: "Khusus siswa kelas 12 SMA/MA/SMK/MAK yang masuk daftar siswa eligible di sekolahnya. Seleksi menilai konsistensi rapor dan prestasi tanpa ujian tulis.",
+      basis: "Nilai rapor & prestasi · Total kuota 2026: 4.001 (baru: 3.727)",
+      specs: [
+        { l: "Kuota UM 2026", v: "4.001 kursi", s: "Baru pasca-SNBP: 3.727" },
+        { l: "Pilihan Prodi", v: "Maks. 2 prodi", s: "Jika 2, min. 1 seprovinsi sekolah" },
+        { l: "Biaya Daftar", v: "Gratis", s: "Ditanggung pemerintah" },
+        { l: "Biaya Kuliah", v: "UKT saja", s: "Bebas IPI · Bisa KIP Kuliah" },
+      ],
+      subTitle: "Hal Penting & Komponen Penilaian SNBP",
+      subItems: [
+        { badge: "Kuota Sekolah", title: "Penentuan Siswa Eligible",
+          desc: "Sekolah berakreditasi A mendapat kuota 40% terbaik, Akreditasi B 25%, dan Akreditasi C/lainnya 5% (+5% tambahan bila sekolah memakai e-Rapor di PDSS)." },
+        { badge: "Penilaian", title: "Rapor & Mapel Pendukung",
+          desc: "Nilai rata-rata rapor seluruh mata pelajaran (bobot minimal 50%) dipadukan dengan maks. 2 mata pelajaran pendukung prodi tujuan serta rekam jejak prestasi." },
+        { badge: "Khusus Seni & Olahraga", title: "Unggah Portofolio Wajib",
+          desc: "Pelamar prodi seni (mis. DKV, Seni Rupa, Seni Tari & Musik) atau olahraga (FIK) wajib melampirkan portofolio sesuai templat resmi SNPMB." },
+      ],
+      steps: [
+        { t: "Pengisian PDSS oleh Sekolah", d: "Sekolah menetapkan siswa eligible dan mengunggah nilai rapor semester 1–5 ke PDSS." },
+        { t: "Registrasi Akun SNPMB", d: "Siswa membuat dan menyimpan permanen akun di portal resmi snpmb.id." },
+        { t: "Pilih Prodi & Finalisasi", d: "Pilih 1–2 prodi UM, unggah sertifikat prestasi / portofolio (jika disyaratkan), lalu cetak kartu peserta." },
+        { t: "Pengumuman Hasil SNBP", d: "Cek kelulusan sesuai jadwal resmi panitia SNPMB." },
+        { t: "Daftar Ulang & Verifikasi UKT", d: "Unggah berkas verifikasi ekonomi di sistem UM untuk penetapan golongan UKT (Gol. 1–7)." },
+      ],
+      req: [
+        "Siswa kelas 12 SMA/MA/SMK/MAK tahun berjalan yang dinyatakan eligible oleh sekolah",
+        "Memiliki NISN valid dan terdaftar di PDSS",
+        "Memiliki prestasi unggul & portofolio (khusus prodi seni/olahraga)",
+        "Ketentuan tambahan (seperti validasi akademik/TKA) mengikuti panduan SNPMB tahun berjalan",
+      ],
+      dates: [
+        { l: "Registrasi akun, PDSS & pendaftaran", v: PH + " (cek snpmb.id)" },
+        { l: "Pengumuman SNBP", v: PH + " (umumnya akhir Maret)" },
+      ],
+      tip: "Penting! Siswa yang sudah dinyatakan lulus SNBP tidak diperbolehkan mendaftar SNBT maupun Seleksi Mandiri di PTN manapun — pastikan pilihan prodi benar-benar sesuai minatmu.",
+      portal: { label: "Portal Resmi SNPMB (snpmb.id)", href: "https://snpmb.bppp.kemdikbud.go.id" },
+    },
+    {
+      id: "snbt", name: "SNBT", full: "Seleksi Nasional Berdasarkan Tes (UTBK)", color: "#C2410C",
+      category: "Jalur 02 · Ujian Tulis Nasional (UTBK)",
+      tagline: "Skor UTBK-SNBT nasional",
+      quotaShort: "4.555 kursi",
+      ipiBadge: "Bebas IPI",
+      audience: "Terbuka luas bagi siswa kelas 12 maupun lulusan gap year (SMA/MA/SMK/MAK/Paket C sesuai batas tahun lulus SNPMB) yang siap bersaing lewat skor ujian komputer UTBK.",
+      basis: "Skor UTBK · Total kuota 2026: 4.555 (baru: 4.830)",
+      specs: [
+        { l: "Kuota UM 2026", v: "4.555 kursi", s: "Baru pasca-SNBP: 4.830" },
+        { l: "Pilihan Prodi", v: "Maks. 4 prodi", s: "Aturan kombinasi S1 & Vokasi" },
+        { l: "Materi Ujian", v: "7 Subtes", s: "TPS, Literasi ID/EN & Penalaran Mat" },
+        { l: "Biaya Kuliah", v: "UKT saja", s: "Bebas IPI · Bisa KIP Kuliah" },
+      ],
+      subTitle: "Materi UTBK & Aturan Pilihan Prodi SNBT",
+      subItems: [
+        { badge: "TPS · 4 Subtes", title: "Tes Potensi Skolastik",
+          desc: "Mengukur Penalaran Umum, Pengetahuan & Pemahaman Umum, Pemahaman Bacaan & Menulis, serta Pengetahuan Kuantitatif — terbuka lintas jurusan SMA/SMK." },
+        { badge: "Literasi · 3 Subtes", title: "Literasi & Penalaran Matematika",
+          desc: "Meliputi Literasi dalam Bahasa Indonesia, Literasi dalam Bahasa Inggris, dan Penalaran Matematika berbasis konteks kehidupan nyata." },
+        { badge: "Strategi Pilihan", title: "Aturan 1–4 Pilihan Prodi",
+          desc: "1–2 pilihan bebas memilih S1/D4; 3 pilihan wajib campuran S1 dan Vokasi (mis. 2 S1 + 1 D4 atau 1 S1 + 2 D4); 4 pilihan mengikuti ketentuan kombinasi terbaru SNPMB." },
+        { badge: "Khusus Seni & Olahraga", title: "Portofolio Pendamping UTBK",
+          desc: "Peserta yang memilih prodi seni atau keolahragaan wajib mengunggah portofolio resmi selain mengikuti ujian tulis UTBK." },
+      ],
+      steps: [
+        { t: "Registrasi Akun SNPMB", d: "Buat akun siswa dan lakukan simpan permanen sebelum tenggat pendaftaran." },
+        { t: "Pilih Prodi & Pusat UTBK", d: "Tentukan urutan pilihan prodi UM (1–4 prodi sesuai aturan) dan pilih lokasi pusat UTBK terdekat." },
+        { t: "Pembayaran & Kartu Peserta", d: "Bayar biaya pendaftaran UTBK (gratis untuk peserta KIP Kuliah terverifikasi) lalu cetak kartu ujian." },
+        { t: "Ikuti Ujian UTBK-SNBT", d: "Kerjakan seluruh subtes berbasis komputer sesuai sesi dan lokasi pada kartu peserta." },
+        { t: "Pengumuman & Registrasi UM", d: "Cek kelulusan, unduh sertifikat skor UTBK (bisa juga dipakai daftar Mandiri Skor UTBK), dan daftar ulang di UM." },
+      ],
+      req: [
+        "Lulusan SMA/MA/SMK/MAK atau Paket C (batas tahun kelulusan & usia mengikuti panduan SNPMB terbaru)",
+        "Tidak dinyatakan lulus jalur SNBP pada tahun berjalan maupun tahun sebelumnya",
+        "Mengikuti UTBK-SNBT (hanya boleh ikut 1 kali dalam satu tahun seleksi)",
+        "Mengunggah portofolio bila memilih prodi bidang seni atau olahraga",
+      ],
+      dates: [
+        { l: "Pelaksanaan UTBK (acuan 2026)", v: "April 2026" },
+        { l: "Pengumuman SNBT (acuan 2026)", v: "25 Mei 2026 (cek tanggal resmi di snpmb.id)" },
+      ],
+      tip: "Lulus SNBT dan sudah daftar ulang artinya tidak bisa ikut Seleksi Mandiri PTN lain. Bila belum lolos SNBT, simpan sertifikat skor UTBK-mu karena bisa dipakai mendaftar Seleksi Mandiri UM Jalur Skor UTBK!",
+      portal: { label: "Portal Resmi SNPMB (snpmb.id)", href: "https://snpmb.bppp.kemdikbud.go.id" },
+    },
+    {
+      id: "mandiri", name: "Seleksi Mandiri", full: "Seleksi Mandiri Universitas Negeri Malang", color: "#0F766E",
+      category: "Jalur 03 · Dikelola Langsung UM (5 Sub-Jalur)",
+      tagline: "Prestasi, Leadership, UTBK, TMBK & Kemitraan",
+      quotaShort: "4.545 kursi",
+      ipiBadge: "UKT + IPI 1×",
+      audience: "Jalur fleksibel dengan 5 sub-jalur resmi langsung di bawah UM — cocok untuk pemilik prestasi, pengurus OSIS/MPK/Pramuka/PMR, pemilik skor UTBK, peserta tes komputer mandiri (TMBK), hingga jalur kemitraan.",
+      basis: "Prestasi, Leadership, Skor UTBK, TMBK, Kemitraan · Kuota 2026: 4.545 (baru: 4.544)",
+      specs: [
+        { l: "Kuota UM 2026", v: "4.545 kursi", s: "Baru pasca-SNBP: 4.544" },
+        { l: "Sub-Jalur Resmi", v: "5 sub-jalur", s: "Prestasi, Leadership, UTBK, TMBK, Kemitraan" },
+        { l: "Pilihan Prodi", v: "Hingga 4 prodi", s: "Lintas jurusan diperbolehkan" },
+        { l: "Biaya Kuliah", v: "UKT + IPI", s: "IPI 1 atau 2 (1× di awal studi)" },
+      ],
+      subTitle: "5 Sub-Jalur Resmi Seleksi Mandiri UM",
+      subItems: [
+        { badge: "Sub-Jalur 01 · Prestasi", title: "SM Jalur Prestasi",
+          desc: "Untuk lulusan SMA/MA/SMK berprestasi unggul di bidang akademik, olimpiade sains, olahraga, seni, keagamaan/Hafiz, atau kemampuan bahasa Inggris (IELTS, TOEFL iBT, Duolingo, TOEFL ITP Balai Bahasa UM)." },
+        { badge: "Sub-Jalur 02 · Organisasi", title: "SM Jalur Leadership",
+          desc: "Khusus lulusan 3 tahun terakhir yang pernah menjabat Ketua, Wakil Ketua, Sekretaris, atau Bendahara pada organisasi sekolah: OSIS, MPK, Pramuka, atau PMR." },
+        { badge: "Sub-Jalur 03 · Tanpa Tes Ulang", title: "SM Jalur Skor UTBK",
+          desc: "Seleksi menggunakan sertifikat skor resmi UTBK-SNBT tahun berjalan tanpa perlu mengikuti ujian tulis mandiri lagi di UM." },
+        { badge: "Sub-Jalur 04 · Tes Mandiri UM", title: "SM Jalur TMBK (Tes Komputer)",
+          desc: "Ujian tulis berbasis komputer yang diselenggarakan langsung oleh UM (umumnya dibuka beberapa gelombang). Terbuka bagi peserta yang belum punya skor UTBK atau ingin mencoba tes murni." },
+        { badge: "Sub-Jalur 05 · Kerja Sama", title: "SM Jalur Kemitraan",
+          desc: "Jalur kerja sama resmi (MoU) UM dengan instansi pemerintah, Pemda, BUMN, perusahaan, atau yayasan (termasuk skema Kemitraan Institusi & Mitra Asuh). UM juga membuka skema Kelas Internasional pada periode tertentu." },
+      ],
+      steps: [
+        { t: "Buat Akun di Simaba UM", d: "Daftar akun calon mahasiswa baru melalui portal resmi seleksi.um.ac.id/app." },
+        { t: "Pilih Sub-Jalur & Prodi", d: "Tentukan sub-jalur Mandiri yang paling sesuai kekuatanmu dan pilih prodi S1/D4 tujuan." },
+        { t: "Bayar Biaya Pendaftaran", d: "Selesaikan pembayaran pendaftaran (acuan sekitar Rp300.000, cek nominal resmi tahun berjalan)." },
+        { t: "Unggah Berkas / Ikut Ujian", d: "Lengkapi ijazah/SKL, rapor sem. 1–5, pasfoto, sertifikat prestasi/SK pengurus/skor UTBK, atau ikuti ujian TMBK." },
+        { t: "Pengumuman & Registrasi", d: "Jika lulus, lakukan verifikasi UKT & penyelesaian IPI (IPI 1 atau IPI 2 sesuai ketentuan prodi) lalu registrasi." },
+      ],
+      req: [
+        "Lulusan SMA/MA/SMK/MAK atau Paket C (tidak harus sebidang dengan jurusan sekolah asal)",
+        "Tidak dinyatakan lulus SNBP (dan tidak sudah daftar ulang SNBT)",
+        "Berkas umum: ijazah/SKL, rapor semester 1–5, pasfoto, serta bukti pendukung sesuai sub-jalur (sertifikat prestasi / SK OSIS-MPK-Pramuka-PMR / skor UTBK / surat rekomendasi mitra)",
+        "Syarat detail, kuota, dan biaya pendaftaran per sub-jalur mengikuti panduan resmi tahun berjalan di seleksi.um.ac.id",
+      ],
+      dates: [
+        { l: "Gelombang 1 (acuan 2026)", v: "Daftar 1 Apr – 29 Mei · umumkan awal Juni" },
+        { l: "Gelombang 2 (acuan 2026)", v: "Daftar 30 Mei – 12 Jun · umumkan pertengahan Juni" },
+        { l: "Gelombang berikutnya", v: "Sesuai pengumuman resmi UM (sekitar Juli)" },
+      ],
+      tip: "Jalur Mandiri membayar UKT per semester ditambah IPI (IPI 1 atau IPI 2 sesuai prodi) sekali bayar di awal — kamu bisa cek nominal resmi tiap prodi langsung di bagian Biaya di bawah!",
+      portal: { label: "Portal Seleksi Mandiri (seleksi.um.ac.id)", href: "https://seleksi.um.ac.id" },
+    },
+  ],
+  /* Wizard: tiap opsi memberi poin ke jalur */
+  wizard: [
+    { q: "Bagaimana nilai rapor kamu?", opts: [
+      { t: "Konsisten tinggi, sekolah kami banyak yang lolos SNBP", s: { snbp: 3, snbt: 1, mandiri: 1 } },
+      { t: "Lumayan, tapi naik turun", s: { snbp: 1, snbt: 2, mandiri: 2 } },
+      { t: "Kurang menonjol, tapi aku bisa belajar intensif", s: { snbp: 0, snbt: 3, mandiri: 2 } } ] },
+    { q: "Punya prestasi (lomba/sertifikat)?", opts: [
+      { t: "Ya, tingkat provinsi atau nasional", s: { snbp: 3, snbt: 1, mandiri: 3 } },
+      { t: "Ada, tingkat sekolah / kabupaten", s: { snbp: 1, snbt: 1, mandiri: 2 } },
+      { t: "Belum ada", s: { snbp: 0, snbt: 3, mandiri: 1 } } ] },
+    { q: "Bagaimana kondisi ekonomi keluarga?", opts: [
+      { t: "Terbatas — aku butuh bantuan biaya kuliah", s: { snbp: 2, snbt: 2, mandiri: 0 }, kip: true },
+      { t: "Cukup, tapi harus hemat", s: { snbp: 1, snbt: 2, mandiri: 1 } },
+      { t: "Mampu", s: { snbp: 1, snbt: 1, mandiri: 2 } } ] },
+  ],
+};
+
+/* Catatan UKT & IPI (nominal resmi per prodi berada di FACULTIES[].prodi[].ukt & .ipi) */
+const UKT = {
+  note: "Tarif UKT (Gol. 1–7) dan IPI Mandiri (IPI 1 & 2) mengacu pada tabel resmi UM. Golongan UKT ditetapkan lewat verifikasi ekonomi keluarga saat registrasi. Jalur SNBP & SNBT bebas IPI. Informasi resmi: seleksi.um.ac.id.",
+};
+
+const SCHOLARSHIPS = [
+  { name: "KIP Kuliah", desc: "Bantuan pemerintah untuk lulusan SMA/SMK berpotensi akademik yang membutuhkan dukungan biaya pendidikan.",
+    benefit: "Biaya kuliah (UKT) dibayarkan ke kampus + bantuan biaya hidup bulanan.",
+    req: ["Daftar akun di portal KIP Kuliah", "Daftar seleksi UM lewat SNBP/SNBT/Mandiri", "Verifikasi ekonomi (slip gaji/surat penghasilan, foto rumah, dll)"],
+    link: OFFICIAL.kip, linkLabel: "kip-kuliah.kemdikbud.go.id" },
+  { name: "Beasiswa Bank Indonesia (GenBI)", desc: "Untuk mahasiswa aktif UM yang berprestasi dan aktif berorganisasi/sosial.",
+    benefit: "Bantuan pendidikan + pembinaan komunitas GenBI (nominal: cek pengumuman resmi).",
+    req: ["Mahasiswa aktif, minimal semester 3 (40 SKS)", "IPK minimal 3,00", "Diutamakan dari keluarga kurang mampu & aktif kegiatan sosial"],
+    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
+  { name: "Djarum Beasiswa Plus", desc: "Beasiswa prestasi dari Djarum Foundation, dilengkapi pelatihan soft skills.",
+    benefit: "Bantuan dana pendidikan + pelatihan kepemimpinan & soft skills.",
+    req: ["Mahasiswa S1/diploma yang sedang semester 4 (acuan)", "Prestasi akademik & non-akademik baik"],
+    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
+  { name: "PPA & BBM (beasiswa pemerintah)", desc: "PPA untuk mahasiswa berprestasi akademik; BBM untuk mahasiswa berpotensi yang membutuhkan bantuan biaya belajar. Ketersediaan mengikuti kebijakan anggaran tahun berjalan.",
+    benefit: "Bantuan biaya pendidikan (nominal: cek pengumuman resmi).",
+    req: ["Mahasiswa aktif UM (PPA umumnya mulai semester 2)", "IPK minimal sekitar 2,75–3,00 sesuai ketentuan", "BBM: surat keterangan penghasilan orang tua"],
+    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
+  { name: "Beasiswa lain", desc: "UM juga menyalurkan beasiswa dari mitra seperti Beasiswa Unggulan, BSI, Baznas, dan bank/yayasan. Pantau pengumuman kemahasiswaan.",
+    benefit: "Beragam, tergantung penyelenggara.",
+    req: ["Umumnya: mahasiswa aktif tidak cuti", "Berkas: KTM, KTP, KK, KHS/transkrip, motivation letter/CV"],
+    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
+];
+
+const CAMPUS = {
+  address: "Jl. Semarang No. 5, Sumbersari, Lowokwaru, Kota Malang, Jawa Timur 65145",
+  phone: "(0341) 551312",
+  emails: [
+    { label: "Email Seleksi & PMB", addr: "seleksi@um.ac.id" },
+    { label: "Email Humas UM", addr: "humas@um.ac.id" },
+  ],
+  whatsapp: [
+    { label: "Helpdesk Seleksi UM 1", number: "6285171167273", display: "+62 851-7116-7273" },
+    { label: "Helpdesk Seleksi UM 2", number: "6285124414488", display: "+62 851-2441-4488" },
+  ],
+  social: [
+    { label: "Situs Resmi UM", href: OFFICIAL.site, text: "um.ac.id" },
+    { label: "Portal Seleksi UM", href: OFFICIAL.pmb, text: "seleksi.um.ac.id" },
+    { label: "Instagram UM", href: "https://instagram.com/universitasnegerimalang", text: "@universitasnegerimalang" },
+    { label: "Instagram Seleksi", href: "https://instagram.com/simaba_um", text: "@simaba_um" },
+    { label: "TikTok Resmi UM", href: "https://www.tiktok.com/@universitasnegerimalang", text: "@universitasnegerimalang" },
+    { label: "YouTube Resmi UM", href: "https://www.youtube.com/@UM-UniversitasNegeriMalang", text: "@UM-UniversitasNegeriMalang" },
+  ],
+  campuses: [
+    { name: "Kampus 1 (Kampus Induk)", addr: "Jl. Semarang No. 5, Sumbersari, Lowokwaru, Kota Malang 65145" },
+    { name: "Kampus 2 (Sawojajar)", addr: "Jl. Ki Ageng Gribig No. 45, Madyopuro, Kedungkandang, Kota Malang" },
+    { name: "Kampus 3 (Blitar)", addr: "Jl. Ir. Soekarno No. 1, Kepanjenkidul, Kota Blitar" },
+  ],
+  mapsHref: "https://maps.google.com/?q=Universitas+Negeri+Malang+Jl+Semarang+No+5+Malang",
+};
+
+const FAQ = [
+  { q: "Kuliah di UM harus jadi guru?",
+    a: "Tidak harus. UM memang dikenal sebagai kampus pendidikan, tapi punya banyak prodi non-kependidikan seperti Manajemen, Akuntansi, Teknik Informatika, Hukum, Ilmu Komunikasi, Psikologi, Kedokteran, Sains Aktuaria, DKV, dan 11 prodi Vokasi (D4). Cek seluruh 80 prodi di bagian Jurusan." },
+  { q: "Anak SMK bisa daftar?",
+    a: "Bisa. Lulusan SMA/MA/SMK/MAK dapat mendaftar lewat SNBP (jika sekolahmu eligible), SNBT, maupun Seleksi Mandiri. Syarat rincinya mengikuti panduan penerimaan tahun berjalan di seleksi.um.ac.id." },
+  { q: "Tinggal di mana selama kuliah?",
+    a: "Kebanyakan mahasiswa ngekos di sekitar kampus (Jl. Semarang, Sumbersari, Lowokwaru) dengan harga mulai sekitar Rp400 ribu hingga lebih dari Rp3 juta per bulan tergantung fasilitas. Informasi asrama: " + PH + "." },
+  { q: "Berapa biaya hidup di Malang?",
+    a: "Kota Malang dikenal cukup ramah di kantong mahasiswa karena pilihan kos dan makan di sekitar kampus sangat beragam sehingga bisa disesuaikan dengan anggaran masing-masing. Bagi yang membutuhkan dukungan biaya, tersedia juga KIP Kuliah dan berbagai beasiswa lain." },
+  { q: "Bagaimana kalau UKT terlalu berat?",
+    a: "UKT dibagi 7 golongan sesuai kemampuan ekonomi keluarga: Golongan 1 Rp500.000 dan Golongan 2 Rp1.000.000 per semester berlaku di seluruh 80 prodi S1 & D4. Kamu juga bisa mendaftar KIP Kuliah. Informasi resmi: seleksi.um.ac.id." },
+  { q: "Apakah jurusan di kuliah harus sama dengan jurusan di sekolah?",
+    a: "Untuk Seleksi Mandiri, prodi pilihan tidak harus sebidang dengan jurusan sekolah asal. Untuk SNBP/SNBT, ikuti ketentuan pada panduan SNPMB tahun berjalan." },
+];
+
+/* ==========================================================
+   KONFIGURASI API (backend opsional). Kosongkan "" untuk mode statis murni.
+   ========================================================== */
+const API_BASE = "/api";
+
+/* ==========================================================
+   FOTO & LOGO — logo resmi UM diunggah pemilik; foto kampus dari Wikimedia Commons (lisensi terbuka).
+   ========================================================== */
+const IMAGES = {
+  logos: {
+    emblem: { src: "assets/img/logo-um.png", alt: "Lambang Universitas Negeri Malang", w: 320, h: 320 },
+    brand: { src: "assets/img/logo-um-tlu.png", alt: "Logo UM The Learning University", w: 360, h: 293 },
+  },
+  hero: { src: "assets/img/kampus-udara.jpg", alt: "Foto udara Gedung Graha Rektorat dan kawasan Kampus 1 Universitas Negeri Malang", credit: "Foto: Universitas Negeri Malang, CC BY-SA 4.0 (Wikimedia Commons)", w: 800, h: 600 },
+  gallery: [
+    { src: "assets/img/kampus-udara.jpg", tag: "Graha Rektorat", alt: "Foto udara Gedung Graha Rektorat dan kawasan Kampus 1 Universitas Negeri Malang", caption: "Gedung Graha Rektorat & Kampus 1 UM", desc: "Gedung Graha Rektorat modern di bundaran utama Kampus 1 Jl. Semarang yang dikelilingi gedung fakultas.", credit: "Foto: Universitas Negeri Malang, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/rektorat-um.jpg", tag: "Fakultas Kedokteran", alt: "Gedung Fakultas Kedokteran Universitas Negeri Malang tampak depan", caption: "Gedung Fakultas Kedokteran (FK) UM", desc: "Bangunan ikonik berlambang UM (eks Gedung Rektorat A1) yang kini difungsikan sebagai Gedung Fakultas Kedokteran.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/graha-cakrawala.jpg", tag: "Auditorium Utama", alt: "Gedung Graha Cakrawala Universitas Negeri Malang", caption: "Graha Cakrawala (Gracha)", desc: "Gedung serbaguna utama UM berkapasitas hingga ~6.000 orang untuk PKKMB, wisuda, seminar nasional, dan festival kampus.", credit: "Foto: Handoko, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/gerbang-semarang.jpg", tag: "Gerbang Utama", alt: "Gerbang utama Kampus 1 Universitas Negeri Malang di Jalan Semarang", caption: "Gerbang Jl. Semarang (Kampus 1)", desc: "Akses utama kampus induk UM di Jl. Semarang No. 5 berlatar pegunungan Malang, sangat dekat area kos & kuliner.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/gedung-fisika-fmipa.jpg", tag: "Sudut Hijau", alt: "Taman hijau di antara gedung di kampus UM dilihat dari area FMIPA", caption: "Sudut Hijau & Taman Kampus (FMIPA)", desc: "Area rindang dan ruang terbuka hijau di sela gedung perkuliahan — pas buat istirahat atau diskusi tugas kelompok.", credit: "Foto: Habibahkhusnabaihaqi, CC0 (Wikimedia Commons)" },
+    { src: "assets/img/ekonomi-um.jpg", tag: "Area Perkuliahan", alt: "Gedung perkuliahan Fakultas Ekonomi dan Bisnis Universitas Negeri Malang", caption: "Kompleks Gedung Kuliah Fakultas (FEB)", desc: "Salah satu gedung perkuliahan modern di Kampus 1 dengan halaman lapang dan lingkungan belajar yang nyaman.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
+  ],
+};
+
+/* Sorotan suasana kuliah di UM & Kota Malang + 6 fasilitas/spot ikonik kampus (sumber: um.ac.id) */
+const CAMPUS_VIBES = [
+  { icon: "wind",  title: "Udara Sejuk Malang",     text: "Kota pendidikan berhawa sejuk di kaki pegunungan — bikin betah belajar & merantau." },
+  { icon: "pin",   title: "Strategis di Pusat Kota", text: "Kampus 1 Jl. Semarang dekat area kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
+  { icon: "leaf",  title: "Kampus Hijau & Terbuka",  text: "Taman teduh, gazebo, outdoor learning space, hingga kantin ramai di sela jam kuliah." },
+  { icon: "map",   title: "3 Kawasan Kampus",        text: "Kampus 1 (Jl. Semarang), Kampus 2 (Sawojajar, Malang), dan Kampus 3 (Kota Blitar)." },
+];
+
+const CAMPUS_SPOTS = [
+  { icon: "building", tag: "Akademik & Kuliah", color: "#0B3C8C",
+    title: "Graha Rektorat & GKB Kembar (A19 & A20)",
+    desc: "Selain Gedung Graha Rektorat di bundaran utama, UM punya Gedung Kuliah Bersama (GKB) A19 & A20 berlantai 9 yang modern untuk kuliah lintas fakultas.",
+    chips: ["9 Lantai", "Common Space", "Outdoor Learning Space", "Aula Seminar"] },
+  { icon: "book", tag: "Belajar & Riset", color: "#0F766E",
+    title: "UPT Perpustakaan Pusat UM",
+    desc: "Spot favorit untuk nugas dan cari referensi skripsi. Dilengkapi koleksi buku cetak, akses e-book & e-journal, ruang baca ber-AC, serta Wi-Fi kampus.",
+    chips: ["Koleksi Cetak & Digital", "Ruang Baca Nyaman", "Digital Library"] },
+  { icon: "stage", tag: "Event & Wisuda", color: "#A1248F",
+    title: "Graha Cakrawala (Gracha)",
+    desc: "Auditorium kebanggaan mahasiswa UM yang menjadi inspirasi nama maskot Cakra — tempat berlangsungnya PKKMB, wisuda, konser, dan pameran nasional.",
+    chips: ["Kapasitas ~6.000", "Panggung & LED Modern", "Parkir Basement"] },
+  { icon: "sport", tag: "Olahraga", color: "#15803D",
+    title: "Stadion & Kompleks Olahraga UM",
+    desc: "Kompleks stadion sepak bola bertribun, lintasan atletik, dan berbagai lapangan olahraga untuk perkuliahan FIK, latihan UKM, hingga olahraga sore mahasiswa.",
+    chips: ["Stadion Bertribun", "Lintasan Atletik", "Area UKM Olahraga"] },
+  { icon: "dome", tag: "Ibadah & Suasana", color: "#B45309",
+    title: "Masjid Al-Hikmah & Taman Kampus",
+    desc: "Masjid besar di tengah Kampus 1 sebagai pusat ibadah dan kajian keislaman mahasiswa, dikelilingi jalur pejalan kaki teduh, taman hijau, dan kantin kampus.",
+    chips: ["Pusat Kajian", "Taman Teduh", "Kantin & Gazebo"] },
+  { icon: "home", tag: "Hunian & Lokasi", color: "#C2410C",
+    title: "Asrama Mahasiswa & 3 Lokasi Kampus",
+    desc: "UM menyediakan fasilitas Asrama Mahasiswa bagi mahasiswa baru serta ribuan pilihan kos di sekitar Kampus 1 (Sumbersari), Kampus 2 (Sawojajar), dan Kampus 3 (Blitar).",
+    chips: ["Asrama Mahasiswa", "Kampus 1, 2 & 3", "Dekat Area Kos"] },
+];
+
+/* ==========================================================
+   KEHIDUPAN KAMPUS: UKM RESMI UM (sumber: um.ac.id / kemahasiswaan UM; daftar & medsos dapat berubah tiap periode)
+   Gambar tiap bidang berupa ilustrasi editorial di assets/img/ukm-*.jpg — ganti foto asli kapan saja.
+   ========================================================== */
+const UKM = [
+  { id: "penalaran", cat: "Penalaran", color: "#0B3C8C",
+    img: "assets/img/ukm-penalaran.jpg", alt: "Ilustrasi kegiatan UKM bidang Penalaran: diskusi, menulis, dan public speaking",
+    summary: "Wadah buat kamu yang suka menulis, riset, debat, public speaking, dan aksi edukasi.",
+    items: [
+      { name: "UKM Penulis (UKMP)", focus: "Penulisan & Sastra",
+        desc: "Mengembangkan minat kepenulisan kreatif maupun ilmiah mahasiswa lintas fakultas.",
+        activities: "Pelatihan esai, cerpen, puisi & karya ilmiah, penerbitan buku antologi, diskusi sastra, hingga lomba menulis nasional.",
+        ig: "ukmp_um" },
+      { name: "IPRI (Ikatan Pecinta Retorika Indonesia)", focus: "Public Speaking & Debat",
+        desc: "Melatih keberanian berbicara di depan umum, pidato, MC, dan argumen terstruktur.",
+        activities: "Latihan retorika, public speaking, debat mahasiswa, dan kompetisi komunikasi tingkat regional/nasional." },
+      { name: "GEMAPEDIA (Gerakan Mahasiswa Peduli Pendidikan)", focus: "Edukasi & Pengabdian",
+        desc: "Fokus pada gerakan sosial dan pendidikan nonformal untuk anak-anak dan masyarakat.",
+        activities: "Program pengabdian di Taman Belajar Masyarakat (TBM) seperti Bergema Edukama, edukasi kesehatan, gizi, dan lingkungan." },
+      { name: "Cakra Riset", focus: "Riset & Karya Ilmiah",
+        desc: "Mendorong budaya meneliti, berpikir kritis, dan penyusunan karya ilmiah mahasiswa UM.",
+        activities: "Kajian riset multidisiplin, pendampingan karya tulis ilmiah, dan kolaborasi penelitian mahasiswa." },
+    ] },
+
+  { id: "seni", cat: "Kesenian", color: "#C2410C",
+    img: "assets/img/ukm-seni.jpg", alt: "Ilustrasi kegiatan UKM bidang Kesenian: tari tradisional, paduan suara, musik, dan seni rupa",
+    summary: "Salurkan bakat panggung, vokal, musik, tari, seni rupa, hingga perfilman.",
+    items: [
+      { name: "PSM Swara Satata Cakti (SSC)", focus: "Paduan Suara",
+        desc: "Paduan suara mahasiswa UM yang aktif tampil di acara resmi maupun kompetisi nasional & internasional.",
+        activities: "Latihan olah vokal & harmoni, Annual Concert tahunan, serta delegasi kompetisi paduan suara nasional/internasional." },
+      { name: "STK Asri Kusuma (Sanggar Tari & Karawitan)", focus: "Tari & Karawitan",
+        desc: "Berdiri sejak 1981, melestarikan seni tari tradisional/kontemporer dan musik karawitan Nusantara.",
+        activities: "Latihan tari & gamelan, pementasan Hari Tari Sedunia, pagelaran Dies Natalis, hingga Peksimida/Peksiminas." },
+      { name: "Teater Hampa Indonesia", focus: "Seni Peran & Drama",
+        desc: "Ruang eksplorasi seni peran, penulisan naskah, penyutradaraan, dan tata panggung.",
+        activities: "Latihan keaktoran, pementasan drama & monolog, kajian seni pertunjukan, serta festival teater.",
+        ig: "teaterhampaindonesia" },
+      { name: "Seni Musik OPUS 275", focus: "Musik & Band",
+        desc: "Wadah mahasiswa pecinta musik instrumental, vokal, dan band kampus.",
+        activities: "Latihan alat musik & ansambel, jamming, hingga pementasan konser musik kampus." },
+      { name: "SAMIN (Sanggar Minat)", focus: "Seni Rupa, Desain & Kriya",
+        desc: "Komunitas seni rupa, desain visual, dan kerajinan (fine art, design, and craft).",
+        activities: "Pameran seni rupa tahunan, art tour, bincang seni, dan kegiatan kreatif keliling fakultas." },
+      { name: "UKM Blero", focus: "Kentrung & Operet Kreasi",
+        desc: "Menggabungkan kesenian tradisional kentrung dengan operet dan musik kreasi modern.",
+        activities: "Pentas kentrung kreasi, pagelaran operet, serta tampil di berbagai festival budaya." },
+      { name: "Cakra Sinema", focus: "Sinematografi & Film",
+        desc: "Komunitas perfilman mahasiswa (di lingkungan FIS UM) bagi penyuka produksi dan kajian film.",
+        activities: "Pemutaran film pendek, bedah film, diskusi bersama praktisi perfilman, dan proyek sinematografi." },
+    ] },
+
+  { id: "olahraga", cat: "Olahraga & Bela Diri", color: "#15803D",
+    img: "assets/img/ukm-olahraga.jpg", alt: "Ilustrasi kegiatan UKM bidang Olahraga dan Bela Diri: basket, badminton, dan pencak silat",
+    summary: "Jaga kebugaran, asah sportivitas, dan berprestasi di turnamen olahraga atau seni bela diri.",
+    items: [
+      { name: "UABB (Unit Aktivitas Bola Basket)", focus: "Olahraga Tim",
+        desc: "Pembinaan teknik, strategi permainan, dan tim basket mahasiswa UM.",
+        activities: "Latihan rutin di lapangan kampus, sparring, serta mengikuti kejuaraan basket antarkampus." },
+      { name: "UABV (Unit Aktivitas Bola Voli)", focus: "Olahraga Tim",
+        desc: "Fokus pada kekompakan tim, teknik servis, smash, dan pembinaan atlet voli mahasiswa.",
+        activities: "Latihan rutin, uji tanding, dan delegasi turnamen voli regional maupun nasional." },
+      { name: "UASB (Sepak Bola & Futsal)", focus: "Olahraga Tim",
+        desc: "Mengasah fisik, taktik permainan, dan kerja sama tim di lapangan hijau maupun futsal.",
+        activities: "Latihan rutin di stadion/lapangan UM, laga persahabatan, dan turnamen antarmahasiswa." },
+      { name: "Badminton, Catur & Flag Football", focus: "Ketangkasan & Strategi",
+        desc: "Wadah pecinta bulutangkis, olahraga asah otak catur, dan olahraga lapangan flag football.",
+        activities: "Latihan rutin lintas fakultas, sparing internal, dan keikutsertaan di kejuaraan terbuka/Pomnas." },
+      { name: "Pencak Silat (PSHT, Perisai Diri, Tapak Suci, Nur Harias, Merpati Putih, Pagar Nusa)", focus: "Bela Diri Nusantara",
+        desc: "Beragam perguruan pencak silat resmi di bawah pembinaan bidang olahraga UM.",
+        activities: "Latihan jurus & fisik rutin, ujian kenaikan tingkat/sabuk, pengesahan anggota, dan kejuaraan pencak silat.",
+        ig: "ukmpshtum1922" },
+      { name: "Tae Kwon-Do, Karate (INKAI) & Judo (PJSI)", focus: "Bela Diri Modern",
+        desc: "Pembinaan bela diri Taekwondo, Karate INKAI, dan Judo bagi pemula maupun atlet.",
+        activities: "Latihan teknik tendangan/bantingan, ujian kenaikan sabuk, serta kejuaraan mahasiswa." },
+    ] },
+
+  { id: "khusus", cat: "Minat Khusus", color: "#0F766E",
+    img: "assets/img/ukm-khusus.jpg", alt: "Ilustrasi kegiatan UKM Minat Khusus: pecinta alam, fotografi, dan relawan kemanusiaan",
+    summary: "Keterampilan lapangan, jelajah alam, fotografi, marching band, kedisiplinan, dan kemanusiaan.",
+    items: [
+      { name: "MPA Jonggring Salaka", focus: "Pecinta Alam",
+        desc: "Mahasiswa Pecinta Alam UM yang fokus pada petualangan alam bebas dan konservasi.",
+        activities: "Pendakian gunung hutan, susur gua (caving), panjat tebing (rock climbing), arung jeram, dan konservasi lingkungan.",
+        ig: "jonggringsalaka" },
+      { name: "HIMAFO (Himpunan Mahasiswa Penggemar Fotografi)", focus: "Fotografi & Visual",
+        desc: "Komunitas penggemar fotografi dan eksplorasi visual mahasiswa UM.",
+        activities: "Diklat dasar fotografi, workshop visual, hunting foto bersama, dan pameran fotografi kampus.",
+        ig: "himafo" },
+      { name: "KSR-PMI (Korps Sukarela PMI)", focus: "Kemanusiaan & Medis",
+        desc: "Bergerak di bidang kepalangmerahan, kesiapsiagaan medis, dan aksi sosial kebencanaan.",
+        activities: "Pelatihan pertolongan pertama, tim medis acara kampus, donor darah, dan aksi kemanusiaan." },
+      { name: "Marching Band Gita Wahana Bhakti (MBGWB)", focus: "Marching & Concert Band",
+        desc: "Memadukan harmoni musik tiup/perkusi, koreografi lapangan, dan kedisiplinan tim.",
+        activities: "Latihan musik & baris-berbaris, field show, konser musikal, hingga ajang nasional/internasional (Asian Music Games)." },
+      { name: "Menwa 805 (Satuan Resimen Mahasiswa)", focus: "Kedisiplinan & Bela Negara",
+        desc: "Pembinaan kepemimpinan, kedisiplinan, jiwa korsa, dan wawasan kebangsaan.",
+        activities: "Pendidikan dasar kedisiplinan, pengamanan kegiatan kampus, dan pelatihan bela negara." },
+      { name: "Gerakan Pramuka (Gudep 04271–04272)", focus: "Kepanduan & Karakter",
+        desc: "Wadah kepramukaan tingkat perguruan tinggi untuk membentuk kemandirian dan kepedulian sosial.",
+        activities: "Kegiatan kepramukaan pandega, pengabdian masyarakat, dan perkemahan bakti." },
+      { name: "Paguyuban Duta Kampus UM", focus: "Representasi & Protokoler",
+        desc: "Mahasiswa terpilih yang menjadi representasi citra positif Universitas Negeri Malang.",
+        activities: "Protokoler & memandu acara resmi universitas, menyambut tamu kehormatan, serta sosialisasi PMB UM." },
+    ] },
+
+  { id: "sosial", cat: "Kesejahteraan & Sosial", color: "#A16207",
+    img: "assets/img/ukm-sosial.jpg", alt: "Ilustrasi kegiatan UKM Kesejahteraan dan Sosial: kampus hijau, inklusi disabilitas, dan koperasi mahasiswa",
+    summary: "Berkontribusi lewat kewirausahaan koperasi, inklusi disabilitas, lingkungan hijau, dan kampanye positif.",
+    items: [
+      { name: "KOPMA (Koperasi Mahasiswa)", focus: "Kewirausahaan & Bisnis",
+        desc: "Belajar manajemen bisnis, koperasi, dan kewirausahaan secara langsung di kampus.",
+        activities: "Mengelola unit-unit usaha mahasiswa, pendidikan perkoperasian, dan pelatihan bisnis." },
+      { name: "GEMPITA (Peduli Inklusi & Disabilitas)", focus: "Inklusi & Relawan",
+        desc: "Menyuarakan isu disabilitas dan mewujudkan lingkungan kampus UM yang ramah dan inklusif.",
+        activities: "Relawan pendamping akademik/non-akademik mahasiswa difabel dan ajang tahunan Gempita Inclusion Competition (GIC)." },
+      { name: "UKM BHUMI (Bersama Hijaukan UM & Indonesia)", focus: "Lingkungan & Green Campus",
+        desc: "Menggerakkan aksi nyata pelestarian alam dan implementasi kampus hijau.",
+        activities: "Penanaman pohon, kampanye kebersihan, edukasi pengelolaan sampah, dan konservasi lingkungan." },
+      { name: "GERMAN (Gerakan Mahasiswa Anti Narkoba)", focus: "Edukasi & Pencegahan NAPZA",
+        desc: "Aktif mengampanyekan pencegahan penyalahgunaan NAPZA di kampus dan masyarakat.",
+        activities: "Sosialisasi anti-narkoba, kampanye edukasi digital, dan kolaborasi relawan." },
+      { name: "Formadiksi UM", focus: "Komunitas Penerima KIP Kuliah",
+        desc: "Forum resmi mahasiswa penerima KIP Kuliah UM untuk saling mendukung dan berkembang.",
+        activities: "Pendampingan mahasiswa baru, Students' Capacity Development Program (SCDP), dan advokasi kesejahteraan." },
+    ] },
+
+  { id: "rohani", cat: "Kerohanian", color: "#7E22CE",
+    img: "assets/img/ukm-rohani.jpg", alt: "Ilustrasi kegiatan UKM bidang Kerohanian di lingkungan kampus yang sejuk dan harmonis",
+    summary: "Ruang pembinaan spiritual, kajian keagamaan, dan kebersamaan lintas iman yang harmonis di kampus.",
+    items: [
+      { name: "BDM Al-Hikmah (Badan Dakwah Masjid)", focus: "Kerohanian Islam",
+        desc: "Unit kegiatan mahasiswa Islam yang berpusat di Masjid Al-Hikmah UM.",
+        activities: "Kajian keislaman rutin, pembinaan karakter, dakwah kampus, dan peringatan hari besar Islam." },
+      { name: "Al-Qur'an Study Club (ASC)", focus: "Kajian Al-Qur'an",
+        desc: "Berfokus pada pendalaman, tilawah, dan pembumian nilai-nilai Al-Qur'an di lingkungan kampus.",
+        activities: "Tahsin/tahfidz, kajian tematik Al-Qur'an, dan pembinaan Musabaqah Tilawatil Qur'an Mahasiswa (MTQMN)." },
+      { name: "IMAKRIS, IKK & KMHD", focus: "Kerohanian Kristen, Katolik & Hindu",
+        desc: "Wadah pembinaan iman dan kekeluargaan bagi mahasiswa Kristen (IMAKRIS), Katolik (IKK), dan Hindu (KMHD).",
+        activities: "Persekutuan/ibadah rutin, bakti sosial, retret, dan perayaan hari besar keagamaan bersama." },
+    ] },
+];
+
+const UKM_JOIN = [
+  { step: "1", title: "Kunjungi UKM Day (Expo UKM)", text: "Di akhir rangkaian PKKMB (area kampus / Stadion Cakrawala), seluruh UKM buka stan. Kamu bisa lihat demo penampilan dan tanya langsung ke pengurus." },
+  { step: "2", title: "Cek Katalog Ormawa & Media Sosial", text: "Pantau Katalog Ormawa di pkkmb.um.ac.id serta akun Instagram UKM incaran untuk jadwal Open Recruitment (Oprec) di awal semester." },
+  { step: "3", title: "Daftar & Ikuti Seleksi/Diklat", text: "Isi formulir, lalu ikuti wawancara, uji bakat, atau diklat sesuai karakter UKM. Tips: pilih 1–2 UKM dulu supaya jadwal kuliah tetap aman." },
+];
+
+/* ==========================================================
+   QUIZ "Kamu cocok jurusan apa?" — model RIASEC
+   Dimensi: R Realistic, I Investigative, A Artistic, S Social, E Enterprising, C Conventional
+   Bobot opsi: 0-3 per dimensi. Profil prodi: skala 0-5 urutan [R,I,A,S,E,C].
+   CATATAN: profil RIASEC prodi = PENILAIAN AWAL (bukan data resmi UM). Silakan sesuaikan.
+   ========================================================== */
+const RIASEC = {
+  R: "Praktis & teknis", I: "Analitis & penasaran", A: "Kreatif & ekspresif",
+  S: "Peduli & suka membantu", E: "Pemimpin & penggerak", C: "Teliti & terstruktur",
+};
+
+const QUIZ = [
+  { q: "Pas ada tugas kelompok, kamu biasanya jadi...", opts: [
+    { t: "Yang memastikan semua kebagian tugas & deadline aman", w: { C: 2, E: 2 } },
+    { t: "Yang mikirin ide & tampilan biar hasilnya keren", w: { A: 3 } },
+    { t: "Yang riset & ngulik datanya sampai paham", w: { I: 3 } },
+    { t: "Yang ngajak ngobrol & jaga suasana tim tetap enak", w: { S: 3 } } ] },
+  { q: "Weekend kosong, kamu paling betah...", opts: [
+    { t: "Utak-atik gadget, motor, atau bikin sesuatu dengan tangan", w: { R: 3 } },
+    { t: "Nonton video sains / baca artikel yang bikin mikir", w: { I: 3 } },
+    { t: "Gambar, bikin konten, main musik, atau nulis", w: { A: 3 } },
+    { t: "Kumpul bareng teman atau ikut kegiatan sosial", w: { S: 2, E: 1 } } ] },
+  { q: "Teman curhat soal masalahnya. Reaksimu?", opts: [
+    { t: "Dengerin dulu, lalu temani dia cari jalan keluar", w: { S: 3 } },
+    { t: "Analisis masalahnya & kasih solusi logis", w: { I: 2, C: 1 } },
+    { t: "Ajak keluar biar mood-nya naik, aku yang atur rencananya", w: { E: 2, S: 1 } },
+    { t: "Bantu langsung secara nyata, misal antar atau urusin sesuatu", w: { R: 2, S: 1 } } ] },
+  { q: "Kalau diminta bikin acara sekolah, kamu pilih...", opts: [
+    { t: "Jadi ketua / yang bikin acara jalan & cari sponsor", w: { E: 3 } },
+    { t: "Jadi sie dekorasi, desain, atau dokumentasi", w: { A: 3 } },
+    { t: "Jadi bendahara / sekretaris yang rapi administrasi", w: { C: 3 } },
+    { t: "Jadi sie perlengkapan, sound & listrik", w: { R: 3 } } ] },
+  { q: "Pelajaran yang paling bikin kamu semangat?", opts: [
+    { t: "Matematika, Fisika, Kimia, Biologi", w: { I: 3 } },
+    { t: "Bahasa, Seni, atau Sejarah", w: { A: 2, S: 1 } },
+    { t: "Ekonomi, Sosiologi, atau Kewirausahaan", w: { E: 2, C: 1 } },
+    { t: "Informatika, Prakarya, atau praktik kejuruan", w: { R: 2, I: 1 } } ] },
+  { q: "Kamu lebih suka kerjaan yang...", opts: [
+    { t: "Ketemu banyak orang & mengajar / membimbing", w: { S: 3 } },
+    { t: "Punya hasil nyata yang bisa dipegang atau dijalankan", w: { R: 3 } },
+    { t: "Jelas aturannya, rapi, dan akurat", w: { C: 3 } },
+    { t: "Bebas berkreasi dan beda dari yang lain", w: { A: 3 } } ] },
+  { q: "10 tahun lagi, kamu membayangkan dirimu...", opts: [
+    { t: "Jadi guru / dosen yang menginspirasi banyak murid", w: { S: 3, I: 1 } },
+    { t: "Punya usaha atau memimpin sebuah tim", w: { E: 3 } },
+    { t: "Jadi ahli / peneliti / engineer di bidangku", w: { I: 2, R: 2 } },
+    { t: "Berkarya di bidang kreatif, media, atau desain", w: { A: 3 } } ] },
+];
+
+/* Profil RIASEC prodi: [R, I, A, S, E, C]. lvl + n harus persis dengan FACULTIES. */
+const PRODI_PROFILES = [
+  { lvl: "S1", n: "Pendidikan Guru Sekolah Dasar", v: [1, 1, 2, 5, 2, 2] },
+  { lvl: "S1", n: "Pendidikan Guru Pendidikan Anak Usia Dini", v: [1, 1, 3, 5, 1, 2] },
+  { lvl: "S1", n: "Bimbingan dan Konseling", v: [0, 2, 1, 5, 2, 1] },
+  { lvl: "S1", n: "Teknologi Pendidikan", v: [2, 3, 3, 3, 2, 2] },
+  { lvl: "S1", n: "Manajemen Pendidikan", v: [0, 1, 1, 4, 4, 4] },
+  { lvl: "S1", n: "Pendidikan Matematika", v: [1, 5, 1, 3, 1, 3] },
+  { lvl: "S1", n: "Matematika", v: [1, 5, 1, 1, 1, 4] },
+  { lvl: "S1", n: "Sains Aktuaria", v: [0, 5, 0, 0, 3, 5] },
+  { lvl: "S1", n: "Fisika", v: [3, 5, 1, 0, 1, 2] },
+  { lvl: "S1", n: "Kimia", v: [4, 5, 1, 0, 1, 2] },
+  { lvl: "S1", n: "Pendidikan Biologi", v: [2, 4, 1, 4, 1, 2] },
+  { lvl: "S1", n: "Biologi", v: [3, 5, 1, 1, 0, 2] },
+  { lvl: "S1", n: "Bioteknologi", v: [4, 5, 1, 0, 1, 2] },
+  { lvl: "S1", n: "Gizi", v: [3, 4, 1, 4, 1, 2] },
+  { lvl: "S1", n: "Pendidikan Bahasa Inggris", v: [0, 2, 3, 5, 2, 2] },
+  { lvl: "S1", n: "Bahasa dan Sastra Indonesia", v: [0, 3, 5, 2, 1, 2] },
+  { lvl: "S1", n: "Ilmu Perpustakaan", v: [0, 3, 1, 3, 1, 5] },
+  { lvl: "S1", n: "Pendidikan Seni Rupa", v: [2, 1, 5, 4, 1, 1] },
+  { lvl: "S1", n: "Desain Komunikasi Visual", v: [2, 1, 5, 1, 3, 1] },
+  { lvl: "S1", n: "Manajemen", v: [0, 1, 1, 2, 5, 4] },
+  { lvl: "S1", n: "Akuntansi", v: [0, 2, 0, 0, 3, 5] },
+  { lvl: "S1", n: "Ekonomi Pembangunan", v: [0, 4, 0, 2, 4, 4] },
+  { lvl: "S1", n: "Pendidikan Administrasi Perkantoran", v: [0, 1, 1, 3, 3, 5] },
+  { lvl: "S1", n: "Pendidikan Bisnis", v: [0, 1, 1, 3, 5, 3] },
+  { lvl: "S1", n: "Teknik Informatika", v: [4, 5, 2, 1, 2, 3] },
+  { lvl: "S1", n: "Pendidikan Teknik Informatika", v: [4, 4, 2, 3, 2, 3] },
+  { lvl: "S1", n: "Teknik Elektro", v: [5, 4, 1, 0, 1, 3] },
+  { lvl: "S1", n: "Teknik Mesin", v: [5, 4, 1, 0, 2, 2] },
+  { lvl: "S1", n: "Pendidikan Teknik Mesin", v: [5, 3, 1, 3, 1, 2] },
+  { lvl: "S1", n: "Teknik Sipil", v: [5, 4, 2, 0, 2, 3] },
+  { lvl: "S1", n: "Teknik Industri", v: [4, 4, 1, 1, 3, 4] },
+  { lvl: "S1", n: "Teknik Lingkungan", v: [4, 5, 1, 2, 1, 2] },
+  { lvl: "S1", n: "Arsitektur", v: [4, 3, 5, 1, 2, 2] },
+  { lvl: "S1", n: "Pendidikan Tata Boga", v: [3, 1, 4, 3, 3, 2] },
+  { lvl: "S1", n: "Pendidikan Tata Busana", v: [3, 1, 5, 3, 2, 2] },
+  { lvl: "S1", n: "Pendidikan Pancasila dan Kewarganegaraan", v: [0, 2, 1, 5, 3, 2] },
+  { lvl: "S1", n: "Pendidikan Sejarah", v: [0, 4, 3, 4, 1, 2] },
+  { lvl: "S1", n: "Hukum", v: [0, 3, 1, 3, 4, 4] },
+  { lvl: "S1", n: "Ilmu Komunikasi", v: [1, 2, 4, 4, 4, 1] },
+  { lvl: "S1", n: "Pariwisata", v: [1, 1, 3, 4, 4, 2] },
+  { lvl: "S1", n: "Geografi", v: [3, 5, 1, 1, 1, 3] },
+  { lvl: "S1", n: "Psikologi", v: [0, 4, 1, 5, 2, 2] },
+  { lvl: "S1", n: "Pendidikan Jasmani, Kesehatan dan Rekreasi", v: [4, 1, 1, 5, 3, 1] },
+  { lvl: "S1", n: "Ilmu Keolahragaan", v: [4, 3, 1, 3, 2, 2] },
+  { lvl: "S1", n: "Kesehatan Masyarakat", v: [1, 4, 1, 5, 2, 3] },
+  { lvl: "S1", n: "Kedokteran", v: [3, 5, 0, 5, 1, 3] },
+  { lvl: "S1", n: "Keperawatan", v: [3, 3, 0, 5, 1, 3] },
+  { lvl: "S1", n: "Kebidanan", v: [3, 3, 0, 5, 1, 2] },
+  { lvl: "D4", n: "Animasi", v: [2, 2, 5, 1, 2, 2] },
+  { lvl: "D4", n: "Manajemen Pemasaran", v: [0, 1, 2, 3, 5, 3] },
+  { lvl: "D4", n: "Akuntansi", v: [1, 2, 0, 0, 2, 5] },
+  { lvl: "D4", n: "Desain Mode", v: [3, 1, 5, 1, 3, 1] },
+  { lvl: "D4", n: "Tata Boga", v: [4, 1, 4, 2, 3, 2] },
+  { lvl: "D4", n: "Perpustakaan Digital", v: [2, 3, 1, 2, 1, 5] },
+  { lvl: "D4", n: "Teknologi Rekayasa Otomotif", v: [5, 3, 0, 1, 2, 2] },
+];

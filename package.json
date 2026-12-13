@@ -1,0 +1,10 @@
+{
+  "name": "um-expo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website promosi UM untuk expo pendidikan (frontend vanilla + backend Node tanpa dependensi)",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --experimental-sqlite --no-warnings server/server.js"
+  }
+}

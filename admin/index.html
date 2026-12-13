@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin — UM Expo</title>
+<link rel="icon" type="image/png" href="../assets/img/logo-um.png">
+<link rel="stylesheet" href="../css/style.css">
+<style>body{padding:20px;max-width:900px;margin:0 auto}.adm-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}.adm-head h1{margin:0;font-size:1.6rem}textarea{width:100%;min-height:260px;font:14px/1.4 monospace}.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.hide{display:none}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--c-border);padding:6px;text-align:left}</style></head>
+<body>
+<header class="adm-head"><img class="brand-logo brand-logo--emblem" src="../assets/img/logo-um.png" alt="Lambang UM" width="40" height="40"><span class="brand-sep" aria-hidden="true"></span><img class="brand-logo brand-logo--tlu" src="../assets/img/logo-um-tlu.png" alt="UM The Learning University" width="46" height="38"><h1>Admin UM Expo</h1></header>
+<div id="login" class="card"><label for="pw">Password admin</label><input class="input" id="pw" type="password" autocomplete="current-password"><br><br>
+<button class="btn btn--primary" id="go">Masuk</button> <span id="err" role="alert"></span></div>
+
+<div id="panel" class="hide">
+  <section class="card"><h2>Statistik</h2><div id="stats"></div>
+    <div class="row"><button class="btn btn--secondary" id="csv">Unduh leads (CSV)</button><button class="btn btn--ghost" id="refresh">Muat ulang</button></div></section>
+  <section class="card" style="margin-top:20px"><h2>Edit konten</h2>
+    <p class="small">Isi diambil dari data.js; simpan untuk menimpa di situs. "Reset" menghapus timpaan dan kembali ke data.js.</p>
+    <label for="key">Bagian</label>
+    <select class="input" id="key"></select>
+    <label for="val">Nilai (JSON)</label><textarea id="val" class="input" spellcheck="false"></textarea>
+    <div class="row"><button class="btn btn--primary" id="save">Simpan</button><button class="btn btn--secondary" id="reset">Reset ke data.js</button></div>
+    <p id="msg" role="status"></p></section>
+</div>
+<script src="../data/data.js"></script>
+<script>
+const KEYS={STATS,FAQ,SCHOLARSHIPS,CAMPUS,SITE,ADMISSION,UKT};
+let tok="",over={};
+const $=s=>document.querySelector(s);
+const h=()=>({Authorization:"Bearer "+tok,"Content-Type":"application/json"});
+const e=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function load(){
+  const s=await fetch("/api/admin/stats",{headers:h()}); if(!s.ok) throw 0;
+  const d=await s.json();
+  $("#stats").innerHTML=`<p>Pengunjung unik: <b>${d.visitors}</b> · Quiz selesai: <b>${d.quizResults}</b> · Leads: <b>${d.leads}</b></p>
+  <table><tr><th>Event</th><th>Jumlah</th></tr>${d.events.map(x=>`<tr><td>${e(x.name)}</td><td>${x.n}</td></tr>`).join("")}</table>
+  <h3>Prodi hasil #1 terbanyak</h3><ol>${d.topProdi.map(x=>`<li>${e(x[0])} (${x[1]})</li>`).join("")||"<li>Belum ada</li>"}</ol>`;
+  over=await (await fetch("/api/admin/content",{headers:h()})).json(); fill();
+}
+function fill(){const k=$("#key").value;$("#val").value=JSON.stringify(over[k]??KEYS[k],null,2)}
+$("#key").innerHTML=Object.keys(KEYS).map(k=>`<option>${k}</option>`).join("");
+$("#key").onchange=fill;
+$("#go").onclick=async()=>{tok=$("#pw").value;try{await load();$("#login").classList.add("hide");$("#panel").classList.remove("hide")}catch{$("#err").textContent="Password salah atau ADMIN_PASSWORD belum diset."}};
+$("#refresh").onclick=load;
+$("#csv").onclick=async()=>{const r=await fetch("/api/admin/leads.csv",{headers:h()});const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="leads.csv";a.click()};
+$("#save").onclick=async()=>{let v;try{v=JSON.parse($("#val").value)}catch{$("#msg").textContent="JSON tidak valid.";return}
+  const r=await fetch("/api/admin/content/"+$("#key").value,{method:"PUT",headers:h(),body:JSON.stringify({value:v})});$("#msg").textContent=r.ok?"Tersimpan. Muat ulang situs untuk melihat.":"Gagal menyimpan.";if(r.ok)over[$("#key").value]=v};
+$("#reset").onclick=async()=>{await fetch("/api/admin/content/"+$("#key").value,{method:"DELETE",headers:h()});delete over[$("#key").value];fill();$("#msg").textContent="Dikembalikan ke data.js."};
+</script></body></html>
