@@ -218,9 +218,85 @@
         <span class="fac__chips"><span>${f.prodi.length} prodi</span><span>DT ${dtSum.toLocaleString("id-ID")}</span></span></button>`;
     }).join("");
   }
+  /* ---------- Helper bersama YouTube Embed + sinkronisasi BGM Flashmob UM ---------- */
+  let sharedYtApiPromise = null, facYtPlayer = null;
+  const isHttpOrigin = location.protocol === "http:" || location.protocol === "https:";
+  const loadYtApi = () => {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (sharedYtApiPromise) return sharedYtApiPromise;
+    sharedYtApiPromise = new Promise((resolve) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prev === "function") prev();
+        resolve(window.YT);
+      };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.async = true;
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return sharedYtApiPromise;
+  };
+  const ytEmbedUrl = (vidId) => isHttpOrigin
+    ? `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+    : `https://um-expo-campus.vercel.app/player?v=${encodeURIComponent(vidId)}`;
+  const handleYtState = (state) => {
+    if (state === 1) {
+      if (window.pauseBgmForVideo) window.pauseBgmForVideo();
+    } else if (state === 0) {
+      if (window.resumeBgmFromVideo) window.resumeBgmFromVideo();
+    }
+  };
+  window.addEventListener("message", (ev) => {
+    let msg = ev.data;
+    if (msg && typeof msg === "object" && typeof msg.umYtState === "number") {
+      handleYtState(msg.umYtState);
+      return;
+    }
+    if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com$/.test(ev.origin)) return;
+    if (typeof msg === "string") { try { msg = JSON.parse(msg); } catch (e) { return; } }
+    if (!msg || typeof msg !== "object") return;
+    if (msg.event === "onStateChange" && typeof msg.info === "number") handleYtState(msg.info);
+    else if (msg.event === "infoDelivery" && msg.info && typeof msg.info.playerState === "number") handleYtState(msg.info.playerState);
+  });
+
+  function stopFacVideo() {
+    if (facYtPlayer) {
+      try { facYtPlayer.destroy(); } catch (e) {}
+      facYtPlayer = null;
+    }
+    const scr = $("#fac-vid-screen");
+    if (scr && scr.querySelector("iframe")) scr.innerHTML = "";
+    if (window.resumeBgmFromVideo) window.resumeBgmFromVideo();
+  }
+
   function openFaculty(id) {
     const f = FACULTIES.find((x) => x.id === id), d = $("#fac-dialog");
     const dtSum = f.prodi.reduce((s, p) => s + (p.cap ? p.cap.dt : 0), 0);
+    const fv = typeof FACULTY_VIDEOS !== "undefined" ? FACULTY_VIDEOS[f.id] : null;
+    const facVidHtml = fv ? `
+      <div class="fac-vid" id="fac-vid">
+        <div class="fac-vid__bar">
+          <div>
+            <strong>Video Pengenalan ${esc(f.short)}</strong>
+            <small>${esc(fv.channel)}${fv.dur ? " · " + esc(fv.dur) : ""}</small>
+          </div>
+          <a class="fac-vid__yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(fv.id)}" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
+        <div class="fac-vid__screen" id="fac-vid-screen">
+          <button type="button" class="vid-facade" data-fac-play="${esc(fv.id)}" data-fac-title="${esc(fv.title)}" aria-label="Putar ${esc(fv.title)}">
+            <img src="https://i.ytimg.com/vi/${encodeURIComponent(fv.id)}/maxresdefault.jpg" alt="Thumbnail ${esc(fv.title)}" loading="lazy" decoding="async"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${encodeURIComponent(fv.id)}/hqdefault.jpg';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='assets/img/kampus-udara.jpg';}">
+            ${fv.dur ? `<span class="vid-dur">${esc(fv.dur)}</span>` : ""}
+            <span class="vid-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </span>
+            <span class="vid-hint">Ketuk untuk putar video pengenalan</span>
+          </button>
+        </div>
+        <p class="fac-vid__note">Lagu latar Flashmob UM otomatis jeda saat video diputar dan lanjut lagi saat selesai atau jendela ditutup.</p>
+      </div>` : "";
     d.setAttribute("style", facVars(f));
     d.toggleAttribute("data-light", !!f.light);
     d.innerHTML = `<div class="dlg__head${f.mascot ? " dlg__head--mascot" : ""}">
@@ -230,7 +306,7 @@
         ${f.mascot ? `<figure class="dlg__mascot"><img src="${esc(f.mascot)}" alt="Maskot Cakra ${esc(f.name)}" width="96" height="118" decoding="async"></figure>` : ""}
         <button class="dlg__close" type="button" aria-label="Tutup" data-close>✕</button>
       </div></div>
-      <div class="dlg__body"><ul class="prodi-list">${f.prodi.map((p) => prodiCard(p, f)).join("")}</ul>
+      <div class="dlg__body">${facVidHtml}<ul class="prodi-list">${f.prodi.map((p) => prodiCard(p, f)).join("")}</ul>
       <p class="small"><strong>Sumber resmi:</strong> Daya tampung 2026, keketatan 2025, UKT &amp; IPI dari seleksi.um.ac.id; Akreditasi Prodi dari <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">BPM UM (bpm.um.ac.id) ↗</a>.</p>
       <p class="small mt-xs"><strong>Catatan estimasi:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""}</p></div>`;
     d.showModal ? d.showModal() : d.setAttribute("open", "");
@@ -264,7 +340,43 @@
       });
     }
     const d = $("#fac-dialog");
-    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+    d.addEventListener("click", (e) => {
+      const playBtn = e.target.closest("[data-fac-play]");
+      if (playBtn) {
+        const vidId = playBtn.dataset.facPlay, title = playBtn.dataset.facTitle || "Video Profil Fakultas UM";
+        const scr = $("#fac-vid-screen", d);
+        if (!scr || !vidId) return;
+        if (window.pauseBgmForVideo) window.pauseBgmForVideo();
+        scr.innerHTML = `<iframe
+          id="fac-yt-iframe"
+          src="${ytEmbedUrl(vidId)}"
+          title="${esc(title)}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+        const frame = $("#fac-yt-iframe", scr);
+        if (frame && isHttpOrigin) {
+          frame.addEventListener("load", () => {
+            try {
+              frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 2, channel: "widget" }), "*");
+              frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }), "*");
+            } catch (err) {}
+          });
+          loadYtApi().then((YT) => {
+            if (!YT || !YT.Player || !$("#fac-yt-iframe", scr)) return;
+            try {
+              facYtPlayer = new YT.Player("fac-yt-iframe", {
+                events: { onStateChange: (ev) => handleYtState(ev.data) },
+              });
+            } catch (err) {}
+          });
+        }
+        trackEvent("faculty_video_play", { video: vidId });
+        return;
+      }
+      if (e.target === d || e.target.closest("[data-close]")) d.close();
+    });
+    d.addEventListener("close", stopFacVideo);
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-calc-prodi]"); if (!b) return;
       if (d.open) d.close();
@@ -584,54 +696,11 @@
     }
     if (typeof CAMPUS_VIDEOS !== "undefined" && CAMPUS_VIDEOS.length && $("#campus-video")) {
       const vBox = $("#campus-video");
-      let vIdx = 0, ytApiPromise = null, ytPlayer = null;
-      const isHttp = location.protocol === "http:" || location.protocol === "https:";
-
-      /* Muat YouTube IFrame API secara lazy hanya ketika video diputar agar bisa deteksi selesai (state 0) */
-      const loadYtApi = () => {
-        if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-        if (ytApiPromise) return ytApiPromise;
-        ytApiPromise = new Promise((resolve) => {
-          const prev = window.onYouTubeIframeAPIReady;
-          window.onYouTubeIframeAPIReady = () => {
-            if (typeof prev === "function") prev();
-            resolve(window.YT);
-          };
-          const s = document.createElement("script");
-          s.src = "https://www.youtube.com/iframe_api";
-          s.async = true;
-          s.onerror = () => resolve(null);
-          document.head.appendChild(s);
-        });
-        return ytApiPromise;
-      };
-
-      const handleYtState = (state) => {
-        if (state === 1) {
-          if (window.pauseBgmForVideo) window.pauseBgmForVideo();
-        } else if (state === 0) {
-          /* Video selesai → otomatis lanjutkan lagu latar Flashmob UM */
-          if (window.resumeBgmFromVideo) window.resumeBgmFromVideo();
-        }
-      };
-
-      /* Dengarkan state YouTube (langsung maupun dari player.html HTTPS) agar Flashmob UM otomatis jeda & lanjut lagi */
-      window.addEventListener("message", (ev) => {
-        let msg = ev.data;
-        if (msg && typeof msg === "object" && typeof msg.umYtState === "number") {
-          handleYtState(msg.umYtState);
-          return;
-        }
-        if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com$/.test(ev.origin)) return;
-        if (typeof msg === "string") { try { msg = JSON.parse(msg); } catch (e) { return; } }
-        if (!msg || typeof msg !== "object") return;
-        if (msg.event === "onStateChange" && typeof msg.info === "number") handleYtState(msg.info);
-        else if (msg.event === "infoDelivery" && msg.info && typeof msg.info.playerState === "number") handleYtState(msg.info.playerState);
-      });
+      let vIdx = 0, ytPlayer = null;
 
       const bindYtIframe = () => {
         const frame = $("#um-yt-iframe", vBox);
-        if (!frame || !isHttp) return;
+        if (!frame || !isHttpOrigin) return;
         frame.addEventListener("load", () => {
           try {
             frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
@@ -657,10 +726,7 @@
         const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
         const thumbMax = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/maxresdefault.jpg`;
         const thumbHq = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
-        /* Saat diakses via http/https: embed langsung YouTube; saat file://: pakai wrapper player.html HTTPS agar tetap putar di dalam web bebas Error 153 */
-        const embedUrl = isHttp
-          ? `https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
-          : `https://um-expo-campus.vercel.app/player?v=${encodeURIComponent(v.id)}`;
+        const embedUrl = ytEmbedUrl(v.id);
         vBox.innerHTML = `
           <div class="vid-player">
             <div class="vid-screen">

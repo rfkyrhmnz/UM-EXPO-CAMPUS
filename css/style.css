@@ -927,6 +927,34 @@ dialog[data-light] .dlg__mascot::before {
 dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color: rgba(16, 32, 63, .18); }
 .dlg__body { padding: 18px 20px 26px; overflow: auto; -webkit-overflow-scrolling: touch; background: #FAFBFD; }
 
+/* Video Pengenalan Resmi Fakultas di dalam Modal (tepat di bawah header & maskot) */
+.fac-vid {
+  margin: 0 0 18px; padding: 12px; border-radius: 20px;
+  background: #fff; border: 1px solid var(--c-border);
+  border-top: 3.5px solid var(--fc-ink, var(--c-primary));
+  box-shadow: var(--shadow-sm);
+}
+.fac-vid__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+}
+.fac-vid__bar strong { display: block; font: 800 .94rem var(--font-head); color: var(--c-primary-dark); line-height: 1.25; }
+.fac-vid__bar small { display: block; font: 600 .76rem var(--font-body); color: var(--c-text-soft); margin-top: 1px; }
+.fac-vid__yt {
+  flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px;
+  border-radius: 99px; border: 1px solid var(--c-border); background: var(--c-bg-alt);
+  color: var(--fc-ink, var(--c-primary)); font: 700 .76rem var(--font-head); text-decoration: none;
+  transition: background .16s, border-color .16s;
+}
+.fac-vid__yt:hover { background: color-mix(in srgb, var(--fc-glow) 12%, #fff); border-color: var(--fc-ink, var(--c-primary)); }
+.fac-vid__screen {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: #040C24; border: 1px solid rgba(6, 20, 51, .12);
+}
+.fac-vid__screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.fac-vid__screen .vid-play { width: 58px; height: 58px; }
+.fac-vid__note { margin: 8px 2px 0; font-size: .74rem; color: var(--c-text-soft); line-height: 1.4; }
+
 /* ---------- 5. JALUR MASUK (Accordion inline di HP, 3-Tab di Tablet/Desktop) & DARK-LUXE WIZARD ---------- */
 .path-tabs { display: grid; gap: 10px; margin-bottom: 28px; }
 .path-tab {

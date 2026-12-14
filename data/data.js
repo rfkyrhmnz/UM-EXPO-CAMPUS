@@ -558,6 +558,20 @@ const CAMPUS_VIDEOS = [
   },
 ];
 
+/* Video pengenalan resmi per fakultas di YouTube (terverifikasi embed aktif; bisa diganti ID-nya di sini) */
+const FACULTY_VIDEOS = {
+  fip:   { id: "vtykP8kva8Q", dur: "10:15", channel: "FIP UM", title: "Video Profil Fakultas Ilmu Pendidikan UM" },
+  fs:    { id: "uqHsh2EZB-c", dur: "7:41",  channel: "Fakultas Sastra UM", title: "Video Profil Fakultas Sastra UM" },
+  fmipa: { id: "oHIYYGj7KuA", dur: "2:23",  channel: "Universitas Negeri Malang Official", title: "Video Profil FMIPA UM" },
+  feb:   { id: "eWslkqFtZN4", dur: "6:13",  channel: "FEB Universitas Negeri Malang", title: "Video Profil Fakultas Ekonomi dan Bisnis UM" },
+  ft:    { id: "eygUTjQlOKI", dur: "7:42",  channel: "Fakultas Teknik UM", title: "Video Profil Fakultas Teknik UM" },
+  fik:   { id: "rJ-OSCjcVP0", dur: "3:30",  channel: "FIK UM", title: "Video Profil Fakultas Ilmu Keolahragaan UM" },
+  fis:   { id: "Zhp8EPfv2vY", dur: "5:38",  channel: "Fakultas Ilmu Sosial UM", title: "Video Profil Fakultas Ilmu Sosial UM" },
+  fpsi:  { id: "g-hUjpqssu0", dur: "4:25",  channel: "Universitas Negeri Malang Official", title: "Video Profil Fakultas Psikologi UM" },
+  fv:    { id: "_0fmTHhdYJU", dur: "6:15",  channel: "Fakultas Vokasi UM", title: "Video Profil Fakultas Vokasi UM" },
+  fk:    { id: "4b0DJMdqjbU", dur: "5:35",  channel: "Fakultas Kedokteran UM", title: "Video Profil Fakultas Kedokteran UM" },
+};
+
 const CAMPUS_VIBES = [
   { kicker: "Iklim",      title: "Hawa Sejuk Malang",     text: "Berada di kaki pegunungan dengan udara sejuk sepanjang tahun, bikin betah kuliah dan merantau." },
   { kicker: "Akses",      title: "Pusat Kota & Area Kos", text: "Kampus 1 Jl. Semarang tepat di tepi kawasan kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
