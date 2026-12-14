@@ -834,6 +834,16 @@ img.hero__img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: co
 }
 .est-box strong { display: block; font: 800 .98rem var(--font-head); color: var(--c-primary-dark); margin-top: 2px; }
 .est-box small { display: block; font-size: .72rem; color: var(--c-text-soft); }
+.prodi__career {
+  margin: 2px 0 9px; padding: 9px 11px; border-radius: 11px;
+  background: #F6F9FF; border: 1px solid var(--c-border); border-left: 3.5px solid var(--fc-ink, var(--c-primary));
+}
+.prodi__career span {
+  display: block; font: 800 .68rem var(--font-head); text-transform: uppercase; letter-spacing: .07em;
+  color: var(--fc-ink, var(--c-primary)); margin-bottom: 2px;
+}
+.prodi__career p { margin: 0; font-size: .84rem; line-height: 1.45; color: var(--c-text); }
+.res__career { color: var(--c-text); margin-top: 2px; }
 .dt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
 .dt-grid > div { background: rgba(255,255,255,.94); border: 1px solid var(--c-border); border-radius: 10px; padding: 6px 8px; text-align: center; }
 .dt-grid span { display: block; font-size: .74rem; color: var(--c-text-soft); font-weight: 600; }
@@ -1083,6 +1093,83 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 .ukt-table td:last-child { text-align: right; font-weight: 800; color: var(--c-primary-dark); white-space: nowrap; overflow-wrap: normal; }
 .ukt-meter { height: 5px; max-width: 180px; border-radius: 99px; background: var(--c-primary-soft); margin-top: 5px; overflow: hidden; }
 .ukt-meter span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--c-primary), var(--c-accent)); }
+
+/* Panduan Penentuan Golongan UKT & Banding / Keringanan UKT */
+.ukt-guide { display: grid; gap: 10px; }
+.ug-tab {
+  position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left;
+  padding: 15px 16px; border-radius: 20px; border: 1.5px solid var(--c-border); background: #fff;
+  color: var(--c-text); cursor: pointer; min-height: 48px; box-shadow: var(--shadow-sm);
+  scroll-margin-top: calc(18px + env(safe-area-inset-top));
+  transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.ug-tab:hover { transform: translateY(-2px); border-color: var(--c-primary); box-shadow: var(--shadow); }
+.ug-tab__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ug-tab__num {
+  display: inline-block; padding: 3px 9px; border-radius: 99px; font: 800 .74rem var(--font-head);
+  color: var(--c-primary); background: var(--c-primary-soft);
+}
+.ug-tab__badge {
+  padding: 3px 9px; border-radius: 99px; font: 700 .72rem var(--font-head);
+  background: var(--c-bg-alt); color: var(--c-text-soft); border: 1px solid var(--c-border);
+}
+.ug-tab__title { font: 800 1.04rem var(--font-head); color: var(--c-primary-dark); line-height: 1.26; }
+.ug-tab__short { font-size: .84rem; color: var(--c-text-soft); line-height: 1.45; }
+.ug-tab__foot {
+  margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; font: 700 .76rem var(--font-head); color: var(--c-text-soft);
+}
+.ug-tab__state { color: var(--c-primary); white-space: nowrap; }
+.ug-tab.is-active {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(140deg, #061433 0%, #0B3C8C 70%, #243090 100%);
+  box-shadow: 0 18px 34px -12px rgba(6, 20, 51, .46);
+}
+.ug-tab.is-active .ug-tab__num { background: rgba(255, 255, 255, .18); color: #fff; }
+.ug-tab.is-active .ug-tab__badge { background: rgba(255, 183, 3, .22); color: #FFE394; border-color: rgba(255, 183, 3, .42); }
+.ug-tab.is-active .ug-tab__title { color: #fff; }
+.ug-tab.is-active .ug-tab__short { color: #D8E6FF; }
+.ug-tab.is-active .ug-tab__foot, .ug-tab.is-active .ug-tab__state { color: #FFE394; }
+
+.ug-stage { margin: 2px 0 8px; min-width: 0; animation: pathIn .24s ease; }
+.ug-panel {
+  padding: 18px 16px; border-radius: 22px; background: #fff;
+  border: 1px solid var(--c-border); border-top: 4px solid var(--c-accent);
+  box-shadow: var(--shadow-lg); display: grid; gap: 18px;
+}
+.ug-cols { display: grid; gap: 16px; }
+.ug-col h4, .ug-steps-wrap h4 {
+  margin: 0 0 10px; font: 800 .8rem var(--font-head); text-transform: uppercase;
+  letter-spacing: .07em; color: var(--c-primary);
+}
+.ug-list { margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .88rem; line-height: 1.48; color: var(--c-text); }
+.ug-list--check { list-style: none; padding-left: 0; }
+.ug-list--check li {
+  position: relative; padding: 8px 11px 8px 30px; border-radius: 11px;
+  background: #F8FAFF; border: 1px solid var(--c-border);
+}
+.ug-list--check li::before {
+  content: "✓"; position: absolute; left: 10px; top: 8px;
+  font-weight: 800; color: #0F766E;
+}
+.ug-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+.ug-steps li {
+  display: grid; grid-template-columns: auto 1fr; gap: 11px; align-items: flex-start;
+  padding: 11px 12px; border-radius: 14px; background: #FAFBFD; border: 1px solid var(--c-border);
+}
+.ug-step__n {
+  width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center;
+  background: var(--c-primary); color: #fff; font: 800 .78rem var(--font-head);
+}
+.ug-steps strong { display: block; font: 700 .92rem var(--font-head); color: var(--c-primary-dark); }
+.ug-steps p { margin: 2px 0 0; font-size: .84rem; line-height: 1.45; color: var(--c-text-soft); }
+.ug-note {
+  margin: 0; padding: 11px 13px; border-radius: 12px; font-size: .85rem; line-height: 1.48;
+  background: linear-gradient(135deg, #FFFDF5, #FFF6D6); border: 1px solid rgba(255, 183, 3, .45);
+  border-left: 4px solid var(--c-accent); color: var(--c-text);
+}
+.ug-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ug-links .btn { min-height: 44px; padding: 8px 16px; font-size: .84rem; }
 
 .schol { display: grid; gap: 10px; }
 .schol__card {
@@ -1912,6 +1999,13 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   background: linear-gradient(90deg, var(--dc), #FFB703);
   transition: left .48s cubic-bezier(.22, 1, .36, 1), width .48s cubic-bezier(.22, 1, .36, 1);
 }
+.duel-careers { display: grid; gap: 8px; }
+.duel-career {
+  padding: 9px 11px; border-radius: 12px; background: #fff;
+  border: 1px solid var(--c-border); border-left: 3.5px solid var(--dc);
+}
+.duel-career span { display: block; font: 800 .74rem var(--font-head); color: var(--dc); margin-bottom: 2px; }
+.duel-career p { margin: 0; font-size: .82rem; line-height: 1.44; color: var(--c-text); }
 @media (prefers-reduced-motion: reduce) {
   .marquee__track { animation: none !important; }
   .duel-track span, .duel-range span { transition: none !important; }
@@ -1951,6 +2045,10 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .path-tabs { grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .path-tab { order: 1; }
   .path-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
+  .ukt-guide { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .ug-tab { order: 1; }
+  .ug-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
+  .duel-careers { grid-template-columns: 1fr 1fr; }
   .ukm-cats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .ukm-cat { order: 1; }
   .ukm-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
@@ -2007,6 +2105,9 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .calc-shell { grid-template-columns: .86fr 1.14fr; }
   .calc__side { padding: 28px 26px; }
   .calc__out { padding: 28px 26px; }
+  .ug-panel { padding: 24px 26px; }
+  .ug-cols { grid-template-columns: 1fr 1fr; gap: 22px; }
+  .ug-steps { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   /* Tablet & Desktop: kartu Beasiswa tampil penuh terbuka dalam grid rapi */
   .schol { gap: 16px; grid-template-columns: repeat(2, 1fr); }
   .schol__card { padding: 20px; }

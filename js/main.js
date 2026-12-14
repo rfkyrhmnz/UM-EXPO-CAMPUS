@@ -196,6 +196,7 @@
           <small>Bawah ${utbk[0]} · Atas ${utbk[1]}</small>
         </div>
       </div>` : ""}
+      ${p.career ? `<div class="prodi__career"><span>Prospek karier</span><p>${esc(p.career)}</p></div>` : ""}
       <div class="prodi__fee">
         <span>UKT Gol. 1–7: <strong>${uktMin} – ${uktMax}</strong>/smt</span>
         <span>IPI Mandiri: <strong>${ipiTxt}</strong></span>
@@ -432,6 +433,73 @@
       i++; show();
     });
     show();
+  }
+
+  /* ---------- Panduan Penentuan Golongan UKT & Banding / Keringanan UKT ---------- */
+  function renderUktGuide() {
+    const root = $("#ukt-guide");
+    if (!root || typeof UKT_GUIDE === "undefined" || !UKT_GUIDE.length) return;
+    let activeId = null;
+
+    const renderPanel = (g) => `
+      <div class="ug-stage" id="ug-panel" role="region" aria-labelledby="ug-tab-${esc(g.id)}" aria-live="polite">
+        <div class="ug-panel">
+          <div class="ug-cols">
+            <div class="ug-col">
+              <h4>${esc(g.factorsTitle)}</h4>
+              <ul class="ug-list">${g.factors.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+            </div>
+            <div class="ug-col">
+              <h4>${esc(g.docsTitle)}</h4>
+              <ul class="ug-list ug-list--check">${g.docs.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+            </div>
+          </div>
+          <div class="ug-steps-wrap">
+            <h4>${esc(g.stepsTitle)}</h4>
+            <ol class="ug-steps">${g.steps.map((st, idx) => `
+              <li><span class="ug-step__n">0${idx + 1}</span><div><strong>${esc(st.t)}</strong><p>${esc(st.d)}</p></div></li>`).join("")}</ol>
+          </div>
+          <p class="ug-note">${esc(g.note)}</p>
+          <div class="ug-links">${(g.links || []).map((l) => `<a class="btn btn--secondary" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>
+        </div>
+      </div>`;
+
+    const draw = () => {
+      const cur = activeId ? UKT_GUIDE.find((g) => g.id === activeId) : null;
+      root.innerHTML = UKT_GUIDE.map((g) => {
+        const on = !!(cur && cur.id === g.id);
+        return `<button type="button" class="ug-tab${on ? " is-active" : ""}" id="ug-tab-${esc(g.id)}" data-ugid="${esc(g.id)}" aria-expanded="${on}"${on ? ' aria-controls="ug-panel"' : ""}>
+          <span class="ug-tab__top">
+            <span class="ug-tab__num">${esc(g.num)}</span>
+            <span class="ug-tab__badge">${esc(g.badge)}</span>
+          </span>
+          <strong class="ug-tab__title">${esc(g.title)}</strong>
+          <span class="ug-tab__short">${esc(g.short)}</span>
+          <span class="ug-tab__foot"><span>Panduan resmi UM</span><span class="ug-tab__state">${on ? "Tutup detail ↑" : "Baca panduan ↓"}</span></span>
+        </button>${on ? renderPanel(cur) : ""}`;
+      }).join("");
+    };
+
+    root.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ugid]");
+      if (!btn) return;
+      const clicked = btn.dataset.ugid;
+      if (clicked === activeId) {
+        activeId = null;
+        draw();
+        return;
+      }
+      activeId = clicked;
+      draw();
+      if (window.innerWidth < 640) {
+        requestAnimationFrame(() => {
+          const el = $("#ug-tab-" + activeId);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      trackEvent("ukt_guide_open", { tab: activeId });
+    });
+    draw();
   }
 
   /* ---------- Beasiswa (accordion ringkas di HP, grid penuh di tablet/desktop) ---------- */
@@ -989,7 +1057,7 @@
     setupIntro();
     applyOverrides().then(() => {
       renderHero(); renderNav(); renderStats(); setupFaculties(); renderPaths(); setupWizard();
-      renderScholarships(); setupCampus(); renderFaq(); renderContact(); setupCakra();
+      renderUktGuide(); renderScholarships(); setupCampus(); renderFaq(); renderContact(); setupCakra();
       setupActiveNav(); setupReveal();
       if (window.initQuiz) initQuiz();
       if (window.initCalculator) initCalculator();

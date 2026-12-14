@@ -88,7 +88,7 @@ window.initQuiz = function () {
       const sim = cosine(u, norm);
       return {
         id: item ? item.id : "", lvl: p.lvl, n: p.n, fac, cap: item ? item.cap : null, ketat: item ? item.ketat : null,
-        akr: item ? item.akr : "", snbpEst: item ? item.snbpEst : null, utbkEst: item ? item.utbkEst : null,
+        akr: item ? item.akr : "", career: item ? item.career : "", snbpEst: item ? item.snbpEst : null, utbkEst: item ? item.utbkEst : null,
         pct: Math.round(Math.max(0, Math.min(1, (sim - 0.4) / 0.6)) * 100), v: p.v,
       };
     }).sort((a, b) => b.pct - a.pct).slice(0, 3);
@@ -117,6 +117,7 @@ window.initQuiz = function () {
           <div><strong>${esc(r.lvl)} ${esc(r.n)}</strong><span class="meta">${r.fac ? esc(r.fac.name) : ""}${r.akr ? ` · Akreditasi <strong>${esc(r.akr)}</strong>` : ""}</span>
             ${r.cap ? `<span class="meta">DT 2026: <strong>${r.cap.dt} kursi</strong> · Keketatan 2025: <strong>${r.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></span>` : ""}
             ${r.snbpEst && r.utbkEst ? `<span class="meta">Est. Rapor SNBP: <strong>${r.snbpEst[0].toLocaleString("id-ID", { minimumFractionDigits: 1 })}–${r.snbpEst[1].toLocaleString("id-ID", { minimumFractionDigits: 1 })}</strong> · Est. UTBK: <strong>${r.utbkEst[0]}–${r.utbkEst[1]}</strong></span>` : ""}
+            ${r.career ? `<span class="meta res__career">Prospek karier: ${esc(r.career)}</span>` : ""}
             <div class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
             <span class="meta">${esc(r.reason)}</span>
             ${r.id ? `<button type="button" class="prodi__calc" data-calc-prodi="${esc(r.id)}">Cek UKT &amp; IPI prodi ini →</button>` : ""}</div>

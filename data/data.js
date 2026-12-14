@@ -934,10 +934,190 @@ const PRODI_EST_OVERRIDES = {
   "d4-tata-boga":               [85.0, 89.5, 590, 635],
 };
 
-/* Pasangkan otomatis akreditasi resmi & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
+/* ==========================================================
+   PROSPEK KARIER RINGKAS PER PRODI (80 PRODI S1 & D4 UM)
+   ========================================================== */
+const PRODI_CAREERS = {
+  /* FIP (7) */
+  "s1-bimbingan-dan-konseling":                  "Guru BK, Konselor Pendidikan, HR Training & Development, Praktisi Pengembangan SDM",
+  "s1-teknologi-pendidikan":                     "Instructional Designer, Pengembang EdTech & E-Learning, Learning Experience Specialist, Produser Media Belajar",
+  "s1-manajemen-pendidikan":                     "Manajer Lembaga Pendidikan, Analis Kebijakan Pendidikan, Konsultan Sekolah, Staf Dinas Pendidikan",
+  "s1-pendidikan-nonformal":                     "Fasilitator Pemberdayaan Masyarakat, Pengelola Kursus & Lembaga Pelatihan, Community Development Officer",
+  "s1-pendidikan-guru-sekolah-dasar":            "Guru Sekolah Dasar (ASN/Swasta), Pengembang Bahan Ajar SD, EdTech Content Creator, Pengelola Bimbel",
+  "s1-pendidikan-guru-pendidikan-anak-usia-dini":"Guru TK/PAUD, Pengelola Lembaga PAUD & Daycare, Konsultan Tumbuh Kembang Anak, Penulis Buku Anak",
+  "s1-pendidikan-khusus":                        "Guru Pendidikan Khusus (SLB/Inklusi), Terapis Pendamping Anak Berkebutuhan Khusus, Konsultan Sekolah Inklusi",
+
+  /* FS (11) */
+  "s1-pendidikan-bahasa-sastra-indonesia-dan-daerah": "Guru Bahasa Indonesia & Daerah, Pengajar BIPA (untuk Penutur Asing), Editor Buku, Copywriter",
+  "s1-bahasa-dan-sastra-indonesia":              "Penulis & Jurnalis, Editor Penerbitan, Peneliti Bahasa/Sastra, Content Strategist, Pengajar BIPA",
+  "s1-ilmu-perpustakaan":                        "Pustakawan, Arsiparis Instansi/Perusahaan, Knowledge & Information Manager, Kurator Koleksi Digital",
+  "s1-pendidikan-bahasa-inggris":                "Guru Bahasa Inggris, Instruktur IELTS/TOEFL, Penerjemah, EdTech Curriculum Developer",
+  "s1-bahasa-dan-sastra-inggris":                "Penerjemah & Interpreter, Copywriter Global, Public Relations, Diplomat/Staf Hubungan Internasional, Penulis",
+  "s1-pendidikan-bahasa-arab":                   "Guru Bahasa Arab, Penerjemah Dokumen/Media, Pemandu Wisata Religi & Umrah, Staf Lembaga Internasional",
+  "s1-pendidikan-bahasa-jerman":                 "Guru Bahasa Jerman, Penerjemah, Staf Perusahaan Multinasional Jerman, Pemandu Wisata & Studi Luar Negeri",
+  "s1-pendidikan-bahasa-mandarin":               "Guru Bahasa Mandarin, Penerjemah Bisnis & Industri, Staf Ekspor-Impor, Corporate Liaison Officer",
+  "s1-pendidikan-seni-rupa":                     "Guru Seni Rupa, Ilustrator, Kurator Pameran Seni, Desainer Kriya & Studio Kreatif",
+  "s1-pendidikan-seni-pertunjukan":              "Guru Seni Tari & Musik, Koreografer, Penata Musik & Panggung, Event & Performing Arts Director",
+  "s1-desain-komunikasi-visual":                 "Graphic & Brand Designer, UI/UX Designer, Art Director, Ilustrator, Creative Content Director",
+
+  /* FMIPA (12) */
+  "s1-pendidikan-matematika":                    "Guru Matematika, Pengembang Kurikulum & Modul Sains, Tutor Olimpiade, Analis Data Pendidikan",
+  "s1-matematika":                               "Data Scientist, Quantitative Analyst, Analis Risiko Perbankan, Operations Research Specialist, Peneliti",
+  "s1-sains-aktuaria":                           "Aktuaris (Asuransi & Dana Pensiun), Risk Analyst, Financial Modeler, Analis Investasi & Data",
+  "s1-pendidikan-fisika":                        "Guru Fisika, Pengembang Alat Peraga & Media Sains, Instruktur Olimpiade, Peneliti Pendidikan",
+  "s1-fisika":                                   "Research & Development Engineer, Analis Instrumentasi & Material, Geofisikawan, Fisikawan Medis",
+  "s1-pendidikan-kimia":                         "Guru Kimia, Pengembang Modul Praktikum Sains, Quality Control Laboratorium, Edukator Sains",
+  "s1-kimia":                                    "Analis Laboratorium, Quality Control/QA Industri Farmasi & Pangan, Formulator Kosmetik, Peneliti R&D",
+  "s1-pendidikan-biologi":                       "Guru Biologi, Edukator Lingkungan & Konservasi, Pengembang Media Sains, Asisten Riset",
+  "s1-biologi":                                  "Peneliti Hayati & Ekologi, Analis Mikrobiologi/Lab, Konsultan AMDAL & Konservasi, QA Industri Pangan",
+  "s1-bioteknologi":                             "Biotech R&D Scientist, Analis Bioinformatika & Genetika, Quality Assurance Farmasi/Pangan, Agritech Specialist",
+  "s1-gizi":                                     "Ahli Gizi (Nutrisionis) Rumah Sakit/Klinik, Konsultan Diet & Kebugaran, Food Quality Specialist, Peneliti Gizi",
+  "s1-pendidikan-ilmu-pengetahuan-alam":         "Guru IPA SMP, Pengembang Media Pembelajaran STEM, Science Communicator, Pengelola Lab Sekolah",
+
+  /* FEB (7) */
+  "s1-pendidikan-bisnis":                        "Guru Pemasaran/Bisnis SMK, Business Development, Digital Marketer, Wirausahawan, Trainer UMKM",
+  "s1-pendidikan-administrasi-perkantoran":      "Guru OTKP/MPLB SMK, Office & Executive Administrator, Corporate Secretary, Human Resources Officer",
+  "s1-manajemen":                                "Business & Operations Manager, Marketing Strategist, Financial/HR Analyst, Konsultan Bisnis, Entrepreneur",
+  "s1-pendidikan-akuntansi":                     "Guru Akuntansi SMK/SMA, Staf Keuangan & Perpajakan, Junior Auditor, Instruktur Software Akuntansi",
+  "s1-akuntansi":                                "Akuntan Publik (Auditor), Tax Consultant, Financial Controller, Analis Keuangan Korporasi & Perbankan",
+  "s1-pendidikan-ekonomi":                       "Guru Ekonomi SMA, Analis Pasar & Keuangan, Edukator Literasi Finansial, Staf Perbankan",
+  "s1-ekonomi-pembangunan":                      "Ekonom & Analis Kebijakan Publik, Perencana Pembangunan (Bappeda/Kementerian), Analis Makroekonomi & Bank",
+
+  /* FT (14) */
+  "s1-pendidikan-teknik-mesin":                  "Guru Teknik Mesin SMK, Instruktur Balai Latihan Kerja (BLK), Supervisor Bengkel & Manufaktur",
+  "s1-pendidikan-teknik-otomotif":               "Guru Teknik Otomotif SMK, Instruktur Teknis Industri Otomotif, Service Advisor, Pengelola Bengkel Modern",
+  "s1-teknik-mesin":                             "Mechanical Engineer, Maintenance & Production Engineer, CAD/CAM Designer, Engineer Industri Energi & Otomotif",
+  "s1-teknik-industri":                          "Supply Chain & Logistics Analyst, Industrial/Process Engineer, Quality Assurance, Operations & ERP Consultant",
+  "s1-pendidikan-teknik-bangunan":               "Guru Konstruksi & Desain Bangunan SMK, Pelaksana Lapangan Proyek, Drafter & Estimator Konstruksi",
+  "s1-teknik-sipil":                             "Civil & Structural Engineer, Site/Project Manager Konstruksi, Konsultan Infrastruktur, Quantity Surveyor",
+  "s1-arsitektur":                               "Arsitek Bangunan & Lanskap, Urban Designer, Interior/BIM Specialist, Konsultan Properti & Konstruksi",
+  "s1-teknik-lingkungan":                        "Environmental Engineer, Konsultan AMDAL & Pengolahan Limbah, HSE/K3 Officer, Spesialis Energi & Air Bersih",
+  "s1-pendidikan-teknik-informatika":            "Guru Informatika/RPL/TKJ, Software & Web Developer, EdTech Specialist, IT Support & Network Administrator",
+  "s1-pendidikan-teknik-elektro":                "Guru Teknik Listrik/Elektronika SMK, Instruktur Otomasi Industri, Teknisi & Supervisor Kelistrikan",
+  "s1-teknik-informatika":                       "Software Engineer, AI/Machine Learning Engineer, Data Engineer, Cybersecurity Analyst, Cloud Architect",
+  "s1-teknik-elektro":                           "Electrical & Power Engineer, IoT/Embedded Systems Engineer, Control & Automation Engineer, Telekomunikasi",
+  "s1-pendidikan-tata-boga":                     "Guru Kuliner/Tata Boga SMK, Chef & Pastry Specialist, Food Stylist, Pengusaha Kuliner & Katering",
+  "s1-pendidikan-tata-busana":                   "Guru Tata Busana SMK, Fashion Designer, Pattern Maker, Stylist, Pemilik Brand Fesyen",
+
+  /* FIK (4) */
+  "s1-pendidikan-jasmani-kesehatan-dan-rekreasi":"Guru PJOK, Pelatih Fisik & Olahraga, Pengelola Sport Event & Rekreasi, Instruktur Kebugaran",
+  "s1-kesehatan-masyarakat":                     "Epidemiolog, Spesialis K3 (HSE) Industri, Promotor Kesehatan, Analis Kebijakan Kesehatan & RS",
+  "s1-ilmu-keolahragaan":                        "Sport Scientist, Fitness & Strength Coach, Terapis Cedera Olahraga, Manajer Industri & Event Olahraga",
+  "s1-pendidikan-kepelatihan-olahraga":          "Pelatih Cabang Olahraga Profesional, Analis Performa Atlet, Guru Olahraga, Pengelola Klub & Akademi",
+
+  /* FIS (10) */
+  "s1-pendidikan-pancasila-dan-kewarganegaraan": "Guru PPKn, Analis Kebijakan Publik, Penyuluh Hukum & Demokrasi, Staf Instansi Pemerintahan",
+  "s1-hukum":                                    "Advokat/Pengacara, Legal Corporate Officer, Jaksa/Hakim (via seleksi), Notaris/PPAT (lanjut M.Kn.), Konsultan Hukum",
+  "s1-pendidikan-geografi":                      "Guru Geografi, Operator & Analis SIG (GIS), Edukator Kebencanaan & Lingkungan, Surveyor Pemetaan",
+  "s1-geografi":                                 "GIS & Remote Sensing Specialist, Perencana Wilayah & Tata Ruang, Analis Lingkungan/Kebencanaan, Surveyor",
+  "s1-pendidikan-sejarah":                       "Guru Sejarah, Penulis Konten Edukasi & Dokumenter, Kurator Museum, Pemandu Wisata Budaya",
+  "s1-sejarah":                                  "Sejarawan & Peneliti Budaya, Arsiparis, Kurator Museum & Cagar Budaya, Jurnalis & Penulis Riset",
+  "s1-pendidikan-ilmu-pengetahuan-sosial":       "Guru IPS SMP, Peneliti Sosial Pendidikan, Fasilitator Komunitas, Staf Program Sosial",
+  "s1-pendidikan-sosiologi":                     "Guru Sosiologi, Peneliti Sosial & Riset Pasar, CSR & Community Relations Officer, Analis Sosial",
+  "s1-ilmu-komunikasi":                          "Public Relations, Digital Media & Content Strategist, Jurnalis/Broadcaster, Brand & Corporate Communication",
+  "s1-pariwisata":                               "Tourism & Hospitality Manager, Event & MICE Planner, Destination Marketer, Pengusaha Travel & Ekraf",
+
+  /* FPsi (1) */
+  "s1-psikologi":                                "HRD & Talent Acquisition, Asisten Psikolog, UX/Consumer Researcher, Konselor & Psikolog (lanjut Profesi)",
+
+  /* FV (11 — D4 Sarjana Terapan) */
+  "d4-perpustakaan-digital":                     "Digital Librarian, Information Systems Officer, Manajer Arsip Elektronik, Content & Knowledge Curator",
+  "d4-animasi":                                  "3D/2D Animator, Storyboard & Concept Artist, Motion Designer, Visual Effects (VFX) & Game Asset Artist",
+  "d4-manajemen-pemasaran":                      "Digital Marketing Specialist, Brand Executive, Key Account & Sales Manager, E-Commerce Strategist",
+  "d4-akuntansi":                                "Accounting & Tax Officer, Internal Auditor, Budget & Finance Analyst, Spesialis Sistem Akuntansi Digital",
+  "d4-teknologi-rekayasa-otomotif":              "Automotive Diagnostic Engineer, Service Manager Dealer, Quality Control Manufaktur Otomotif & EV",
+  "d4-teknologi-rekayasa-dan-pemeliharaan-bangunan-sipil": "Site & Maintenance Engineer, Pengawas Konstruksi & Gedung, Building Facility Manager, Estimator Proyek",
+  "d4-teknologi-rekayasa-manufaktur":            "Manufacturing & CNC Engineer, Production Planner, Quality Assurance Manufaktur, CAD/CAM Specialist",
+  "d4-teknologi-rekayasa-pembangkit-energi":     "Power Plant Operation Engineer, Teknisi Energi Terbarukan (PLTS/PLTMH), Maintenance Engineer Kelistrikan",
+  "d4-teknologi-rekayasa-sistem-elektronika":    "Electronics & PLC Automation Engineer, IoT Hardware Developer, Instrumentation & Robotics Technician",
+  "d4-tata-boga":                                "Executive Chef, Pastry & Bakery Specialist, Food & Beverage Manager Hotel, R&D Produk Pangan",
+  "d4-desain-mode":                              "Fashion Designer, Apparel Merchandiser, Garment Production Specialist, Fashion Stylist & Entrepreneur",
+
+  /* FK (3) */
+  "s1-kedokteran":                               "Dokter Umum (setelah Profesi), Dokter Spesialis (lanjut PPDS), Peneliti Biomedis, Manajer Layanan Kesehatan",
+  "s1-keperawatan":                              "Perawat Klinis RS/Klinik (lanjut Ners), Perawat Komunitas, Care Manager, Perawat Kesehatan Kerja",
+  "s1-kebidanan":                                "Bidan Praktik Klinis/RS (lanjut Profesi), Konselor Kesehatan Ibu & Anak (KIA), Penyuluh Kesehatan Reproduksi",
+};
+
+/* ==========================================================
+   PANDUAN PENENTUAN GOLONGAN UKT & BANDING / KERINGANAN UKT UM
+   Sumber resmi: um.ac.id, registrasi.um.ac.id, siakad.um.ac.id, support.um.ac.id
+   ========================================================== */
+const UKT_GUIDE = [
+  {
+    id: "penentuan",
+    num: "01",
+    badge: "Saat Registrasi Maba",
+    title: "Cara Penentuan Golongan UKT",
+    short: "Apa saja yang dinilai & berkas ekonomi yang wajib disiapkan saat daftar ulang.",
+    factorsTitle: "Komponen Ekonomi yang Dinilai UM",
+    factors: [
+      "Penghasilan gabungan orang tua/wali per bulan (slip gaji / surat keterangan penghasilan)",
+      "Jumlah tanggungan keluarga yang tercatat di Kartu Keluarga (KK)",
+      "Daya & tagihan listrik rumah tangga (rekening / struk token terakhir)",
+      "Kondisi rumah tinggal (foto rumah & bukti PBB bila milik sendiri)",
+      "Kepemilikan KIP Kuliah / data DTKS bagi pendaftar bantuan pendidikan",
+    ],
+    docsTitle: "Berkas Wajib Disiapkan (Scan / Foto Jelas)",
+    docs: [
+      "Slip gaji 1–3 bulan terakhir (karyawan/ASN) atau Surat Keterangan Penghasilan dari Kelurahan/Desa (wiraswasta/non-formal)",
+      "Kartu Keluarga (KK) & KTP orang tua/wali yang masih berlaku",
+      "Foto rumah tampak depan, ruang tamu, dan dapur",
+      "Struk pembayaran rekening listrik atau pembelian token listrik terakhir",
+      "Bukti pembayaran Pajak Bumi & Bangunan (PBB) jika milik sendiri",
+      "Kartu / berkas KIP Kuliah (jika mendaftar melalui skema KIP Kuliah)",
+    ],
+    stepsTitle: "Alur Penetapan UKT Mahasiswa Baru",
+    steps: [
+      { t: "Login Portal Registrasi", d: "Setelah dinyatakan lolos SNBP, SNBT, atau Mandiri, login ke registrasi.um.ac.id sesuai jadwal." },
+      { t: "Isi Data & Unggah Berkas", d: "Lengkapi formulir kondisi ekonomi keluarga secara jujur dan unggah seluruh berkas scan." },
+      { t: "Verifikasi & Penetapan", d: "Tim verifikator UM mencocokkan data & dokumen, lalu menetapkan Golongan UKT (Gol. 1–7) di akunmu." },
+    ],
+    note: "Isi data ekonomi apa adanya sesuai dokumen asli. Ketidaksesuaian dokumen saat verifikasi dapat mengubah penetapan golongan UKT.",
+    links: [
+      { label: "Portal Registrasi UM", href: "https://registrasi.um.ac.id" },
+      { label: "Layanan Terpadu (ULT)", href: "https://ult.um.ac.id" },
+    ],
+  },
+  {
+    id: "banding",
+    num: "02",
+    badge: "Jika Kondisi Berubah",
+    title: "Banding, Peninjauan & Keringanan UKT",
+    short: "Mekanisme sanggah UKT maba, keringanan darurat ekonomi, hingga potongan semester akhir.",
+    factorsTitle: "Skema Keringanan & Peninjauan UKT di UM",
+    factors: [
+      "Mahasiswa Baru (Registrasi Awal): pantau jadwal sanggah / peninjauan ulang UKT & opsi penundaan/cicilan pembayaran sesuai pengumuman registrasi resmi UM",
+      "Kondisi Darurat Ekonomi (Mahasiswa Aktif): penurunan golongan UKT jika orang tua/wali mengalami PHK, pensiun, sakit keras, wafat, atau terdampak musibah",
+      "Mahasiswa Semester Akhir (≤ 6 SKS): pengurangan UKT hingga 50% bagi mahasiswa S1/D4 yang tersisa maksimal 6 SKS (termasuk skripsi/tugas akhir)",
+    ],
+    docsTitle: "Alur Pengajuan via SIAKAD UM",
+    docs: [
+      "Login ke siakad.um.ac.id pada jadwal pengajuan penurunan/keringanan UKT semester berjalan",
+      "Pilih menu Pengajuan Penurunan / Penundaan / Keringanan UKT sesuai kategori kondisi",
+      "Unggah berkas bukti resmi (surat PHK/pensiun/kematian, penghasilan terbaru, atau KRS/transkrip sisa SKS) & surat pernyataan",
+      "Verifikasi oleh Dosen PA / Pembimbing dan validasi oleh Wakil Dekan II Fakultas",
+      "Bila disetujui, tagihan UKT di akun SIAKAD otomatis terbarui sebelum batas pembayaran berakhir",
+    ],
+    stepsTitle: "Catatan Penting Agar Pengajuan Lancar",
+    steps: [
+      { t: "Ajukan Sebelum Membayar", d: "Keringanan/peninjauan wajib diajukan sebelum membayar UKT penuh. UKT yang sudah terbayar 100% umumnya tidak bisa ditarik kembali." },
+      { t: "Perhatikan Tenggat Jadwal", d: "Selalu pantau pengumuman resmi di um.ac.id & SIAKAD karena jendela waktu pengajuan sanggah/keringanan sangat ketat." },
+      { t: "Hubungi Helpdesk Keuangan", d: "Jika ada kendala teknis, buat tiket di support.um.ac.id atau hubungi layanan resmi UM di (0341) 551312." },
+    ],
+    note: "Ketentuan detail sanggah/penurunan UKT mengikuti SK Rektor & kalender akademik tahun berjalan. Selalu cek pengumuman resmi di um.ac.id dan siakad.um.ac.id.",
+    links: [
+      { label: "SIAKAD UM", href: "https://siakad.um.ac.id" },
+      { label: "Helpdesk support.um.ac.id", href: "https://support.um.ac.id" },
+    ],
+  },
+];
+
+/* Pasangkan otomatis akreditasi resmi, prospek karier, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
 FACULTIES.forEach((f) => {
   f.prodi.forEach((p) => {
     p.akr = PRODI_AKR[p.id] || "Unggul";
+    p.career = PRODI_CAREERS[p.id] || "";
     const ov = PRODI_EST_OVERRIDES[p.id];
     if (ov) {
       p.snbpEst = [ov[0], ov[1]];

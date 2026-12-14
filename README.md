@@ -60,10 +60,9 @@ Ubah blok `:root` di `css/style.css` (`--c-primary`, `--c-accent`, `--f-1..8`). 
 - [x] Lagu Flashmob UM (`assets/audio/flashmob-um.mp3`) terpasang dengan autoplay, looping, fallback otomatis saat interaksi pertama, dan tombol kontrol melayang (volume/sumber bisa diubah di `SITE.bgm` pada `data/data.js`)
 - [x] Maskot Cakra per fakultas (`assets/img/mascot-*.png`) terpasang lengkap di pojok modal daftar prodi untuk seluruh 10 fakultas S1/D4 (`FIP, FS, FMIPA, FEB, FT, FIK, FIS, FPsi, FV, FK`)
 - [x] Maskot utama **Cakra** (`assets/img/cakra-{welcome,quiz,guide,wave}.webp`) hadir dengan 4 pose lucu & interaktif di Hero, Quiz (bereaksi tiap soal & merayakan hasil), FAQ (bereaksi saat pertanyaan dibuka), dan Footer (teks & pose diatur di `CAKRA` pada `data/data.js`)
-- [x] Daya tampung 2026, keketatan 2025, akreditasi prodi (BPM UM), estimasi rapor SNBP & skor UTBK, UKT (Gol. 1–7), & IPI Mandiri untuk seluruh 80 prodi S1 & D4
-- [x] Kontak & kanal resmi UM lengkap (Helpdesk WA Seleksi UM, email `seleksi@um.ac.id` & `humas@um.ac.id`, situs, Instagram, TikTok, YouTube, serta 3 lokasi kampus UM — tanpa form kontak pribadi/stan)
+- [x] Daya tampung 2026, keketatan 2025, akreditasi prodi (BPM UM), **prospek karier 80 prodi**, estimasi rapor SNBP & skor UTBK, UKT (Gol. 1–7), **panduan penentuan & banding UKT**, & IPI Mandiri untuk seluruh 80 prodi S1 & D4
+- [x] Kontak & kanal resmi UM lengkap (Helpdesk WA Seleksi UM, email `seleksi@um.ac.id` & `humas@um.ac.id`, situs, Instagram, TikTok, YouTube, serta peta interaktif Google Maps 3 lokasi kampus UM — tanpa form kontak pribadi/stan)
 - [ ] Jadwal & syarat SNBP/SNBT/Mandiri tahun berjalan (jika berbeda dari acuan 2026)
-- [ ] Prospek karier rinci per prodi (bila ingin ditampilkan tambahan)
 - [ ] Informasi asrama mahasiswa (jika ingin rincian harga/kuota terbaru)
 - [ ] Foto kegiatan mahasiswa asli (galeri sekarang 6 foto asli kampus UM dari Wikimedia Commons; gambar bidang UKM berupa ilustrasi di `assets/img/ukm-*.jpg`)
 

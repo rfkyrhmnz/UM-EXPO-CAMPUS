@@ -302,6 +302,17 @@ window.initInteractive = function () {
               </div>
             </div>
           </div>
+
+          ${(A.p.career || B.p.career) ? `<div class="duel-row">
+            <div class="duel-row__head">
+              <div class="duel-row__title"><strong>Prospek Karier Lulusan</strong><small>Gambaran profesi setelah lulus</small></div>
+              <span class="duel-badge">Karier</span>
+            </div>
+            <div class="duel-careers">
+              <div class="duel-career" style="--dc:${colA}"><span>A · ${esc(A.p.n)}</span><p>${esc(A.p.career || "-")}</p></div>
+              <div class="duel-career" style="--dc:${colB}"><span>B · ${esc(B.p.n)}</span><p>${esc(B.p.career || "-")}</p></div>
+            </div>
+          </div>` : ""}
         </div>
         <p class="small mt-xs"><strong>Catatan:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""} Cek status SK akreditasi terbaru di <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">bpm.um.ac.id/akreditasi ↗</a>.</p>`;
 
