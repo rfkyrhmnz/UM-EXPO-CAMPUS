@@ -606,10 +606,14 @@
         }
       };
 
-      /* Cadangan postMessage bila YT.Player belum sempat terikat */
+      /* Dengarkan state YouTube (langsung maupun dari player.html HTTPS) agar Flashmob UM otomatis jeda & lanjut lagi */
       window.addEventListener("message", (ev) => {
-        if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com$/.test(ev.origin)) return;
         let msg = ev.data;
+        if (msg && typeof msg === "object" && typeof msg.umYtState === "number") {
+          handleYtState(msg.umYtState);
+          return;
+        }
+        if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com$/.test(ev.origin)) return;
         if (typeof msg === "string") { try { msg = JSON.parse(msg); } catch (e) { return; } }
         if (!msg || typeof msg !== "object") return;
         if (msg.event === "onStateChange" && typeof msg.info === "number") handleYtState(msg.info);
@@ -618,7 +622,7 @@
 
       const bindYtIframe = () => {
         const frame = $("#um-yt-iframe", vBox);
-        if (!frame) return;
+        if (!frame || !isHttp) return;
         frame.addEventListener("load", () => {
           try {
             frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
@@ -644,12 +648,14 @@
         const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
         const thumbMax = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/maxresdefault.jpg`;
         const thumbHq = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
-        const originParam = isHttp ? `&origin=${encodeURIComponent(location.origin)}` : "";
-        const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${originParam}`;
+        /* Saat diakses via http/https: embed langsung YouTube; saat file://: pakai wrapper player.html HTTPS agar tetap putar di dalam web bebas Error 153 */
+        const embedUrl = isHttp
+          ? `https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+          : `https://um-expo-campus.vercel.app/player?v=${encodeURIComponent(v.id)}`;
         vBox.innerHTML = `
           <div class="vid-player">
             <div class="vid-screen">
-              ${autoPlay && isHttp ? `<iframe
+              ${autoPlay ? `<iframe
                 id="um-yt-iframe"
                 src="${embedUrl}"
                 title="${esc(v.title)}"
@@ -663,7 +669,7 @@
                   <span class="vid-play" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
                   </span>
-                  <span class="vid-hint">${isHttp ? "Ketuk untuk putar video" : "Ketuk untuk tonton di YouTube"}</span>
+                  <span class="vid-hint">Ketuk untuk putar video</span>
                 </button>`}
             </div>
           </div>
@@ -682,23 +688,16 @@
               <p class="vid-bgm-note">Lagu latar Flashmob UM otomatis jeda saat video diputar dan lanjut lagi setelah video selesai.</p>
             </div>
             <div class="vid-actions">
-              ${autoPlay && isHttp ? "" : `<button type="button" class="btn btn--accent" data-vid-play>Putar Video ▶</button>`}
+              ${autoPlay ? "" : `<button type="button" class="btn btn--accent" data-vid-play>Putar Video ▶</button>`}
               <a class="btn btn--glass" href="${ytUrl}" target="_blank" rel="noopener">Tonton di YouTube ↗</a>
             </div>
           </div>`;
-        if (autoPlay && isHttp) bindYtIframe();
+        if (autoPlay) bindYtIframe();
       };
       vBox.addEventListener("click", (e) => {
         const playBtn = e.target.closest("[data-vid-play]");
         if (playBtn) {
           const v = CAMPUS_VIDEOS[vIdx] || CAMPUS_VIDEOS[0];
-          if (!isHttp) {
-            /* Pada file:// browser tidak mengirim HTTP Referer sehingga YouTube menolak embed (Error 153) */
-            if (window.pauseBgmForVideo) window.pauseBgmForVideo();
-            window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`, "_blank", "noopener");
-            trackEvent("campus_video_external", { video: v.id });
-            return;
-          }
           if (window.pauseBgmForVideo) window.pauseBgmForVideo();
           drawVid(true);
           trackEvent("campus_video_play", { video: v.id });

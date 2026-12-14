@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Video Profil UM</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #040C24; overflow: hidden; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      var id = new URLSearchParams(location.search).get("v") || "";
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+      var f = document.createElement("iframe");
+      f.id = "yt-inline";
+      f.title = "Video Profil Universitas Negeri Malang";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      f.allowFullscreen = true;
+      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      f.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+      document.body.appendChild(f);
+
+      var notify = function (st) {
+        try { if (window.parent && window.parent !== window) window.parent.postMessage({ umYtState: st }, "*"); } catch (e) {}
+      };
+      f.addEventListener("load", function () {
+        try {
+          f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+          f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }), "*");
+        } catch (e) {}
+      });
+      window.addEventListener("message", function (ev) {
+        if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com$/.test(ev.origin)) return;
+        var m = ev.data;
+        if (typeof m === "string") { try { m = JSON.parse(m); } catch (e) { return; } }
+        if (!m || typeof m !== "object") return;
+        if (m.event === "onStateChange" && typeof m.info === "number") notify(m.info);
+        else if (m.event === "infoDelivery" && m.info && typeof m.info.playerState === "number") notify(m.info.playerState);
+      });
+    })();
+  </script>
+</body>
+</html>

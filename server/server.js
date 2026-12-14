@@ -20,7 +20,7 @@ db.exec(`
 
 const ALLOWED_CONTENT = ["STATS", "FAQ", "SCHOLARSHIPS", "CAMPUS", "SITE", "ADMISSION", "UKT"];
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav" };
-const PUBLIC = ["index.html", "css", "js", "data", "admin", "assets", "img"];
+const PUBLIC = ["index.html", "player.html", "css", "js", "data", "admin", "assets", "img"];
 
 /* ---------- util ---------- */
 const hits = new Map(); // rate limit sederhana per IP: 60 request/menit
