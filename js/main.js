@@ -1088,11 +1088,27 @@
       return;
     }
 
-    let closed = false, autoTimer = null;
+    let closed = false, ready = false, readyTimer = null;
+    const goBtn = $("#intro-go");
+    const statusEl = $("#intro-status");
+    const barFill = $("#intro-bar-fill");
+
+    function revealContinue() {
+      if (ready || closed) return;
+      ready = true;
+      clearTimeout(readyTimer);
+      el.classList.add("is-ready");
+      if (statusEl) statusEl.textContent = "Siap dijelajahi!";
+      if (goBtn) {
+        goBtn.disabled = false;
+        goBtn.removeAttribute("aria-hidden");
+      }
+    }
+
     function closeIntro(fromGesture) {
-      if (closed) return;
+      if (closed || !ready) return;
       closed = true;
-      clearTimeout(autoTimer);
+      clearTimeout(readyTimer);
       if (fromGesture && window.unlockBgmFromGesture) window.unlockBgmFromGesture();
       document.body.classList.remove("is-intro");
       document.body.classList.add("intro-done");
@@ -1105,24 +1121,22 @@
       setTimeout(() => { el.hidden = true; goTop(); window.dispatchEvent(new Event("scroll")); }, 740);
     }
 
-    const goBtn = $("#intro-go"), skipBtn = $("#intro-skip");
+    if (barFill) {
+      barFill.addEventListener("animationend", revealContinue, { once: true });
+    }
+    /* Tunggu progress bar selesai (~2,6 detik), lalu tampilkan tombol Lanjutkan dan tunggu klik pengguna */
+    readyTimer = setTimeout(revealContinue, 2650);
+
     if (goBtn) goBtn.addEventListener("click", (e) => { e.stopPropagation(); closeIntro(true); });
-    if (skipBtn) skipBtn.addEventListener("click", (e) => { e.stopPropagation(); closeIntro(true); });
-    el.addEventListener("click", (e) => {
-      if (e.target.closest("button")) return;
-      closeIntro(true);
-    });
     document.addEventListener("keydown", function onKey(e) {
       if (closed) { document.removeEventListener("keydown", onKey); return; }
-      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+      if (!ready) return;
+      if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         document.removeEventListener("keydown", onKey);
         closeIntro(true);
       }
     });
-
-    /* Selesai otomatis tepat saat progress bar penuh (3,25 detik) */
-    autoTimer = setTimeout(() => closeIntro(false), 3250);
   }
 
   /* ---------- Maskot Cakra Interaktif (Hero, Quiz, FAQ & Footer) ---------- */

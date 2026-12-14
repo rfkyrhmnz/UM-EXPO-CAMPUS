@@ -91,17 +91,6 @@ body.is-intro { overflow: hidden; }
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 183, 3, .22), transparent 72%);
   animation: introWave 4.2s ease-in-out infinite alternate;
 }
-.intro__skip {
-  position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px; z-index: 4;
-  min-height: 40px; padding: 6px 15px; border-radius: 999px; cursor: pointer;
-  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .24);
-  color: #DCE8FF; font: 700 .8rem var(--font-head);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  transition: background .18s, color .18s, border-color .18s;
-  animation: introFadeIn .5s ease .35s both;
-}
-.intro__skip:hover { background: rgba(255, 255, 255, .20); color: #fff; border-color: rgba(255, 183, 3, .6); }
-
 .intro__stage {
   position: relative; z-index: 2; width: min(460px, 100%);
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
@@ -176,9 +165,17 @@ body.is-intro { overflow: hidden; }
 }
 
 .intro__foot {
-  width: min(260px, 86%); display: grid; gap: 14px; justify-items: center; margin-top: 4px;
-  animation: introFadeIn .6s ease .86s both;
+  width: min(280px, 86%); display: grid; gap: 14px; justify-items: center; margin-top: 6px;
+  animation: introFadeIn .55s ease .72s both;
 }
+.intro__progress {
+  width: 100%; display: grid; gap: 8px; justify-items: center;
+}
+.intro__status {
+  font: 600 .78rem var(--font-head); letter-spacing: .04em; color: #BFD4FA;
+  transition: color .3s ease;
+}
+.intro.is-ready .intro__status { color: #FFE394; }
 .intro__bar {
   width: 100%; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .16); overflow: hidden;
 }
@@ -186,18 +183,29 @@ body.is-intro { overflow: hidden; }
   display: block; height: 100%; width: 0; border-radius: 99px;
   background: linear-gradient(90deg, #38BDF8, #FFB703, #FFE499);
   box-shadow: 0 0 12px rgba(255, 183, 3, .8);
-  animation: introBarFill 2.85s cubic-bezier(.25, .6, .35, 1) .32s forwards;
+  animation: introBarFill 2.35s cubic-bezier(.25, .6, .35, 1) .25s forwards;
 }
 .intro__go {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 10px 26px; border-radius: 999px; border: 0; cursor: pointer;
+  min-height: 48px; padding: 10px 30px; border-radius: 999px; border: 0; cursor: pointer;
   background: linear-gradient(135deg, var(--c-accent), #FF9F00); color: var(--c-primary-dark);
-  font: 800 .94rem var(--font-head);
+  font: 800 .95rem var(--font-head); letter-spacing: -.01em;
   box-shadow: 0 12px 30px -6px rgba(255, 183, 3, .62);
-  transition: transform .18s ease, box-shadow .2s ease;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(12px) scale(.94);
+  transition: opacity .42s cubic-bezier(.22, 1, .36, 1), transform .46s cubic-bezier(.22, 1.25, .36, 1), box-shadow .2s ease, visibility .42s ease;
 }
-.intro__go:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -6px rgba(255, 183, 3, .78); }
-.intro__go:active { transform: scale(.96); }
+.intro.is-ready .intro__go {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateY(0) scale(1);
+  animation: introBtnPulse 2.2s ease-in-out .55s infinite;
+}
+.intro.is-ready .intro__go:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -6px rgba(255, 183, 3, .82);
+  animation: none;
+}
+.intro.is-ready .intro__go:active { transform: scale(.96); }
 
 @keyframes introOrb { from { transform: translate(0, 0) scale(1); } to { transform: translate(22px, -18px) scale(1.12); } }
 @keyframes introWave { from { transform: translateY(10px) scaleX(1); } to { transform: translateY(-10px) scaleX(1.06); } }
@@ -233,6 +241,10 @@ body.is-intro { overflow: hidden; }
 @keyframes introFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes introShimmer { from { background-position: 200% 0; } to { background-position: -20% 0; } }
 @keyframes introBarFill { from { width: 0%; } to { width: 100%; } }
+@keyframes introBtnPulse {
+  0%, 100% { box-shadow: 0 12px 30px -6px rgba(255, 183, 3, .62), 0 0 0 0 rgba(255, 183, 3, .45); }
+  50% { box-shadow: 0 14px 34px -4px rgba(255, 183, 3, .80), 0 0 0 10px rgba(255, 183, 3, 0); }
+}
 @media (min-width: 768px) {
   .intro__portal { width: 260px; height: 236px; }
   .intro__glow { width: 210px; height: 210px; }

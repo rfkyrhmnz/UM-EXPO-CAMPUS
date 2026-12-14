@@ -30,8 +30,6 @@
       <span class="intro__wave"></span>
     </div>
 
-    <button type="button" class="intro__skip" id="intro-skip">Lewati →</button>
-
     <div class="intro__stage">
       <div class="intro__brand">
         <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="32" height="32">
@@ -64,9 +62,12 @@
       </div>
 
       <div class="intro__foot">
-        <div class="intro__bar" aria-hidden="true"><span></span></div>
-        <button type="button" class="intro__go" id="intro-go">
-          <span>Mulai Jelajah</span>
+        <div class="intro__progress">
+          <span class="intro__status" id="intro-status" aria-live="polite">Menyiapkan panduan UM…</span>
+          <div class="intro__bar" aria-hidden="true"><span id="intro-bar-fill"></span></div>
+        </div>
+        <button type="button" class="intro__go" id="intro-go" disabled aria-hidden="true">
+          <span>Lanjutkan</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
