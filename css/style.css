@@ -953,7 +953,6 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 }
 .fac-vid__screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .fac-vid__screen .vid-play { width: 58px; height: 58px; }
-.fac-vid__note { margin: 8px 2px 0; font-size: .74rem; color: var(--c-text-soft); line-height: 1.4; }
 
 /* ---------- 5. JALUR MASUK (Accordion inline di HP, 3-Tab di Tablet/Desktop) & DARK-LUXE WIZARD ---------- */
 .path-tabs { display: grid; gap: 10px; margin-bottom: 28px; }

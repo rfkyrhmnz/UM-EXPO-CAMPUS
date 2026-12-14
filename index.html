@@ -148,7 +148,14 @@
       </div>
     </section>
 
-    <!-- 4. JURUSAN — 10 Fakultas & 80 Prodi Resmi UM + Bandingkan 2 Prodi -->
+    <!-- 4. LOKASI & PETA KAMPUS 1, 2, 3 UM -->
+    <section class="section" id="lokasi" aria-label="Peta interaktif lokasi Kampus 1, 2, dan 3 Universitas Negeri Malang">
+      <div class="container">
+        <div class="card campus-map-shell" id="campus-maps"></div>
+      </div>
+    </section>
+
+    <!-- 5. JURUSAN — 10 Fakultas & 80 Prodi Resmi UM + Bandingkan 2 Prodi -->
     <section class="section section--alt" id="jurusan" aria-labelledby="jur-title">
       <div class="container">
         <div class="sec-head">
@@ -261,28 +268,42 @@
       </div>
     </section>
 
-    <!-- 8. FAQ — 2-Column Sticky Editorial Layout -->
+    <!-- 9. FAQ — 2-Column Sticky Editorial Layout + Penutup Ajakan UM -->
     <section class="section" id="faq" aria-labelledby="faq-title">
-      <div class="container faq-layout">
-        <div class="faq-layout__side">
-          <h2 id="faq-title">Sering Ditanyakan</h2>
-          <p class="lead">Jawaban singkat buat hal-hal yang paling sering bikin siswa SMA/SMK dan orang tua penasaran sebelum mantap daftar ke UM.</p>
-          <a class="btn btn--secondary mt-xs" href="#kontak">Hubungi kanal resmi UM →</a>
-          <div class="cakra-card cakra-card--guide" id="cakra-faq-card">
-            <button type="button" class="cakra-avatar" data-cakra="faq" aria-label="Sapa Cakra panduan kampus">
-              <img src="assets/img/cakra-guide.webp" alt="Cakra membawa buku panduan kampus UM" width="90" height="116" loading="lazy" decoding="async">
-            </button>
-            <div class="cakra-dialog">
-              <span class="cakra-tag">Cakra · Panduan Kampus</span>
-              <p id="cakra-faq-say">Penasaran soal kuliah di UM? Klik pertanyaannya, Cakra siap bantu!</p>
+      <div class="container">
+        <div class="faq-layout">
+          <div class="faq-layout__side">
+            <h2 id="faq-title">Sering Ditanyakan</h2>
+            <p class="lead">Jawaban singkat buat hal-hal yang paling sering bikin siswa SMA/SMK dan orang tua penasaran sebelum mantap daftar ke UM.</p>
+            <a class="btn btn--secondary mt-xs" href="#kontak">Hubungi kanal resmi UM →</a>
+            <div class="cakra-card cakra-card--guide" id="cakra-faq-card">
+              <button type="button" class="cakra-avatar" data-cakra="faq" aria-label="Sapa Cakra panduan kampus">
+                <img src="assets/img/cakra-guide.webp" alt="Cakra membawa buku panduan kampus UM" width="90" height="116" loading="lazy" decoding="async">
+              </button>
+              <div class="cakra-dialog">
+                <span class="cakra-tag">Cakra · Panduan Kampus</span>
+                <p id="cakra-faq-say">Penasaran soal kuliah di UM? Klik pertanyaannya, Cakra siap bantu!</p>
+              </div>
             </div>
           </div>
+          <div id="faq-list" class="faq"></div>
         </div>
-        <div id="faq-list" class="faq"></div>
+
+        <!-- Penutup Ajakan Bergabung ke UM -->
+        <div class="um-invite mt">
+          <div class="um-invite__copy">
+            <h3>Siap Jadi Mahasiswa Baru Universitas Negeri Malang?</h3>
+            <p>Dari kampus berakreditasi Unggul hingga sejuknya suasana belajar di Kota Malang, UM siap jadi tempat terbaik buat kamu berkembang dan mengejar cita-cita. Mulai langkah pertamamu hari ini!</p>
+          </div>
+          <div class="um-invite__actions">
+            <a class="btn btn--accent" href="https://seleksi.um.ac.id" target="_blank" rel="noopener">Cek Portal Seleksi UM ↗</a>
+            <a class="btn btn--glass" href="#quiz">Coba Quiz Minat Prodi ↑</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 9. KONTAK, KANAL RESMI & PETA KAMPUS UM -->
+    <!-- 10. KONTAK & KANAL RESMI UM (Paling Bawah sebelum Footer) -->
     <section class="section section--alt" id="kontak" aria-labelledby="kon-title">
       <div class="container">
         <div class="sec-head">
@@ -294,19 +315,6 @@
         <div class="contact-grid">
           <div class="card" id="contact-info"></div>
           <div class="card" id="contact-official"></div>
-        </div>
-        <div class="card campus-map-shell mt-s" id="campus-maps" aria-label="Peta interaktif lokasi Kampus 1, 2, dan 3 Universitas Negeri Malang"></div>
-
-        <!-- Penutup Ajakan Bergabung ke UM -->
-        <div class="um-invite mt-s">
-          <div class="um-invite__copy">
-            <h3>Siap Jadi Mahasiswa Baru Universitas Negeri Malang?</h3>
-            <p>Dari kampus berakreditasi Unggul hingga sejuknya suasana belajar di Kota Malang, UM siap jadi tempat terbaik buat kamu berkembang dan mengejar cita-cita. Mulai langkah pertamamu hari ini!</p>
-          </div>
-          <div class="um-invite__actions">
-            <a class="btn btn--accent" href="https://seleksi.um.ac.id" target="_blank" rel="noopener">Cek Portal Seleksi UM ↗</a>
-            <a class="btn btn--glass" href="#quiz">Coba Quiz Minat Prodi ↑</a>
-          </div>
         </div>
       </div>
     </section>

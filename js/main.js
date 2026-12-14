@@ -295,7 +295,6 @@
             <span class="vid-hint">Ketuk untuk putar video pengenalan</span>
           </button>
         </div>
-        <p class="fac-vid__note">Lagu latar Flashmob UM otomatis jeda saat video diputar dan lanjut lagi saat selesai atau jendela ditutup.</p>
       </div>` : "";
     d.setAttribute("style", facVars(f));
     d.toggleAttribute("data-light", !!f.light);
