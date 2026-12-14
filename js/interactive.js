@@ -120,12 +120,14 @@ window.initInteractive = function () {
     const presets = typeof DUEL_PRESETS !== "undefined" ? DUEL_PRESETS : [];
     root.innerHTML = `
       <div class="duel-head">
-        <div>
-          <span class="eyebrow">Transparan &amp; Detail · 80 Prodi Resmi</span>
-          <h3>Bandingkan 2 Prodi UM</h3>
-          <p class="duel-lead">Masih menimbang dua pilihan jurusan? Bandingkan langsung Daya Tampung 2026, rasio keketatan 2025, UKT Gol. 1–7, dan IPI Mandiri secara berdampingan.</p>
+        <div class="duel-head__top">
+          <div>
+            <span class="eyebrow">80 Prodi Resmi UM</span>
+            <h3>Bandingkan 2 Prodi UM</h3>
+          </div>
+          <button type="button" class="btn btn--secondary duel-rand" id="duel-rand">Acak ↻</button>
         </div>
-        <button type="button" class="btn btn--secondary duel-rand" id="duel-rand">Acak Prodi ↻</button>
+        <p class="duel-lead">Bandingkan langsung Daya Tampung 2026, keketatan 2025, estimasi rapor SNBP &amp; UTBK, hingga tarif UKT &amp; IPI secara berdampingan.</p>
       </div>
       ${presets.length ? `<div class="duel-presets" aria-label="Contoh perbandingan cepat">${presets.map((pr, idx) => `
         <button type="button" class="duel-preset" data-da="${esc(pr.a)}" data-db="${esc(pr.b)}"${idx === 0 ? ' aria-pressed="true"' : ""}>${esc(pr.label)}</button>`).join("")}</div>` : ""}
@@ -157,7 +159,7 @@ window.initInteractive = function () {
     const oddsText = (k) => {
       if (!k || k <= 0) return "";
       const ratio = Math.max(1, Math.round(100 / k));
-      return `${k.toLocaleString("id-ID", { minimumFractionDigits: 1 })}% (≈ 1 dari ${ratio} pendaftar)`;
+      return `${k.toLocaleString("id-ID", { minimumFractionDigits: 1 })}% (1:${ratio})`;
     };
     const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const akrCls = (a) => /^(Unggul|A)$/i.test(a) ? "badge--akr-top" : /Baik Sekali/i.test(a) ? "badge--akr-high" : /^(Baik|B|Terakreditasi)$/i.test(a) ? "badge--akr-mid" : "badge--akr-new";
@@ -182,8 +184,8 @@ window.initInteractive = function () {
       const kMax = Math.max(1, A.p.ketat, B.p.ketat);
       const kPctA = Math.max(8, Math.round((A.p.ketat / kMax) * 100));
       const kPctB = Math.max(8, Math.round((B.p.ketat / kMax) * 100));
-      const kNote = A.p.ketat === B.p.ketat ? "Tingkat persaingan setara"
-        : (A.p.ketat < B.p.ketat ? `${A.p.n} lebih ketat · ${B.p.n} peluang lebih longgar` : `${B.p.n} lebih ketat · ${A.p.n} peluang lebih longgar`);
+      const kNote = A.p.ketat === B.p.ketat ? "Persaingan setara"
+        : (A.p.ketat < B.p.ketat ? `${A.p.n} lebih ketat` : `${B.p.n} lebih ketat`);
 
       const uktMaxA = A.p.ukt[A.p.ukt.length - 1], uktMaxB = B.p.ukt[B.p.ukt.length - 1];
       const uMax = Math.max(1, uktMaxA, uktMaxB);
@@ -204,9 +206,9 @@ window.initInteractive = function () {
           <div class="duel-mini-q">
             <div><span>SNBP</span><strong>${item.p.cap.snbpBaru}</strong></div>
             <div><span>SNBT</span><strong>${item.p.cap.snbtBaru}</strong></div>
-            <div><span>Mandiri</span><strong>${item.p.cap.mandiriBaru}</strong></div>
+            <div><span>Mdr</span><strong>${item.p.cap.mandiriBaru}</strong></div>
           </div>
-          <button type="button" class="duel-ukt-btn" data-calc-prodi="${esc(item.p.id)}">Lihat UKT &amp; IPI →</button>
+          <button type="button" class="duel-ukt-btn" data-calc-prodi="${esc(item.p.id)}">Cek UKT &amp; IPI →</button>
         </div>`;
 
       board.innerHTML = `
@@ -218,7 +220,7 @@ window.initInteractive = function () {
         <div class="duel-metrics">
           <div class="duel-row">
             <div class="duel-row__head">
-              <strong>Daya Tampung 2026</strong>
+              <div class="duel-row__title"><strong>Daya Tampung 2026</strong></div>
               <span class="duel-badge">${esc(dtWin)}</span>
             </div>
             <div class="duel-bars">
@@ -235,7 +237,7 @@ window.initInteractive = function () {
 
           <div class="duel-row">
             <div class="duel-row__head">
-              <strong>Keketatan 2025 <small>(makin kecil % makin ketat)</small></strong>
+              <div class="duel-row__title"><strong>Keketatan 2025</strong><small>Makin kecil %, makin ketat</small></div>
               <span class="duel-badge duel-badge--warm">${esc(kNote)}</span>
             </div>
             <div class="duel-bars">
@@ -252,8 +254,8 @@ window.initInteractive = function () {
 
           <div class="duel-row">
             <div class="duel-row__head">
-              <strong>Rata-rata Rapor SNBP <small>(terendah – tertinggi)</small></strong>
-              <span class="duel-badge duel-badge--warm">Estimasi Acuan</span>
+              <div class="duel-row__title"><strong>Rata-rata Rapor SNBP</strong><small>Rentang bawah – atas</small></div>
+              <span class="duel-badge duel-badge--warm">Estimasi</span>
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
@@ -269,8 +271,8 @@ window.initInteractive = function () {
 
           <div class="duel-row">
             <div class="duel-row__head">
-              <strong>Skor UTBK-SNBT <small>(terendah – tertinggi, skala 1000)</small></strong>
-              <span class="duel-badge duel-badge--warm">Estimasi Acuan</span>
+              <div class="duel-row__title"><strong>Skor UTBK–SNBT</strong><small>Rentang bawah – atas (skala 1000)</small></div>
+              <span class="duel-badge duel-badge--warm">Estimasi</span>
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
@@ -286,16 +288,16 @@ window.initInteractive = function () {
 
           <div class="duel-row">
             <div class="duel-row__head">
-              <strong>Tarif UKT Gol. 1–7 &amp; IPI Mandiri</strong>
-              <span class="duel-badge">SNBP &amp; SNBT Bebas IPI</span>
+              <div class="duel-row__title"><strong>UKT Gol. 1–7 &amp; IPI Mandiri</strong><small>SNBP &amp; SNBT bebas IPI</small></div>
+              <span class="duel-badge">Tarif Resmi</span>
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · UKT ${rpShort(A.p.ukt[0])} – ${rpShort(uktMaxA)}/smt</span><strong>IPI: ${rpShort(A.p.ipi[0])} / ${rpShort(A.p.ipi[1])}</strong></div>
+                <div class="duel-bar-lbl"><span>A · UKT s.d. ${rpShort(uktMaxA)}</span><strong>IPI ${rpShort(A.p.ipi[0])} / ${rpShort(A.p.ipi[1])}</strong></div>
                 <div class="duel-track"><span style="width:${Math.round((uktMaxA / uMax) * 100)}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · UKT ${rpShort(B.p.ukt[0])} – ${rpShort(uktMaxB)}/smt</span><strong>IPI: ${rpShort(B.p.ipi[0])} / ${rpShort(B.p.ipi[1])}</strong></div>
+                <div class="duel-bar-lbl"><span>B · UKT s.d. ${rpShort(uktMaxB)}</span><strong>IPI ${rpShort(B.p.ipi[0])} / ${rpShort(B.p.ipi[1])}</strong></div>
                 <div class="duel-track"><span style="width:${Math.round((uktMaxB / uMax) * 100)}%"></span></div>
               </div>
             </div>

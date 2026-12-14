@@ -434,13 +434,41 @@
     show();
   }
 
-  /* ---------- Beasiswa ---------- */
+  /* ---------- Beasiswa (accordion ringkas di HP, grid penuh di tablet/desktop) ---------- */
   function renderScholarships() {
-    $("#schol").innerHTML = SCHOLARSHIPS.map((s, idx) => `<article class="card schol__card">
-      <span class="schol__num">0${idx + 1}</span>
-      <h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
-      <p><strong>Manfaat:</strong> ${ph(s.benefit)}</p><ul>${s.req.map((r) => `<li>${ph(r)}</li>`).join("")}</ul>
-      <a class="btn btn--secondary schol__cta" href="${s.link}" target="_blank" rel="noopener">${esc(s.linkLabel)} ↗</a></article>`).join("");
+    const wrap = $("#schol");
+    wrap.innerHTML = SCHOLARSHIPS.map((s, idx) => `
+      <article class="card schol__card" data-sidx="${idx}">
+        <button type="button" class="schol__head" aria-expanded="false" aria-controls="schol-b-${idx}">
+          <span class="schol__num">0${idx + 1}</span>
+          <span class="schol__title">
+            <strong>${esc(s.name)}</strong>
+            <small>${esc(s.benefit)}</small>
+          </span>
+          <span class="schol__tog" aria-hidden="true"></span>
+        </button>
+        <div class="schol__body" id="schol-b-${idx}">
+          <p class="schol__desc">${esc(s.desc)}</p>
+          <p class="schol__ben"><strong>Manfaat:</strong> ${ph(s.benefit)}</p>
+          <ul class="schol__req">${s.req.map((r) => `<li>${ph(r)}</li>`).join("")}</ul>
+          <a class="btn btn--secondary schol__cta" href="${s.link}" target="_blank" rel="noopener">${esc(s.linkLabel)} ↗</a>
+        </div>
+      </article>`).join("");
+    wrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".schol__head");
+      if (!btn || window.innerWidth >= 768) return;
+      const card = btn.closest(".schol__card");
+      const willOpen = !card.classList.contains("is-open");
+      wrap.querySelectorAll(".schol__card.is-open").forEach((other) => {
+        other.classList.remove("is-open");
+        const ob = other.querySelector(".schol__head");
+        if (ob) ob.setAttribute("aria-expanded", "false");
+      });
+      if (willOpen) {
+        card.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
   }
 
   /* ---------- Kehidupan kampus ---------- */
@@ -478,7 +506,8 @@
         </div>`).join("");
     }
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
-      $("#campus-spots").innerHTML = CAMPUS_SPOTS.map((s) => `
+      const spWrap = $("#campus-spots");
+      spWrap.innerHTML = CAMPUS_SPOTS.map((s) => `
         <article class="card spot" style="--fc:${s.color}">
           ${s.img ? `<figure class="spot__media">
             <img src="${esc(s.img)}" alt="${esc(s.alt || s.title)}" width="640" height="400" loading="lazy" decoding="async">
@@ -491,6 +520,33 @@
             <div class="spot__chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
           </div>
         </article>`).join("");
+
+      /* Bar navigasi geser khusus mobile agar 6 kartu spot rapi & mudah digeser */
+      let spBar = $("#spots-bar");
+      if (!spBar) {
+        spBar = document.createElement("div");
+        spBar.id = "spots-bar";
+        spBar.className = "carousel__bar spots-bar";
+        spWrap.insertAdjacentElement("afterend", spBar);
+      }
+      spBar.innerHTML = `
+        <div class="carousel__nav">
+          <button type="button" class="btn btn--secondary" id="sp-prev" aria-label="Fasilitas sebelumnya">‹</button>
+          <button type="button" class="btn btn--secondary" id="sp-next" aria-label="Fasilitas berikutnya">›</button>
+        </div>
+        <div class="carousel__dots" id="sp-dots" aria-hidden="true">${CAMPUS_SPOTS.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-si="${i}" tabindex="-1"></button>`).join("")}</div>
+        <span class="carousel__count" id="sp-count">1 / ${CAMPUS_SPOTS.length}</span>`;
+      const spDots = [...spBar.querySelectorAll(".c-dot")], spCnt = $("#sp-count", spBar);
+      const spStep = () => { const c = spWrap.querySelector(".spot"); return c ? c.offsetWidth + 12 : spWrap.clientWidth * 0.85; };
+      const syncSp = () => {
+        const i = Math.max(0, Math.min(CAMPUS_SPOTS.length - 1, Math.round(spWrap.scrollLeft / Math.max(1, spStep()))));
+        spDots.forEach((d, k) => d.classList.toggle("is-on", k === i));
+        if (spCnt) spCnt.textContent = `${i + 1} / ${CAMPUS_SPOTS.length}`;
+      };
+      $("#sp-prev", spBar).onclick = () => spWrap.scrollBy({ left: -spStep(), behavior: "smooth" });
+      $("#sp-next", spBar).onclick = () => spWrap.scrollBy({ left: spStep(), behavior: "smooth" });
+      spDots.forEach((d) => { d.onclick = () => spWrap.scrollTo({ left: +d.dataset.si * spStep(), behavior: "smooth" }); });
+      spWrap.addEventListener("scroll", syncSp, { passive: true });
     }
     /* UKM terstruktur: klik bidang untuk buka tepat di bawahnya, klik lagi untuk tutup */
     let cat = null;
@@ -621,20 +677,23 @@
           <div class="cmap-head">
             <div>
               <span class="eyebrow">Peta Interaktif · Google Maps</span>
-              <h3>Lokasi Kampus 1, 2 &amp; 3 Universitas Negeri Malang</h3>
+              <h3>Lokasi Kampus 1, 2 &amp; 3 UM</h3>
             </div>
-            <p class="small">Pilih salah satu kampus untuk melihat titik lokasi di Google Maps, detail fungsi kawasan, serta langsung buka rute navigasi.</p>
+            <p class="small">Pilih kampus untuk langsung melihat lokasi di Google Maps, detail kawasan, dan buka rute navigasi.</p>
           </div>
           <div class="cmap-layout">
             <div class="cmap-list" role="tablist" aria-label="Pilih lokasi kampus UM">
               ${list.map((k, idx) => {
                 const on = idx === curIdx;
+                const shortCity = (k.city || "").replace(/^Kota\s+/i, "");
                 return `<button type="button" class="cmap-item${on ? " is-active" : ""}" role="tab" aria-selected="${on}" data-cidx="${idx}">
                   <div class="cmap-item__top">
                     <span class="cmap-item__num">0${idx + 1}</span>
                     <span class="cmap-item__city">${esc(k.city || "")}</span>
                   </div>
-                  <strong>${esc(k.name)}</strong>
+                  <strong class="cmap-item__full">${esc(k.name)}</strong>
+                  <strong class="cmap-item__short">${esc(k.short || ("Kampus " + (idx + 1)))}</strong>
+                  <span class="cmap-item__sub">${esc(shortCity)}</span>
                   <span class="cmap-item__addr">${esc(k.addr)}</span>
                   ${k.focus ? `<p class="cmap-item__focus">${esc(k.focus)}</p>` : ""}
                 </button>`;
@@ -651,12 +710,17 @@
               </div>
               <div class="cmap-bar">
                 <div class="cmap-bar__info">
-                  <strong>${esc(active.name)}</strong>
-                  ${active.access ? `<p>${esc(active.access)}</p>` : ""}
+                  <div class="cmap-bar__head">
+                    <strong>${esc(active.name)}</strong>
+                    ${active.city ? `<span class="cmap-bar__city">${esc(active.city)}</span>` : ""}
+                  </div>
+                  <p class="cmap-bar__addr">${esc(active.addr)}</p>
+                  ${active.focus ? `<p class="cmap-bar__focus">${esc(active.focus)}</p>` : ""}
+                  ${active.access ? `<p class="cmap-bar__acc">${esc(active.access)}</p>` : ""}
                   ${active.coords ? `<small>Koordinat: ${esc(active.coords)}</small>` : ""}
                 </div>
                 <div class="cmap-actions">
-                  <a class="btn btn--primary" href="${esc(active.dirUrl || active.mapsUrl)}" target="_blank" rel="noopener">Rute Google Maps →</a>
+                  <a class="btn btn--primary" href="${esc(active.dirUrl || active.mapsUrl)}" target="_blank" rel="noopener">Rute Maps →</a>
                   <a class="btn btn--secondary" href="${esc(active.mapsUrl)}" target="_blank" rel="noopener">Buka Peta ↗</a>
                 </div>
               </div>
