@@ -4,16 +4,23 @@ window.initQuiz = function () {
   const box = $("#quiz-box"), DIMS = ["R", "I", "A", "S", "E", "C"];
   let step = 0, answers = [];
 
-  /* Muat aset logo UM & Cakra dari Data URI (STORY_ASSETS) agar 100% bebas CORS walau dibuka via file:// */
+  /* Muat aset logo UM, maskot Cakra fakultas, foto kampus & QR (bebas CORS di HTTP/HTTPS maupun file://) */
   const logos = {};
-  function loadStoryImgs() {
+  const isHttp = location.protocol === "http:" || location.protocol === "https:";
+  function loadStoryImgs(res) {
     const sa = window.STORY_ASSETS || {};
+    const p1 = res && res.ranked && res.ranked[0];
     const srcs = {
       emblem: sa.emblem || (typeof IMAGES !== "undefined" && IMAGES.logos && IMAGES.logos.emblem ? IMAGES.logos.emblem.src : ""),
       brand:  sa.brand  || (typeof IMAGES !== "undefined" && IMAGES.logos && IMAGES.logos.brand  ? IMAGES.logos.brand.src  : ""),
       cakra:  sa.cakra  || (typeof CAKRA  !== "undefined" && CAKRA.poses  && CAKRA.poses.wave    ? CAKRA.poses.wave        : ""),
       qr:     sa.qr     || "assets/img/qr-um-expo.png",
     };
+    if (isHttp) {
+      srcs.campus = "assets/img/kampus-udara.jpg";
+      srcs.gracha = "assets/img/graha-cakrawala.jpg";
+      if (p1 && p1.fac && p1.fac.mascot) srcs.facMascot = p1.fac.mascot;
+    }
     const jobs = [];
     for (const k in srcs) {
       if (!srcs[k]) continue;
@@ -21,7 +28,7 @@ window.initQuiz = function () {
       const im = new Image();
       im.decoding = "async";
       im.dataset.src = srcs[k];
-      jobs.push(new Promise((res) => { im.onload = res; im.onerror = res; im.src = srcs[k]; }));
+      jobs.push(new Promise((resv) => { im.onload = resv; im.onerror = resv; im.src = srcs[k]; }));
       logos[k] = im;
     }
     return Promise.all(jobs);
@@ -133,10 +140,10 @@ window.initQuiz = function () {
     $("#q-share").onclick = share;
   }
 
-  /* Ekspor canvas ke Blob; tunggu font + aset Data URI siap (bebas CORS di file:// maupun HTTP) */
+  /* Ekspor canvas ke Blob; tunggu font + foto kampus + maskot fakultas + QR siap */
   function exportCard(cb) {
     const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-    Promise.all([loadStoryImgs(), fontsReady]).then(() => {
+    Promise.all([loadStoryImgs(window.__quizResult), fontsReady]).then(() => {
       try {
         drawCard(true).toBlob((b) => (b ? cb(b) : drawCard(false).toBlob(cb, "image/png")), "image/png");
       } catch (e) {
@@ -145,428 +152,524 @@ window.initQuiz = function () {
     });
   }
 
-  /* Poster Story 1080x1920 bergaya futuristik glass-holografik: orbital Cakra, podium Top 3, QR web ini & kanal kampus */
+  /* Gambar foto dengan mode object-fit: cover di dalam kotak (x, y, w, h) */
+  function drawCover(x, img, dx, dy, dw, dh, alignY = 0.5) {
+    const ir = img.naturalWidth / img.naturalHeight, br = dw / dh;
+    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    if (ir > br) {
+      sw = Math.round(img.naturalHeight * br);
+      sx = Math.round((img.naturalWidth - sw) / 2);
+    } else {
+      sh = Math.round(img.naturalWidth / br);
+      sy = Math.round((img.naturalHeight - sh) * alignY);
+    }
+    x.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  }
+
+  /* Poster Story 1080x1920 bergaya majalah kampus cerah penuh warna: foto asli UM, maskot Cakra fakultas #1, podium Top 3, QR & ajakan kuliah di UM */
   function drawCard(withAssets = true) {
     const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
     const x = c.getContext("2d");
     const res = window.__quizResult, r = res.ranked, topDims = res.top || [];
-    const p1 = r[0], p1Glow = p1 && p1.fac && p1.fac.color !== "#FFFFFF" ? p1.fac.color : "#38BDF8";
+    const p1 = r[0];
+    const f1 = (p1 && p1.fac) || { short: "UM", name: "Universitas Negeri Malang", color: "#0B3C8C", bg: ["#0B3C8C", "#2563EB"], onBg: "#FFFFFF", ink: "#0B3C8C" };
+    const f1Accent = f1.color === "#FFFFFF" ? "#2563EB" : (f1.color || "#0B3C8C");
+    const f1Ink = f1.ink || "#0B3C8C";
+    const f1Bg0 = f1.bg ? f1.bg[0] : "#0B3C8C";
+    const f1Bg1 = f1.bg ? f1.bg[1] : "#1E3A8A";
+    const f1On = f1.onBg || "#FFFFFF";
 
-    /* 1. Latar Futuristik Deep-Space UM + Cahaya Aurora Holografik */
-    const bg = x.createLinearGradient(0, 0, 1080, 1920);
-    bg.addColorStop(0, "#03091F");
-    bg.addColorStop(0.32, "#0A266E");
-    bg.addColorStop(0.68, "#162473");
-    bg.addColorStop(1, "#040A20");
-    x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
+    const okImg = (im) => withAssets && im && im.complete && im.naturalWidth ? im : null;
+    const em = okImg(logos.emblem);
+    const br = okImg(logos.brand);
+    const ck = okImg(logos.cakra);
+    const fm = okImg(logos.facMascot) || ck;
+    const qr = okImg(logos.qr);
+    const campImg = okImg(logos.campus);
+    const grachaImg = okImg(logos.gracha);
 
-    const orb = (cx, cy, rad, col) => {
-      const gr = x.createRadialGradient(cx, cy, 8, cx, cy, rad);
-      gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)");
+    /* 1. Kertas Poster Cerah Hangat + Aksen Warna Bendera Fakultas #1 */
+    const paper = x.createLinearGradient(0, 0, 1080, 1920);
+    paper.addColorStop(0, "#FFFDF7");
+    paper.addColorStop(0.55, "#F6F9FF");
+    paper.addColorStop(1, "#FFF8E6");
+    x.fillStyle = paper; x.fillRect(0, 0, 1080, 1920);
+
+    /* Aksen warna editorial halus di sudut halaman (tanpa grid/orb sci-fi) */
+    const softBlob = (cx, cy, rad, col) => {
+      const gr = x.createRadialGradient(cx, cy, 20, cx, cy, rad);
+      gr.addColorStop(0, col); gr.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
     };
-    orb(860, 330, 520, "rgba(255, 183, 3, 0.30)");
-    orb(160, 200, 460, "rgba(56, 189, 248, 0.28)");
-    orb(130, 960, 520, hexAlpha(p1Glow, 0.24));
-    orb(960, 1580, 500, "rgba(56, 189, 248, 0.22)");
-    orb(220, 1740, 440, "rgba(255, 183, 3, 0.20)");
+    softBlob(120, 740, 420, hexAlpha(f1Accent, 0.14));
+    softBlob(980, 1180, 420, "rgba(255, 183, 3, 0.16)");
+    softBlob(160, 1440, 360, "rgba(11, 60, 140, 0.09)");
 
-    /* Grid arsitektural futuristik halus + kurva cahaya mengalir */
+    /* Titik motif cetak editorial super halus di latar kertas */
     x.save();
-    x.strokeStyle = "rgba(125, 180, 255, 0.065)";
-    x.lineWidth = 1;
-    for (let gx = 68; gx <= 1012; gx += 68) {
-      x.beginPath(); x.moveTo(gx, 28); x.lineTo(gx, 1892); x.stroke();
-    }
-    for (let gy = 68; gy <= 1860; gy += 68) {
-      x.beginPath(); x.moveTo(28, gy); x.lineTo(1052, gy); x.stroke();
-    }
-    x.restore();
-
-    const drawWave = (y0, amp, col1, col2) => {
-      x.save();
-      const wg = x.createLinearGradient(0, y0 - amp, 1080, y0 + amp * 2);
-      wg.addColorStop(0, col1); wg.addColorStop(1, col2);
-      x.fillStyle = wg;
-      x.beginPath();
-      x.moveTo(-40, y0);
-      x.bezierCurveTo(280, y0 - amp, 620, y0 + amp * 1.15, 1120, y0 - amp * 0.45);
-      x.lineTo(1120, y0 + 250);
-      x.bezierCurveTo(720, y0 + 210 + amp * 0.8, 340, y0 + 170 - amp * 0.6, -40, y0 + 230);
-      x.closePath();
-      x.fill();
-      x.restore();
-    };
-    drawWave(290, 145, "rgba(56, 189, 248, 0.13)", "rgba(255, 183, 3, 0.09)");
-    drawWave(1020, 165, "rgba(255, 255, 255, 0.055)", "rgba(56, 189, 248, 0.07)");
-    drawWave(1500, 125, "rgba(255, 183, 3, 0.09)", "rgba(56, 189, 248, 0.08)");
-
-    /* Bingkai kaca futuristik luar + sudut HUD tipis */
-    x.save();
-    const frameG = x.createLinearGradient(28, 28, 1052, 1892);
-    frameG.addColorStop(0, "rgba(56, 189, 248, 0.36)");
-    frameG.addColorStop(0.5, "rgba(255, 255, 255, 0.14)");
-    frameG.addColorStop(1, "rgba(255, 183, 3, 0.42)");
-    x.strokeStyle = frameG; x.lineWidth = 2;
-    roundRect(x, 28, 28, 1024, 1864, 44); x.stroke();
-    x.restore();
-
-    /* 2. Masthead Atas: Pill Logo UM + Tag Futuristik UM EXPO */
-    const em = withAssets && logos.emblem && logos.emblem.complete && logos.emblem.naturalWidth ? logos.emblem : null;
-    const br = withAssets && logos.brand  && logos.brand.complete  && logos.brand.naturalWidth  ? logos.brand  : null;
-    const ck = withAssets && logos.cakra  && logos.cakra.complete  && logos.cakra.naturalWidth  ? logos.cakra  : null;
-    const qr = withAssets && logos.qr     && logos.qr.complete     && logos.qr.naturalWidth     ? logos.qr     : null;
-
-    if (em || br) {
-      const bw = br ? Math.round(52 * (br.naturalWidth / br.naturalHeight)) : 0;
-      const pw = em && br ? 124 + bw : (em ? 96 : 40 + bw);
-      x.save();
-      x.shadowColor = "rgba(3, 10, 32, 0.40)"; x.shadowBlur = 24; x.shadowOffsetY = 8;
-      x.fillStyle = "#FFFFFF"; roundRect(x, 68, 66, pw, 80, 22); x.fill();
-      x.restore();
-      if (em) x.drawImage(em, 83, 77, 58, 58);
-      if (em && br) {
-        x.fillStyle = "#D6E0F0"; x.fillRect(156, 84, 2, 44);
-        x.drawImage(br, 172, 80, bw, 52);
-      } else if (br) {
-        x.drawImage(br, 83, 80, bw, 52);
+    x.fillStyle = "rgba(11, 60, 140, 0.055)";
+    for (let gy = 590; gy < 1470; gy += 34) {
+      for (let gx = 46; gx < 1040; gx += 34) {
+        x.beginPath(); x.arc(gx, gy, 1.8, 0, Math.PI * 2); x.fill();
       }
-      const tx = 68 + pw + 22;
-      x.fillStyle = "#FFFFFF"; x.font = "800 23px 'Plus Jakarta Sans', sans-serif";
-      x.fillText("Universitas Negeri Malang", tx, 101);
-      x.fillStyle = "#B8CEF5"; x.font = "600 18px Inter, sans-serif";
-      x.fillText("The Learning University", tx, 128);
+    }
+    x.restore();
+
+    /* 2. BANNER FOTO ASLI KAMPUS UM YANG CERAH & PENUH WARNA (y = 0..540) */
+    x.save();
+    x.beginPath();
+    x.moveTo(0, 0); x.lineTo(1080, 0); x.lineTo(1080, 496);
+    x.quadraticCurveTo(540, 568, 0, 496);
+    x.closePath();
+    x.clip();
+
+    const heroBase = x.createLinearGradient(0, 0, 1080, 540);
+    heroBase.addColorStop(0, "#0A2D78");
+    heroBase.addColorStop(0.6, "#1746A2");
+    heroBase.addColorStop(1, f1Accent);
+    x.fillStyle = heroBase; x.fillRect(0, 0, 1080, 568);
+
+    if (campImg) {
+      x.save();
+      x.globalAlpha = 0.88;
+      drawCover(x, campImg, 0, 0, 1080, 568, 0.42);
+      x.restore();
+      /* Gradasi bawah & kiri yang hangat agar foto kampus tetap cerah tapi teks super terbaca */
+      const shade = x.createLinearGradient(0, 0, 0, 560);
+      shade.addColorStop(0, "rgba(8, 28, 78, 0.48)");
+      shade.addColorStop(0.38, "rgba(11, 52, 128, 0.24)");
+      shade.addColorStop(0.72, "rgba(7, 26, 74, 0.72)");
+      shade.addColorStop(1, "rgba(6, 20, 58, 0.90)");
+      x.fillStyle = shade; x.fillRect(0, 0, 1080, 568);
+
+      const leftShade = x.createLinearGradient(0, 160, 740, 440);
+      leftShade.addColorStop(0, "rgba(6, 22, 64, 0.68)");
+      leftShade.addColorStop(0.65, "rgba(6, 22, 64, 0.22)");
+      leftShade.addColorStop(1, "rgba(6, 22, 64, 0)");
+      x.fillStyle = leftShade; x.fillRect(0, 0, 1080, 568);
     }
 
-    /* Pill kaca futuristik UM EXPO di kanan atas */
-    const pillG = x.createLinearGradient(834, 80, 1012, 132);
-    pillG.addColorStop(0, "rgba(56, 189, 248, 0.16)");
-    pillG.addColorStop(1, "rgba(255, 183, 3, 0.18)");
-    x.fillStyle = pillG;
-    x.strokeStyle = "rgba(255, 220, 120, 0.42)"; x.lineWidth = 1.6;
-    roundRect(x, 834, 80, 178, 50, 25); x.fill(); x.stroke();
-    x.fillStyle = "#FFB703"; x.beginPath(); x.arc(862, 105, 6.5, 0, Math.PI * 2); x.fill();
-    x.fillStyle = "#FFFFFF"; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("UM EXPO", 882, 112);
+    /* Garis lengkung pita emas tipis di dasar banner foto */
+    x.strokeStyle = "#FFB703"; x.lineWidth = 10;
+    x.beginPath(); x.moveTo(0, 494); x.quadraticCurveTo(540, 566, 1080, 494); x.stroke();
+    x.restore();
 
-    /* 3. Hero Editorial Futuristik + Portal Orbital Maskot Cakra yang Lucu */
-    x.fillStyle = "rgba(255, 183, 3, 0.14)";
-    x.strokeStyle = "rgba(255, 183, 3, 0.44)"; x.lineWidth = 1.5;
-    roundRect(x, 68, 192, 344, 40, 20); x.fill(); x.stroke();
-    x.fillStyle = "#FFD66B"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("✦  PROFIL MINAT · RIASEC MATCH", 90, 218);
+    /* Konfeti warna-warni ceria di tepi atas kertas poster */
+    const bits = [
+      { bx: 58, by: 548, w: 22, h: 10, rot: -0.45, col: "#FFB703" },
+      { bx: 616, by: 544, w: 18, h: 9, rot: 0.38, col: f1Accent },
+      { bx: 1018, by: 556, w: 20, h: 10, rot: -0.35, col: "#0B3C8C" },
+      { bx: 992, by: 612, w: 12, h: 12, rot: 0.2, col: "#FFB703", circ: true },
+      { bx: 52, by: 1098, w: 16, h: 8, rot: 0.5, col: "#22C55E" },
+      { bx: 1024, by: 1088, w: 16, h: 8, rot: -0.5, col: "#EC4899" },
+    ];
+    bits.forEach((b) => {
+      x.save(); x.translate(b.bx, b.by); x.rotate(b.rot); x.fillStyle = b.col;
+      if (b.circ) { x.beginPath(); x.arc(0, 0, b.w / 2, 0, Math.PI * 2); x.fill(); }
+      else { roundRect(x, -b.w / 2, -b.h / 2, b.w, b.h, 4); x.fill(); }
+      x.restore();
+    });
 
-    x.fillStyle = "#FFFFFF"; x.font = "800 74px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("Jalur Kuliahku", 68, 310);
-    const tg = x.createLinearGradient(68, 330, 340, 412);
-    tg.addColorStop(0, "#FFF0B3"); tg.addColorStop(0.5, "#FFB703"); tg.addColorStop(1, "#38BDF8");
-    x.fillStyle = tg; x.font = "800 76px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("di UM.", 68, 392);
+    /* Masthead Atas: Pill Logo UM + Stempel UM EXPO Emas */
+    if (em || br) {
+      const bw = br ? Math.round(48 * (br.naturalWidth / br.naturalHeight)) : 0;
+      const pw = em && br ? 114 + bw : (em ? 88 : 36 + bw);
+      x.save();
+      x.shadowColor = "rgba(6, 20, 51, 0.34)"; x.shadowBlur = 18; x.shadowOffsetY = 6;
+      x.fillStyle = "#FFFFFF"; roundRect(x, 64, 54, pw, 74, 20); x.fill();
+      x.restore();
+      if (em) x.drawImage(em, 78, 64, 54, 54);
+      if (em && br) {
+        x.fillStyle = "#D6E0F0"; x.fillRect(144, 71, 2, 40);
+        x.drawImage(br, 158, 67, bw, 48);
+      } else if (br) {
+        x.drawImage(br, 78, 67, bw, 48);
+      }
+      const tx = 64 + pw + 18;
+      x.save();
+      x.shadowColor = "rgba(4, 14, 40, 0.65)"; x.shadowBlur = 10;
+      x.fillStyle = "#FFFFFF"; x.font = "800 23px 'Plus Jakarta Sans', sans-serif";
+      x.fillText("Universitas Negeri Malang", tx, 87);
+      x.fillStyle = "#E6F0FF"; x.font = "600 17px Inter, sans-serif";
+      x.fillText("The Learning University", tx, 113);
+      x.restore();
+    }
 
-    x.fillStyle = "#CBE0FF"; x.font = "500 23px Inter, sans-serif";
-    x.fillText("Top 3 prodi yang paling cocok sama minatku", 68, 438);
+    /* Stempel UM EXPO di kanan atas */
+    x.save();
+    x.shadowColor = "rgba(6, 20, 51, 0.34)"; x.shadowBlur = 16; x.shadowOffsetY = 5;
+    const tagG = x.createLinearGradient(854, 62, 1016, 116);
+    tagG.addColorStop(0, "#FFD452"); tagG.addColorStop(1, "#FFB703");
+    x.fillStyle = tagG; roundRect(x, 854, 64, 162, 52, 26); x.fill();
+    x.restore();
+    x.fillStyle = "#061433"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+    x.textAlign = "center"; x.fillText("UM EXPO", 935, 98); x.textAlign = "left";
 
-    /* 2 Pill Karakter Minat bergaya frosted-glass */
+    /* Judul Editorial Cerah di Sisi Kiri Foto Kampus */
+    x.save();
+    x.shadowColor = "rgba(4, 14, 40, 0.55)"; x.shadowBlur = 14; x.shadowOffsetY = 4;
+    x.fillStyle = "#FFE074"; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+    x.fillText("HASIL QUIZ JURUSAN", 64, 212);
+
+    x.fillStyle = "#FFFFFF"; x.font = "800 72px 'Plus Jakarta Sans', sans-serif";
+    x.fillText("Pilihan Jurusanku", 64, 294);
+    x.fillStyle = "#FFD452"; x.font = "800 76px 'Plus Jakarta Sans', sans-serif";
+    x.fillText("di UM!", 64, 376);
+    x.restore();
+
+    /* Garis lengkung kuas emas di bawah "di UM!" */
+    x.save();
+    x.strokeStyle = "#FFB703"; x.lineWidth = 7; x.lineCap = "round";
+    x.beginPath(); x.moveTo(68, 392); x.quadraticCurveTo(184, 382, 292, 396); x.stroke();
+    x.restore();
+
+    x.fillStyle = "#EDF4FF"; x.font = "600 23px Inter, sans-serif";
+    x.fillText("3 prodi yang paling nyambung sama minatku", 64, 438);
+
+    /* 3. STIKER MASKOT CAKRA BERKOSTUM FAKULTAS #1 (tumpuk kreatif di kanan atas) */
+    x.save();
+    const mx = 844, my = 382;
+    x.translate(mx, my);
+    x.rotate(0.055);
+    /* Bingkai kartu foto/stiker berwarna bendera fakultas #1 */
+    x.shadowColor = "rgba(6, 20, 51, 0.32)"; x.shadowBlur = 28; x.shadowOffsetY = 14;
+    x.fillStyle = "#FFFFFF"; roundRect(x, -148, -172, 296, 344, 34); x.fill();
+    x.shadowColor = "transparent";
+    const cardG = x.createLinearGradient(-134, -158, 134, 108);
+    cardG.addColorStop(0, f1Bg0); cardG.addColorStop(1, f1Bg1);
+    x.fillStyle = cardG; roundRect(x, -134, -158, 268, 262, 24); x.fill();
+    if (f1.color === "#FFFFFF") {
+      x.strokeStyle = "#D4E0F4"; x.lineWidth = 2;
+      roundRect(x, -134, -158, 268, 262, 24); x.stroke();
+    }
+    /* Lingkaran cahaya lembut di belakang maskot */
+    x.fillStyle = f1.light ? "rgba(255, 255, 255, 0.56)" : "rgba(255, 255, 255, 0.22)";
+    x.beginPath(); x.arc(0, -24, 104, 0, Math.PI * 2); x.fill();
+    /* Maskot Cakra berkostum fakultas #1 */
+    if (fm) {
+      const mh = 278, mw = Math.round(mh * (fm.naturalWidth / fm.naturalHeight));
+      x.save();
+      x.shadowColor = "rgba(6, 20, 51, 0.26)"; x.shadowBlur = 16; x.shadowOffsetY = 8;
+      x.drawImage(fm, Math.round(-mw / 2), -174, mw, mh);
+      x.restore();
+    }
+    /* Caption bawah kartu Polaroid */
+    x.fillStyle = "#0B2559"; x.font = "800 23px 'Plus Jakarta Sans', sans-serif";
+    x.textAlign = "center";
+    x.fillText(`Tim ${f1.short} nih!`, 0, 146);
+    x.textAlign = "left";
+    x.restore();
+
+    /* 4. STRIP KARAKTER MINAT NATURAL (y = 562..634) */
     if (topDims.length) {
-      const dotCols = ["#FFB703", "#38BDF8"];
-      let cx = 68, cy = 474;
+      x.fillStyle = "#526382"; x.font = "700 19px 'Plus Jakarta Sans', sans-serif";
+      x.fillText("Karakterku:", 64, 601);
+      const pillBgs = ["#0B3C8C", "#FFB703"];
+      const pillFgs = ["#FFFFFF", "#061433"];
+      let px = 186;
       topDims.slice(0, 2).forEach((d, k) => {
         const lbl = RIASEC[d[0]] || d[0];
-        x.font = "700 20px 'Plus Jakarta Sans', sans-serif";
-        const tw = Math.min(310, x.measureText(lbl).width + 54);
-        if (cx + tw > 650) { cx = 68; cy += 54; }
-        x.fillStyle = "rgba(255, 255, 255, 0.11)";
-        x.strokeStyle = "rgba(165, 210, 255, 0.30)"; x.lineWidth = 1.5;
-        roundRect(x, cx, cy, tw, 44, 22); x.fill(); x.stroke();
-        x.fillStyle = dotCols[k % 2];
-        x.beginPath(); x.arc(cx + 22, cy + 22, 5.5, 0, Math.PI * 2); x.fill();
-        x.fillStyle = "#FFFFFF";
-        x.fillText(lbl, cx + 38, cy + 29, tw - 50);
-        cx += tw + 12;
+        x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        const maxW = k === 0 ? 260 : Math.max(180, 720 - px);
+        const tw = Math.min(maxW, x.measureText(lbl).width + 32);
+        if (tw < 90) return;
+        x.fillStyle = pillBgs[k % 2];
+        roundRect(x, px, 573, tw, 42, 21); x.fill();
+        x.fillStyle = pillFgs[k % 2];
+        x.fillText(lbl, px + 16, 600, tw - 30);
+        px += tw + 10;
       });
     }
 
-    /* Portal Orbital 3D Futuristik + Maskot Cakra Melambai Lucu di Kanan */
-    x.save();
-    const scx = 842, scy = 368;
-    const halo = x.createRadialGradient(scx, scy, 16, scx, scy, 204);
-    halo.addColorStop(0, "rgba(255, 198, 66, 0.62)");
-    halo.addColorStop(0.48, "rgba(56, 189, 248, 0.28)");
-    halo.addColorStop(1, "rgba(56, 189, 248, 0)");
-    x.fillStyle = halo; x.beginPath(); x.arc(scx, scy, 204, 0, Math.PI * 2); x.fill();
-
-    /* Cincin orbital miring futuristik */
-    x.save();
-    x.translate(scx, scy);
-    x.rotate(-0.28);
-    x.strokeStyle = "rgba(56, 189, 248, 0.42)"; x.lineWidth = 2.4;
-    x.beginPath(); x.ellipse(0, 12, 186, 62, 0, 0, Math.PI * 2); x.stroke();
-    x.strokeStyle = "rgba(255, 183, 3, 0.46)"; x.lineWidth = 2;
-    x.setLineDash([12, 10]);
-    x.beginPath(); x.ellipse(0, 12, 160, 152, 0, 0, Math.PI * 2); x.stroke();
-    x.setLineDash([]);
-    /* Titik komet emas di cincin orbit */
-    x.fillStyle = "#FFD15C";
-    x.shadowColor = "#FFB703"; x.shadowBlur = 16;
-    x.beginPath(); x.arc(178, 22, 8.5, 0, Math.PI * 2); x.fill();
-    x.fillStyle = "#38BDF8";
-    x.shadowColor = "#38BDF8"; x.shadowBlur = 14;
-    x.beginPath(); x.arc(-176, -2, 6.5, 0, Math.PI * 2); x.fill();
-    x.restore();
-
-    /* Kilau bintang kecil di sekitar Cakra */
-    const drawSpark = (sx, sy, sz, col) => {
-      x.save(); x.fillStyle = col; x.translate(sx, sy);
-      x.beginPath();
-      x.moveTo(0, -sz); x.quadraticCurveTo(0, 0, sz, 0);
-      x.quadraticCurveTo(0, 0, 0, sz); x.quadraticCurveTo(0, 0, -sz, 0);
-      x.quadraticCurveTo(0, 0, 0, -sz); x.fill(); x.restore();
-    };
-    drawSpark(694, 246, 15, "#FFE082");
-    drawSpark(988, 256, 12, "#7DD3FC");
-    drawSpark(972, 492, 14, "#FFD15C");
-
-    if (ck) {
-      const ch = 354, cw = Math.round(ch * (ck.naturalWidth / ck.naturalHeight));
-      const dx = Math.round(scx - cw / 2), dy = Math.round(scy - ch / 2 + 2);
-      x.shadowColor = "rgba(3, 10, 32, 0.48)"; x.shadowBlur = 32; x.shadowOffsetY = 18;
-      x.drawImage(ck, dx, dy, cw, ch);
-      x.shadowColor = "transparent";
-    }
-    x.restore();
-
-    /* 4. PODIUM SPOTLIGHT: #1 Kartu Utama Futuristik + #2 & #3 Bento Kembar */
+    /* 5. KARTU #1 PALING COCOK — GAYA TIKET KOLEKTOR FAKULTAS PENUH WARNA (y = 648..1084) */
     if (p1) {
-      const y1 = 582, h1 = 428;
-      const ink1 = p1.fac ? (p1.fac.ink || p1.fac.color) : "#0B3C8C";
-      const strip1 = p1.fac && p1.fac.color !== "#FFFFFF" ? p1.fac.color : "#0B3C8C";
+      const y1 = 648, h1 = 436, x1 = 64, w1 = 952;
 
+      /* Bayangan cetak yang tegas & modern */
       x.save();
-      x.shadowColor = "rgba(3, 10, 32, 0.48)"; x.shadowBlur = 46; x.shadowOffsetY = 20;
-      x.fillStyle = "#FFFFFF"; roundRect(x, 68, y1, 944, h1, 40); x.fill();
+      x.fillStyle = hexAlpha(f1Accent, 0.22);
+      roundRect(x, x1 + 8, y1 + 10, w1, h1, 36); x.fill();
       x.restore();
 
       x.save();
-      roundRect(x, 68, y1, 944, h1, 40); x.clip();
-      const cg1 = x.createLinearGradient(68, y1, 1012, y1 + h1);
-      cg1.addColorStop(0, "#FFFFFF"); cg1.addColorStop(1, "#EEF4FF");
-      x.fillStyle = cg1; x.fillRect(68, y1, 944, h1);
-      const glow1 = x.createRadialGradient(930, y1 + 88, 20, 930, y1 + 88, 330);
-      glow1.addColorStop(0, hexAlpha(strip1, 0.18)); glow1.addColorStop(1, "rgba(255,255,255,0)");
-      x.fillStyle = glow1; x.fillRect(68, y1, 944, h1);
-      const topBar = x.createLinearGradient(68, y1, 1012, y1);
-      topBar.addColorStop(0, strip1); topBar.addColorStop(0.55, "#2563EB"); topBar.addColorStop(1, "#FFB703");
-      x.fillStyle = topBar; x.fillRect(68, y1, 944, 12);
+      roundRect(x, x1, y1, w1, h1, 36); x.clip();
+      x.fillStyle = "#FFFFFF"; x.fillRect(x1, y1, w1, h1);
+
+      /* Pita header penuh warna bendera fakultas #1 */
+      const hBan = 128;
+      const hg1 = x.createLinearGradient(x1, y1, x1 + w1, y1 + hBan);
+      hg1.addColorStop(0, f1Bg0); hg1.addColorStop(1, f1Bg1);
+      x.fillStyle = hg1; x.fillRect(x1, y1, w1, hBan);
+
+      /* Watermark singkatan fakultas besar di belakang header */
+      x.save();
+      x.fillStyle = f1.light ? "rgba(11, 37, 89, 0.08)" : "rgba(255, 255, 255, 0.14)";
+      x.font = "900 132px 'Plus Jakarta Sans', sans-serif";
+      x.fillText(f1.short, x1 + 490, y1 + 114);
       x.restore();
 
-      x.strokeStyle = "rgba(255, 255, 255, 0.92)"; x.lineWidth = 2;
-      roundRect(x, 68, y1, 944, h1, 40); x.stroke();
+      if (f1.color === "#FFFFFF") {
+        x.fillStyle = "#DCE6F7"; x.fillRect(x1, y1 + hBan - 2, w1, 2);
+      }
+      x.restore();
 
-      /* Pill #1 + Badge Akreditasi */
-      x.fillStyle = "#061433"; roundRect(x, 108, y1 + 38, 224, 42, 21); x.fill();
-      x.fillStyle = "#FFB703"; x.beginPath(); x.arc(132, y1 + 59, 6, 0, Math.PI * 2); x.fill();
-      x.fillStyle = "#FFFFFF"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
-      x.fillText("01 · TOP MATCH", 150, y1 + 65);
+      /* Bingkai luar bersih */
+      x.strokeStyle = f1.color === "#FFFFFF" ? "#C5D5EE" : hexAlpha(f1Accent, 0.42);
+      x.lineWidth = 2.5;
+      roundRect(x, x1, y1, w1, h1, 36); x.stroke();
 
+      /* Badge #1 Paling Cocok + Bendera Fakultas di header */
+      x.fillStyle = "#061433"; roundRect(x, x1 + 32, y1 + 26, 224, 40, 20); x.fill();
+      x.fillStyle = "#FFD452"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+      x.fillText("★  #1 PALING COCOK", x1 + 50, y1 + 52);
+
+      x.fillStyle = f1On; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+      const facSubtitle = f1.flag ? `${f1.short} · ${f1.name} (Bendera ${f1.flag})` : `${f1.short} · ${f1.name}`;
+      x.fillText(facSubtitle, x1 + 34, y1 + 102, 660);
+
+      /* Stempel Persentase Besar & Jelas di Kanan */
+      const sx = x1 + w1 - 114, sy = y1 + 124, sr = 76;
+      x.save();
+      x.shadowColor = "rgba(6, 20, 51, 0.22)"; x.shadowBlur = 22; x.shadowOffsetY = 8;
+      x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
+      x.restore();
+      x.strokeStyle = "#FFB703"; x.lineWidth = 8;
+      x.beginPath(); x.arc(sx, sy, sr - 6, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = "#061433"; x.font = "800 50px 'Plus Jakarta Sans', sans-serif";
+      x.textAlign = "center"; x.fillText(p1.pct + "%", sx, sy + 11);
+      x.fillStyle = f1Ink; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+      x.fillText("COCOK", sx, sy + 36);
+      x.textAlign = "left";
+
+      /* Nama Prodi #1 */
+      x.fillStyle = "#071A4B"; x.font = "800 44px 'Plus Jakarta Sans', sans-serif";
+      const lines1 = wrapCount(x, `${p1.lvl} ${p1.n}`, x1 + 34, y1 + 186, 686, 52, 2);
+      const afterTitleY = y1 + 186 + (lines1 - 1) * 52;
+
+      /* Baris Chip Akreditasi + Kuota 2026 + Keketatan 2025 */
+      let cx = x1 + 34;
+      const chipY = afterTitleY + 18;
       if (p1.akr) {
-        const akrTxt = "Akreditasi " + p1.akr;
+        const aTxt = "Akreditasi " + p1.akr;
         const isTop = /^(Unggul|A)$/i.test(p1.akr), isHigh = /Baik Sekali/i.test(p1.akr), isMid = /^(Baik|B|Terakreditasi)$/i.test(p1.akr);
         const aBg = isTop ? "#DCFCE7" : isHigh ? "#E0F2FE" : isMid ? "#FEF3C7" : "#EDE9FE";
         const aFg = isTop ? "#166534" : isHigh ? "#075985" : isMid ? "#92400E" : "#5B21B6";
-        x.font = "800 17px 'Plus Jakarta Sans', sans-serif";
-        const aw = Math.min(310, x.measureText(akrTxt).width + 32);
-        x.fillStyle = aBg; roundRect(x, 344, y1 + 38, aw, 42, 21); x.fill();
-        x.fillStyle = aFg; x.fillText(akrTxt, 360, y1 + 65, aw - 30);
+        x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        const aw = Math.min(265, x.measureText(aTxt).width + 30);
+        x.fillStyle = aBg; roundRect(x, cx, chipY, aw, 38, 19); x.fill();
+        x.fillStyle = aFg; x.fillText(aTxt, cx + 15, chipY + 25, aw - 28);
+        cx += aw + 10;
       }
-
-      /* Gauge Lingkaran Futuristik dengan Aura */
-      const gx = 860, gy = y1 + 216, gr = 100;
-      x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(gx, gy, gr - 10, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = "#E4ECF9"; x.lineWidth = 18;
-      x.beginPath(); x.arc(gx, gy, gr, 0, Math.PI * 2); x.stroke();
-      const arcG = x.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr);
-      arcG.addColorStop(0, ink1); arcG.addColorStop(0.55, "#38BDF8"); arcG.addColorStop(1, "#FFB703");
-      x.strokeStyle = arcG; x.lineWidth = 18; x.lineCap = "round";
-      x.beginPath(); x.arc(gx, gy, gr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (p1.pct / 100)); x.stroke();
-      x.lineCap = "butt";
-      x.fillStyle = "#071A4B"; x.font = "800 62px 'Plus Jakarta Sans', sans-serif";
-      x.textAlign = "center"; x.fillText(p1.pct + "%", gx, gy + 14);
-      x.fillStyle = "#64748B"; x.font = "700 17px 'Plus Jakarta Sans', sans-serif";
-      x.fillText("MATCH", gx, gy + 44);
-      x.textAlign = "left";
-
-      /* Nama prodi #1 */
-      x.fillStyle = "#071A4B"; x.font = "800 45px 'Plus Jakarta Sans', sans-serif";
-      const lines1 = wrapCount(x, `${p1.lvl} ${p1.n}`, 108, y1 + 138, 604, 53, 2);
-      const afterTitleY = y1 + 138 + (lines1 - 1) * 53;
-
-      /* Pill fakultas */
-      const fLabel = p1.fac ? `${p1.fac.short} · ${p1.fac.name}` : "";
-      x.font = "700 21px 'Plus Jakarta Sans', sans-serif";
-      const fw = Math.min(600, x.measureText(fLabel).width + 52);
-      x.fillStyle = hexAlpha(strip1, 0.12); roundRect(x, 108, afterTitleY + 20, fw, 40, 20); x.fill();
-      x.fillStyle = strip1; x.beginPath(); x.arc(130, afterTitleY + 40, 7, 0, Math.PI * 2); x.fill();
-      x.fillStyle = ink1; x.fillText(fLabel, 146, afterTitleY + 47, fw - 44);
-
-      /* Chip DT 2026 & Keketatan 2025 */
       if (p1.cap) {
-        const c1 = `DT 2026: ${p1.cap.dt} kursi`;
-        const c2 = `Keketatan: ${p1.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%`;
-        x.font = "700 20px Inter, sans-serif";
-        const w1 = x.measureText(c1).width + 30, w2 = x.measureText(c2).width + 30;
-        x.fillStyle = "#EEF4FF"; roundRect(x, 108, afterTitleY + 76, w1, 38, 12); x.fill();
-        x.fillStyle = "#0F1E3D"; x.fillText(c1, 123, afterTitleY + 102);
-        x.fillStyle = "#FFF4D4"; roundRect(x, 108 + w1 + 12, afterTitleY + 76, w2, 38, 12); x.fill();
-        x.fillStyle = "#7C4A03"; x.fillText(c2, 123 + w1 + 12, afterTitleY + 102);
+        const dtTxt = `Kuota 2026: ${p1.cap.dt} kursi`;
+        const ktTxt = `Keketatan: ${p1.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%`;
+        x.font = "700 18px Inter, sans-serif";
+        const dw = x.measureText(dtTxt).width + 28, kw = x.measureText(ktTxt).width + 28;
+        x.fillStyle = "#EEF4FF"; roundRect(x, cx, chipY, dw, 38, 19); x.fill();
+        x.fillStyle = "#0B2559"; x.fillText(dtTxt, cx + 14, chipY + 25);
+        cx += dw + 10;
+        if (cx + kw <= x1 + w1 - 28) {
+          x.fillStyle = "#FFF4D4"; roundRect(x, cx, chipY, kw, 38, 19); x.fill();
+          x.fillStyle = "#7C4A03"; x.fillText(ktTxt, cx + 14, chipY + 25);
+        }
       }
 
-      /* Alasan singkat personal */
-      x.fillStyle = "#3D4B68"; x.font = "500 20px Inter, sans-serif";
-      wrapCount(x, p1.reason || "", 108, Math.min(y1 + 362, afterTitleY + 148), 604, 29, 2);
+      /* Kotak Prospek Karier #1 (2 baris penuh tanpa terpotong di tengah kata) */
+      const carY = chipY + 50;
+      const carH = lines1 > 1 ? 76 : 96;
+      if (p1.career && carY + carH < y1 + h1 - 54) {
+        x.fillStyle = hexAlpha(f1Accent, 0.08);
+        roundRect(x, x1 + 34, carY, w1 - 68, carH, 16); x.fill();
+        x.fillStyle = f1Accent; roundRect(x, x1 + 34, carY, 7, carH, 4); x.fill();
+        x.fillStyle = f1Ink; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+        x.fillText("PROSPEK KARIER", x1 + 56, carY + 25);
+        x.fillStyle = "#1E293B"; x.font = "600 19px Inter, sans-serif";
+        wrapEllipsis(x, p1.career, x1 + 56, carY + 53, w1 - 110, 26, lines1 > 1 ? 1 : 2);
+      }
+
+      /* Alasan natural lengkap (maks 2 baris rapi) */
+      x.fillStyle = "#475569"; x.font = "500 18.5px Inter, sans-serif";
+      wrapEllipsis(x, p1.reason || "", x1 + 34, y1 + h1 - 44, w1 - 68, 25, 2);
     }
 
-    /* Kartu #2 & #3 bersebelahan (Futuristic Bento Twins) */
+    /* 6. KARTU #2 & #3 BERSEBELAHAN — PENUH WARNA BENDERA FAKULTAS MASING-MASING (y = 1112..1452) */
     [r[1], r[2]].forEach((p, idx) => {
       if (!p) return;
-      const bx = idx === 0 ? 68 : 556, by = 1040, bw = 456, bh = 392;
+      const bx = idx === 0 ? 64 : 556, by = 1112, bw = 460, bh = 340;
       const fac = p.fac || {};
       const bg1 = fac.bg ? fac.bg[0] : "#0B3C8C", bg2 = fac.bg ? fac.bg[1] : "#1E2984";
       const onBg = fac.onBg || "#FFFFFF", ink = fac.ink || "#0B3C8C";
-      const strip = fac.color && fac.color !== "#FFFFFF" ? fac.color : "#0B3C8C";
+      const accent = fac.color && fac.color !== "#FFFFFF" ? fac.color : "#0B3C8C";
 
+      /* Bayangan cetak lembut */
       x.save();
-      x.shadowColor = "rgba(3, 10, 32, 0.44)"; x.shadowBlur = 36; x.shadowOffsetY = 16;
-      x.fillStyle = "#FFFFFF"; roundRect(x, bx, by, bw, bh, 34); x.fill();
+      x.fillStyle = hexAlpha(accent, 0.18);
+      roundRect(x, bx + 6, by + 8, bw, bh, 30); x.fill();
       x.restore();
 
       x.save();
-      roundRect(x, bx, by, bw, bh, 34); x.clip();
+      roundRect(x, bx, by, bw, bh, 30); x.clip();
       x.fillStyle = "#FFFFFF"; x.fillRect(bx, by, bw, bh);
 
-      const hg = x.createLinearGradient(bx, by, bx + bw, by + 118);
+      const hg = x.createLinearGradient(bx, by, bx + bw, by + 102);
       hg.addColorStop(0, bg1); hg.addColorStop(1, bg2);
-      x.fillStyle = hg; x.fillRect(bx, by, bw, 118);
-      x.fillStyle = fac.light ? "rgba(16, 32, 63, 0.06)" : "rgba(255, 255, 255, 0.14)";
-      x.beginPath(); x.arc(bx + bw - 34, by + 18, 92, 0, Math.PI * 2); x.fill();
+      x.fillStyle = hg; x.fillRect(bx, by, bw, 102);
+      x.save();
+      const wmTxt = fac.short || "UM";
+      const wmSize = wmTxt.length > 4 ? 44 : (wmTxt.length > 3 ? 54 : 68);
+      x.fillStyle = fac.light ? "rgba(11, 37, 89, 0.08)" : "rgba(255, 255, 255, 0.14)";
+      x.font = `900 ${wmSize}px 'Plus Jakarta Sans', sans-serif`;
+      x.textAlign = "center";
+      x.fillText(wmTxt, bx + 230, by + 68, 150);
+      x.textAlign = "left";
+      x.restore();
       if (fac.color === "#FFFFFF") {
-        x.fillStyle = "#E2E8F5"; x.fillRect(bx, by + 116, bw, 2);
+        x.fillStyle = "#DCE6F7"; x.fillRect(bx, by + 100, bw, 2);
       }
       x.restore();
 
-      x.fillStyle = fac.light ? "rgba(16, 32, 63, 0.12)" : "rgba(255, 255, 255, 0.22)";
-      roundRect(x, bx + 26, by + 34, 112, 40, 20); x.fill();
-      x.fillStyle = onBg; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
-      x.fillText(`TOP 0${idx + 2}`, bx + 45, by + 61);
+      x.strokeStyle = fac.color === "#FFFFFF" ? "#C5D5EE" : hexAlpha(accent, 0.34);
+      x.lineWidth = 2;
+      roundRect(x, bx, by, bw, bh, 30); x.stroke();
 
-      x.fillStyle = onBg; x.font = "800 58px 'Plus Jakarta Sans', sans-serif";
-      x.textAlign = "right"; x.fillText(p.pct + "%", bx + bw - 26, by + 79);
-      x.font = "700 15px 'Plus Jakarta Sans', sans-serif"; x.globalAlpha = 0.84;
-      x.fillText("MATCH", bx + bw - 26, by + 101);
+      /* Badge peringkat #2 / #3 + persentase */
+      x.fillStyle = fac.light ? "rgba(16, 32, 63, 0.12)" : "rgba(255, 255, 255, 0.24)";
+      roundRect(x, bx + 24, by + 28, 122, 38, 19); x.fill();
+      x.fillStyle = onBg; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+      x.fillText(`Pilihan #${idx + 2}`, bx + 42, by + 53);
+
+      x.fillStyle = onBg; x.font = "800 50px 'Plus Jakarta Sans', sans-serif";
+      x.textAlign = "right"; x.fillText(p.pct + "%", bx + bw - 24, by + 68);
+      x.font = "700 14px 'Plus Jakarta Sans', sans-serif"; x.globalAlpha = 0.88;
+      x.fillText("COCOK", bx + bw - 24, by + 88);
       x.globalAlpha = 1; x.textAlign = "left";
 
-      x.fillStyle = "#071A4B"; x.font = "800 32px 'Plus Jakarta Sans', sans-serif";
-      const ln = wrapCount(x, `${p.lvl} ${p.n}`, bx + 28, by + 166, bw - 56, 39, 2);
-      const afterN = by + 166 + (ln - 1) * 39;
+      /* Nama Prodi #2 / #3 */
+      x.fillStyle = "#071A4B"; x.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+      const ln = wrapCount(x, `${p.lvl} ${p.n}`, bx + 24, by + 146, bw - 48, 36, 2);
+      const afterN = by + 146 + (ln - 1) * 36;
 
+      /* Fakultas */
       const fTxt = fac.short ? `${fac.short} · ${fac.name}` : "";
-      x.font = "700 19px 'Plus Jakarta Sans', sans-serif";
-      const fpw = Math.min(bw - 56, x.measureText(fTxt).width + 42);
-      x.fillStyle = hexAlpha(strip, 0.12); roundRect(x, bx + 28, afterN + 16, fpw, 36, 18); x.fill();
-      x.fillStyle = strip; x.beginPath(); x.arc(bx + 46, afterN + 34, 6, 0, Math.PI * 2); x.fill();
-      x.fillStyle = ink; x.fillText(fTxt, bx + 60, afterN + 40, fpw - 38);
+      x.fillStyle = ink; x.font = "700 18px 'Plus Jakarta Sans', sans-serif";
+      x.fillText(fTxt, bx + 24, afterN + 32, bw - 48);
 
+      /* Chip Akreditasi & Kuota */
+      let cx2 = bx + 24;
+      const cy2 = by + 256;
+      if (p.akr) {
+        const ak = p.akr.length > 14 ? p.akr.split(" ")[0] : p.akr;
+        x.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+        const akw = x.measureText(ak).width + 24;
+        x.fillStyle = "#DCFCE7"; roundRect(x, cx2, cy2, akw, 32, 16); x.fill();
+        x.fillStyle = "#166534"; x.fillText(ak, cx2 + 12, cy2 + 22);
+        cx2 += akw + 8;
+      }
       if (p.cap) {
-        const dtTxt = `DT 2026: ${p.cap.dt}`;
-        const ktTxt = `Keketatan ${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%`;
-        x.font = "700 18px Inter, sans-serif";
-        const dw = x.measureText(dtTxt).width + 24, kw = x.measureText(ktTxt).width + 24;
-        x.fillStyle = "#EEF4FF"; roundRect(x, bx + 28, by + 304, dw, 34, 10); x.fill();
-        x.fillStyle = "#0F1E3D"; x.fillText(dtTxt, bx + 40, by + 327);
-        x.fillStyle = "#FFF4D4"; roundRect(x, bx + 28 + dw + 8, by + 304, Math.min(kw, bw - 64 - dw), 34, 10); x.fill();
-        x.fillStyle = "#7C4A03"; x.fillText(ktTxt, bx + 40 + dw + 8, by + 327, Math.max(40, bw - 88 - dw));
+        const dtTxt = `Kuota ${p.cap.dt} · ${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%`;
+        x.font = "700 16px Inter, sans-serif";
+        const dw = Math.min(bw - 24 - (cx2 - bx), x.measureText(dtTxt).width + 24);
+        x.fillStyle = "#EEF4FF"; roundRect(x, cx2, cy2, dw, 32, 16); x.fill();
+        x.fillStyle = "#0B2559"; x.fillText(dtTxt, cx2 + 12, cy2 + 22, dw - 20);
       }
 
-      x.fillStyle = "#E8EFFB"; roundRect(x, bx + 28, by + 354, bw - 56, 12, 6); x.fill();
-      const barG = x.createLinearGradient(bx + 28, 0, bx + bw - 28, 0);
-      barG.addColorStop(0, ink); barG.addColorStop(0.6, "#38BDF8"); barG.addColorStop(1, "#FFB703");
-      x.fillStyle = barG; roundRect(x, bx + 28, by + 354, Math.max(20, (bw - 56) * p.pct / 100), 12, 6); x.fill();
+      /* Progress bar warna fakultas */
+      x.fillStyle = "#E8EFFB"; roundRect(x, bx + 24, by + 304, bw - 48, 12, 6); x.fill();
+      const barG = x.createLinearGradient(bx + 24, 0, bx + bw - 24, 0);
+      barG.addColorStop(0, accent); barG.addColorStop(1, "#FFB703");
+      x.fillStyle = barG; roundRect(x, bx + 24, by + 304, Math.max(24, (bw - 48) * p.pct / 100), 12, 6); x.fill();
     });
 
-    /* 5. Footer Dock Futuristik + QR Code Web Ini (Jelas & Jujur — Tanpa Klaim Web Resmi UM) */
-    const fy = 1468, fh = 342;
+    /* 7. BANNER AJAKAN HANGAT KE UM + QR CODE + FOTO GRAHA CAKRAWALA (y = 1482..1836) */
+    const fy = 1482, fh = 352, fx = 64, fw = 952;
     x.save();
-    x.shadowColor = "rgba(3, 10, 32, 0.42)"; x.shadowBlur = 34; x.shadowOffsetY = 14;
-    const dockBg = x.createLinearGradient(68, fy, 1012, fy + fh);
-    dockBg.addColorStop(0, "rgba(7, 20, 56, 0.88)");
-    dockBg.addColorStop(1, "rgba(16, 36, 94, 0.84)");
-    x.fillStyle = dockBg;
-    roundRect(x, 68, fy, 944, fh, 38); x.fill();
+    x.shadowColor = "rgba(6, 20, 51, 0.24)"; x.shadowBlur = 28; x.shadowOffsetY = 12;
+    roundRect(x, fx, fy, fw, fh, 36); x.fillStyle = "#082058"; x.fill();
     x.restore();
-    const dockStroke = x.createLinearGradient(68, fy, 1012, fy + fh);
-    dockStroke.addColorStop(0, "rgba(56, 189, 248, 0.44)");
-    dockStroke.addColorStop(0.5, "rgba(255, 255, 255, 0.22)");
-    dockStroke.addColorStop(1, "rgba(255, 183, 3, 0.46)");
-    x.strokeStyle = dockStroke; x.lineWidth = 2;
-    roundRect(x, 68, fy, 944, fh, 38); x.stroke();
 
+    x.save();
+    roundRect(x, fx, fy, fw, fh, 36); x.clip();
+    const dockBg = x.createLinearGradient(fx, fy, fx + fw, fy + fh);
+    dockBg.addColorStop(0, "#081F56"); dockBg.addColorStop(0.55, "#0B3C8C"); dockBg.addColorStop(1, "#1D3B94");
+    x.fillStyle = dockBg; x.fillRect(fx, fy, fw, fh);
+    if (grachaImg) {
+      x.save();
+      x.globalAlpha = 0.22;
+      drawCover(x, grachaImg, fx, fy, fw, fh, 0.35);
+      x.restore();
+      const gShade = x.createLinearGradient(fx, fy, fx + fw, fy);
+      gShade.addColorStop(0, "rgba(7, 24, 68, 0.88)");
+      gShade.addColorStop(0.55, "rgba(11, 52, 128, 0.72)");
+      gShade.addColorStop(1, "rgba(8, 28, 80, 0.84)");
+      x.fillStyle = gShade; x.fillRect(fx, fy, fw, fh);
+    }
+    /* Strip aksen emas di puncak banner ajakan */
+    const topStrip = x.createLinearGradient(fx, fy, fx + fw, fy);
+    topStrip.addColorStop(0, "#FFB703"); topStrip.addColorStop(0.5, "#FFE074"); topStrip.addColorStop(1, f1Accent);
+    x.fillStyle = topStrip; x.fillRect(fx, fy, fw, 9);
+    x.restore();
+
+    /* Kiri: Kartu QR Code Tajam & Jelas */
+    const qx = fx + 30, qy = fy + 40, qw = 252, qh = 276;
+    x.save();
+    x.shadowColor = "rgba(4, 14, 40, 0.36)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
+    x.fillStyle = "#FFFFFF"; roundRect(x, qx, qy, qw, qh, 26); x.fill();
+    x.restore();
+    if (qr) {
+      x.save();
+      x.imageSmoothingEnabled = false;
+      x.drawImage(qr, qx + 22, qy + 18, 208, 208);
+      x.restore();
+    }
+    x.fillStyle = "#061433"; x.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+    x.textAlign = "center";
+    x.fillText("Scan buat coba quiz", qx + qw / 2, qy + 252);
+    x.textAlign = "left";
+
+    /* Kanan: Kalimat Ajakan Natural ke UM + Tautan Web & Media Kampus UM */
     const soc = (typeof CAMPUS !== "undefined" && Array.isArray(CAMPUS.social)) ? CAMPUS.social : [];
     const igHandle = (soc.find((s) => /instagram um/i.test(s.label)) || {}).text || "@universitasnegerimalang";
     const igSel    = (soc.find((s) => /instagram seleksi/i.test(s.label)) || {}).text || "@simaba_um";
     const webUrl   = (typeof OFFICIAL !== "undefined" && OFFICIAL.site) ? OFFICIAL.site.replace(/^https?:\/\//, "") : "um.ac.id";
     const pmbUrl   = (typeof OFFICIAL !== "undefined" && OFFICIAL.pmb)  ? OFFICIAL.pmb.replace(/^https?:\/\//, "")  : "seleksi.um.ac.id";
 
-    /* Kiri: Kartu QR Code Tajam (Bebas Distorsi untuk Akses Web Expo Ini) */
-    const qx = 98, qy = fy + 36, qw = 256, qh = 270;
-    x.save();
-    x.shadowColor = "rgba(3, 10, 32, 0.36)"; x.shadowBlur = 22; x.shadowOffsetY = 8;
-    x.fillStyle = "#FFFFFF"; roundRect(x, qx, qy, qw, qh, 28); x.fill();
-    x.restore();
-    if (qr) {
+    const rx = qx + qw + 30, rw = fw - (rx - fx) - 30;
+    x.fillStyle = "#FFD452"; x.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+    x.fillText("Yuk kuliah bareng di UM!", rx, qy + 34);
+    x.fillStyle = "#E6F0FF"; x.font = "500 20px Inter, sans-serif";
+    wrapCount(x, "Coba quiz versimu, cek 80 prodi, daya tampung, sampai tarif UKT di web UM Expo ini:", rx, qy + 68, rw - 6, 27, 2);
+
+    /* Kotak tautan web UM Expo ini (jujur, terpisah dari portal resmi UM) */
+    const r1y = qy + 114, r1h = 64;
+    x.fillStyle = "#FFB703";
+    roundRect(x, rx, r1y, rw - 92, r1h, 18); x.fill();
+    x.fillStyle = "#061433"; x.font = "800 23px 'Plus Jakarta Sans', sans-serif";
+    x.fillText("um-expo-campus.vercel.app", rx + 20, r1y + 40, rw - 130);
+
+    /* Kotak info portal & IG kampus UM (terpisah jelas) */
+    const r2y = r1y + r1h + 14, r2h = 84;
+    x.fillStyle = "rgba(255, 255, 255, 0.11)";
+    x.strokeStyle = "rgba(255, 255, 255, 0.24)"; x.lineWidth = 1.5;
+    roundRect(x, rx, r2y, rw - 92, r2h, 18); x.fill(); x.stroke();
+    drawIgIcon(x, rx + 14, r2y + 16, 52);
+    x.fillStyle = "#FFFFFF"; x.font = "700 18px 'Plus Jakarta Sans', sans-serif";
+    x.fillText(`${igHandle} · ${igSel}`, rx + 78, r2y + 37, rw - 182);
+    x.fillStyle = "#CBE0FF"; x.font = "600 17px Inter, sans-serif";
+    x.fillText(`Portal kampus: ${webUrl} · ${pmbUrl}`, rx + 78, r2y + 64, rw - 182);
+
+    /* Cakra melambai mungil di pojok kanan bawah banner ajakan */
+    if (ck) {
+      const ch = 128, cw = Math.round(ch * (ck.naturalWidth / ck.naturalHeight));
       x.save();
-      x.imageSmoothingEnabled = false;
-      x.drawImage(qr, qx + 24, qy + 16, 208, 208);
+      x.shadowColor = "rgba(4, 14, 40, 0.35)"; x.shadowBlur = 14; x.shadowOffsetY = 6;
+      x.drawImage(ck, fx + fw - cw - 12, fy + fh - ch - 12, cw, ch);
       x.restore();
     }
-    x.fillStyle = "#061433"; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+
+    /* Catatan kaki jujur & natural */
+    x.fillStyle = "#526382"; x.font = "600 18px Inter, sans-serif";
     x.textAlign = "center";
-    x.fillText("SCAN COBA QUIZ", qx + qw / 2, qy + 246);
-    x.textAlign = "left";
-
-    /* Kanan: 2 Tile Terpisah — Web Expo Ini vs Portal Informasi Kampus UM */
-    const rx = 378, rw = 604;
-    x.fillStyle = "#7DD3FC"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("✦  COBA QUIZ VERSIMU & JELAJAH UM", rx + 4, qy + 20);
-
-    /* Tile 1: Tautan Web UM Expo Ini (Tanpa kata 'resmi') */
-    const r1y = qy + 38, rh = 108;
-    x.fillStyle = "rgba(56, 189, 248, 0.11)";
-    x.strokeStyle = "rgba(56, 189, 248, 0.36)"; x.lineWidth = 1.6;
-    roundRect(x, rx, r1y, rw, rh, 22); x.fill(); x.stroke();
-    drawSparkIcon(x, rx + 22, r1y + 24, 60);
-    x.fillStyle = "#FFE082"; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("WEB QUIZ & INFO PRODI UM EXPO", rx + 100, r1y + 35);
-    x.fillStyle = "#FFFFFF"; x.font = "800 24px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("um-expo-campus.vercel.app", rx + 100, r1y + 66, rw - 120);
-    x.fillStyle = "#CBE0FF"; x.font = "600 17px Inter, sans-serif";
-    x.fillText("Quiz Minat · 80 Prodi · Daya Tampung · UKT", rx + 100, r1y + 93, rw - 120);
-
-    /* Tile 2: Portal & Instagram Kampus UM (Terpisah jelas dari web expo ini) */
-    const r2y = r1y + rh + 16;
-    x.fillStyle = "rgba(255, 255, 255, 0.07)";
-    x.strokeStyle = "rgba(255, 255, 255, 0.18)"; x.lineWidth = 1.6;
-    roundRect(x, rx, r2y, rw, rh, 22); x.fill(); x.stroke();
-    drawIgIcon(x, rx + 22, r2y + 24, 60);
-    x.fillStyle = "#FFD15C"; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("PORTAL & MEDIA KAMPUS UM", rx + 100, r2y + 35);
-    x.fillStyle = "#FFFFFF"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
-    x.fillText(`${igHandle}  ·  ${igSel}`, rx + 100, r2y + 66, rw - 120);
-    x.fillStyle = "#C9DCF8"; x.font = "600 18px Inter, sans-serif";
-    x.fillText(`Situs kampus: ${webUrl}  ·  ${pmbUrl}`, rx + 100, r2y + 93, rw - 120);
-
-    /* Catatan kaki disclaimer transparan */
-    x.fillStyle = "#B8CBEB"; x.font = "500 19px Inter, sans-serif";
-    x.textAlign = "center";
-    x.fillText("Panduan awal minat (RIASEC) · Bukan tes psikologi resmi · UM Expo", 540, 1864);
+    x.fillText("Panduan awal berdasarkan minat, bukan tes psikologi resmi · UM Expo", 540, 1882);
     x.textAlign = "left";
     return c;
   }
@@ -588,6 +691,31 @@ window.initQuiz = function () {
     }
     if (line.trim()) { x.fillText(line.trim(), px, py + n * lh); n++; }
     return Math.max(1, n);
+  }
+  function wrapEllipsis(x, t, px, py, mw, lh, maxL) {
+    const words = String(t || "").trim().split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = "";
+    for (let i = 0; i < words.length; i++) {
+      const cand = cur ? cur + " " + words[i] : words[i];
+      if (x.measureText(cand).width > mw && cur) {
+        lines.push(cur);
+        cur = words[i];
+        if (lines.length === maxL - 1) {
+          let rest = words.slice(i).join(" ");
+          if (x.measureText(rest).width > mw) {
+            while (rest.length > 3 && x.measureText(rest + "…").width > mw) rest = rest.slice(0, -1).trimEnd();
+            rest += "…";
+          }
+          lines.push(rest);
+          cur = "";
+          break;
+        }
+      } else cur = cand;
+    }
+    if (cur && lines.length < maxL) lines.push(cur);
+    lines.forEach((ln, idx) => x.fillText(ln, px, py + idx * lh));
+    return Math.max(1, lines.length);
   }
 
   /* Ikon vektor Spark & Instagram untuk kartu Story */
