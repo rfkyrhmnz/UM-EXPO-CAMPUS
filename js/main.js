@@ -962,7 +962,7 @@
     }).catch(() => {});
   }
 
-  /* ---------- Audio latar Flashmob UM (autoplay + looping + iOS unlock) ---------- */
+  /* ---------- Audio latar Flashmob UM (mulai tepat saat klik tombol Lanjutkan di intro + looping) ---------- */
   function setupBgm() {
     const audio = $("#bgm-mars"), btn = $("#bgm-toggle");
     if (!audio || !btn) return;
@@ -971,6 +971,7 @@
     const title = cfg.title || "Flashmob UM";
     audio.loop = true;
     audio.volume = typeof cfg.volume === "number" ? cfg.volume : 0.45;
+    audio.pause();
     const label = btn.querySelector(".bgm-label");
 
     let userPaused = false, pausedByVideo = false;
@@ -990,39 +991,19 @@
       }
     }
 
-    /* Sertakan touchend agar iOS Safari membuka kunci autoplay pada sentuhan pertama */
-    const unlockEvts = ["pointerdown", "touchstart", "touchend", "click", "keydown"];
-    let unlockBound = false;
-    function unbindUnlock() {
-      if (!unlockBound) return;
-      unlockBound = false;
-      unlockEvts.forEach((ev) => window.removeEventListener(ev, onFirstGesture, true));
-    }
-    function onFirstGesture(e) {
-      if (userPaused || !audio.paused) { unbindUnlock(); return; }
-      if (e.target && e.target.closest && e.target.closest("#bgm-toggle")) return;
-      tryPlay(true);
-    }
-    function bindUnlock() {
-      if (unlockBound || userPaused) return;
-      unlockBound = true;
-      unlockEvts.forEach((ev) => window.addEventListener(ev, onFirstGesture, { capture: true, passive: true }));
-    }
-
     function tryPlay(fromGesture) {
       const p = audio.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          unbindUnlock();
           setState("playing");
-          if (fromGesture) trackEvent("bgm_autoplay_unlock");
+          if (fromGesture) trackEvent("bgm_start_intro");
         }).catch(() => {
-          if (!userPaused) { setState("waiting"); bindUnlock(); }
+          if (!userPaused) setState("waiting");
         });
       }
     }
 
-    audio.addEventListener("play", () => { unbindUnlock(); setState("playing"); });
+    audio.addEventListener("play", () => { setState("playing"); });
     audio.addEventListener("pause", () => { if (!audio.ended) setState(userPaused || pausedByVideo ? "paused" : "waiting"); });
     audio.addEventListener("ended", () => {
       if (userPaused) return;
@@ -1034,7 +1015,6 @@
       if (!audio.paused) {
         userPaused = true;
         pausedByVideo = false;
-        unbindUnlock();
         audio.pause();
         setState("paused");
         trackEvent("bgm_pause");
@@ -1052,7 +1032,6 @@
     window.pauseBgmForVideo = () => {
       if (!audio.paused) {
         pausedByVideo = true;
-        unbindUnlock();
         audio.pause();
         setState("paused");
       }
@@ -1062,7 +1041,9 @@
       pausedByVideo = false;
       if (!userPaused) tryPlay(false);
     };
-    tryPlay(false);
+
+    /* Tunggu tombol Lanjutkan di intro — tidak memutar saat load atau ketukan layar sembarangan */
+    setState("waiting");
   }
 
   /* ---------- Intro Animasi Pembuka Cakra (selesai intro selalu mulai di Beranda paling atas) ---------- */
