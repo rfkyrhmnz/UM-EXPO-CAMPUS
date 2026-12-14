@@ -370,13 +370,6 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 0 12px rgba(255, 183, 3, .75);
 }
 .section--showcase .lead { color: #DCE8FF; }
-.section--showcase .carousel__nav .btn {
-  background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .34);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.section--showcase .carousel__nav .btn:hover {
-  background: var(--c-accent); color: var(--c-primary-dark); border-color: var(--c-accent);
-}
 .section--showcase .c-dot { background: rgba(255, 255, 255, .34); }
 .section--showcase .c-dot.is-on { background: var(--c-accent); }
 .section--showcase .carousel__count { color: #DCE8FF; }
@@ -1231,11 +1224,31 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 
 /* ---------- 7. GALERI SINEMATIK & UKM ---------- */
 .carousel { margin: 0 0 10px; }
+.carousel__stage, .spots-wrap { position: relative; }
 .carousel__track {
   display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px;
   -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none;
 }
 .carousel__track::-webkit-scrollbar { display: none; }
+.carousel__arrow {
+  position: absolute; top: 94px; transform: translateY(-50%); z-index: 6;
+  width: 42px; height: 42px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgba(6, 20, 51, .82); color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, .40);
+  font: 700 1.5rem/1 var(--font-head);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px rgba(3, 10, 32, .48);
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease, opacity .2s ease;
+}
+.carousel__arrow--prev { left: -10px; padding-right: 2px; }
+.carousel__arrow--next { right: -10px; padding-left: 2px; }
+.carousel__arrow:hover:not(:disabled) {
+  background: var(--c-accent); color: var(--c-primary-dark); border-color: var(--c-accent);
+  transform: translateY(-50%) scale(1.06);
+}
+.carousel__arrow:active:not(:disabled) { transform: translateY(-50%) scale(.95); }
+.carousel__arrow:disabled { opacity: .34; cursor: default; pointer-events: none; }
 .slide {
   position: relative; flex: 0 0 86%; max-width: 540px; margin: 0; scroll-snap-align: start;
   display: flex; flex-direction: column;
@@ -1257,9 +1270,7 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 .slide figcaption strong { font: 800 .98rem var(--font-head); color: var(--c-primary-dark); line-height: 1.28; }
 .slide__desc { font-size: .84rem; line-height: 1.45; color: var(--c-text-soft); }
 .slide figcaption .small { color: #64748B; font-size: .74rem; margin-top: 2px; }
-.carousel__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
-.carousel__nav { display: flex; gap: 10px; }
-.carousel__nav .btn { width: 50px; min-height: 50px; font-size: 1.4rem; padding: 0; }
+.carousel__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
 .carousel__dots { display: flex; align-items: center; gap: 6px; }
 .c-dot {
   width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer;
@@ -2106,7 +2117,8 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .hero__cta .btn { padding: 12px 26px; font-size: .98rem; }
   .vibe-strip { grid-template-columns: repeat(2, 1fr); }
   .spots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; overflow: visible; padding: 0; }
-  .spots-bar { display: none; }
+  .spots-bar, .spots-arrow { display: none; }
+  .carousel__stage .carousel__arrow { top: 50%; }
   .spot { flex: none; max-width: none; }
   .spot__body { padding: 16px 18px 18px; gap: 8px; }
   .spot h4 { font-size: 1.04rem; }
@@ -2195,6 +2207,9 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .schol__body { display: flex !important; flex: 1; padding: 10px 0 0; border-top: 0; }
   .schol__cta { margin-top: auto; }
   .slide { flex-basis: 46%; }
+  .carousel__arrow { width: 46px; height: 46px; font-size: 1.65rem; }
+  .carousel__arrow--prev { left: -18px; }
+  .carousel__arrow--next { right: -18px; }
   .ukm-steps { grid-template-columns: repeat(3, 1fr); }
   .ukm-steps li {
     display: flex; flex-direction: column; gap: 8px;

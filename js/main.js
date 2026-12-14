@@ -542,27 +542,36 @@
   /* ---------- Kehidupan kampus ---------- */
   function setupCampus() {
     const g = IMAGES.gallery;
-    $("#carousel").innerHTML = `<div class="carousel__track" id="c-track" tabindex="0" aria-label="Geser untuk melihat ${g.length} foto kampus UM">${g.map((p, i) => `
+    $("#carousel").innerHTML = `<div class="carousel__stage">
+        <div class="carousel__track" id="c-track" tabindex="0" aria-label="Geser untuk melihat ${g.length} foto kampus UM">${g.map((p, i) => `
       <figure class="slide" role="group" aria-roledescription="slide" aria-label="Foto ${i + 1} dari ${g.length}">
         <img src="${p.src}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
         ${p.tag ? `<span class="slide__tag">${esc(p.tag)}</span>` : ""}
         <figcaption><strong>${esc(p.caption)}</strong>${p.desc ? `<span class="slide__desc">${esc(p.desc)}</span>` : ""}<span class="small">${esc(p.credit)}</span></figcaption></figure>`).join("")}</div>
+        <button type="button" class="carousel__arrow carousel__arrow--prev" id="c-prev" aria-label="Foto sebelumnya">‹</button>
+        <button type="button" class="carousel__arrow carousel__arrow--next" id="c-next" aria-label="Foto berikutnya">›</button>
+      </div>
       <div class="carousel__bar">
-        <div class="carousel__nav"><button type="button" class="btn btn--secondary" id="c-prev" aria-label="Foto sebelumnya">‹</button><button type="button" class="btn btn--secondary" id="c-next" aria-label="Foto berikutnya">›</button></div>
         <div class="carousel__dots" id="c-dots" aria-hidden="true">${g.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-ci="${i}" tabindex="-1"></button>`).join("")}</div>
         <span class="carousel__count" id="c-count">1 / ${g.length}</span>
       </div>`;
     const tr = $("#c-track"), dots = [...document.querySelectorAll("#c-dots .c-dot")], cnt = $("#c-count");
+    const cPrev = $("#c-prev"), cNext = $("#c-next");
     const slideStep = () => { const s = tr.querySelector(".slide"); return s ? s.offsetWidth + 14 : tr.clientWidth * 0.85; };
     const syncDots = () => {
       const idx = Math.max(0, Math.min(g.length - 1, Math.round(tr.scrollLeft / Math.max(1, slideStep()))));
+      const maxScroll = Math.max(0, tr.scrollWidth - tr.clientWidth);
       dots.forEach((d, k) => d.classList.toggle("is-on", k === idx));
       if (cnt) cnt.textContent = `${idx + 1} / ${g.length}`;
+      if (cPrev) cPrev.disabled = tr.scrollLeft <= 4;
+      if (cNext) cNext.disabled = maxScroll > 0 && tr.scrollLeft >= maxScroll - 4;
     };
-    $("#c-prev").onclick = () => tr.scrollBy({ left: -slideStep(), behavior: "smooth" });
-    $("#c-next").onclick = () => tr.scrollBy({ left: slideStep(), behavior: "smooth" });
+    if (cPrev) cPrev.onclick = () => tr.scrollBy({ left: -slideStep(), behavior: "smooth" });
+    if (cNext) cNext.onclick = () => tr.scrollBy({ left: slideStep(), behavior: "smooth" });
     dots.forEach((d) => (d.onclick = () => tr.scrollTo({ left: +d.dataset.ci * slideStep(), behavior: "smooth" })));
     tr.addEventListener("scroll", syncDots, { passive: true });
+    window.addEventListener("resize", syncDots, { passive: true });
+    syncDots();
 
     /* Strip suasana Malang & 6 fasilitas/spot ikonik UM */
     if (typeof CAMPUS_VIBES !== "undefined" && $("#campus-vibes")) {
@@ -731,32 +740,35 @@
           </div>
         </article>`).join("");
 
-      /* Bar navigasi geser khusus mobile agar 6 kartu spot rapi & mudah digeser */
+      /* Indikator titik & panah samping khusus mobile agar 6 kartu spot rapi & mudah digeser */
+      const spHost = $("#spots-wrap") || spWrap;
       let spBar = $("#spots-bar");
       if (!spBar) {
         spBar = document.createElement("div");
         spBar.id = "spots-bar";
         spBar.className = "carousel__bar spots-bar";
-        spWrap.insertAdjacentElement("afterend", spBar);
+        spHost.insertAdjacentElement("afterend", spBar);
       }
       spBar.innerHTML = `
-        <div class="carousel__nav">
-          <button type="button" class="btn btn--secondary" id="sp-prev" aria-label="Fasilitas sebelumnya">‹</button>
-          <button type="button" class="btn btn--secondary" id="sp-next" aria-label="Fasilitas berikutnya">›</button>
-        </div>
         <div class="carousel__dots" id="sp-dots" aria-hidden="true">${CAMPUS_SPOTS.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-si="${i}" tabindex="-1"></button>`).join("")}</div>
         <span class="carousel__count" id="sp-count">1 / ${CAMPUS_SPOTS.length}</span>`;
       const spDots = [...spBar.querySelectorAll(".c-dot")], spCnt = $("#sp-count", spBar);
+      const spPrev = $("#sp-prev"), spNext = $("#sp-next");
       const spStep = () => { const c = spWrap.querySelector(".spot"); return c ? c.offsetWidth + 12 : spWrap.clientWidth * 0.85; };
       const syncSp = () => {
         const i = Math.max(0, Math.min(CAMPUS_SPOTS.length - 1, Math.round(spWrap.scrollLeft / Math.max(1, spStep()))));
+        const maxScroll = Math.max(0, spWrap.scrollWidth - spWrap.clientWidth);
         spDots.forEach((d, k) => d.classList.toggle("is-on", k === i));
         if (spCnt) spCnt.textContent = `${i + 1} / ${CAMPUS_SPOTS.length}`;
+        if (spPrev) spPrev.disabled = spWrap.scrollLeft <= 4;
+        if (spNext) spNext.disabled = maxScroll > 0 && spWrap.scrollLeft >= maxScroll - 4;
       };
-      $("#sp-prev", spBar).onclick = () => spWrap.scrollBy({ left: -spStep(), behavior: "smooth" });
-      $("#sp-next", spBar).onclick = () => spWrap.scrollBy({ left: spStep(), behavior: "smooth" });
+      if (spPrev) spPrev.onclick = () => spWrap.scrollBy({ left: -spStep(), behavior: "smooth" });
+      if (spNext) spNext.onclick = () => spWrap.scrollBy({ left: spStep(), behavior: "smooth" });
       spDots.forEach((d) => { d.onclick = () => spWrap.scrollTo({ left: +d.dataset.si * spStep(), behavior: "smooth" }); });
       spWrap.addEventListener("scroll", syncSp, { passive: true });
+      window.addEventListener("resize", syncSp, { passive: true });
+      syncSp();
     }
     /* UKM terstruktur: klik bidang untuk buka tepat di bawahnya, klik lagi untuk tutup */
     let cat = null;
@@ -777,7 +789,7 @@
             </div>
           </div>
           <div class="ukm-dir">${cur.items.map((u, idx) => `
-            <details class="ukm-row">
+            <details class="ukm-row" name="ukm-item">
               <summary class="ukm-row__sum">
                 <span class="ukm-row__num">${String(idx + 1).padStart(2, "0")}</span>
                 <span class="ukm-row__title">
@@ -828,6 +840,14 @@
       }
       trackEvent("ukm_category", { category: cat });
     });
+    /* Eksklusif: saat 1 UKM dibuka, otomatis tutup UKM lain agar tetap ringkas */
+    ukmWrap.addEventListener("toggle", (e) => {
+      const row = e.target;
+      if (!row || !row.classList || !row.classList.contains("ukm-row") || !row.open) return;
+      ukmWrap.querySelectorAll(".ukm-row[open]").forEach((other) => {
+        if (other !== row) other.open = false;
+      });
+    }, true);
     draw();
     $("#ukm-join").innerHTML = `
       <h4>Cara Gabung UKM di UM</h4>
