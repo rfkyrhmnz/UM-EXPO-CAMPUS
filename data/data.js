@@ -9,7 +9,7 @@
    Placeholder format [ISI_...] = perlu diisi manual sebelum expo.
    ========================================================== */
 
-const PH = "[ISI_DATA_RESMI]";
+const PH = "Cek portal resmi SNPMB / UM";
 const OFFICIAL = { site: "https://um.ac.id", pmb: "https://seleksi.um.ac.id", kip: "https://kip-kuliah.kemdikbud.go.id" };
 
 const SITE = {
@@ -285,8 +285,8 @@ const ADMISSION = {
         "Ketentuan tambahan (seperti validasi akademik/TKA) mengikuti panduan SNPMB tahun berjalan",
       ],
       dates: [
-        { l: "Registrasi akun, PDSS & pendaftaran", v: PH + " (cek snpmb.id)" },
-        { l: "Pengumuman SNBP", v: PH + " (umumnya akhir Maret)" },
+        { l: "Registrasi akun, PDSS & pendaftaran", v: "Cek jadwal resmi terbaru di snpmb.id (umumnya Januari–Februari)" },
+        { l: "Pengumuman hasil SNBP", v: "Cek jadwal resmi terbaru di snpmb.id (umumnya akhir Maret)" },
       ],
       tip: "Penting! Siswa yang sudah dinyatakan lulus SNBP tidak diperbolehkan mendaftar SNBT maupun Seleksi Mandiri di PTN manapun — pastikan pilihan prodi benar-benar sesuai minatmu.",
       portal: { label: "Portal Resmi SNPMB (snpmb.id)", href: "https://snpmb.bppp.kemdikbud.go.id" },
