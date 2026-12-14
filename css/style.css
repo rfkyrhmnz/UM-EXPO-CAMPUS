@@ -1700,6 +1700,27 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 .cmap-bar__info small { font-size: .72rem; color: #64748B; font-variant-numeric: tabular-nums; }
 .cmap-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .cmap-actions .btn { min-height: 44px; padding: 8px 10px; font-size: .8rem; white-space: nowrap; }
+
+/* Banner Penutup Ajakan Bergabung ke UM */
+.um-invite {
+  position: relative; overflow: hidden;
+  display: grid; gap: 18px; align-items: center;
+  padding: 24px 20px; border-radius: 26px; color: #fff;
+  background:
+    radial-gradient(520px circle at 92% 16%, rgba(255, 183, 3, .28), transparent 56%),
+    radial-gradient(460px circle at 8% 92%, rgba(56, 189, 248, .22), transparent 54%),
+    linear-gradient(138deg, #061433 0%, #0B3C8C 58%, #1E2E8C 100%);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: 0 24px 50px -16px rgba(6, 20, 51, .50);
+}
+.um-invite__copy { display: grid; gap: 8px; max-width: 58ch; }
+.um-invite__copy h3 {
+  margin: 0; color: #fff; font: 800 clamp(1.25rem, 3.6vw, 1.72rem)/1.2 var(--font-head);
+  letter-spacing: -.022em; text-wrap: balance;
+}
+.um-invite__copy p { margin: 0; color: #D8E6FF; font-size: .94rem; line-height: 1.58; }
+.um-invite__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.um-invite__actions .btn { flex: 1 1 200px; }
 .card, .prodi, .res, .link-tile { overflow-wrap: anywhere; }
 
 /* ---------- FOOTER — Estetik Frosted-Glass di atas Foto Udara Kampus UM ---------- */
@@ -2309,6 +2330,9 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .cmap-bar__city, .cmap-bar__addr, .cmap-bar__focus { display: none; }
   .cmap-actions { display: flex; width: auto; flex: none; }
   .cmap-actions .btn { padding: 8px 16px; font-size: .84rem; }
+  .um-invite { grid-template-columns: 1fr auto; gap: 28px; padding: 34px 36px; }
+  .um-invite__actions { flex-wrap: nowrap; }
+  .um-invite__actions .btn { flex: none; padding: 11px 22px; }
   .vibe-strip { grid-template-columns: repeat(4, 1fr); margin-top: 34px; }
   .vibe-item { padding: 24px 22px; border-bottom: 0; border-right: 1px solid rgba(255, 255, 255, .14); }
   .vibe-item:first-child { padding-left: 4px; }

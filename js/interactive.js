@@ -103,7 +103,7 @@ window.initInteractive = function () {
     const byId = (id) => all.find((x) => x.p.id === id) || all[0];
 
     const optsHtml = FACULTIES.map((f) => `
-      <optgroup label="${esc(f.short)} — ${esc(f.name)}">
+      <optgroup label="${esc(f.short)} (${esc(f.name)})">
         ${f.prodi.map((p) => `<option value="${esc(p.id)}">${esc(p.lvl)} ${esc(p.n)}</option>`).join("")}
       </optgroup>`).join("");
 

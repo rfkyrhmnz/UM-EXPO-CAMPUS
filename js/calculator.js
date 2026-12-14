@@ -4,7 +4,7 @@ window.initCalculator = function () {
   const rp = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
   const facSel = $("#calc-fac"), prodiSel = $("#calc-prodi"), metaBox = $("#calc-meta");
 
-  facSel.innerHTML = FACULTIES.map((f) => `<option value="${f.id}">${esc(f.short)} — ${esc(f.name)}</option>`).join("");
+  facSel.innerHTML = FACULTIES.map((f) => `<option value="${f.id}">${esc(f.short)} (${esc(f.name)})</option>`).join("");
 
   function fillProdi(prodiId) {
     const f = FACULTIES.find((x) => x.id === facSel.value) || FACULTIES[0];

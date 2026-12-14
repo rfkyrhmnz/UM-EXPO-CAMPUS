@@ -18,7 +18,7 @@ const SITE = {
   hero: {
     title: "Temukan Jalurmu di UM",
     subtitle:
-      "Bingung pilih jurusan? Coba quiz minat, cek daya tampung & keketatan 80 prodi S1/D4, serta lihat tarif UKT & IPI resminya — semua di satu tempat.",
+      "Wujudkan mimpimu kuliah di Kota Malang! Di sini kamu bisa kenalan sama 80 prodi S1 & D4 Universitas Negeri Malang, cek daya tampung dan keketatan, lihat tarif UKT resmi, sampai coba quiz minat jurusan.",
     imageLabel: "Foto Kampus Universitas Negeri Malang",
     ctaPrimary: { label: "Mulai Quiz", href: "#quiz" },
     ctaSecondary: { label: "Lihat Jurusan", href: "#jurusan" },
@@ -41,10 +41,10 @@ const CAKRA = {
   },
   heroQuotes: [
     "Halo! Aku Cakra, yuk kenalan sama UM!",
-    "UM punya 10 fakultas & 80 prodi S1/D4 lho!",
-    "Jalur SNBP & SNBT di UM bebas IPI!",
-    "Coba Quiz Minat biar makin yakin pilih prodi!",
-    "Malang adem & seru banget buat kuliah!",
+    "UM punya 10 fakultas & 80 prodi S1/D4, yuk pilih incaranmu!",
+    "Jalur SNBP & SNBT di UM bebas uang pangkal (IPI) lho!",
+    "Siap pakai almamater biru UM di Kota Malang?",
+    "Kota Malang sejuk & seru banget buat kuliah dan berkembang!",
   ],
   quizSteps: [
     "Pilihan pertama keren! Lanjut yuk~",
@@ -63,13 +63,13 @@ const CAKRA = {
     "Gratis IPI! Di jalur SNBP & SNBT kamu cukup bayar UKT saja!",
     "Malang terkenal sejuk, ramah mahasiswa, dan pilihan makannya beragam!",
     "Ada 7 golongan UKT mulai Rp500 rb & KIP Kuliah biar kuliah tetap tenang!",
-    "Banyak prodi bisa lintas jurusan kok — tinggal cek aturan SNPMB & Mandiri!",
+    "Banyak prodi bisa lintas jurusan kok, tinggal cek aturan SNPMB & Mandiri!",
   ],
   footerQuotes: [
     "Sampai jumpa di Kampus UM ya! ✦",
-    "Semangat pejuang PTN! Cakra tunggu di Malang!",
-    "Jangan lupa unduh kartu hasil Quiz-mu buat Story!",
-    "Klik tombol Flashmob UM biar makin semangat jelajah!",
+    "Semangat pejuang PTN! Cakra tunggu kamu di Malang!",
+    "Yuk wujudkan mimpimu kuliah di UM bareng ribuan mahasiswa baru!",
+    "Jangan lupa simpan kartu hasil Quiz-mu buat Story!",
   ],
 };
 
@@ -246,7 +246,7 @@ const FACULTIES = [
 
 /* Jalur masuk. Tanggal = ACUAN tahun 2026; jadwal tahun berikutnya cek seleksi.um.ac.id */
 const ADMISSION = {
-  note: "Tanggal di bawah adalah acuan tahun 2026. Jadwal tahun berikutnya belum dirilis — selalu cek seleksi.um.ac.id.",
+  note: "Tanggal di bawah adalah acuan tahun 2026. Jadwal tahun berikutnya belum dirilis, jadi selalu cek seleksi.um.ac.id.",
   paths: [
     {
       id: "snbp", name: "SNBP", full: "Seleksi Nasional Berdasarkan Prestasi", color: "#0B3C8C",
@@ -288,7 +288,7 @@ const ADMISSION = {
         { l: "Registrasi akun, PDSS & pendaftaran", v: "Cek jadwal resmi terbaru di snpmb.id (umumnya Januari–Februari)" },
         { l: "Pengumuman hasil SNBP", v: "Cek jadwal resmi terbaru di snpmb.id (umumnya akhir Maret)" },
       ],
-      tip: "Penting! Siswa yang sudah dinyatakan lulus SNBP tidak diperbolehkan mendaftar SNBT maupun Seleksi Mandiri di PTN manapun — pastikan pilihan prodi benar-benar sesuai minatmu.",
+      tip: "Penting! Siswa yang sudah dinyatakan lulus SNBP tidak diperbolehkan mendaftar SNBT maupun Seleksi Mandiri di PTN mana pun, jadi pastikan pilihan prodi benar-benar sesuai minatmu.",
       portal: { label: "Portal Resmi SNPMB (snpmb.id)", href: "https://snpmb.bppp.kemdikbud.go.id" },
     },
     {
@@ -308,7 +308,7 @@ const ADMISSION = {
       subTitle: "Materi UTBK & Aturan Pilihan Prodi SNBT",
       subItems: [
         { badge: "TPS · 4 Subtes", title: "Tes Potensi Skolastik",
-          desc: "Mengukur Penalaran Umum, Pengetahuan & Pemahaman Umum, Pemahaman Bacaan & Menulis, serta Pengetahuan Kuantitatif — terbuka lintas jurusan SMA/SMK." },
+          desc: "Mengukur Penalaran Umum, Pengetahuan & Pemahaman Umum, Pemahaman Bacaan & Menulis, serta Pengetahuan Kuantitatif. Terbuka lintas jurusan SMA/SMK." },
         { badge: "Literasi · 3 Subtes", title: "Literasi & Penalaran Matematika",
           desc: "Meliputi Literasi dalam Bahasa Indonesia, Literasi dalam Bahasa Inggris, dan Penalaran Matematika berbasis konteks kehidupan nyata." },
         { badge: "Strategi Pilihan", title: "Aturan 1–4 Pilihan Prodi",
@@ -342,7 +342,7 @@ const ADMISSION = {
       tagline: "Prestasi, Leadership, UTBK, TMBK & Kemitraan",
       quotaShort: "4.545 kursi",
       ipiBadge: "UKT + IPI 1×",
-      audience: "Jalur fleksibel dengan 5 sub-jalur resmi langsung di bawah UM — cocok untuk pemilik prestasi, pengurus OSIS/MPK/Pramuka/PMR, pemilik skor UTBK, peserta tes komputer mandiri (TMBK), hingga jalur kemitraan.",
+      audience: "Jalur fleksibel dengan 5 sub-jalur resmi langsung di bawah UM. Cocok untuk pemilik prestasi, pengurus OSIS/MPK/Pramuka/PMR, pemilik skor UTBK, peserta tes komputer mandiri (TMBK), hingga jalur kemitraan.",
       basis: "Prestasi, Leadership, Skor UTBK, TMBK, Kemitraan · Kuota 2026: 4.545 (baru: 4.544)",
       specs: [
         { l: "Kuota UM 2026", v: "4.545 kursi", s: "Baru pasca-SNBP: 4.544" },
@@ -381,7 +381,7 @@ const ADMISSION = {
         { l: "Gelombang 2 (acuan 2026)", v: "Daftar 30 Mei – 12 Jun · umumkan pertengahan Juni" },
         { l: "Gelombang berikutnya", v: "Sesuai pengumuman resmi UM (sekitar Juli)" },
       ],
-      tip: "Jalur Mandiri membayar UKT per semester ditambah IPI (IPI 1 atau IPI 2 sesuai prodi) sekali bayar di awal — kamu bisa cek nominal resmi tiap prodi langsung di bagian Biaya di bawah!",
+      tip: "Jalur Mandiri membayar UKT per semester ditambah IPI (IPI 1 atau IPI 2 sesuai prodi) sekali bayar di awal. Kamu bisa cek nominal resmi tiap prodi langsung di bagian Biaya di bawah!",
       portal: { label: "Portal Seleksi Mandiri (seleksi.um.ac.id)", href: "https://seleksi.um.ac.id" },
     },
   ],
@@ -396,7 +396,7 @@ const ADMISSION = {
       { t: "Ada, tingkat sekolah / kabupaten", s: { snbp: 1, snbt: 1, mandiri: 2 } },
       { t: "Belum ada", s: { snbp: 0, snbt: 3, mandiri: 1 } } ] },
     { q: "Bagaimana kondisi ekonomi keluarga?", opts: [
-      { t: "Terbatas — aku butuh bantuan biaya kuliah", s: { snbp: 2, snbt: 2, mandiri: 0 }, kip: true },
+      { t: "Butuh bantuan biaya kuliah (misalnya KIP Kuliah)", s: { snbp: 2, snbt: 2, mandiri: 0 }, kip: true },
       { t: "Cukup, tapi harus hemat", s: { snbp: 1, snbt: 2, mandiri: 1 } },
       { t: "Mampu", s: { snbp: 1, snbt: 1, mandiri: 2 } } ] },
   ],
@@ -455,7 +455,7 @@ const CAMPUS = {
     {
       id: "kampus-1",
       short: "Kampus 1",
-      name: "Kampus 1 — Kampus Induk",
+      name: "Kampus 1 (Kampus Induk)",
       city: "Kota Malang (Pusat)",
       addr: "Jl. Semarang No. 5, Sumbersari, Kec. Lowokwaru, Kota Malang, Jawa Timur 65145",
       coords: "-7.962995, 112.618447",
@@ -468,7 +468,7 @@ const CAMPUS = {
     {
       id: "kampus-2",
       short: "Kampus 2",
-      name: "Kampus 2 — Sawojajar",
+      name: "Kampus 2 (Sawojajar)",
       city: "Kota Malang (Timur)",
       addr: "Jl. Ki Ageng Gribig No. 45, Madyopuro, Kec. Kedungkandang, Kota Malang, Jawa Timur 65139",
       coords: "-7.980073, 112.668047",
@@ -481,11 +481,11 @@ const CAMPUS = {
     {
       id: "kampus-3",
       short: "Kampus 3",
-      name: "Kampus 3 — Kota Blitar",
+      name: "Kampus 3 (Kota Blitar)",
       city: "Kota Blitar",
       addr: "Jl. Ir. Soekarno No. 1, Kepanjen Lor, Kec. Kepanjenkidul, Kota Blitar, Jawa Timur 66117",
       coords: "-8.094776, 112.171702",
-      focus: "Unit Pelaksana Akademik di Kampus Blitar (UPAKB) — pusat perkuliahan program studi kependidikan (seperti S1 PGSD) di wilayah Blitar.",
+      focus: "Unit Pelaksana Akademik di Kampus Blitar (UPAKB), pusat perkuliahan program studi kependidikan (seperti S1 PGSD) di wilayah Blitar.",
       access: "Berada di jalur utama pusat Kota Blitar, mudah diakses dari Stasiun Blitar.",
       embedUrl: "https://maps.google.com/maps?q=Kampus+3+Universitas+Negeri+Malang,+Jl.+Ir.+Soekarno+No.+1,+Blitar&t=&z=16&ie=UTF8&iwloc=B&output=embed",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Kampus+3+Universitas+Negeri+Malang+Blitar",
@@ -529,7 +529,7 @@ const IMAGES = {
     { src: "assets/img/rektorat-um.jpg", tag: "Fakultas Kedokteran", alt: "Gedung Fakultas Kedokteran Universitas Negeri Malang tampak depan", caption: "Gedung Fakultas Kedokteran (FK) UM", desc: "Bangunan ikonik berlambang UM (eks Gedung Rektorat A1) yang kini difungsikan sebagai Gedung Fakultas Kedokteran.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/graha-cakrawala.jpg", tag: "Auditorium Utama", alt: "Gedung Graha Cakrawala Universitas Negeri Malang", caption: "Graha Cakrawala (Gracha)", desc: "Gedung serbaguna utama UM berkapasitas hingga ~6.000 orang untuk PKKMB, wisuda, seminar nasional, dan festival kampus.", credit: "Foto: Handoko, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/gerbang-semarang.jpg", tag: "Gerbang Utama", alt: "Gerbang utama Kampus 1 Universitas Negeri Malang di Jalan Semarang", caption: "Gerbang Jl. Semarang (Kampus 1)", desc: "Akses utama kampus induk UM di Jl. Semarang No. 5 berlatar pegunungan Malang, sangat dekat area kos & kuliner.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
-    { src: "assets/img/gedung-fisika-fmipa.jpg", tag: "Sudut Hijau", alt: "Taman hijau di antara gedung di kampus UM dilihat dari area FMIPA", caption: "Sudut Hijau & Taman Kampus (FMIPA)", desc: "Area rindang dan ruang terbuka hijau di sela gedung perkuliahan — pas buat istirahat atau diskusi tugas kelompok.", credit: "Foto: Habibahkhusnabaihaqi, CC0 (Wikimedia Commons)" },
+    { src: "assets/img/gedung-fisika-fmipa.jpg", tag: "Sudut Hijau", alt: "Taman hijau di antara gedung di kampus UM dilihat dari area FMIPA", caption: "Sudut Hijau & Taman Kampus (FMIPA)", desc: "Area rindang dan ruang terbuka hijau di sela gedung perkuliahan, pas buat istirahat atau diskusi tugas kelompok.", credit: "Foto: Habibahkhusnabaihaqi, CC0 (Wikimedia Commons)" },
     { src: "assets/img/ekonomi-um.jpg", tag: "Area Perkuliahan", alt: "Gedung perkuliahan Fakultas Ekonomi dan Bisnis Universitas Negeri Malang", caption: "Kompleks Gedung Kuliah Fakultas (FEB)", desc: "Salah satu gedung perkuliahan modern di Kampus 1 dengan halaman lapang dan lingkungan belajar yang nyaman.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
   ],
 };
@@ -559,7 +559,7 @@ const CAMPUS_VIDEOS = [
 ];
 
 const CAMPUS_VIBES = [
-  { kicker: "Iklim",      title: "Hawa Sejuk Malang",     text: "Berada di kaki pegunungan dengan udara sejuk sepanjang tahun — nyaman untuk kuliah dan merantau." },
+  { kicker: "Iklim",      title: "Hawa Sejuk Malang",     text: "Berada di kaki pegunungan dengan udara sejuk sepanjang tahun, bikin betah kuliah dan merantau." },
   { kicker: "Akses",      title: "Pusat Kota & Area Kos", text: "Kampus 1 Jl. Semarang tepat di tepi kawasan kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
   { kicker: "Lingkungan", title: "Kampus Hijau & Terbuka", text: "Taman teduh, gazebo, outdoor learning space, hingga kantin ramai di sela jam perkuliahan." },
   { kicker: "Kawasan",    title: "3 Lokasi Kampus",       text: "Kampus 1 di Jl. Semarang, Kampus 2 di Sawojajar Malang, serta Kampus 3 di Kota Blitar." },
@@ -585,7 +585,7 @@ const CAMPUS_SPOTS = [
     alt: "Gedung Auditorium Graha Cakrawala Universitas Negeri Malang",
     credit: "Foto: Handoko, CC BY-SA 4.0",
     title: "Graha Cakrawala (Gracha)",
-    desc: "Auditorium kebanggaan mahasiswa UM yang menjadi inspirasi nama maskot Cakra — tempat berlangsungnya PKKMB, wisuda, konser, dan pameran nasional.",
+    desc: "Auditorium kebanggaan mahasiswa UM yang menjadi inspirasi nama maskot Cakra. Di sinilah tempat PKKMB, wisuda, konser, dan pameran nasional berlangsung.",
     chips: ["Kapasitas ~6.000", "Panggung & LED Modern", "Parkir Basement"] },
   { icon: "sport", tag: "Olahraga", color: "#15803D",
     img: "assets/img/spot-stadion.jpg",
@@ -624,7 +624,7 @@ const UKM = [
         activities: "Pelatihan esai, cerpen, puisi & karya ilmiah, penerbitan buku antologi, diskusi sastra, hingga lomba menulis nasional.",
         ig: "ukmp_um" },
       { name: "UKM IPRI", focus: "Public Speaking & Debat",
-        desc: "Ikatan Pecinta Retorika Indonesia — melatih keberanian berbicara di depan umum, pidato, MC, dan argumen terstruktur.",
+        desc: "Ikatan Pecinta Retorika Indonesia yang melatih keberanian berbicara di depan umum, pidato, MC, dan argumen terstruktur.",
         activities: "Latihan retorika, public speaking, debat mahasiswa, dan kompetisi komunikasi tingkat regional/nasional." },
       { name: "UKM GEMAPEDIA", focus: "Edukasi & Pengabdian",
         desc: "Gerakan Mahasiswa Peduli Pendidikan yang fokus pada gerakan sosial dan pendidikan nonformal untuk anak-anak dan masyarakat.",
@@ -703,10 +703,10 @@ const UKM = [
         desc: "Bergerak di bidang kepalangmerahan, kesiapsiagaan medis, dan aksi sosial kebencanaan.",
         activities: "Pelatihan pertolongan pertama, tim medis acara kampus, donor darah, dan aksi kemanusiaan." },
       { name: "Marching Band (MBGWB)", focus: "Marching & Concert Band",
-        desc: "Marching Band Gita Wahana Bhakti — memadukan harmoni musik tiup/perkusi, koreografi lapangan, dan kedisiplinan tim.",
+        desc: "Marching Band Gita Wahana Bhakti yang memadukan harmoni musik tiup/perkusi, koreografi lapangan, dan kedisiplinan tim.",
         activities: "Latihan musik & baris-berbaris, field show, konser musikal, hingga ajang nasional/internasional (Asian Music Games)." },
       { name: "Menwa 805", focus: "Kedisiplinan & Bela Negara",
-        desc: "Satuan Resimen Mahasiswa 805 — pembinaan kepemimpinan, kedisiplinan, jiwa korsa, dan wawasan kebangsaan.",
+        desc: "Satuan Resimen Mahasiswa 805 untuk pembinaan kepemimpinan, kedisiplinan, jiwa korsa, dan wawasan kebangsaan.",
         activities: "Pendidikan dasar kedisiplinan, pengamanan kegiatan kampus, dan pelatihan bela negara." },
       { name: "Pramuka UM", focus: "Kepanduan & Karakter",
         desc: "Gerakan Pramuka Gudep 04271–04272 tingkat perguruan tinggi untuk membentuk kemandirian dan kepedulian sosial.",
@@ -724,13 +724,13 @@ const UKM = [
         desc: "Belajar manajemen bisnis, koperasi, dan kewirausahaan secara langsung di kampus.",
         activities: "Mengelola unit-unit usaha mahasiswa, pendidikan perkoperasian, dan pelatihan bisnis." },
       { name: "UKM GEMPITA", focus: "Inklusi & Relawan",
-        desc: "Gerakan Mahasiswa Peduli Inklusi & Disabilitas — mewujudkan lingkungan kampus UM yang ramah dan inklusif.",
+        desc: "Gerakan Mahasiswa Peduli Inklusi & Disabilitas yang mewujudkan lingkungan kampus UM ramah dan inklusif.",
         activities: "Relawan pendamping akademik/non-akademik mahasiswa difabel dan ajang tahunan Gempita Inclusion Competition (GIC)." },
       { name: "UKM BHUMI", focus: "Lingkungan & Green Campus",
-        desc: "Bersama Hijaukan UM & Indonesia — menggerakkan aksi nyata pelestarian alam dan implementasi kampus hijau.",
+        desc: "Bersama Hijaukan UM & Indonesia yang menggerakkan aksi nyata pelestarian alam dan implementasi kampus hijau.",
         activities: "Penanaman pohon, kampanye kebersihan, edukasi pengelolaan sampah, dan konservasi lingkungan." },
       { name: "UKM GERMAN", focus: "Edukasi & Pencegahan NAPZA",
-        desc: "Gerakan Mahasiswa Anti Narkoba — aktif mengampanyekan pencegahan penyalahgunaan NAPZA di kampus dan masyarakat.",
+        desc: "Gerakan Mahasiswa Anti Narkoba yang aktif mengampanyekan pencegahan penyalahgunaan NAPZA di kampus dan masyarakat.",
         activities: "Sosialisasi anti-narkoba, kampanye edukasi digital, dan kolaborasi relawan." },
       { name: "Formadiksi UM", focus: "Komunitas Penerima KIP Kuliah",
         desc: "Forum resmi mahasiswa penerima KIP Kuliah UM untuk saling mendukung dan berkembang.",
@@ -742,7 +742,7 @@ const UKM = [
     summary: "Ruang pembinaan spiritual, kajian keagamaan, dan kebersamaan lintas iman yang harmonis di kampus.",
     items: [
       { name: "BDM Al-Hikmah", focus: "Kerohanian Islam",
-        desc: "Badan Dakwah Masjid Al-Hikmah — unit kegiatan mahasiswa Islam yang berpusat di Masjid Al-Hikmah UM.",
+        desc: "Badan Dakwah Masjid Al-Hikmah, unit kegiatan mahasiswa Islam yang berpusat di Masjid Al-Hikmah UM.",
         activities: "Kajian keislaman rutin, pembinaan karakter, dakwah kampus, dan peringatan hari besar Islam." },
       { name: "Al-Qur'an Study Club (ASC)", focus: "Kajian Al-Qur'an",
         desc: "Berfokus pada pendalaman, tilawah, dan pembumian nilai-nilai Al-Qur'an di lingkungan kampus.",

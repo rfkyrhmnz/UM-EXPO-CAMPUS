@@ -289,7 +289,7 @@
                 <span class="path-hero__cat">${esc(cur.category || cur.name)}</span>
                 <span class="path-hero__ipi">${esc(cur.ipiBadge || "")}</span>
               </div>
-              <h3>${esc(cur.name)} — ${esc(cur.full)}</h3>
+              <h3>${esc(cur.name)}: ${esc(cur.full)}</h3>
               <p class="path-hero__aud">${esc(cur.audience || cur.basis)}</p>
               ${cur.specs ? `<div class="path-specs">${cur.specs.map((sp) => `
                 <div class="path-spec">
