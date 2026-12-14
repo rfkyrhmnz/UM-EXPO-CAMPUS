@@ -112,7 +112,6 @@ window.initInteractive = function () {
       <div class="duel-head">
         <div class="duel-head__top">
           <div>
-            <span class="eyebrow">80 Prodi Resmi UM</span>
             <h3>Bandingkan 2 Prodi UM</h3>
           </div>
           <button type="button" class="btn btn--secondary duel-rand" id="duel-rand">Acak ↻</button>

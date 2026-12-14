@@ -51,7 +51,7 @@ window.initQuiz = function () {
     if (window.setCakraQuiz && step > 0) window.setCakraQuiz("step", step - 1);
     box.innerHTML = `
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${QUIZ.length}" aria-valuenow="${step}" aria-label="Progres quiz"><span style="width:${pct}%"></span></div>
-      <p class="eyebrow">Pertanyaan ${step + 1} dari ${QUIZ.length}</p>
+      <p class="step-meta">Pertanyaan ${step + 1} dari ${QUIZ.length}</p>
       <h3 id="q-title" tabindex="-1">${esc(q.q)}</h3>
       <div class="opts">${q.opts.map((o, k) => `<button type="button" class="opt ${answers[step] === k ? "sel" : ""}" data-k="${k}"><span class="opt__key">${keys[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
       ${step > 0 ? `<button class="btn btn--ghost" type="button" id="quiz-back">← Kembali</button>` : ""}`;

@@ -135,27 +135,42 @@
       </div>
     </section>
 
-    <!-- VIDEO PROFIL RESMI UM (Sebelum Quiz) -->
+    <!-- 3. PENGENALAN — Video Profil Resmi UM -->
     <section class="section section--video" id="video-profil" aria-labelledby="video-title">
       <div class="container">
         <div class="sec-head">
           <div>
-            <span class="eyebrow">Kenalan Singkat · Video Resmi UM</span>
             <h2 id="video-title">Mengenal Universitas Negeri Malang</h2>
           </div>
-          <p class="lead">Tonton dulu video profil resmi UM sebelum mulai quiz — biar makin kebayang suasana kuliah, fasilitas modern, dan serunya jadi mahasiswa UM.</p>
+          <p class="lead">Tonton video profil resmi UM terlebih dahulu agar makin kebayang suasana kuliah, fasilitas modern, dan keseruan jadi mahasiswa sebelum memilih jurusan.</p>
         </div>
         <div class="vid-showcase" id="campus-video" aria-label="Video pengenalan resmi Universitas Negeri Malang di YouTube"></div>
       </div>
     </section>
 
-    <!-- 3. QUIZ — Editorial Split Interactive Console -->
+    <!-- 4. JURUSAN — 10 Fakultas & 80 Prodi Resmi UM + Bandingkan 2 Prodi -->
+    <section class="section section--alt" id="jurusan" aria-labelledby="jur-title">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2 id="jur-title">Fakultas &amp; Prodi</h2>
+          </div>
+          <p class="lead">Pilih fakultas untuk melihat daftar lengkap 80 prodi S1 &amp; D4 beserta Akreditasi resmi, prospek karier, Daya Tampung 2026, Keketatan 2025, estimasi rapor SNBP &amp; skor UTBK, serta UKT dan IPI Mandiri.</p>
+        </div>
+        <div class="fac-grid" id="fac-grid"></div>
+        <p class="small mt-xs">Sumber: tabel resmi seleksi.um.ac.id (Total Daya Tampung 2026: 13.101 kursi). Keketatan 2025 = rasio daya tampung dibanding peminat (semakin kecil persennya, semakin ketat persaingannya).</p>
+
+        <!-- Bandingkan 2 Prodi UM Interaktif -->
+        <div class="duel-shell mt-s" id="prodi-duel"></div>
+      </div>
+    </section>
+
+    <!-- 5. QUIZ — Cek Kecocokan Minat Prodi (RIASEC) -->
     <section class="section" id="quiz" aria-labelledby="quiz-title">
       <div class="container quiz-split">
         <div class="quiz-split__info">
-          <span class="eyebrow">01 · Fitur andalan</span>
           <h2 id="quiz-title">Kamu Cocok Jurusan Apa?</h2>
-          <p class="lead">7 pertanyaan situasional singkat berbasis 6 dimensi minat RIASEC — langsung keluar 3 prodi UM paling cocok plus kartu yang siap dibagikan ke Story.</p>
+          <p class="lead">Masih bingung pilih dari 80 prodi di atas? Jawab 7 pertanyaan singkat berbasis 6 dimensi minat RIASEC — langsung keluar 3 prodi UM paling cocok plus kartu yang siap dibagikan ke Story.</p>
           <div class="riasec-pills" aria-hidden="true">
             <span>Realistic</span><span>Investigative</span><span>Artistic</span><span>Social</span><span>Enterprising</span><span>Conventional</span>
           </div>
@@ -174,30 +189,11 @@
       </div>
     </section>
 
-    <!-- 4. JURUSAN — Direct Editorial Grid of 10 Official UM Faculty Flags -->
-    <section class="section section--alt" id="jurusan" aria-labelledby="jur-title">
+    <!-- 6. DAFTAR: JALUR MASUK + WIZARD + BIAYA UKT/IPI + BEASISWA -->
+    <section class="section section--alt" id="daftar" aria-labelledby="jalur-title">
       <div class="container">
         <div class="sec-head">
           <div>
-            <span class="eyebrow">02 · Jelajah</span>
-            <h2 id="jur-title">Fakultas &amp; Prodi</h2>
-          </div>
-          <p class="lead">Pilih fakultas untuk melihat daftar lengkap 80 prodi S1 &amp; D4 beserta Akreditasi resmi, prospek karier, Daya Tampung 2026, Keketatan 2025, estimasi rapor SNBP &amp; skor UTBK, serta UKT dan IPI Mandiri.</p>
-        </div>
-        <div class="fac-grid" id="fac-grid"></div>
-        <p class="small mt-xs">Sumber: tabel resmi seleksi.um.ac.id (Total Daya Tampung 2026: 13.101 kursi). Keketatan 2025 = rasio daya tampung dibanding peminat (semakin kecil persennya, semakin ketat persaingannya).</p>
-
-        <!-- Adu 2 Prodi UM Interaktif -->
-        <div class="duel-shell mt-s" id="prodi-duel"></div>
-      </div>
-    </section>
-
-    <!-- 5 & 6. DAFTAR: JALUR + WIZARD + BIAYA + BEASISWA -->
-    <section class="section" id="daftar" aria-labelledby="jalur-title">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <span class="eyebrow">03 · Jalur masuk</span>
             <h2 id="jalur-title">Tiga Jalan Menuju UM</h2>
           </div>
           <p class="notice" id="adm-note"></p>
@@ -210,7 +206,6 @@
         <!-- Biaya Kuliah & Beasiswa -->
         <div class="sec-head mt">
           <div>
-            <span class="eyebrow">04 · Biaya &amp; Beasiswa</span>
             <h2 id="biaya">Biaya Kuliah &amp; Beasiswa</h2>
           </div>
           <p class="notice">UKT dibagi <strong>7 golongan sesuai kemampuan ekonomi keluarga</strong> (mulai <strong>Rp500.000/semester</strong> di seluruh prodi), dan jalur <strong>SNBP/SNBT bebas IPI</strong>. Informasi resmi: seleksi.um.ac.id.</p>
@@ -218,7 +213,6 @@
 
         <div class="calc-shell" id="calc">
           <div class="calc__side">
-            <span class="eyebrow eyebrow--dark">Tarif resmi UM</span>
             <h3>Cek UKT &amp; IPI Prodi</h3>
             <div class="calc__row">
               <label for="calc-fac">Fakultas</label>
@@ -246,7 +240,6 @@
       <div class="container">
         <div class="sec-head">
           <div>
-            <span class="eyebrow">05 · Kehidupan kampus</span>
             <h2 id="kampus-title">Suasana Kampus &amp; UKM UM</h2>
           </div>
           <p class="lead">Jelajahi foto asli sudut-sudut ikonik UM, fasilitas mahasiswa di Kota Malang, serta 6 bidang Unit Kegiatan Mahasiswa resmi.</p>
@@ -268,7 +261,6 @@
     <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="container faq-layout">
         <div class="faq-layout__side">
-          <span class="eyebrow">06 · Tanya jawab</span>
           <h2 id="faq-title">Sering Ditanyakan</h2>
           <p class="lead">Jawaban singkat untuk hal-hal yang paling sering bikin siswa SMA/SMK dan orang tua penasaran soal kuliah di UM.</p>
           <a class="btn btn--secondary mt-xs" href="#kontak">Hubungi kanal resmi UM →</a>
@@ -286,12 +278,11 @@
       </div>
     </section>
 
-    <!-- 9. KONTAK & KANAL RESMI UM -->
+    <!-- 9. KONTAK, KANAL RESMI & PETA KAMPUS UM -->
     <section class="section section--alt" id="kontak" aria-labelledby="kon-title">
       <div class="container">
         <div class="sec-head">
           <div>
-            <span class="eyebrow">07 · Kanal resmi</span>
             <h2 id="kon-title">Kontak &amp; Kanal Resmi UM</h2>
           </div>
           <p class="lead">Punya pertanyaan seputar jurusan, jadwal seleksi, UKT, atau pendaftaran? Langsung hubungi kanal dan media resmi Universitas Negeri Malang.</p>
@@ -337,9 +328,9 @@
             <h3 class="footer__h">Jelajahi</h3>
             <ul class="footer__links">
               <li><a href="#beranda">Beranda</a></li>
-              <li><a href="#quiz">Quiz Minat Prodi</a></li>
+              <li><a href="#video-profil">Mengenal UM</a></li>
               <li><a href="#jurusan">Fakultas &amp; 80 Prodi</a></li>
-              <li><a href="#prodi-duel">Bandingkan 2 Prodi</a></li>
+              <li><a href="#quiz">Quiz Minat Prodi</a></li>
               <li><a href="#daftar">Jalur Masuk &amp; UKT</a></li>
               <li><a href="#kampus">Kampus, UKM &amp; FAQ</a></li>
             </ul>

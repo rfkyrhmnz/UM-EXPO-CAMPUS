@@ -77,7 +77,7 @@
     };
     const secs = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
     if (!secs.length) return;
-    /* Urutkan berdasarkan posisi aktual di halaman (quiz di atas jurusan) agar scroll-spy akurat */
+    /* Urutkan berdasarkan posisi aktual di halaman agar scroll-spy selalu akurat */
     const ordered = () => secs.slice().sort((a, b) => a.offsetTop - b.offsetTop);
     const sync = () => {
       const list = ordered();
@@ -408,7 +408,7 @@
       if (i >= ADMISSION.wizard.length) {
         const order = Object.entries(score).sort((a, b) => b[1] - a[1]);
         const best = ADMISSION.paths.find((p) => p.id === order[0][0]), second = ADMISSION.paths.find((p) => p.id === order[1][0]);
-        box.innerHTML = `<span class="eyebrow eyebrow--dark">Rekomendasi jalur</span><h3>Jalur yang cocok buat kamu</h3><p class="result-big">${esc(best.name)}</p>
+        box.innerHTML = `<h3>Jalur yang cocok buat kamu</h3><p class="result-big">${esc(best.name)}</p>
           <p class="wizard__txt">${esc(best.full)}. Cadangan: <strong>${esc(second.name)}</strong>.</p>
           ${kip ? `<p class="wizard__txt">Karena butuh dukungan biaya, cek juga <a class="wizard__link" href="#biaya">KIP Kuliah</a> di bawah.</p>` : ""}
           <p class="small light">Ini saran awal, bukan keputusan resmi.</p>
@@ -419,7 +419,7 @@
         trackEvent("path_wizard_result", { path: best.id }); return;
       }
       const w = ADMISSION.wizard[i];
-      box.innerHTML = `<span class="eyebrow eyebrow--dark">Jalur mana yang cocok buat aku? · ${i + 1}/${ADMISSION.wizard.length}</span><h3>${esc(w.q)}</h3>
+      box.innerHTML = `<p class="step-meta step-meta--dark">Cek Jalur Masuk · Langkah ${i + 1} dari ${ADMISSION.wizard.length}</p><h3>${esc(w.q)}</h3>
         <div class="opts">${w.opts.map((o, k) => `<button type="button" class="opt opt--dark" data-k="${k}"><span class="opt__key">${keys[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>`;
     }
     box.addEventListener("click", (e) => {
@@ -886,7 +886,6 @@
         mapBox.innerHTML = `
           <div class="cmap-head">
             <div>
-              <span class="eyebrow">Peta Interaktif · Google Maps</span>
               <h3>Lokasi Kampus 1, 2 &amp; 3 UM</h3>
             </div>
             <p class="small">Pilih kampus untuk langsung melihat lokasi di Google Maps, detail kawasan, dan buka rute navigasi.</p>
