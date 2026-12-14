@@ -575,17 +575,82 @@
     }
     if (typeof CAMPUS_VIDEOS !== "undefined" && CAMPUS_VIDEOS.length && $("#campus-video")) {
       const vBox = $("#campus-video");
-      let vIdx = 0;
+      let vIdx = 0, ytApiPromise = null, ytPlayer = null;
+      const isHttp = location.protocol === "http:" || location.protocol === "https:";
+
+      /* Muat YouTube IFrame API secara lazy hanya ketika video diputar agar bisa deteksi selesai (state 0) */
+      const loadYtApi = () => {
+        if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+        if (ytApiPromise) return ytApiPromise;
+        ytApiPromise = new Promise((resolve) => {
+          const prev = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prev === "function") prev();
+            resolve(window.YT);
+          };
+          const s = document.createElement("script");
+          s.src = "https://www.youtube.com/iframe_api";
+          s.async = true;
+          s.onerror = () => resolve(null);
+          document.head.appendChild(s);
+        });
+        return ytApiPromise;
+      };
+
+      const handleYtState = (state) => {
+        if (state === 1) {
+          if (window.pauseBgmForVideo) window.pauseBgmForVideo();
+        } else if (state === 0) {
+          /* Video selesai → otomatis lanjutkan lagu latar Flashmob UM */
+          if (window.resumeBgmFromVideo) window.resumeBgmFromVideo();
+        }
+      };
+
+      /* Cadangan postMessage bila YT.Player belum sempat terikat */
+      window.addEventListener("message", (ev) => {
+        if (!/^https:\/\/www\.youtube(?:-nocookie)?\.com$/.test(ev.origin)) return;
+        let msg = ev.data;
+        if (typeof msg === "string") { try { msg = JSON.parse(msg); } catch (e) { return; } }
+        if (!msg || typeof msg !== "object") return;
+        if (msg.event === "onStateChange" && typeof msg.info === "number") handleYtState(msg.info);
+        else if (msg.event === "infoDelivery" && msg.info && typeof msg.info.playerState === "number") handleYtState(msg.info.playerState);
+      });
+
+      const bindYtIframe = () => {
+        const frame = $("#um-yt-iframe", vBox);
+        if (!frame) return;
+        frame.addEventListener("load", () => {
+          try {
+            frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+            frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }), "*");
+          } catch (e) {}
+        });
+        loadYtApi().then((YT) => {
+          if (!YT || !YT.Player || !$("#um-yt-iframe", vBox)) return;
+          try {
+            ytPlayer = new YT.Player("um-yt-iframe", {
+              events: { onStateChange: (e) => handleYtState(e.data) },
+            });
+          } catch (e) {}
+        });
+      };
+
       const drawVid = (autoPlay) => {
+        if (!autoPlay && ytPlayer) {
+          try { ytPlayer.destroy(); } catch (e) {}
+          ytPlayer = null;
+        }
         const v = CAMPUS_VIDEOS[vIdx] || CAMPUS_VIDEOS[0];
         const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
         const thumbMax = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/maxresdefault.jpg`;
         const thumbHq = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
-        const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&modestbranding=1`;
+        const originParam = isHttp ? `&origin=${encodeURIComponent(location.origin)}` : "";
+        const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${originParam}`;
         vBox.innerHTML = `
           <div class="vid-player">
             <div class="vid-screen">
-              ${autoPlay ? `<iframe
+              ${autoPlay && isHttp ? `<iframe
+                id="um-yt-iframe"
                 src="${embedUrl}"
                 title="${esc(v.title)}"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -598,7 +663,7 @@
                   <span class="vid-play" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
                   </span>
-                  <span class="vid-hint">Ketuk untuk putar video</span>
+                  <span class="vid-hint">${isHttp ? "Ketuk untuk putar video" : "Ketuk untuk tonton di YouTube"}</span>
                 </button>`}
             </div>
           </div>
@@ -614,20 +679,29 @@
               <span class="vid-tag">${esc(v.tag)} · ${esc(v.channel)}</span>
               <h4>${esc(v.title)}</h4>
               <p>${esc(v.desc)}</p>
-              <p class="vid-bgm-note">Lagu latar Flashmob UM otomatis terjeda saat video diputar.</p>
+              <p class="vid-bgm-note">Lagu latar Flashmob UM otomatis jeda saat video diputar dan lanjut lagi setelah video selesai.</p>
             </div>
             <div class="vid-actions">
-              ${autoPlay ? "" : `<button type="button" class="btn btn--accent" data-vid-play>Putar Video ▶</button>`}
+              ${autoPlay && isHttp ? "" : `<button type="button" class="btn btn--accent" data-vid-play>Putar Video ▶</button>`}
               <a class="btn btn--glass" href="${ytUrl}" target="_blank" rel="noopener">Tonton di YouTube ↗</a>
             </div>
           </div>`;
+        if (autoPlay && isHttp) bindYtIframe();
       };
       vBox.addEventListener("click", (e) => {
         const playBtn = e.target.closest("[data-vid-play]");
         if (playBtn) {
+          const v = CAMPUS_VIDEOS[vIdx] || CAMPUS_VIDEOS[0];
+          if (!isHttp) {
+            /* Pada file:// browser tidak mengirim HTTP Referer sehingga YouTube menolak embed (Error 153) */
+            if (window.pauseBgmForVideo) window.pauseBgmForVideo();
+            window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`, "_blank", "noopener");
+            trackEvent("campus_video_external", { video: v.id });
+            return;
+          }
           if (window.pauseBgmForVideo) window.pauseBgmForVideo();
           drawVid(true);
-          trackEvent("campus_video_play", { video: CAMPUS_VIDEOS[vIdx].id });
+          trackEvent("campus_video_play", { video: v.id });
           return;
         }
         const tabBtn = e.target.closest("[data-vidx]");
@@ -636,6 +710,7 @@
           if (next === vIdx || !CAMPUS_VIDEOS[next]) return;
           vIdx = next;
           drawVid(false);
+          if (window.resumeBgmFromVideo) window.resumeBgmFromVideo();
           trackEvent("campus_video_select", { video: CAMPUS_VIDEOS[vIdx].id });
         }
       });
@@ -900,7 +975,7 @@
     audio.volume = typeof cfg.volume === "number" ? cfg.volume : 0.45;
     const label = btn.querySelector(".bgm-label");
 
-    let userPaused = false;
+    let userPaused = false, pausedByVideo = false;
 
     function setState(st) {
       btn.dataset.state = st;
@@ -950,7 +1025,7 @@
     }
 
     audio.addEventListener("play", () => { unbindUnlock(); setState("playing"); });
-    audio.addEventListener("pause", () => { if (!audio.ended) setState(userPaused ? "paused" : "waiting"); });
+    audio.addEventListener("pause", () => { if (!audio.ended) setState(userPaused || pausedByVideo ? "paused" : "waiting"); });
     audio.addEventListener("ended", () => {
       if (userPaused) return;
       audio.currentTime = 0;
@@ -960,27 +1035,34 @@
     btn.addEventListener("click", () => {
       if (!audio.paused) {
         userPaused = true;
+        pausedByVideo = false;
         unbindUnlock();
         audio.pause();
         setState("paused");
         trackEvent("bgm_pause");
       } else {
         userPaused = false;
+        pausedByVideo = false;
         tryPlay(true);
         trackEvent("bgm_play");
       }
     });
 
     window.unlockBgmFromGesture = () => {
-      if (!userPaused && audio.paused) tryPlay(true);
+      if (!userPaused && !pausedByVideo && audio.paused) tryPlay(true);
     };
     window.pauseBgmForVideo = () => {
       if (!audio.paused) {
-        userPaused = true;
+        pausedByVideo = true;
         unbindUnlock();
         audio.pause();
         setState("paused");
       }
+    };
+    window.resumeBgmFromVideo = () => {
+      if (!pausedByVideo) return;
+      pausedByVideo = false;
+      if (!userPaused) tryPlay(false);
     };
     tryPlay(false);
   }

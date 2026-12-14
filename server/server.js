@@ -29,7 +29,7 @@ function limited(ip) {
   h.push(now); hits.set(ip, h); return h.length > 60;
 }
 function send(res, code, body, type = "application/json") {
-  res.writeHead(code, { "Content-Type": type, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "Cache-Control": "no-store" });
+  res.writeHead(code, { "Content-Type": type, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Cache-Control": "no-store" });
   res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 function readJson(req) {
@@ -134,7 +134,7 @@ function serveStatic(req, res, url) {
     });
     return fs.createReadStream(full, { start, end }).pipe(res);
   }
-  res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Length": stat.size, "X-Content-Type-Options": "nosniff", "Cache-Control": cc });
+  res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Length": stat.size, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Cache-Control": cc });
   fs.createReadStream(full).pipe(res);
 }
 

@@ -316,6 +316,28 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
 }
 #kontak::before { background-image: url("../assets/img/gerbang-semarang.jpg"); background-position: center 45%; opacity: .19; }
 
+/* Section Video Profil Resmi UM (Cinema Band sebelum Quiz) */
+.section--video {
+  padding: 46px 18px 52px; background: #05112E; color: #fff;
+  border-top: 0; border-bottom: 3px solid var(--c-accent);
+}
+.section--video::before {
+  background: url("../assets/img/kampus-udara.jpg") center 46% / cover no-repeat;
+  opacity: .22; filter: saturate(1.18) contrast(1.06); transform: scale(1.03);
+}
+.section--video::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(660px circle at 90% 14%, rgba(255, 183, 3, .24), transparent 54%),
+    radial-gradient(620px circle at 10% 88%, rgba(56, 189, 248, .22), transparent 54%),
+    linear-gradient(168deg, rgba(5, 17, 46, .86) 0%, rgba(10, 42, 114, .76) 52%, rgba(5, 16, 44, .90) 100%);
+}
+.section--video .eyebrow {
+  background: rgba(255, 183, 3, .16); border-color: rgba(255, 183, 3, .46); color: #FFE394;
+}
+.section--video h2 { color: #fff; }
+.section--video .lead { color: #D8E6FF; }
+
 /* Section Showcase Gelap Berlatar Foto Kampus UM (Suasana Kampus & UKM) */
 .section--showcase {
   background: #061433; color: #fff;
@@ -2166,6 +2188,7 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 }
 @media (min-width: 768px) {
   .section { padding: 88px 32px; }
+  .section--video { padding: 64px 32px 72px; }
   .stats__grid { grid-template-columns: repeat(4, 1fr); }
   .stat { border-bottom: 0; border-right: 1px solid var(--c-border); padding: 26px 14px; }
   .stat:nth-child(2n) { border-right: 1px solid var(--c-border); }
