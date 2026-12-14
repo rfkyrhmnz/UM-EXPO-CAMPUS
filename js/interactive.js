@@ -1,4 +1,4 @@
-/* interactive.js — Bandingkan 2 Prodi UM, Marquee Sorotan Resmi, Scroll Progress, Confetti Quiz & Spotlight */
+/* interactive.js — Bandingkan 2 Prodi UM, Scroll Progress, Confetti Quiz & Spotlight */
 window.initInteractive = function () {
   "use strict";
   const { $, esc } = UI;
@@ -28,17 +28,7 @@ window.initInteractive = function () {
   }
 
   /* ==========================================================
-     2. DYNAMIC EDITORIAL MARQUEE RIBBON
-     ========================================================== */
-  function setupMarquee() {
-    const track = $("#marquee-track");
-    if (!track || typeof MARQUEE_ITEMS === "undefined" || !MARQUEE_ITEMS.length) return;
-    const one = MARQUEE_ITEMS.map((t) => `<span class="marquee__item"><i aria-hidden="true">✦</i>${esc(t)}</span>`).join("");
-    track.innerHTML = `<div class="marquee__group">${one}</div><div class="marquee__group" aria-hidden="true">${one}</div>`;
-  }
-
-  /* ==========================================================
-     3. CANVAS CONFETTI CELEBRATION BURST (untuk hasil Quiz Minat)
+     2. CANVAS CONFETTI CELEBRATION BURST (untuk hasil Quiz Minat)
      ========================================================== */
   let confettiRaf = null;
   window.burstConfetti = function (ox, oy) {
@@ -358,7 +348,6 @@ window.initInteractive = function () {
   }
 
   setupScrollProgress();
-  setupMarquee();
   setupProdiDuel();
   setupSpotlightHover();
 };

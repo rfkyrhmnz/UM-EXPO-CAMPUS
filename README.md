@@ -12,7 +12,7 @@ data/story-assets.js aset logo UM & Cakra (Data URI bebas CORS untuk unduh Story
 js/main.js          render, navigasi, jurusan, jalur, FAQ, kontak, trackEvent
 js/quiz.js          quiz RIASEC + kartu hasil canvas
 js/calculator.js    cek tarif resmi UKT (Gol. 1–7) & IPI Mandiri per prodi
-js/interactive.js   Bandingkan 2 Prodi UM, marquee sorotan, scroll progress, confetti & spotlight kartu
+js/interactive.js   Bandingkan 2 Prodi UM, scroll progress, confetti & spotlight kartu
 assets/audio/       lagu Flashmob UM (autoplay + looping, diatur di SITE.bgm)
 admin/index.html    panel admin (butuh backend)
 server/server.js    API + static server + SQLite

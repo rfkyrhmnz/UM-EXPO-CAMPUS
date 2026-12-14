@@ -868,19 +868,8 @@ const PRODI_PROFILES = [
 ];
 
 /* ==========================================================
-   SOROTAN CEPAT & PRESET BANDINGKAN PRODI UM
+   PRESET BANDINGKAN PRODI UM
    ========================================================== */
-const MARQUEE_ITEMS = [
-  "10 Fakultas · 80 Prodi S1 & D4",
-  "Daya Tampung 2026: 13.101 Kursi",
-  "SNBP & SNBT Bebas IPI (Uang Pangkal)",
-  "Akreditasi Institusi Unggul · BAN-PT",
-  "UKT 7 Golongan Mulai Rp500 Rb/Smt",
-  "30+ UKM Aktif · 6 Bidang Minat",
-  "3 Kawasan Kampus: Malang & Blitar",
-  "Semua Data Resmi Daya Tampung, Keketatan, UKT & IPI di Satu Tempat",
-];
-
 const DUEL_PRESETS = [
   { label: "Manajemen vs Akuntansi", a: "s1-manajemen", b: "s1-akuntansi" },
   { label: "Informatika vs Elektro", a: "s1-teknik-informatika", b: "s1-teknik-elektro" },
