@@ -369,10 +369,13 @@ window.initQuiz = function () {
 
       if (p1.akr) {
         const akrTxt = "Akreditasi " + p1.akr;
+        const isTop = /^(Unggul|A)$/i.test(p1.akr), isHigh = /Baik Sekali/i.test(p1.akr), isMid = /^(Baik|B|Terakreditasi)$/i.test(p1.akr);
+        const aBg = isTop ? "#DCFCE7" : isHigh ? "#E0F2FE" : isMid ? "#FEF3C7" : "#EDE9FE";
+        const aFg = isTop ? "#166534" : isHigh ? "#075985" : isMid ? "#92400E" : "#5B21B6";
         x.font = "800 17px 'Plus Jakarta Sans', sans-serif";
-        const aw = Math.min(280, x.measureText(akrTxt).width + 32);
-        x.fillStyle = "#DCFCE7"; roundRect(x, 344, y1 + 38, aw, 42, 21); x.fill();
-        x.fillStyle = "#166534"; x.fillText(akrTxt, 360, y1 + 65, aw - 30);
+        const aw = Math.min(310, x.measureText(akrTxt).width + 32);
+        x.fillStyle = aBg; roundRect(x, 344, y1 + 38, aw, 42, 21); x.fill();
+        x.fillStyle = aFg; x.fillText(akrTxt, 360, y1 + 65, aw - 30);
       }
 
       /* Gauge Lingkaran Futuristik dengan Aura */
