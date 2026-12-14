@@ -536,10 +536,10 @@ const IMAGES = {
 
 /* Sorotan suasana kuliah di UM & Kota Malang + 6 fasilitas/spot ikonik kampus (sumber: um.ac.id) */
 const CAMPUS_VIBES = [
-  { icon: "wind",  title: "Udara Sejuk Malang",     text: "Kota pendidikan berhawa sejuk di kaki pegunungan — bikin betah belajar & merantau." },
-  { icon: "pin",   title: "Strategis di Pusat Kota", text: "Kampus 1 Jl. Semarang dekat area kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
-  { icon: "leaf",  title: "Kampus Hijau & Terbuka",  text: "Taman teduh, gazebo, outdoor learning space, hingga kantin ramai di sela jam kuliah." },
-  { icon: "map",   title: "3 Kawasan Kampus",        text: "Kampus 1 (Jl. Semarang), Kampus 2 (Sawojajar, Malang), dan Kampus 3 (Kota Blitar)." },
+  { kicker: "Iklim",      title: "Hawa Sejuk Malang",     text: "Berada di kaki pegunungan dengan udara sejuk sepanjang tahun — nyaman untuk kuliah dan merantau." },
+  { kicker: "Akses",      title: "Pusat Kota & Area Kos", text: "Kampus 1 Jl. Semarang tepat di tepi kawasan kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
+  { kicker: "Lingkungan", title: "Kampus Hijau & Terbuka", text: "Taman teduh, gazebo, outdoor learning space, hingga kantin ramai di sela jam perkuliahan." },
+  { kicker: "Kawasan",    title: "3 Lokasi Kampus",       text: "Kampus 1 di Jl. Semarang, Kampus 2 di Sawojajar Malang, serta Kampus 3 di Kota Blitar." },
 ];
 
 const CAMPUS_SPOTS = [

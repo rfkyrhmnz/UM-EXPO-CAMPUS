@@ -470,10 +470,11 @@
 
     /* Strip suasana Malang & 6 fasilitas/spot ikonik UM */
     if (typeof CAMPUS_VIBES !== "undefined" && $("#campus-vibes")) {
-      $("#campus-vibes").innerHTML = CAMPUS_VIBES.map((v) => `
+      $("#campus-vibes").innerHTML = CAMPUS_VIBES.map((v, idx) => `
         <div class="vibe-item">
-          <span class="vibe-item__ic">${icon(v.icon)}</span>
-          <div><strong>${esc(v.title)}</strong><p>${esc(v.text)}</p></div>
+          <span class="vibe-item__kicker"><b>0${idx + 1}</b>${esc(v.kicker || "")}</span>
+          <strong>${esc(v.title)}</strong>
+          <p>${esc(v.text)}</p>
         </div>`).join("");
     }
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
