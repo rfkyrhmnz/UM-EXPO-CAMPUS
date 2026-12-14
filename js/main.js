@@ -573,6 +573,74 @@
           <p>${esc(v.text)}</p>
         </div>`).join("");
     }
+    if (typeof CAMPUS_VIDEOS !== "undefined" && CAMPUS_VIDEOS.length && $("#campus-video")) {
+      const vBox = $("#campus-video");
+      let vIdx = 0;
+      const drawVid = (autoPlay) => {
+        const v = CAMPUS_VIDEOS[vIdx] || CAMPUS_VIDEOS[0];
+        const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+        const thumbMax = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/maxresdefault.jpg`;
+        const thumbHq = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+        const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&modestbranding=1`;
+        vBox.innerHTML = `
+          <div class="vid-player">
+            <div class="vid-screen">
+              ${autoPlay ? `<iframe
+                src="${embedUrl}"
+                title="${esc(v.title)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>` : `
+                <button type="button" class="vid-facade" data-vid-play aria-label="Putar video ${esc(v.title)}">
+                  <img src="${thumbMax}" alt="Thumbnail ${esc(v.title)}" loading="lazy" decoding="async"
+                    onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${thumbHq}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='assets/img/kampus-udara.jpg';}">
+                  <span class="vid-dur">${esc(v.duration)}</span>
+                  <span class="vid-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                  </span>
+                  <span class="vid-hint">Ketuk untuk putar video</span>
+                </button>`}
+            </div>
+          </div>
+          <div class="vid-side">
+            <div class="vid-tabs" role="tablist" aria-label="Pilih video pengenalan UM">
+              ${CAMPUS_VIDEOS.map((item, idx) => `
+                <button type="button" class="vid-tab${idx === vIdx ? " is-active" : ""}" role="tab" aria-selected="${idx === vIdx}" data-vidx="${idx}">
+                  <span class="vid-tab__num">${esc(item.num)}</span>
+                  <span class="vid-tab__txt"><strong>${esc(item.short)}</strong><small>${esc(item.duration)}</small></span>
+                </button>`).join("")}
+            </div>
+            <div class="vid-meta">
+              <span class="vid-tag">${esc(v.tag)} · ${esc(v.channel)}</span>
+              <h4>${esc(v.title)}</h4>
+              <p>${esc(v.desc)}</p>
+              <p class="vid-bgm-note">Lagu latar Flashmob UM otomatis terjeda saat video diputar.</p>
+            </div>
+            <div class="vid-actions">
+              ${autoPlay ? "" : `<button type="button" class="btn btn--accent" data-vid-play>Putar Video ▶</button>`}
+              <a class="btn btn--glass" href="${ytUrl}" target="_blank" rel="noopener">Tonton di YouTube ↗</a>
+            </div>
+          </div>`;
+      };
+      vBox.addEventListener("click", (e) => {
+        const playBtn = e.target.closest("[data-vid-play]");
+        if (playBtn) {
+          if (window.pauseBgmForVideo) window.pauseBgmForVideo();
+          drawVid(true);
+          trackEvent("campus_video_play", { video: CAMPUS_VIDEOS[vIdx].id });
+          return;
+        }
+        const tabBtn = e.target.closest("[data-vidx]");
+        if (tabBtn) {
+          const next = +tabBtn.dataset.vidx;
+          if (next === vIdx || !CAMPUS_VIDEOS[next]) return;
+          vIdx = next;
+          drawVid(false);
+          trackEvent("campus_video_select", { video: CAMPUS_VIDEOS[vIdx].id });
+        }
+      });
+      drawVid(false);
+    }
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
       const spWrap = $("#campus-spots");
       spWrap.innerHTML = CAMPUS_SPOTS.map((s) => `
@@ -905,6 +973,14 @@
 
     window.unlockBgmFromGesture = () => {
       if (!userPaused && audio.paused) tryPlay(true);
+    };
+    window.pauseBgmForVideo = () => {
+      if (!audio.paused) {
+        userPaused = true;
+        unbindUnlock();
+        audio.pause();
+        setState("paused");
+      }
     };
     tryPlay(false);
   }

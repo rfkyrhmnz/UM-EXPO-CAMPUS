@@ -534,7 +534,30 @@ const IMAGES = {
   ],
 };
 
-/* Sorotan suasana kuliah di UM & Kota Malang + 6 fasilitas/spot ikonik kampus (sumber: um.ac.id) */
+/* Sorotan suasana kuliah di UM & Kota Malang + video profil resmi + 6 fasilitas/spot ikonik kampus (sumber: um.ac.id) */
+const CAMPUS_VIDEOS = [
+  {
+    id: "LNPr5H_C5dE",
+    num: "01",
+    tag: "Profil Resmi 2026",
+    short: "Profil UM 2026",
+    title: "Video Profil Universitas Negeri Malang (UM) 2026",
+    duration: "4:45",
+    channel: "Universitas Negeri Malang Official",
+    desc: "Kenalan langsung dengan sejarah, 10 fakultas, fasilitas modern, kehidupan mahasiswa, hingga prestasi internasional UM The Learning University.",
+  },
+  {
+    id: "FZNre9SOlr0",
+    num: "02",
+    tag: "Untuk Calon Maba",
+    short: "Teaser UM",
+    title: "UM Bukan Sekadar Top Tier Bidang Pendidikan",
+    duration: "1:47",
+    channel: "Universitas Negeri Malang Official",
+    desc: "Ringkasan singkat dan seru tentang ragam prodi pendidikan, non-kependidikan, serta vokasi di UM buat kamu yang sedang memilih kampus.",
+  },
+];
+
 const CAMPUS_VIBES = [
   { kicker: "Iklim",      title: "Hawa Sejuk Malang",     text: "Berada di kaki pegunungan dengan udara sejuk sepanjang tahun — nyaman untuk kuliah dan merantau." },
   { kicker: "Akses",      title: "Pusat Kota & Area Kos", text: "Kampus 1 Jl. Semarang tepat di tepi kawasan kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
