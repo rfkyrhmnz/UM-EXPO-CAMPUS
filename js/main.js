@@ -613,41 +613,95 @@
     draw();
   }
 
-  /* ---------- Beasiswa (accordion ringkas di HP, grid penuh di tablet/desktop) ---------- */
+  /* ---------- Beasiswa (6 kartu simetris eksklusif: klik 1 buka detail rapi, klik lain otomatis tutup) ---------- */
   function renderScholarships() {
     const wrap = $("#schol");
-    wrap.innerHTML = SCHOLARSHIPS.map((s, idx) => `
-      <article class="card schol__card" data-sidx="${idx}">
-        <button type="button" class="schol__head" aria-expanded="false" aria-controls="schol-b-${idx}">
-          <span class="schol__num">0${idx + 1}</span>
-          <span class="schol__title">
-            <strong>${esc(s.name)}</strong>
-            <small>${esc(s.benefit)}</small>
-          </span>
-          <span class="schol__tog" aria-hidden="true"></span>
-        </button>
-        <div class="schol__body" id="schol-b-${idx}">
-          <p class="schol__desc">${esc(s.desc)}</p>
-          <p class="schol__ben"><strong>Manfaat:</strong> ${ph(s.benefit)}</p>
-          <ul class="schol__req">${s.req.map((r) => `<li>${ph(r)}</li>`).join("")}</ul>
-          <a class="btn btn--secondary schol__cta" href="${s.link}" target="_blank" rel="noopener">${esc(s.linkLabel)} ↗</a>
+    if (!wrap || typeof SCHOLARSHIPS === "undefined" || !SCHOLARSHIPS.length) return;
+    let activeId = null;
+
+    const renderPanel = (s) => `
+      <div class="schol-stage" id="schol-panel" role="region" aria-labelledby="stab-${esc(s.id)}" aria-live="polite" style="--sc:${esc(s.color || "#0B3C8C")}">
+        <div class="schol-panel">
+          <div class="schol-panel__head">
+            <div>
+              <span class="schol-panel__meta">${esc(s.provider || "Mitra Resmi UM")} · ${esc(s.stage || "")}</span>
+              <h4>${esc(s.name)}</h4>
+            </div>
+            <button type="button" class="schol-panel__close" data-schol-close aria-label="Tutup detail ${esc(s.name)}">Tutup ✕</button>
+          </div>
+          <div class="schol-panel__cols">
+            <div class="schol-panel__col">
+              <h5>Gambaran &amp; Manfaat</h5>
+              <p class="schol-panel__desc">${esc(s.desc)}</p>
+              <div class="schol-panel__ben">
+                <span>Manfaat utama</span>
+                <p>${ph(s.benefit)}</p>
+              </div>
+            </div>
+            <div class="schol-panel__col">
+              <h5>Syarat Utama</h5>
+              <ul class="ug-list ug-list--check">${s.req.map((r) => `<li>${ph(r)}</li>`).join("")}</ul>
+            </div>
+          </div>
+          <div class="schol-panel__foot">
+            <a class="btn btn--primary" href="${s.link}" target="_blank" rel="noopener">${esc(s.linkLabel)} ↗</a>
+            ${s.link !== "https://kemahasiswaan.um.ac.id" ? `<a class="btn btn--secondary" href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">Info Kemahasiswaan UM ↗</a>` : ""}
+          </div>
         </div>
-      </article>`).join("");
+      </div>`;
+
+    const draw = () => {
+      const cur = activeId ? SCHOLARSHIPS.find((x) => x.id === activeId) : null;
+      wrap.innerHTML = SCHOLARSHIPS.map((s) => {
+        const on = !!(cur && cur.id === s.id);
+        return `<button type="button" class="schol-tab${on ? " is-active" : ""}" id="stab-${esc(s.id)}" data-sid="${esc(s.id)}" aria-expanded="${on}"${on ? ' aria-controls="schol-panel"' : ""} style="--sc:${esc(s.color || "#0B3C8C")}">
+          <span class="schol-tab__top">
+            <span class="schol-tab__num">${esc(s.num)}</span>
+            <span class="schol-tab__stage${s.forMaba ? " schol-tab__stage--maba" : ""}">${esc(s.stage)}</span>
+          </span>
+          <strong class="schol-tab__name">${esc(s.name)}</strong>
+          <span class="schol-tab__prov">${esc(s.provider)}</span>
+          <span class="schol-tab__hi">${esc(s.highlight)}</span>
+          <span class="schol-tab__foot"><span>Syarat &amp; portal resmi</span><span class="schol-tab__state">${on ? "Tutup ↑" : "Lihat detail ↓"}</span></span>
+        </button>${on ? renderPanel(cur) : ""}`;
+      }).join("");
+    };
+
     wrap.addEventListener("click", (e) => {
-      const btn = e.target.closest(".schol__head");
-      if (!btn || window.innerWidth >= 768) return;
-      const card = btn.closest(".schol__card");
-      const willOpen = !card.classList.contains("is-open");
-      wrap.querySelectorAll(".schol__card.is-open").forEach((other) => {
-        other.classList.remove("is-open");
-        const ob = other.querySelector(".schol__head");
-        if (ob) ob.setAttribute("aria-expanded", "false");
-      });
-      if (willOpen) {
-        card.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
+      if (e.target.closest("[data-schol-close]")) {
+        activeId = null;
+        draw();
+        return;
       }
+      const btn = e.target.closest("[data-sid]");
+      if (!btn) return;
+      const clicked = btn.dataset.sid;
+      if (clicked === activeId) {
+        activeId = null;
+        draw();
+        return;
+      }
+      activeId = clicked;
+      draw();
+      if (window.innerWidth < 640) {
+        requestAnimationFrame(() => {
+          const el = $("#stab-" + activeId);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      trackEvent("scholarship_open", { scholarship: activeId });
     });
+
+    draw();
+
+    /* Info singkat beasiswa mitra lain di bawah grid 6 kartu */
+    if (!$("#schol-more")) {
+      const note = document.createElement("p");
+      note.id = "schol-more";
+      note.className = "schol-more";
+      note.innerHTML = `Selain 6 program utama di atas, UM juga menyalurkan beasiswa mitra lain (seperti Beasiswa BNI, YBM BRILiaN, Beasiswa Pemda, dan penghargaan prestasi mahasiswa). Pantau jadwal terbarunya di <a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">kemahasiswaan.um.ac.id ↗</a>.`;
+      wrap.insertAdjacentElement("afterend", note);
+    }
   }
 
   /* ---------- Kehidupan kampus ---------- */

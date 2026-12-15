@@ -10,7 +10,7 @@
    ========================================================== */
 
 const PH = "Cek portal resmi SNPMB / UM";
-const OFFICIAL = { site: "https://um.ac.id", pmb: "https://seleksi.um.ac.id", kip: "https://kip-kuliah.kemdikbud.go.id" };
+const OFFICIAL = { site: "https://um.ac.id", pmb: "https://seleksi.um.ac.id", kip: "https://kip-kuliah.kemdiktisaintek.go.id" };
 
 const SITE = {
   name: "UM Expo",
@@ -407,27 +407,104 @@ const UKT = {
   note: "Tarif UKT (Gol. 1–7) dan IPI Mandiri (IPI 1 & 2) mengacu pada tabel resmi UM. Golongan UKT ditetapkan lewat verifikasi ekonomi keluarga saat registrasi. Jalur SNBP & SNBT bebas IPI. Informasi resmi: seleksi.um.ac.id.",
 };
 
+/* 6 Program Beasiswa Resmi & Aktif bagi Calon Maba & Mahasiswa UM (terverifikasi 2025/2026) */
 const SCHOLARSHIPS = [
-  { name: "KIP Kuliah", desc: "Bantuan pemerintah untuk lulusan SMA/SMK berpotensi akademik yang membutuhkan dukungan biaya pendidikan.",
-    benefit: "Biaya kuliah (UKT) dibayarkan ke kampus + bantuan biaya hidup bulanan.",
-    req: ["Daftar akun di portal KIP Kuliah", "Daftar seleksi UM lewat SNBP/SNBT/Mandiri", "Verifikasi ekonomi (slip gaji/surat penghasilan, foto rumah, dll)"],
-    link: OFFICIAL.kip, linkLabel: "kip-kuliah.kemdikbud.go.id" },
-  { name: "Beasiswa Bank Indonesia (GenBI)", desc: "Untuk mahasiswa aktif UM yang berprestasi dan aktif berorganisasi/sosial.",
-    benefit: "Bantuan pendidikan + pembinaan komunitas GenBI (nominal: cek pengumuman resmi).",
-    req: ["Mahasiswa aktif, minimal semester 3 (40 SKS)", "IPK minimal 3,00", "Diutamakan dari keluarga kurang mampu & aktif kegiatan sosial"],
-    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
-  { name: "Djarum Beasiswa Plus", desc: "Beasiswa prestasi dari Djarum Foundation, dilengkapi pelatihan soft skills.",
-    benefit: "Bantuan dana pendidikan + pelatihan kepemimpinan & soft skills.",
-    req: ["Mahasiswa S1/diploma yang sedang semester 4 (acuan)", "Prestasi akademik & non-akademik baik"],
-    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
-  { name: "PPA & BBM (beasiswa pemerintah)", desc: "PPA untuk mahasiswa berprestasi akademik; BBM untuk mahasiswa berpotensi yang membutuhkan bantuan biaya belajar. Ketersediaan mengikuti kebijakan anggaran tahun berjalan.",
-    benefit: "Bantuan biaya pendidikan (nominal: cek pengumuman resmi).",
-    req: ["Mahasiswa aktif UM (PPA umumnya mulai semester 2)", "IPK minimal sekitar 2,75–3,00 sesuai ketentuan", "BBM: surat keterangan penghasilan orang tua"],
-    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
-  { name: "Beasiswa lain", desc: "UM juga menyalurkan beasiswa dari mitra seperti Beasiswa Unggulan, BSI, Baznas, dan bank/yayasan. Pantau pengumuman kemahasiswaan.",
-    benefit: "Beragam, tergantung penyelenggara.",
-    req: ["Umumnya: mahasiswa aktif tidak cuti", "Berkas: KTM, KTP, KK, KHS/transkrip, motivation letter/CV"],
-    link: "https://kemahasiswaan.um.ac.id", linkLabel: "kemahasiswaan.um.ac.id" },
+  {
+    id: "kip", num: "01", forMaba: true, color: "#0B3C8C",
+    stage: "Untuk Calon Maba",
+    provider: "Kemdiktisaintek RI",
+    name: "KIP Kuliah",
+    highlight: "Bebas UKT penuh + biaya hidup Rp950 rb/bln (Malang)",
+    desc: "Bantuan pendidikan pemerintah bagi lulusan SMA/SMK berpotensi akademik yang membutuhkan dukungan biaya kuliah. Dapat digunakan lewat jalur SNBP, SNBT, maupun Seleksi Mandiri.",
+    benefit: "Pembebasan UKT penuh yang dibayarkan langsung ke kampus, ditambah bantuan biaya hidup klaster Kota Malang sebesar Rp950.000/bulan (dicairkan per semester langsung ke rekening mahasiswa).",
+    req: [
+      "Lulusan SMA/MA/SMK tahun berjalan atau maksimal 2 tahun sebelumnya (usia maks. 21 tahun)",
+      "Terdaftar di DTSEN/DTKS, pemegang KIP SMA, atau penghasilan kotor gabungan orang tua maks. Rp4 juta/bulan (maks. Rp750 ribu per anggota keluarga)",
+      "Memiliki NIK, NISN, dan NPSN valid lalu membuat akun di kip-kuliah.kemdiktisaintek.go.id sebelum mendaftar seleksi",
+      "Lolos seleksi masuk UM (SNBP, SNBT, atau Mandiri) dan lolos verifikasi ekonomi kampus",
+    ],
+    link: OFFICIAL.kip, linkLabel: "kip-kuliah.kemdiktisaintek.go.id",
+  },
+  {
+    id: "unggulan", num: "02", forMaba: true, color: "#1D4ED8",
+    stage: "Calon Maba & Sem. 1–3",
+    provider: "Kemendikdasmen RI",
+    name: "Beasiswa Unggulan",
+    highlight: "Biaya kuliah penuh, biaya hidup & tunjangan buku",
+    desc: "Beasiswa prestasi dari Puslapdik Kemendikdasmen untuk calon mahasiswa baru S1/D4 yang sudah diterima di prodi terakreditasi minimal Baik Sekali/B maupun mahasiswa aktif semester awal.",
+    benefit: "Pembiayaan biaya kuliah (UKT), biaya hidup bulanan, dan tunjangan buku selama masa studi reguler sesuai ketentuan Puslapdik.",
+    req: [
+      "Mahasiswa baru S1/D4 dengan surat penerimaan (LoA Unconditional) UM atau mahasiswa aktif maksimal semester 3 (IPK min. 2,75)",
+      "Memiliki sertifikat Uji Kemahiran Berbahasa Indonesia (UKBI) Paket 1 dan esai berbahasa Indonesia",
+      "Diutamakan memiliki sertifikat prestasi akademik/non-akademik tingkat nasional atau internasional",
+      "Kuliah di kelas reguler dan tidak sedang menerima beasiswa sejenis dari sumber lain",
+    ],
+    link: "https://beasiswaunggulan.kemendikdasmen.go.id", linkLabel: "beasiswaunggulan.kemendikdasmen.go.id",
+  },
+  {
+    id: "bi", num: "03", forMaba: false, color: "#0F766E",
+    stage: "Mahasiswa Aktif · Sem. 3+",
+    provider: "Bank Indonesia",
+    name: "Beasiswa Bank Indonesia (GenBI)",
+    highlight: "Rp1 juta/bulan + komunitas GenBI Malang",
+    desc: "Beasiswa dari Bank Indonesia bagi mahasiswa aktif S1/D4 UM berprestasi yang aktif dalam kegiatan sosial serta siap bergabung di komunitas Generasi Baru Indonesia (GenBI).",
+    benefit: "Bantuan pendidikan Rp1.000.000/bulan (reguler) ditambah pembinaan kepemimpinan, jejaring nasional, dan program sosial bersama GenBI.",
+    req: [
+      "Mahasiswa aktif S1/D4 UM yang telah menempuh minimal 40 SKS atau semester 3 (maks. semester 6)",
+      "IPK minimal 3,00 (skala 4,00) dan usia maksimal 23 tahun saat ditetapkan",
+      "Diutamakan dari keluarga prasejahtera (SKTM) serta aktif berorganisasi atau kegiatan sosial",
+      "Tidak sedang menerima beasiswa lain dan bersedia aktif di komunitas GenBI",
+    ],
+    link: "https://kemahasiswaan.um.ac.id", linkLabel: "Pengumuman di kemahasiswaan.um.ac.id",
+  },
+  {
+    id: "djarum", num: "04", forMaba: false, color: "#B45309",
+    stage: "Mahasiswa Aktif · Sem. 4",
+    provider: "Djarum Foundation",
+    name: "Djarum Beasiswa Plus",
+    highlight: "Rp1 juta/bulan (1 tahun) + pelatihan soft skills",
+    desc: "Beasiswa prestasi nasional bagi mahasiswa S1/D4 semester 4 dari semua jurusan di kampus mitra termasuk UM, dengan fokus pengembangan karakter dan kepemimpinan (Beswan Djarum).",
+    benefit: "Dana bantuan pendidikan Rp1.000.000/bulan selama 1 tahun (total Rp12 juta) ditambah pelatihan soft skills seperti Character Building, Leadership, dan Nation Building.",
+    req: [
+      "Sedang menempuh semester 4 jenjang S1 atau D4 dari semua program studi di UM",
+      "IPK minimal 3,00 pada semester 3 dan mampu mempertahankannya hingga akhir semester 4",
+      "Aktif mengikuti kegiatan organisasi di dalam maupun luar kampus",
+      "Tidak sedang menerima beasiswa dari pihak lain",
+    ],
+    link: "https://djarumbeasiswaplus.org", linkLabel: "djarumbeasiswaplus.org",
+  },
+  {
+    id: "bsi", num: "05", forMaba: false, color: "#047857",
+    stage: "Mahasiswa Aktif · Sem. 2+",
+    provider: "Bank Syariah Indonesia",
+    name: "BSI Scholarship",
+    highlight: "Bantuan UKT, uang saku & mentoring kepemimpinan",
+    desc: "Program beasiswa kerja sama Bank Syariah Indonesia (BSI Maslahat) dengan UM yang mencakup jalur Inspirasi (dukungan ekonomi) dan Prestasi untuk mahasiswa S1.",
+    benefit: "Bantuan biaya UKT, uang saku bulanan sesuai skema jalur, pembinaan kepemimpinan, serta peluang magang di industri ekonomi dan keuangan syariah.",
+    req: [
+      "Mahasiswa aktif S1 UM tahun kedua (sedang berada di semester 2 menuju semester 3)",
+      "IPK minimal 3,00 (skala 4,00)",
+      "Melampirkan Surat Keterangan Tidak Mampu (SKTM) khusus pendaftar jalur BSI Scholarship Inspirasi",
+      "Tidak sedang menerima beasiswa lain dan mendaftar sesuai jadwal seleksi di Kemahasiswaan UM",
+    ],
+    link: "https://kemahasiswaan.um.ac.id", linkLabel: "Pengumuman di kemahasiswaan.um.ac.id",
+  },
+  {
+    id: "baznas", num: "06", forMaba: false, color: "#7E22CE",
+    stage: "Mahasiswa Aktif · Sem. 5+",
+    provider: "BAZNAS RI",
+    name: "Beasiswa Cendekia Baznas (BCB)",
+    highlight: "Subsidi UKT + pembinaan pengembangan diri",
+    desc: "Beasiswa resmi Badan Amil Zakat Nasional (BAZNAS) bagi mahasiswa S1/D4 reguler di kampus mitra termasuk UM yang berprestasi, aktif berorganisasi, atau berwirausaha.",
+    benefit: "Subsidi biaya UKT per semester serta program pendampingan mentor, jejaring alumni, dan pembinaan pengembangan diri.",
+    req: [
+      "Mahasiswa aktif S1 atau D4 reguler UM yang sedang menempuh semester 5",
+      "IPK minimal 3,00 (skala 4,00) dibuktikan dengan transkrip nilai terakhir",
+      "Memenuhi salah satu kategori: prestasi, aktivis organisasi, wirausaha, atau disabilitas",
+      "Mengikuti tahapan seleksi administrasi dan wawancara sesuai jadwal resmi BAZNAS & UM",
+    ],
+    link: "https://beasiswa.baznas.go.id", linkLabel: "beasiswa.baznas.go.id",
+  },
 ];
 
 const CAMPUS = {

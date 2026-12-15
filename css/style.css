@@ -1208,46 +1208,96 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 .ug-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .ug-links .btn { min-height: 44px; padding: 8px 16px; font-size: .84rem; }
 
+/* Beasiswa UM — 6 Kartu Simetris Eksklusif (Inline di HP, Grid 2x3 Tablet & 3x2 Desktop) */
 .schol { display: grid; gap: 10px; }
-.schol__card {
-  display: flex; flex-direction: column; padding: 0; overflow: hidden;
-  transition: transform .18s, box-shadow .18s, border-color .18s;
+.schol-tab {
+  position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left;
+  padding: 15px 16px; border-radius: 20px; border: 1.5px solid var(--c-border); background: #fff;
+  color: var(--c-text); cursor: pointer; min-height: 48px; box-shadow: var(--shadow-sm);
+  scroll-margin-top: calc(18px + env(safe-area-inset-top));
+  transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
 }
-.schol__card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-.schol__card.is-open { border-color: rgba(11, 60, 140, .34); box-shadow: var(--shadow); }
-.schol__head {
-  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
-  padding: 14px 15px; background: none; border: 0; cursor: pointer; color: var(--c-text);
-  min-height: 64px; -webkit-tap-highlight-color: transparent;
+.schol-tab:hover { transform: translateY(-2px); border-color: var(--sc, var(--c-primary)); box-shadow: var(--shadow); }
+.schol-tab__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.schol-tab__num {
+  display: inline-block; padding: 3px 9px; border-radius: 99px; font: 800 .74rem var(--font-head);
+  letter-spacing: .06em; color: var(--sc, var(--c-primary)); background: color-mix(in srgb, var(--sc, #0B3C8C) 11%, #fff);
 }
-.schol__num {
-  display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none;
-  font: 800 .78rem var(--font-head); letter-spacing: .04em; border-radius: 10px;
-  color: var(--c-primary); background: var(--c-primary-soft);
+.schol-tab__stage {
+  padding: 3px 9px; border-radius: 99px; font: 700 .7rem var(--font-head);
+  background: var(--c-bg-alt); color: var(--c-text-soft); border: 1px solid var(--c-border);
+  white-space: nowrap;
 }
-.schol__card.is-open .schol__num { background: var(--c-primary); color: #fff; }
-.schol__title { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.schol__title strong { font: 800 1rem/1.25 var(--font-head); color: var(--c-primary-dark); }
-.schol__title small {
-  font: 500 .8rem/1.35 var(--font-body); color: var(--c-text-soft);
-  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+.schol-tab__stage--maba {
+  background: #FEF3C7; color: #92400E; border-color: #FDE68A;
 }
-.schol__tog {
-  width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
-  background: var(--c-bg-alt); color: var(--c-primary); font: 800 1.05rem var(--font-head);
+.schol-tab__name { font: 800 1.04rem/1.25 var(--font-head); color: var(--c-primary-dark); }
+.schol-tab__prov { font: 600 .76rem var(--font-body); color: var(--c-text-soft); }
+.schol-tab__hi {
+  margin-top: 4px; font-size: .84rem; line-height: 1.44; color: var(--c-text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.schol__tog::before { content: "+"; line-height: 1; }
-.schol__card.is-open .schol__tog { background: var(--c-primary); color: #fff; }
-.schol__card.is-open .schol__tog::before { content: "−"; }
-.schol__body {
-  display: none; flex-direction: column; gap: 10px;
-  padding: 12px 15px 16px; border-top: 1px dashed var(--c-border);
+.schol-tab__foot {
+  margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; font: 700 .75rem var(--font-head); color: var(--c-text-soft);
 }
-.schol__card.is-open .schol__body { display: flex; }
-.schol__desc, .schol__ben { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--c-text-soft); }
-.schol__ben strong { color: var(--c-text); }
-.schol__req { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: .88rem; color: var(--c-text); }
-.schol__cta { margin-top: 4px; align-self: flex-start; min-height: 44px; padding: 8px 16px; font-size: .86rem; }
+.schol-tab__state { color: var(--sc, var(--c-primary)); white-space: nowrap; }
+.schol-tab.is-active {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(140deg, var(--sc, #0B3C8C) 0%, color-mix(in srgb, var(--sc, #0B3C8C) 58%, #061433) 100%);
+  box-shadow: 0 18px 34px -12px color-mix(in srgb, var(--sc, #0B3C8C) 56%, transparent);
+}
+.schol-tab.is-active .schol-tab__num { background: rgba(255, 255, 255, .22); color: #fff; }
+.schol-tab.is-active .schol-tab__stage { background: rgba(255, 183, 3, .22); color: #FFE394; border-color: rgba(255, 183, 3, .44); }
+.schol-tab.is-active .schol-tab__name { color: #fff; }
+.schol-tab.is-active .schol-tab__prov { color: #DCE8FF; }
+.schol-tab.is-active .schol-tab__hi { color: #F1F6FF; }
+.schol-tab.is-active .schol-tab__foot,
+.schol-tab.is-active .schol-tab__state { color: #FFE394; }
+
+.schol-stage { margin: 2px 0 8px; min-width: 0; animation: pathIn .24s ease; }
+.schol-panel {
+  border-radius: 24px; background: #fff; padding: 18px 16px 20px;
+  border: 1px solid var(--c-border); border-top: 4.5px solid var(--sc, var(--c-primary));
+  box-shadow: var(--shadow-lg); display: grid; gap: 16px;
+}
+.schol-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.schol-panel__meta {
+  display: block; font: 700 .75rem var(--font-head); letter-spacing: .04em;
+  color: var(--sc, var(--c-primary)); margin-bottom: 3px;
+}
+.schol-panel__head h4 { margin: 0; font: 800 clamp(1.14rem, 3vw, 1.38rem)/1.2 var(--font-head); color: var(--c-primary-dark); }
+.schol-panel__close {
+  flex: none; min-height: 40px; padding: 4px 13px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--c-border); background: var(--c-bg-alt); color: var(--c-text-soft);
+  font: 700 .78rem var(--font-head);
+}
+.schol-panel__close:hover { background: var(--c-primary-soft); color: var(--c-primary); border-color: rgba(11, 60, 140, .28); }
+.schol-panel__cols { display: grid; gap: 16px; }
+.schol-panel__col h5 {
+  margin: 0 0 8px; font: 800 .78rem var(--font-head); text-transform: uppercase;
+  letter-spacing: .07em; color: var(--sc, var(--c-primary));
+}
+.schol-panel__desc { margin: 0 0 12px; font-size: .9rem; line-height: 1.54; color: var(--c-text-soft); }
+.schol-panel__ben {
+  padding: 12px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--sc, #0B3C8C) 7%, #fff);
+  border: 1px solid color-mix(in srgb, var(--sc, #0B3C8C) 22%, #fff);
+  border-left: 4px solid var(--sc, var(--c-primary));
+}
+.schol-panel__ben span {
+  display: block; font: 800 .7rem var(--font-head); text-transform: uppercase; letter-spacing: .06em;
+  color: var(--sc, var(--c-primary)); margin-bottom: 3px;
+}
+.schol-panel__ben p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--c-text); font-weight: 500; }
+.schol-panel__foot { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.schol-panel__foot .btn { min-height: 44px; padding: 8px 18px; font-size: .85rem; }
+.schol-more {
+  margin: 14px 0 0; padding: 12px 15px; border-radius: 14px; font-size: .85rem; line-height: 1.5;
+  background: rgba(255, 255, 255, .78); border: 1px solid var(--c-border); color: var(--c-text-soft);
+}
+.schol-more a { font-weight: 700; color: var(--c-primary); text-decoration: none; }
+.schol-more a:hover { text-decoration: underline; }
 
 /* ---------- 7. GALERI SINEMATIK & UKM ---------- */
 .carousel { margin: 0 0 10px; }
@@ -2181,6 +2231,9 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .ukt-guide { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .ug-tab { order: 1; }
   .ug-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
+  .schol { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .schol-tab { order: 1; }
+  .schol-stage { grid-column: 1 / -1; order: 2; margin: 4px 0 0; }
   .duel-careers { grid-template-columns: 1fr 1fr; }
   .ukm-cats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .ukm-cat { order: 1; }
@@ -2242,18 +2295,8 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .ug-panel { padding: 24px 26px; }
   .ug-cols { grid-template-columns: 1fr 1fr; gap: 22px; }
   .ug-steps { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  /* Tablet & Desktop: kartu Beasiswa tampil penuh terbuka dalam grid rapi */
-  .schol { gap: 16px; grid-template-columns: repeat(2, 1fr); }
-  .schol__card { padding: 20px; }
-  .schol__head {
-    flex-direction: column; align-items: flex-start; gap: 10px;
-    padding: 0; min-height: 0; pointer-events: none; cursor: default;
-  }
-  .schol__num { width: auto; height: auto; padding: 4px 10px; border-radius: 99px; font-size: .75rem; }
-  .schol__title strong { font-size: 1.12rem; }
-  .schol__title small, .schol__tog { display: none; }
-  .schol__body { display: flex !important; flex: 1; padding: 10px 0 0; border-top: 0; }
-  .schol__cta { margin-top: auto; }
+  .schol-panel { padding: 24px 26px; }
+  .schol-panel__cols { grid-template-columns: .95fr 1.05fr; gap: 24px; }
   .slide { flex-basis: 46%; }
   .carousel__arrow { width: 46px; height: 46px; font-size: 1.65rem; }
   .carousel__arrow--prev { left: -18px; }
@@ -2275,10 +2318,8 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .cakra-avatar img { width: 88px; height: 104px; }
 }
 @media (min-width: 900px) {
-  /* 5 kartu Beasiswa tersusun seimbang 3 atas + 2 bawah tanpa ruang kosong */
-  .schol { grid-template-columns: repeat(6, 1fr); }
-  .schol__card { grid-column: span 2; }
-  .schol__card:nth-child(4), .schol__card:nth-child(5) { grid-column: span 3; }
+  /* 6 kartu Beasiswa tersusun simetris 3 kolom × 2 baris di desktop */
+  .schol { grid-template-columns: repeat(3, 1fr); gap: 14px; }
 }
 @media (min-width: 960px) {
   .bottom-nav { display: none; }
