@@ -794,13 +794,14 @@
         <div class="carousel__dots" id="c-dots" aria-hidden="true">${g.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-ci="${i}" tabindex="-1"></button>`).join("")}</div>
         <span class="carousel__count" id="c-count">1 / ${g.length}</span>
       </div>`;
-    const tr = $("#c-track"), dots = [...document.querySelectorAll("#c-dots .c-dot")], cnt = $("#c-count");
+    const tr = $("#c-track"), slides = [...tr.querySelectorAll(".slide")], dots = [...document.querySelectorAll("#c-dots .c-dot")], cnt = $("#c-count");
     const cPrev = $("#c-prev"), cNext = $("#c-next");
     const slideStep = () => { const s = tr.querySelector(".slide"); return s ? s.offsetWidth + 14 : tr.clientWidth * 0.85; };
     const syncDots = () => {
       const idx = Math.max(0, Math.min(g.length - 1, Math.round(tr.scrollLeft / Math.max(1, slideStep()))));
       const maxScroll = Math.max(0, tr.scrollWidth - tr.clientWidth);
       dots.forEach((d, k) => d.classList.toggle("is-on", k === idx));
+      slides.forEach((sl, k) => sl.classList.toggle("is-active", k === idx));
       if (cnt) cnt.textContent = `${idx + 1} / ${g.length}`;
       if (cPrev) cPrev.disabled = tr.scrollLeft <= 4;
       if (cNext) cNext.disabled = maxScroll > 0 && tr.scrollLeft >= maxScroll - 4;
@@ -1121,29 +1122,34 @@
     sync();
   }
 
-  /* ---------- FAQ akordeon (aksesibel) ---------- */
+  /* ---------- FAQ akordeon (aksesibel + smooth height glide bi-direksional) ---------- */
   function renderFaq() {
     $("#faq-list").innerHTML = FAQ.map((f, i) => `<div class="faq__item">
       <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="fa${i}" id="fq${i}">${esc(f.q)}<span aria-hidden="true">+</span></button></h3>
-      <div class="faq__a" id="fa${i}" role="region" aria-labelledby="fq${i}" hidden><p>${ph(f.a)}</p></div></div>`).join("");
+      <div class="faq__a" id="fa${i}" role="region" aria-labelledby="fq${i}" aria-hidden="true" inert><div class="faq__a-inner"><p>${ph(f.a)}</p></div></div></div>`).join("");
     const qs = [...document.querySelectorAll(".faq__q")];
+    const setFaqOpen = (btn, shouldOpen) => {
+      btn.setAttribute("aria-expanded", String(shouldOpen));
+      const panel = $("#" + btn.getAttribute("aria-controls"));
+      if (panel) {
+        panel.classList.toggle("is-open", shouldOpen);
+        panel.setAttribute("aria-hidden", String(!shouldOpen));
+        if (shouldOpen) panel.removeAttribute("inert");
+        else panel.setAttribute("inert", "");
+      }
+      const ic = btn.querySelector("span");
+      if (ic) ic.textContent = shouldOpen ? "−" : "+";
+    };
     qs.forEach((b, k) => {
       b.addEventListener("click", () => {
         const open = b.getAttribute("aria-expanded") === "true";
-        /* Eksklusif: saat 1 pertanyaan dibuka, otomatis tutup pertanyaan lainnya */
+        /* Eksklusif: saat 1 pertanyaan dibuka, otomatis tutup pertanyaan lainnya dengan mulus */
         if (!open) {
           qs.forEach((other) => {
-            if (other === b) return;
-            other.setAttribute("aria-expanded", "false");
-            const panel = $("#" + other.getAttribute("aria-controls"));
-            if (panel) panel.hidden = true;
-            const otherIcon = other.querySelector("span");
-            if (otherIcon) otherIcon.textContent = "+";
+            if (other !== b && other.getAttribute("aria-expanded") === "true") setFaqOpen(other, false);
           });
         }
-        b.setAttribute("aria-expanded", !open); $("#" + b.getAttribute("aria-controls")).hidden = open;
-        const icon = b.querySelector("span");
-        if (icon) icon.textContent = open ? "+" : "−";
+        setFaqOpen(b, !open);
         if (window.setCakraFaq) window.setCakraFaq(open ? -1 : k);
       });
       b.addEventListener("keydown", (e) => {
@@ -1564,17 +1570,55 @@
       }, 3200);
     };
 
-    /* 1. Hero Cakra — klik untuk goyang lucu + ganti fun fact UM */
+    /* 1. Hero Cakra — sapaan otomatis santai, miring ramah mengikuti kursor, & klik percikan emas */
     const heroBtn = $("#cakra-hero"), heroSay = $("#cakra-hero-say");
-    let hi = 0;
+    const heroSec = $("#beranda");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hi = 0, heroCycleTimer = null;
     if (heroBtn && heroSay && CAKRA.heroQuotes.length) {
       heroSay.textContent = CAKRA.heroQuotes[0];
-      heroBtn.addEventListener("click", () => {
+      const nextQuote = () => {
         hi = (hi + 1) % CAKRA.heroQuotes.length;
         popSay(heroSay, CAKRA.heroQuotes[hi]);
+      };
+      const startAutoCycle = () => {
+        if (reduced || heroCycleTimer) return;
+        heroCycleTimer = setInterval(() => {
+          if (document.hidden || document.querySelector("dialog[open]") || document.body.classList.contains("is-cakra-flight")) return;
+          if (window.scrollY > 560) return;
+          nextQuote();
+        }, 8200);
+      };
+      if (introReady) startAutoCycle();
+      else window.addEventListener("um:intro-ready", startAutoCycle, { once: true });
+
+      heroBtn.addEventListener("click", (e) => {
+        nextQuote();
         boop(heroBtn);
+        if (heroCycleTimer) { clearInterval(heroCycleTimer); heroCycleTimer = null; startAutoCycle(); }
+        if (window.spawnGoldSparks) {
+          const r = heroBtn.getBoundingClientRect();
+          window.spawnGoldSparks(e.clientX || (r.left + r.width * 0.55), e.clientY || (r.top + r.height * 0.55));
+        }
         trackEvent("cakra_tap", { spot: "hero" });
       });
+
+      /* Desktop fine pointer: Cakra condong ramah dan pelan mengikuti kursor di area Hero */
+      if (!reduced && heroSec && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        heroSec.addEventListener("pointermove", (e) => {
+          const r = heroSec.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+          heroBtn.style.setProperty("--clx", (nx * 5).toFixed(1) + "px");
+          heroBtn.style.setProperty("--cly", (ny * 4).toFixed(1) + "px");
+          heroBtn.style.setProperty("--clr", (nx * 3.8).toFixed(2) + "deg");
+        }, { passive: true });
+        heroSec.addEventListener("pointerleave", () => {
+          heroBtn.style.setProperty("--clx", "0px");
+          heroBtn.style.setProperty("--cly", "0px");
+          heroBtn.style.setProperty("--clr", "0deg");
+        });
+      }
     }
 
     /* 2. Quiz Cakra — bereaksi otomatis tiap pertanyaan & merayakan hasil */

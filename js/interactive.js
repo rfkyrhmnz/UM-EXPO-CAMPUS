@@ -565,7 +565,12 @@ window.initInteractive = function () {
       const tog = e.target.closest("[data-wish-toggle]");
       if (tog) {
         e.stopPropagation();
+        const wasSaved = ids.includes(tog.dataset.wishToggle);
         toggle(tog.dataset.wishToggle);
+        if (!wasSaved && ids.includes(tog.dataset.wishToggle) && window.spawnGoldSparks) {
+          const r = tog.getBoundingClientRect();
+          window.spawnGoldSparks(r.left + r.width / 2, r.top + r.height / 2);
+        }
         return;
       }
       if (e.target.closest("#wish-fab") || e.target.closest("#wish-open-inline")) {
@@ -713,10 +718,75 @@ window.initInteractive = function () {
     }, { passive: true });
   }
 
+  /* ==========================================================
+     9. SOFT TOUCH RIPPLE & GOLDEN MICRO-SPARKS (Hidup, Taktil & Santai)
+     ========================================================== */
+  function setupSoftRipple() {
+    if (reducedMotion()) return;
+    const SEL = ".btn, .fac, .path-tab, .ug-tab, .schol-tab, .ukm-cat, .opt, .duel-preset";
+    const DARK_RIPPLE = ".btn--secondary, .btn--ghost, .path-tab:not(.is-active), .ug-tab:not(.is-active), .schol-tab:not(.is-active), .ukm-cat:not(.is-active), .opt, .duel-preset:not([aria-pressed='true']), .fac[data-light='true']";
+    document.addEventListener("pointerdown", (e) => {
+      if (e.button && e.button !== 0) return;
+      const el = e.target.closest(SEL);
+      if (!el || el.disabled) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const size = Math.max(r.width, r.height) * 1.55;
+      const sp = document.createElement("span");
+      sp.className = "ui-ripple" + (el.matches(DARK_RIPPLE) ? " ui-ripple--dark" : "");
+      sp.setAttribute("aria-hidden", "true");
+      sp.style.width = size.toFixed(0) + "px";
+      sp.style.height = size.toFixed(0) + "px";
+      sp.style.left = (e.clientX - r.left - size / 2).toFixed(1) + "px";
+      sp.style.top = (e.clientY - r.top - size / 2).toFixed(1) + "px";
+      el.appendChild(sp);
+      const clean = () => { if (sp.parentNode) sp.remove(); };
+      sp.addEventListener("animationend", clean, { once: true });
+      setTimeout(clean, 820);
+    }, { passive: true });
+  }
+
+  window.spawnGoldSparks = function (x, y) {
+    if (reducedMotion()) return;
+    const host = document.createElement("div");
+    host.className = "gold-sparks";
+    host.setAttribute("aria-hidden", "true");
+    if (typeof host.showPopover === "function") host.setAttribute("popover", "manual");
+    const count = 9;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const dist = 28 + Math.random() * 34;
+      const dx = (Math.cos(ang) * dist).toFixed(1);
+      const dy = (Math.sin(ang) * dist - 8).toFixed(1);
+      const sz = (5 + Math.random() * 4.5).toFixed(1);
+      const dl = (Math.random() * 90).toFixed(0);
+      const sp = document.createElement("span");
+      sp.className = "gold-spark" + (i % 3 === 0 ? " gold-spark--star" : "");
+      sp.style.left = x.toFixed(1) + "px";
+      sp.style.top = y.toFixed(1) + "px";
+      sp.style.setProperty("--sx", dx + "px");
+      sp.style.setProperty("--sy", dy + "px");
+      sp.style.setProperty("--sz", sz + "px");
+      sp.style.setProperty("--dl", dl + "ms");
+      host.appendChild(sp);
+    }
+    document.body.appendChild(host);
+    if (typeof host.showPopover === "function") {
+      try { host.showPopover(); } catch (e) {}
+    }
+    setTimeout(() => {
+      if (typeof host.hidePopover === "function") {
+        try { if (host.matches(":popover-open")) host.hidePopover(); } catch (e) {}
+      }
+      host.remove();
+    }, 1020);
+  };
+
   setupScrollProgress();
   setupWishlist();
   setupProdiDuel();
   setupSpotlightHover();
   setupParallax();
   setupLightbox();
+  setupSoftRipple();
 };
