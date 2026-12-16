@@ -178,7 +178,14 @@
           <p class="lead">Pilih fakultas yang kamu minati untuk melihat 80 prodi S1 dan D4 di UM lengkap dengan akreditasi resmi, prospek karier, daya tampung 2026, keketatan 2025, perkiraan rapor SNBP &amp; skor UTBK, sampai tarif UKT dan IPI.</p>
         </div>
         <div class="fac-grid" id="fac-grid"></div>
-        <p class="small mt-xs">Sumber: tabel resmi seleksi.um.ac.id (Total Daya Tampung 2026: 13.101 kursi). Keketatan 2025 = rasio daya tampung dibanding peminat (semakin kecil persennya, semakin ketat persaingannya).</p>
+        <div class="fac-foot mt-xs">
+          <p class="small">Sumber: tabel resmi seleksi.um.ac.id (Total Daya Tampung 2026: 13.101 kursi). Keketatan 2025 = rasio daya tampung dibanding peminat (semakin kecil persennya, semakin ketat persaingannya).</p>
+          <button type="button" class="wish-inline" id="wish-open-inline" aria-label="Buka daftar prodi incaran tersimpan">
+            <span aria-hidden="true">★</span>
+            <span>Prodi Incaran</span>
+            <strong data-wish-count>0</strong>
+          </button>
+        </div>
 
         <!-- Bandingkan 2 Prodi UM Interaktif -->
         <div class="duel-shell mt-s" id="prodi-duel"></div>
@@ -407,7 +414,18 @@
   </footer>
 
   <dialog id="fac-dialog" aria-labelledby="fac-dialog-title"></dialog>
+  <dialog id="wish-dialog" class="wish-dlg" aria-labelledby="wish-dialog-title"></dialog>
+  <dialog id="lightbox-dialog" class="lb-dlg" aria-label="Pratinjau foto layar penuh"></dialog>
+  <div class="cakra-toast" id="cakra-toast" role="status" aria-live="polite" hidden>
+    <img src="assets/img/cakra-wave.webp" alt="" width="34" height="34" aria-hidden="true">
+    <span id="cakra-toast-txt"></span>
+  </div>
   <audio id="bgm-mars" src="assets/audio/flashmob-um.mp3" loop preload="auto" playsinline></audio>
+  <button type="button" class="wish-fab" id="wish-fab" hidden aria-label="Buka daftar prodi incaran">
+    <span class="wish-fab__star" aria-hidden="true">★</span>
+    <span class="wish-fab__lbl">Incaran</span>
+    <span class="wish-fab__cnt" data-wish-count>0</span>
+  </button>
   <button type="button" class="bgm-fab" id="bgm-toggle" aria-label="Putar atau jeda Flashmob UM" aria-pressed="false" data-state="idle">
     <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="bgm-label">Flashmob UM</span>

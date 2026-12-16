@@ -197,7 +197,10 @@ window.initInteractive = function () {
             <div><span>SNBT</span><strong>${item.p.cap.snbtBaru}</strong></div>
             <div><span>Mdr</span><strong>${item.p.cap.mandiriBaru}</strong></div>
           </div>
-          <button type="button" class="duel-ukt-btn" data-calc-prodi="${esc(item.p.id)}">Cek UKT &amp; IPI →</button>
+          <div class="duel-acts">
+            <button type="button" class="duel-ukt-btn" data-calc-prodi="${esc(item.p.id)}">Cek UKT &amp; IPI →</button>
+            <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(item.p.id)}" aria-pressed="false" aria-label="Simpan ${esc(item.p.lvl)} ${esc(item.p.n)}"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
+          </div>
         </div>`;
 
       board.innerHTML = `
@@ -306,6 +309,7 @@ window.initInteractive = function () {
         <p class="small mt-xs"><strong>Catatan:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""} Cek status SK akreditasi terbaru di <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">bpm.um.ac.id/akreditasi ↗</a>.</p>`;
 
       syncPresetState();
+      if (window.UMWishlist) window.UMWishlist.syncButtons(board);
       if (isUserAction) trackEvent("prodi_compare", { a: A.p.n, b: B.p.n });
     }
 
@@ -329,24 +333,390 @@ window.initInteractive = function () {
       }
     });
 
+    window.compareProdiPair = (idA, idB) => {
+      selA.value = byId(idA).p.id;
+      selB.value = byId(idB).p.id;
+      root.classList.add("is-duel-live");
+      renderBoard(true);
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.notifyCakra) window.notifyCakra("Siap! Yuk bandingkan langsung 2 prodi incaranmu!");
+    };
+
     renderBoard(false);
+
+    /* Animasi #3: Bar perbandingan mulai memanjang saat Bandingkan 2 Prodi masuk layar */
+    if (reducedMotion() || !("IntersectionObserver" in window)) {
+      root.classList.add("is-duel-live");
+    } else {
+      const io = new IntersectionObserver((es) => {
+        if (es.some((x) => x.isIntersecting)) {
+          root.classList.add("is-duel-live");
+          io.disconnect();
+        }
+      }, { threshold: 0.16 });
+      io.observe(root);
+    }
   }
 
   /* ==========================================================
-     5. POINTER SPOTLIGHT GLOW ON CARDS (Desktop hover only)
+     5. POINTER SPOTLIGHT GLOW & 3D TILT HALUS DI KARTU PRESTASI (Desktop hover)
      ========================================================== */
   function setupSpotlightHover() {
     if (reducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let activeAch = null;
     document.addEventListener("pointermove", (e) => {
       const card = e.target.closest(".spot, .schol__card, .duel-card");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--sx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-      card.style.setProperty("--sy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      if (card) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--sx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        card.style.setProperty("--sy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      }
+      const ach = e.target.closest(".ach-card");
+      if (activeAch && activeAch !== ach) {
+        activeAch.style.removeProperty("--rx");
+        activeAch.style.removeProperty("--ry");
+      }
+      activeAch = ach;
+      if (ach) {
+        const r = ach.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        ach.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        ach.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+        ach.style.setProperty("--rx", ((0.5 - py) * 5.2).toFixed(2) + "deg");
+        ach.style.setProperty("--ry", ((px - 0.5) * 5.2).toFixed(2) + "deg");
+      }
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => {
+      if (!activeAch) return;
+      activeAch.style.removeProperty("--rx");
+      activeAch.style.removeProperty("--ry");
+      activeAch = null;
+    });
+  }
+
+  /* ==========================================================
+     6. PARALLAX DEPTH HALUS DI HERO & SHOWCASE GELAP (Animasi #4)
+     ========================================================== */
+  function setupParallax() {
+    if (reducedMotion()) return;
+    const secs = [...document.querySelectorAll(".hero, .section--video, .section--showcase")];
+    if (!secs.length) return;
+    let ticking = false;
+    const update = () => {
+      const vh = window.innerHeight || 800;
+      for (const s of secs) {
+        const r = s.getBoundingClientRect();
+        if (r.bottom < -60 || r.top > vh + 60) continue;
+        const progress = ((r.top + r.height * 0.5) - vh * 0.5) / (vh + r.height);
+        const shift = Math.max(-22, Math.min(22, progress * 34));
+        s.style.setProperty("--sec-py", shift.toFixed(1) + "px");
+      }
+    };
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; update(); });
+    }, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  /* ==========================================================
+     7. SIMPAN PRODI INCARAN / WISHLIST (Fitur Interaktif #2)
+     ========================================================== */
+  function setupWishlist() {
+    if (typeof FACULTIES === "undefined") return;
+    const KEY = "um_expo_wishlist_v1";
+    const MAX = 6;
+    const allMap = new Map();
+    FACULTIES.forEach((f) => f.prodi.forEach((p) => allMap.set(p.id, { f, p })));
+
+    let ids = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (Array.isArray(raw)) ids = raw.filter((id) => allMap.has(id)).slice(0, MAX);
+    } catch (e) { ids = []; }
+
+    const fab = $("#wish-fab");
+    const dlg = $("#wish-dialog");
+    const inlineBtn = $("#wish-open-inline");
+
+    const persist = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) {}
+    };
+
+    const syncCounts = () => {
+      document.querySelectorAll("[data-wish-count]").forEach((el) => { el.textContent = String(ids.length); });
+      if (fab) {
+        const wasHidden = fab.hidden;
+        fab.hidden = ids.length === 0;
+        if (!fab.hidden && wasHidden) {
+          fab.classList.remove("is-pop");
+          void fab.offsetWidth;
+          fab.classList.add("is-pop");
+        }
+      }
+      if (inlineBtn) inlineBtn.classList.toggle("has-items", ids.length > 0);
+    };
+
+    const syncButtons = (scope = document) => {
+      scope.querySelectorAll("[data-wish-toggle]").forEach((btn) => {
+        const saved = ids.includes(btn.dataset.wishToggle);
+        btn.setAttribute("aria-pressed", String(saved));
+        btn.classList.toggle("is-saved", saved);
+        const ic = btn.querySelector(".wish-btn__ic");
+        const lbl = btn.querySelector("span:last-child");
+        if (ic) ic.textContent = saved ? "★" : "☆";
+        if (lbl && lbl !== ic) lbl.textContent = saved ? "Tersimpan" : "Simpan";
+      });
+    };
+
+    const renderDialog = () => {
+      if (!dlg) return;
+      const list = ids.map((id) => allMap.get(id)).filter(Boolean);
+      dlg.innerHTML = `
+        <div class="wish-dlg__head">
+          <div>
+            <span class="wish-dlg__pill">★ Daftar Incaran · ${list.length}/${MAX}</span>
+            <h3 id="wish-dialog-title">Prodi Incaranmu di UM</h3>
+            <p class="wish-dlg__sub">Tersimpan otomatis di perangkat ini buat diskusi bareng orang tua atau langsung dibandingin.</p>
+          </div>
+          <button type="button" class="dlg__close wish-dlg__close" data-wish-close aria-label="Tutup daftar incaran">✕</button>
+        </div>
+        <div class="wish-dlg__body">
+          ${list.length ? `<ul class="wish-list">${list.map(({ f, p }) => {
+            const col = f.ink || (f.color === "#FFFFFF" ? "#0B3C8C" : f.color);
+            const uktMin = p.ukt ? rpShort(p.ukt[0]) : "";
+            const uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : "";
+            return `<li class="wish-item" style="--wc:${col}">
+              <div class="wish-item__main">
+                <div class="wish-item__top">
+                  <span class="wish-item__fac">${esc(f.short)}</span>
+                  ${p.akr ? `<span class="wish-item__akr">${esc(p.akr)}</span>` : ""}
+                </div>
+                <strong>${esc(p.lvl)} ${esc(p.n)}</strong>
+                <div class="wish-item__meta">
+                  <span>DT 2026: <b>${p.cap ? p.cap.dt : "-"}</b></span>
+                  <span>Keketatan: <b>${typeof p.ketat === "number" ? p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 }) + "%" : "-"}</b></span>
+                  ${uktMax ? `<span>UKT: <b>${uktMin}–${uktMax}</b></span>` : ""}
+                </div>
+              </div>
+              <div class="wish-item__acts">
+                <button type="button" class="wish-item__btn" data-wish-calc="${esc(p.id)}">Cek UKT →</button>
+                <button type="button" class="wish-item__del" data-wish-remove="${esc(p.id)}" aria-label="Hapus ${esc(p.lvl)} ${esc(p.n)}">Hapus</button>
+              </div>
+            </li>`;
+          }).join("")}</ul>` : `
+            <div class="wish-empty">
+              <img src="assets/img/cakra-guide.webp" alt="Cakra membawa buku panduan" width="84" height="108" loading="lazy">
+              <h4>Belum ada prodi yang disimpan</h4>
+              <p>Buka salah satu dari 10 fakultas, coba Quiz Minat Prodi, atau klik tombol <strong>☆ Simpan</strong> di Bandingkan 2 Prodi untuk mulai menyusun incaranmu.</p>
+              <a class="btn btn--primary" href="#jurusan" data-wish-close>Jelajahi 10 Fakultas ↓</a>
+            </div>`}
+        </div>
+        ${list.length ? `<div class="wish-dlg__foot">
+          ${list.length >= 2 ? `<button type="button" class="btn btn--accent" data-wish-compare>Bandingkan 2 Prodi Teratas →</button>` : `<span class="wish-dlg__hint">Simpan 1 prodi lagi untuk langsung dibandingkan berdampingan.</span>`}
+          <button type="button" class="btn btn--ghost wish-dlg__clear" data-wish-clear>Kosongkan</button>
+        </div>` : ""}`;
+    };
+
+    const open = () => {
+      if (!dlg) return;
+      renderDialog();
+      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+      trackEvent("wishlist_open", { count: ids.length });
+    };
+
+    const toggle = (id) => {
+      const hit = allMap.get(id);
+      if (!hit) return;
+      const idx = ids.indexOf(id);
+      if (idx >= 0) {
+        ids.splice(idx, 1);
+        persist();
+        syncCounts();
+        syncButtons(document);
+        if (dlg && dlg.open) renderDialog();
+        if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} dihapus dari daftar incaran.`);
+        trackEvent("wishlist_remove", { prodi: hit.p.n });
+        return;
+      }
+      if (ids.length >= MAX) {
+        if (window.notifyCakra) window.notifyCakra(`Maksimal ${MAX} prodi incaran. Hapus salah satu dulu ya!`);
+        open();
+        return;
+      }
+      ids.unshift(id);
+      persist();
+      syncCounts();
+      syncButtons(document);
+      if (fab) {
+        fab.classList.remove("is-pop");
+        void fab.offsetWidth;
+        fab.classList.add("is-pop");
+      }
+      if (dlg && dlg.open) renderDialog();
+      if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} disimpan ke Incaran (${ids.length}/${MAX})!`);
+      trackEvent("wishlist_add", { prodi: hit.p.n, count: ids.length });
+    };
+
+    document.addEventListener("click", (e) => {
+      const tog = e.target.closest("[data-wish-toggle]");
+      if (tog) {
+        e.stopPropagation();
+        toggle(tog.dataset.wishToggle);
+        return;
+      }
+      if (e.target.closest("#wish-fab") || e.target.closest("#wish-open-inline")) {
+        open();
+      }
+    });
+
+    if (dlg) {
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg || e.target.closest("[data-wish-close]")) {
+          dlg.close();
+          return;
+        }
+        const rem = e.target.closest("[data-wish-remove]");
+        if (rem) { toggle(rem.dataset.wishRemove); return; }
+        const calc = e.target.closest("[data-wish-calc]");
+        if (calc) {
+          dlg.close();
+          if (window.selectCalcProdi) window.selectCalcProdi(calc.dataset.wishCalc);
+          return;
+        }
+        if (e.target.closest("[data-wish-compare]") && ids.length >= 2) {
+          dlg.close();
+          if (window.compareProdiPair) window.compareProdiPair(ids[0], ids[1]);
+          return;
+        }
+        if (e.target.closest("[data-wish-clear]")) {
+          ids = [];
+          persist();
+          syncCounts();
+          syncButtons(document);
+          renderDialog();
+          if (window.notifyCakra) window.notifyCakra("Daftar prodi incaran sudah dikosongkan.");
+          trackEvent("wishlist_clear");
+        }
+      });
+    }
+
+    window.UMWishlist = { get: () => ids.slice(), has: (id) => ids.includes(id), toggle, open, syncButtons };
+    syncCounts();
+    syncButtons(document);
+  }
+
+  /* ==========================================================
+     8. LIGHTBOX FOTO LAYAR PENUH (Fitur Interaktif #3: Galeri, Fasilitas & Prestasi)
+     ========================================================== */
+  function setupLightbox() {
+    const dlg = $("#lightbox-dialog");
+    if (!dlg) return;
+
+    const getGroup = (name) => {
+      if (name === "gallery" && typeof IMAGES !== "undefined" && IMAGES.gallery) {
+        return IMAGES.gallery.map((g) => ({
+          src: g.src, alt: g.alt, tag: g.tag || "Suasana Kampus UM",
+          title: g.caption, desc: g.desc || "", credit: g.credit || "",
+        }));
+      }
+      if (name === "spots" && typeof CAMPUS_SPOTS !== "undefined") {
+        return CAMPUS_SPOTS.map((s) => ({
+          src: s.img, alt: s.alt || s.title, tag: s.tag || "Fasilitas UM",
+          title: s.title, desc: s.desc || "", credit: s.credit || "",
+        }));
+      }
+      if (name === "ach" && typeof ACHIEVEMENTS !== "undefined" && ACHIEVEMENTS.items) {
+        return ACHIEVEMENTS.items.map((a) => ({
+          src: a.img, alt: a.alt || a.title, tag: a.badge || a.cat || "Prestasi UM",
+          title: a.title, desc: a.desc || "", credit: a.credit || "",
+        }));
+      }
+      return [];
+    };
+
+    let items = [], idx = 0, touchStartX = 0;
+
+    const draw = () => {
+      const it = items[idx];
+      if (!it) return;
+      dlg.innerHTML = `
+        <div class="lb-shell">
+          <div class="lb-top">
+            <span class="lb-pill">${esc(it.tag)}</span>
+            <span class="lb-cnt">${idx + 1} / ${items.length}</span>
+            <button type="button" class="lb-close" data-lb-close aria-label="Tutup pratinjau foto">✕</button>
+          </div>
+          <div class="lb-stage">
+            <button type="button" class="lb-nav lb-nav--prev" data-lb-prev aria-label="Foto sebelumnya"${items.length <= 1 ? " hidden" : ""}>‹</button>
+            <img class="lb-img" src="${esc(it.src)}" alt="${esc(it.alt)}" decoding="async">
+            <button type="button" class="lb-nav lb-nav--next" data-lb-next aria-label="Foto berikutnya"${items.length <= 1 ? " hidden" : ""}>›</button>
+          </div>
+          <div class="lb-cap">
+            <strong>${esc(it.title)}</strong>
+            ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
+            ${it.credit ? `<small>${esc(it.credit)}</small>` : ""}
+          </div>
+        </div>`;
+    };
+
+    const open = (groupName, startIdx) => {
+      items = getGroup(groupName);
+      if (!items.length) return;
+      idx = Math.max(0, Math.min(items.length - 1, +startIdx || 0));
+      draw();
+      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+      trackEvent("lightbox_open", { group: groupName, index: idx });
+    };
+
+    const step = (delta) => {
+      if (!items.length) return;
+      idx = (idx + delta + items.length) % items.length;
+      draw();
+    };
+
+    document.addEventListener("click", (e) => {
+      const trig = e.target.closest("[data-lb-group]");
+      if (!trig) return;
+      if (e.target.closest("a, button")) return;
+      open(trig.dataset.lbGroup, trig.dataset.lbIdx);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (dlg.open) {
+        if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const trig = e.target.closest("[data-lb-group]");
+      if (!trig) return;
+      e.preventDefault();
+      open(trig.dataset.lbGroup, trig.dataset.lbIdx);
+    });
+
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg || e.target.closest("[data-lb-close]")) { dlg.close(); return; }
+      if (e.target.closest("[data-lb-prev]")) { step(-1); return; }
+      if (e.target.closest("[data-lb-next]")) { step(1); }
+    });
+    dlg.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    dlg.addEventListener("touchend", (e) => {
+      if (!touchStartX || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = 0;
+      if (Math.abs(dx) > 46) step(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
 
   setupScrollProgress();
+  setupWishlist();
   setupProdiDuel();
   setupSpotlightHover();
+  setupParallax();
+  setupLightbox();
 };

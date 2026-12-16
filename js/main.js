@@ -122,6 +122,22 @@
   }
   function setupReveal() {
     document.querySelectorAll(".section .container > *, .stat").forEach((e) => e.classList.add("reveal"));
+    /* Animasi #1: Staggered Reveal untuk kartu di Prestasi, Fakultas, Jalur Masuk, UKT, Beasiswa, Fasilitas & UKM */
+    [
+      "#ach-track .ach-card",
+      ".ach-more .ach-more__item",
+      "#fac-grid .fac",
+      "#paths .path-tab",
+      "#ukt-guide .ug-tab",
+      "#schol .schol-tab",
+      "#campus-spots .spot",
+      "#ukm-chips .ukm-cat",
+    ].forEach((sel) => {
+      document.querySelectorAll(sel).forEach((card, idx) => {
+        card.classList.add("stagger-item");
+        card.style.setProperty("--si", String(Math.min(idx, 9)));
+      });
+    });
     const els = document.querySelectorAll(".reveal");
     const arm = () => {
       if (!("IntersectionObserver" in window)) {
@@ -134,7 +150,7 @@
         e.target.classList.add("is-visible");
         e.target.querySelectorAll("[data-count]").forEach(animateCount);
         io.unobserve(e.target);
-      }), { threshold: 0.12 });
+      }), { threshold: 0.08 });
       els.forEach((e) => io.observe(e));
     };
     /* Tunda reveal & animasi angka 0→target sampai intro pembuka selesai terangkat */
@@ -201,7 +217,10 @@
         <span>UKT Gol. 1–7: <strong>${uktMin} – ${uktMax}</strong>/smt</span>
         <span>IPI Mandiri: <strong>${ipiTxt}</strong></span>
       </div>
-      <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Lihat UKT &amp; IPI prodi ini →</button>
+      <div class="prodi__acts">
+        <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Lihat UKT &amp; IPI prodi ini →</button>
+        <button type="button" class="wish-btn" data-wish-toggle="${esc(p.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
+      </div>
     </li>`;
   }
   function renderFaculties() {
@@ -309,14 +328,15 @@
       <p class="small"><strong>Sumber resmi:</strong> Daya tampung 2026, keketatan 2025, UKT &amp; IPI dari seleksi.um.ac.id; Akreditasi Prodi dari <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">BPM UM (bpm.um.ac.id) ↗</a>.</p>
       <p class="small mt-xs"><strong>Catatan estimasi:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""}</p></div>`;
     d.showModal ? d.showModal() : d.setAttribute("open", "");
+    if (window.UMWishlist) window.UMWishlist.syncButtons(d);
     trackEvent("faculty_open", { faculty: f.short });
   }
   function setupFaculties() {
     renderFaculties();
     const grid = $("#fac-grid");
     grid.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) openFaculty(b.dataset.f); });
-    /* Efek sorotan aurora + 3D tilt halus mengikuti pointer di kartu fakultas */
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    /* Efek sorotan aurora + 3D tilt halus mengikuti pointer di kartu fakultas (desktop fine pointer) */
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(hover: hover) and (pointer: fine)").matches) {
       let activeCard = null;
       grid.addEventListener("pointermove", (e) => {
         const card = e.target.closest(".fac");
@@ -709,9 +729,10 @@
     const g = IMAGES.gallery;
     $("#carousel").innerHTML = `<div class="carousel__stage">
         <div class="carousel__track" id="c-track" tabindex="0" aria-label="Geser untuk melihat ${g.length} foto kampus UM">${g.map((p, i) => `
-      <figure class="slide" role="group" aria-roledescription="slide" aria-label="Foto ${i + 1} dari ${g.length}">
+      <figure class="slide lb-trigger" role="group" aria-roledescription="slide" aria-label="Foto ${i + 1} dari ${g.length}" data-lb-group="gallery" data-lb-idx="${i}" tabindex="0">
         <img src="${p.src}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
         ${p.tag ? `<span class="slide__tag">${esc(p.tag)}</span>` : ""}
+        <span class="lb-cue" aria-hidden="true">⤢</span>
         <figcaption><strong>${esc(p.caption)}</strong>${p.desc ? `<span class="slide__desc">${esc(p.desc)}</span>` : ""}<span class="small">${esc(p.credit)}</span></figcaption></figure>`).join("")}</div>
         <button type="button" class="carousel__arrow carousel__arrow--prev" id="c-prev" aria-label="Foto sebelumnya">‹</button>
         <button type="button" class="carousel__arrow carousel__arrow--next" id="c-next" aria-label="Foto berikutnya">›</button>
@@ -837,11 +858,12 @@
     }
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
       const spWrap = $("#campus-spots");
-      spWrap.innerHTML = CAMPUS_SPOTS.map((s) => `
+      spWrap.innerHTML = CAMPUS_SPOTS.map((s, i) => `
         <article class="card spot" style="--fc:${s.color}">
-          ${s.img ? `<figure class="spot__media">
+          ${s.img ? `<figure class="spot__media lb-trigger" data-lb-group="spots" data-lb-idx="${i}" tabindex="0" role="button" aria-label="Perbesar foto ${esc(s.title)}">
             <img src="${esc(s.img)}" alt="${esc(s.alt || s.title)}" width="640" height="400" loading="lazy" decoding="async">
             <span class="spot__tag">${esc(s.tag)}</span>
+            <span class="lb-cue" aria-hidden="true">⤢</span>
             ${s.credit ? `<figcaption class="spot__credit">${esc(s.credit)}</figcaption>` : ""}
           </figure>` : `<div class="spot__top"><span class="spot__ic">${icon(s.icon)}</span><span class="spot__tag">${esc(s.tag)}</span></div>`}
           <div class="spot__body">
@@ -976,11 +998,12 @@
     root.innerHTML = `
       <div class="ach-stage">
         <div class="ach-grid" id="ach-track" tabindex="0" aria-label="Daftar ${items.length} prestasi mahasiswa dan kampus UM">
-          ${items.map((it) => `
+          ${items.map((it, i) => `
             <article class="ach-card" style="--ac:${esc(it.color || "#0B3C8C")}">
-              <figure class="ach-card__media">
+              <figure class="ach-card__media lb-trigger" data-lb-group="ach" data-lb-idx="${i}" tabindex="0" role="button" aria-label="Perbesar foto ${esc(it.title)}">
                 <img src="${esc(it.img)}" alt="${esc(it.alt || it.title)}" width="960" height="600" loading="lazy" decoding="async">
                 <span class="ach-card__badge">${esc(it.badge)}</span>
+                <span class="lb-cue" aria-hidden="true">⤢</span>
                 ${it.credit ? `<figcaption class="ach-card__credit">${esc(it.credit)}</figcaption>` : ""}
               </figure>
               <div class="ach-card__body">
@@ -1139,6 +1162,15 @@
         if (idx === curIdx || !list[idx]) return;
         curIdx = idx;
         drawMap();
+        const camp = list[idx];
+        if (window.notifyCakra && camp) {
+          const notes = [
+            "Kampus 1 Jl. Semarang · kampus utama dekat area kos & kuliner!",
+            "Kampus 2 Sawojajar · lokasi prodi PGSD & kawasan olahraga!",
+            "Kampus 3 Kota Blitar · sejuk dan nyaman buat mahasiswa PGSD!",
+          ];
+          window.notifyCakra(notes[idx] || `Menampilkan lokasi ${camp.name}`);
+        }
         trackEvent("campus_map_select", { campus: list[idx].id || list[idx].name });
       });
       drawMap();
@@ -1324,6 +1356,30 @@
       void el.offsetWidth;
       el.classList.add("is-boop");
     };
+    const popSay = (el, text) => {
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove("is-pop");
+      void el.offsetWidth;
+      el.classList.add("is-pop");
+    };
+
+    /* Notifikasi toast Cakra kontekstual saat interaksi penting (Peta Kampus, Wishlist, Bandingkan Prodi) */
+    const toast = $("#cakra-toast"), toastTxt = $("#cakra-toast-txt");
+    let toastTimer = null;
+    window.notifyCakra = (text) => {
+      if (!toast || !toastTxt || !text) return;
+      toastTxt.textContent = text;
+      toast.hidden = false;
+      toast.classList.remove("is-show");
+      void toast.offsetWidth;
+      toast.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("is-show");
+        setTimeout(() => { if (!toast.classList.contains("is-show")) toast.hidden = true; }, 280);
+      }, 3200);
+    };
 
     /* 1. Hero Cakra — klik untuk goyang lucu + ganti fun fact UM */
     const heroBtn = $("#cakra-hero"), heroSay = $("#cakra-hero-say");
@@ -1332,7 +1388,7 @@
       heroSay.textContent = CAKRA.heroQuotes[0];
       heroBtn.addEventListener("click", () => {
         hi = (hi + 1) % CAKRA.heroQuotes.length;
-        heroSay.textContent = CAKRA.heroQuotes[hi];
+        popSay(heroSay, CAKRA.heroQuotes[hi]);
         boop(heroBtn);
         trackEvent("cakra_tap", { spot: "hero" });
       });
@@ -1346,18 +1402,18 @@
       if (mode === "done") {
         quizImg.src = CAKRA.poses.wave;
         quizImg.alt = "Cakra melompat gembira merayakan hasil quiz";
-        quizSay.textContent = CAKRA.quizDone;
+        popSay(quizSay, CAKRA.quizDone);
         boop(quizAvatar);
       } else if (mode === "step") {
         quizImg.src = CAKRA.poses.quiz;
         quizImg.alt = "Cakra sedang menebak minat prodi UM";
         const lines = CAKRA.quizSteps;
-        quizSay.textContent = lines[Math.min(stepIdx, lines.length - 1)] || CAKRA.quizStart;
+        popSay(quizSay, lines[Math.min(stepIdx, lines.length - 1)] || CAKRA.quizStart);
         boop(quizAvatar);
       } else {
         quizImg.src = CAKRA.poses.quiz;
         quizImg.alt = "Cakra siap menemani quiz minat prodi UM";
-        quizSay.textContent = CAKRA.quizStart;
+        popSay(quizSay, CAKRA.quizStart);
       }
     };
     if (quizAvatar && quizSay) {
@@ -1373,13 +1429,13 @@
     let fi = 0;
     window.setCakraFaq = (idx) => {
       if (!faqSay) return;
-      faqSay.textContent = idx >= 0 && CAKRA.faqReplies[idx] ? CAKRA.faqReplies[idx] : CAKRA.faqDefault;
+      popSay(faqSay, idx >= 0 && CAKRA.faqReplies[idx] ? CAKRA.faqReplies[idx] : CAKRA.faqDefault);
       if (idx >= 0) boop(faqAvatar);
     };
     if (faqAvatar && faqSay) {
       faqAvatar.addEventListener("click", () => {
         fi = (fi + 1) % CAKRA.faqReplies.length;
-        faqSay.textContent = CAKRA.faqReplies[fi];
+        popSay(faqSay, CAKRA.faqReplies[fi]);
         boop(faqAvatar);
         trackEvent("cakra_tap", { spot: "faq" });
       });
@@ -1391,17 +1447,45 @@
     if (ftBtn && ftSay && CAKRA.footerQuotes.length) {
       ftBtn.addEventListener("click", () => {
         fti = (fti + 1) % CAKRA.footerQuotes.length;
-        ftSay.textContent = CAKRA.footerQuotes[fti];
+        popSay(ftSay, CAKRA.footerQuotes[fti]);
         boop(ftBtn);
         trackEvent("cakra_tap", { spot: "footer" });
       });
     }
   }
 
+  /* ---------- Kunci scroll halaman belakang saat pop up (<dialog>) terbuka ---------- */
+  function setupDialogScrollLock() {
+    const syncLock = () => {
+      const anyOpen = !!document.querySelector("dialog[open]");
+      document.documentElement.classList.toggle("is-modal-open", anyOpen);
+      document.body.classList.toggle("is-modal-open", anyOpen);
+    };
+    const mo = new MutationObserver(syncLock);
+    document.querySelectorAll("dialog").forEach((dlg) => {
+      mo.observe(dlg, { attributes: true, attributeFilter: ["open"] });
+      dlg.addEventListener("close", syncLock);
+    });
+    const inScrollable = (target) => {
+      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body") : null;
+      return !!(box && box.scrollHeight > box.clientHeight + 1);
+    };
+    document.addEventListener("wheel", (e) => {
+      if (!document.documentElement.classList.contains("is-modal-open")) return;
+      if (!inScrollable(e.target)) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("touchmove", (e) => {
+      if (!document.documentElement.classList.contains("is-modal-open")) return;
+      if (!inScrollable(e.target)) e.preventDefault();
+    }, { passive: false });
+    syncLock();
+  }
+
   /* ---------- Init ---------- */
   document.addEventListener("DOMContentLoaded", () => {
     setupBgm();
     setupIntro();
+    setupDialogScrollLock();
     applyOverrides().then(() => {
       renderHero(); renderNav(); renderStats(); setupFaculties(); renderPaths(); setupWizard();
       renderUktGuide(); renderScholarships(); setupCampus(); renderAchievements(); renderFaq(); renderContact(); setupCakra();

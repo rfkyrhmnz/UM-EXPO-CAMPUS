@@ -127,7 +127,10 @@ window.initQuiz = function () {
             ${r.career ? `<span class="meta res__career">Prospek karier: ${esc(r.career)}</span>` : ""}
             <div class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
             <span class="meta">${esc(r.reason)}</span>
-            ${r.id ? `<button type="button" class="prodi__calc" data-calc-prodi="${esc(r.id)}">Cek UKT &amp; IPI prodi ini →</button>` : ""}</div>
+            ${r.id ? `<div class="prodi__acts">
+              <button type="button" class="prodi__calc" data-calc-prodi="${esc(r.id)}">Cek UKT &amp; IPI prodi ini →</button>
+              <button type="button" class="wish-btn" data-wish-toggle="${esc(r.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
+            </div>` : ""}</div>
           <span class="res__pct">${r.pct}%</span></li>`).join("")}</ol>
       <div class="hero__cta">
         <button class="btn btn--primary" type="button" id="q-share">Bagikan</button>
@@ -135,6 +138,7 @@ window.initQuiz = function () {
         <button class="btn btn--ghost" type="button" id="q-redo">Ulangi Quiz</button></div>
       <p class="small" id="q-msg" role="status"></p>`;
     $("#q-title").focus({ preventScroll: true });
+    if (window.UMWishlist) window.UMWishlist.syncButtons(box);
     $("#q-redo").onclick = start;
     $("#q-dl").onclick = () => exportCard((b) => download(b));
     $("#q-share").onclick = share;
