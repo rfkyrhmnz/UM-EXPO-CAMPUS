@@ -605,9 +605,13 @@ const IMAGES = {
     { src: "assets/img/kampus-udara.jpg", tag: "Graha Rektorat", alt: "Foto udara Gedung Graha Rektorat dan kawasan Kampus 1 Universitas Negeri Malang", caption: "Gedung Graha Rektorat & Kampus 1 UM", desc: "Gedung Graha Rektorat modern di bundaran utama Kampus 1 Jl. Semarang yang dikelilingi gedung fakultas.", credit: "Foto: Universitas Negeri Malang, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/rektorat-um.jpg", tag: "Fakultas Kedokteran", alt: "Gedung Fakultas Kedokteran Universitas Negeri Malang tampak depan", caption: "Gedung Fakultas Kedokteran (FK) UM", desc: "Bangunan ikonik berlambang UM (eks Gedung Rektorat A1) yang kini difungsikan sebagai Gedung Fakultas Kedokteran.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/graha-cakrawala.jpg", tag: "Auditorium Utama", alt: "Gedung Graha Cakrawala Universitas Negeri Malang", caption: "Graha Cakrawala (Gracha)", desc: "Gedung serbaguna utama UM berkapasitas hingga ~6.000 orang untuk PKKMB, wisuda, seminar nasional, dan festival kampus.", credit: "Foto: Handoko, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/perpus-um.jpg", tag: "Perpustakaan Pusat", alt: "Tampak depan Gedung UPT Perpustakaan Pusat Universitas Negeri Malang", caption: "UPT Perpustakaan Pusat UM", desc: "Spot belajar favorit mahasiswa dengan koleksi buku cetak, akses e-journal global, dan ruang baca ber-AC.", credit: "UPT Perpustakaan Pusat UM" },
+    { src: "assets/img/masjid-al-hikmah-um.jpg", tag: "Masjid Kampus", alt: "Foto udara Masjid Al-Hikmah dan kawasan hijau Kampus 1 Universitas Negeri Malang", caption: "Masjid Al-Hikmah & Lanskap Kampus 1", desc: "Masjid berkubah hijau di jantung Kampus 1 yang dikelilingi pepohonan rindang berlatar pegunungan Malang.", credit: "Masjid Al-Hikmah UM" },
     { src: "assets/img/gerbang-semarang.jpg", tag: "Gerbang Utama", alt: "Gerbang utama Kampus 1 Universitas Negeri Malang di Jalan Semarang", caption: "Gerbang Jl. Semarang (Kampus 1)", desc: "Akses utama kampus induk UM di Jl. Semarang No. 5 berlatar pegunungan Malang, sangat dekat area kos & kuliner.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/gedung-fisika-fmipa.jpg", tag: "Sudut Hijau", alt: "Taman hijau di antara gedung di kampus UM dilihat dari area FMIPA", caption: "Sudut Hijau & Taman Kampus (FMIPA)", desc: "Area rindang dan ruang terbuka hijau di sela gedung perkuliahan, pas buat istirahat atau diskusi tugas kelompok.", credit: "Foto: Habibahkhusnabaihaqi, CC0 (Wikimedia Commons)" },
     { src: "assets/img/ekonomi-um.jpg", tag: "Area Perkuliahan", alt: "Gedung perkuliahan Fakultas Ekonomi dan Bisnis Universitas Negeri Malang", caption: "Kompleks Gedung Kuliah Fakultas (FEB)", desc: "Salah satu gedung perkuliahan modern di Kampus 1 dengan halaman lapang dan lingkungan belajar yang nyaman.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/spot-stadion.jpg", tag: "Stadion Kampus", alt: "Stadion Cakrawala dan kompleks olahraga Universitas Negeri Malang", caption: "Stadion Cakrawala & Area Olahraga", desc: "Kompleks stadion bertribun dan lintasan atletik untuk olahraga sore, latihan UKM, hingga meriahnya Expo UKM Day.", credit: "Stadion Cakrawala UM" },
+    { src: "assets/img/spot-lab-museum.jpg", tag: "Museum & Riset", alt: "Ruang pamer Museum Pembelajaran dan Laboratorium Terpadu Universitas Negeri Malang", caption: "Museum Pembelajaran & Lab Terpadu", desc: "Ruang pamer sejarah pendidikan Indonesia dan fasilitas laboratorium terpadu untuk riset serta praktikum modern.", credit: "Museum & Lab Terpadu UM" },
   ],
 };
 
@@ -649,13 +653,7 @@ const FACULTY_VIDEOS = {
   fk:    { id: "4b0DJMdqjbU", dur: "5:35",  channel: "Fakultas Kedokteran UM", title: "Video Profil Fakultas Kedokteran UM" },
 };
 
-const CAMPUS_VIBES = [
-  { kicker: "Iklim",      title: "Hawa Sejuk Malang",     text: "Berada di kaki pegunungan dengan udara sejuk sepanjang tahun, bikin betah kuliah dan merantau." },
-  { kicker: "Akses",      title: "Pusat Kota & Area Kos", text: "Kampus 1 Jl. Semarang tepat di tepi kawasan kos Sumbersari, kuliner mahasiswa, dan pusat kota." },
-  { kicker: "Lingkungan", title: "Kampus Hijau & Terbuka", text: "Taman teduh, gazebo, outdoor learning space, hingga kantin ramai di sela jam perkuliahan." },
-  { kicker: "Kawasan",    title: "3 Lokasi Kampus",       text: "Kampus 1 di Jl. Semarang, Kampus 2 di Sawojajar Malang, serta Kampus 3 di Kota Blitar." },
-];
-
+/* 9 fasilitas & spot ikonik kampus UM (sumber: um.ac.id, dspa.um.ac.id, museum.um.ac.id, layanan-kesehatan.um.ac.id) */
 const CAMPUS_SPOTS = [
   { icon: "building", tag: "Akademik & Kuliah", color: "#0B3C8C",
     img: "assets/img/kampus-udara.jpg",
@@ -699,6 +697,27 @@ const CAMPUS_SPOTS = [
     title: "Asrama Mahasiswa & 3 Lokasi Kampus",
     desc: "UM menyediakan fasilitas Asrama Mahasiswa bagi mahasiswa baru serta ribuan pilihan kos di sekitar Kampus 1 (Sumbersari), Kampus 2 (Sawojajar), dan Kampus 3 (Blitar).",
     chips: ["Asrama Mahasiswa", "Kampus 1, 2 & 3", "Dekat Area Kos"] },
+  { icon: "stage", tag: "Seni & Pameran", color: "#7E22CE",
+    img: "assets/img/spot-sasbud.jpg",
+    alt: "Gedung Sasana Budaya dan Sasana Krida Universitas Negeri Malang",
+    credit: "Sasana Budaya & Sasana Krida UM",
+    title: "Gedung Sasana Budaya & Sasana Krida",
+    desc: "Dua gedung pertunjukan dan pameran andalan UM. Sasana Budaya di Jl. Semarang menjadi panggung pentas seni dan seminar, sedangkan Sasana Krida di Jl. Veteran siap menampung pameran dan job fair besar.",
+    chips: ["Kapasitas ±500", "Panggung & Sound", "Pameran & Job Fair"] },
+  { icon: "health", tag: "Kesehatan Kampus", color: "#0284C7",
+    img: "assets/img/spot-klinik.jpg",
+    alt: "Gedung Klinik Pratama UPT Layanan Kesehatan Universitas Negeri Malang",
+    credit: "UPT Layanan Kesehatan UM",
+    title: "Klinik Pratama UM (Paripurna)",
+    desc: "Layanan kesehatan kampus berakreditasi Paripurna dan menjadi FKTP BPJS Kesehatan di Kampus 1 Jl. Semarang. Melayani Poli Umum, Poli Gigi, KIA, hingga Farmasi buat mahasiswa dan masyarakat.",
+    chips: ["Akreditasi Paripurna", "FKTP BPJS", "Poli Umum & Gigi"] },
+  { icon: "lab", tag: "Museum & Riset", color: "#0D9488",
+    img: "assets/img/spot-lab-museum.jpg",
+    alt: "Museum Pembelajaran dan Laboratorium Terpadu Universitas Negeri Malang",
+    credit: "Museum & Lab Terpadu UM",
+    title: "Museum Pembelajaran & Lab Terpadu (UIL)",
+    desc: "Museum Pembelajaran di Gedung A14 menyimpan lebih dari seribu koleksi sejarah pendidikan Indonesia, didukung UPT Laboratorium Terpadu (UIL) di GKB A19 serta Lab Edu TV di A20.",
+    chips: ["Museum Pendidikan", "Lab Terpadu A19", "Lab Edu TV A20"] },
 ];
 
 /* ==========================================================
@@ -849,6 +868,68 @@ const UKM_JOIN = [
   { step: "2", title: "Cek Katalog Ormawa & Media Sosial", text: "Pantau Katalog Ormawa di pkkmb.um.ac.id serta akun Instagram UKM incaran untuk jadwal Open Recruitment (Oprec) di awal semester." },
   { step: "3", title: "Daftar & Ikuti Seleksi/Diklat", text: "Isi formulir, lalu ikuti wawancara, uji bakat, atau diklat sesuai karakter UKM. Tips: pilih 1–2 UKM dulu supaya jadwal kuliah tetap aman." },
 ];
+
+/* ==========================================================
+   PRESTASI MAHASISWA & KAMPUS UM (sumber resmi: um.ac.id, semeruteam.um.ac.id, uigreenmetric.com)
+   ========================================================== */
+const ACHIEVEMENTS = {
+  featured: {
+    badge: "Sorotan Prestasi Dunia · Mobil Hemat Energi",
+    title: "Semeru Team UM: Juara di Qatar & 8 Kali Berturut-turut di KMHE",
+    desc: "Tim riset mobil hemat energi kebanggaan mahasiswa UM yang langganan mengibarkan Merah Putih di sirkuit dunia. Meraih Juara 1 Prototype ICE dan Juara 3 Urban Concept ICE di Shell Eco-marathon Qatar 2026 sekaligus lolos ke Global Championship Qualifier 2027, serta menjuarai KMHE delapan kali beruntun sejak 2018 hingga dijuluki The King of Ethanol.",
+    img: "assets/img/semeru-team.jpg",
+    alt: "Mobil prototipe hemat energi Semeru Team Universitas Negeri Malang di sirkuit balap",
+    credit: "Semeru Team Universitas Negeri Malang",
+    stats: [
+      { v: "Juara 1", l: "Shell Eco-marathon Qatar 2026" },
+      { v: "8× Beruntun", l: "Juara 1 KMHE (2018–2026)" },
+      { v: "Global 2027", l: "Lolos World Qualifier" },
+    ],
+    linkLabel: "Kenalan dengan Semeru Team",
+    link: "https://semeruteam.um.ac.id",
+  },
+  items: [
+    {
+      num: "01",
+      cat: "Riset & Ilmiah",
+      badge: "10 Penghargaan",
+      color: "#0B3C8C",
+      title: "Peringkat 6 Besar Nasional PIMNAS ke-39",
+      desc: "Kontingen UM melesat dari peringkat 13 ke posisi 6 besar nasional pada PIMNAS ke-39 di UNDIP Semarang dengan membawa pulang 1 Emas, 3 Perak, 5 Perunggu, dan 1 Juara Favorit.",
+      meta: "Pekan Ilmiah Mahasiswa Nasional · 2026",
+    },
+    {
+      num: "02",
+      cat: "Teknologi & Kreatif",
+      badge: "Top 4 Nasional",
+      color: "#0F766E",
+      title: "4 Besar Nasional GEMASTIK & Emas Animasi",
+      desc: "Mahasiswa UM menembus peringkat 4 besar nasional pada ajang bergengsi bidang teknologi informasi dan komunikasi, termasuk mencetak sejarah Medali Emas pertama UM di divisi Animasi.",
+      meta: "Pagelaran Mahasiswa Nasional Bidang TIK · 2026",
+    },
+    {
+      num: "03",
+      cat: "Seni & Budaya Internasional",
+      badge: "4 Trofi Internasional",
+      color: "#B45309",
+      title: "Paduan Suara Mahasiswa PSM Swara Satata Çakti",
+      desc: "Memborong 4 gelar di 3rd Soegijapranata International Choir Competition: 1st Runner-up Grand Prix Champion, Gold Medal Sacred Music, 2nd Place Gold Medal Mixed Category, dan Special Jury Award Konduktor Terbaik.",
+      meta: "Kompetisi Paduan Suara Internasional",
+    },
+    {
+      num: "04",
+      cat: "Reputasi & Kampus Hijau",
+      badge: "#155 Dunia",
+      color: "#15803D",
+      title: "UI GreenMetric, QS Rankings & Akreditasi Internasional",
+      desc: "UM menempati peringkat #155 dunia dan Top 3 nasional kategori LPTK di UI GreenMetric 2026, berakreditasi Institusi Unggul BAN-PT, masuk pemeringkatan QS World University Rankings, serta memiliki prodi terakreditasi internasional AQAS dan ASIIN (Jerman).",
+      meta: "UI GreenMetric · QS WUR · AQAS & ASIIN",
+    },
+  ],
+  ctaText: "Punya minat di riset, otomotif, teknologi, seni, olahraga, atau organisasi? Di UM selalu ada pembinaan dan panggung buat kamu mencetak prestasi berikutnya.",
+  ctaLabel: "Lihat kabar prestasi terbaru di um.ac.id",
+  ctaLink: "https://um.ac.id",
+};
 
 /* ==========================================================
    QUIZ "Kamu cocok jurusan apa?" — model RIASEC

@@ -738,15 +738,7 @@
     window.addEventListener("resize", syncDots, { passive: true });
     syncDots();
 
-    /* Strip suasana Malang & 6 fasilitas/spot ikonik UM */
-    if (typeof CAMPUS_VIBES !== "undefined" && $("#campus-vibes")) {
-      $("#campus-vibes").innerHTML = CAMPUS_VIBES.map((v, idx) => `
-        <div class="vibe-item">
-          <span class="vibe-item__kicker"><b>0${idx + 1}</b>${esc(v.kicker || "")}</span>
-          <strong>${esc(v.title)}</strong>
-          <p>${esc(v.text)}</p>
-        </div>`).join("");
-    }
+    /* Video profil resmi UM */
     if (typeof CAMPUS_VIDEOS !== "undefined" && CAMPUS_VIDEOS.length && $("#campus-video")) {
       const vBox = $("#campus-video");
       let vIdx = 0, ytPlayer = null;
@@ -973,6 +965,50 @@
       <ol class="ukm-steps">${UKM_JOIN.map((s) => `
         <li><span class="ukm-step-num">${esc(s.step)}</span><div><strong>${esc(s.title)}</strong><p>${esc(s.text)}</p></div></li>`).join("")}</ol>
       <p class="small">Info lengkap seluruh organisasi kemahasiswaan tersedia di <a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">kemahasiswaan.um.ac.id</a> dan Katalog Ormawa saat PKKMB (<a href="https://pkkmb.um.ac.id" target="_blank" rel="noopener">pkkmb.um.ac.id</a>).</p>`;
+  }
+
+  /* ---------- Prestasi Mahasiswa & Kampus UM ---------- */
+  function renderAchievements() {
+    const root = $("#achievements");
+    if (!root || typeof ACHIEVEMENTS === "undefined") return;
+    const f = ACHIEVEMENTS.featured;
+    const items = ACHIEVEMENTS.items || [];
+    root.innerHTML = `
+      ${f ? `<article class="ach-hero">
+        <figure class="ach-hero__media">
+          <img src="${esc(f.img)}" alt="${esc(f.alt)}" width="960" height="540" loading="lazy" decoding="async">
+          <span class="ach-hero__badge">${esc(f.badge)}</span>
+          ${f.credit ? `<figcaption class="ach-hero__credit">${esc(f.credit)}</figcaption>` : ""}
+        </figure>
+        <div class="ach-hero__body">
+          <h3>${esc(f.title)}</h3>
+          <p class="ach-hero__desc">${esc(f.desc)}</p>
+          ${f.stats && f.stats.length ? `<div class="ach-stats">${f.stats.map((st) => `
+            <div class="ach-stat">
+              <strong>${esc(st.v)}</strong>
+              <span>${esc(st.l)}</span>
+            </div>`).join("")}</div>` : ""}
+          ${f.link ? `<div class="ach-hero__act">
+            <a class="btn btn--primary" href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.linkLabel || "Pelajari selengkapnya")} ↗</a>
+          </div>` : ""}
+        </div>
+      </article>` : ""}
+      <div class="ach-grid">
+        ${items.map((it) => `
+          <article class="ach-card" style="--ac:${esc(it.color || "#0B3C8C")}">
+            <div class="ach-card__top">
+              <span class="ach-card__cat"><b>${esc(it.num)}</b>${esc(it.cat)}</span>
+              <span class="ach-card__badge">${esc(it.badge)}</span>
+            </div>
+            <h4>${esc(it.title)}</h4>
+            <p>${esc(it.desc)}</p>
+            <span class="ach-card__meta">${esc(it.meta)}</span>
+          </article>`).join("")}
+      </div>
+      <div class="ach-foot">
+        <p>${esc(ACHIEVEMENTS.ctaText)}</p>
+        <a class="btn btn--secondary" href="${esc(ACHIEVEMENTS.ctaLink)}" target="_blank" rel="noopener">${esc(ACHIEVEMENTS.ctaLabel)} ↗</a>
+      </div>`;
   }
 
   /* ---------- FAQ akordeon (aksesibel) ---------- */
@@ -1347,7 +1383,7 @@
     setupIntro();
     applyOverrides().then(() => {
       renderHero(); renderNav(); renderStats(); setupFaculties(); renderPaths(); setupWizard();
-      renderUktGuide(); renderScholarships(); setupCampus(); renderFaq(); renderContact(); setupCakra();
+      renderUktGuide(); renderScholarships(); setupCampus(); renderAchievements(); renderFaq(); renderContact(); setupCakra();
       setupActiveNav(); setupReveal();
       if (window.initQuiz) initQuiz();
       if (window.initCalculator) initCalculator();
