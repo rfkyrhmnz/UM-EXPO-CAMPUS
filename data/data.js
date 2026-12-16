@@ -1326,10 +1326,345 @@ const UKT_GUIDE = [
   },
 ];
 
-/* Pasangkan otomatis akreditasi resmi, prospek karier, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
+/* ==========================================================
+   DATA 4 MODUL VISUAL INTERAKTIF:
+   1. PRODI_INTL      — Acuan prodi S1 UM terakreditasi internasional (AQAS / ASIIN)
+   2. CAMPUS1_SPOTS   — 10 pin interaktif Peta Visual Kampus 1 UM & sekitarnya
+   3. ROADMAP_STEPS   — 5 tahap Timeline "Roadmap Pejuang UM" + checklist persiapan
+   4. CAREER_PATHS    — 6 rumpun Alur Karier Lulusan UM (Prodi -> Skill -> Profesi)
+   ========================================================== */
+const PRODI_INTL = {
+  /* ASIIN (Jerman — Matematika, Sains, Biologi & Gizi) */
+  "s1-matematika": "ASIIN",
+  "s1-pendidikan-matematika": "ASIIN",
+  "s1-sains-aktuaria": "ASIIN",
+  "s1-fisika": "ASIIN",
+  "s1-pendidikan-fisika": "ASIIN",
+  "s1-kimia": "ASIIN",
+  "s1-pendidikan-kimia": "ASIIN",
+  "s1-biologi": "ASIIN",
+  "s1-pendidikan-biologi": "ASIIN",
+  "s1-gizi": "ASIIN",
+  "s1-pendidikan-ilmu-pengetahuan-alam": "ASIIN",
+  /* AQAS (Jerman — Pendidikan, Sosial, Ekonomi, Bahasa & Seni) */
+  "s1-bimbingan-dan-konseling": "AQAS",
+  "s1-teknologi-pendidikan": "AQAS",
+  "s1-manajemen-pendidikan": "AQAS",
+  "s1-pendidikan-nonformal": "AQAS",
+  "s1-pendidikan-guru-sekolah-dasar": "AQAS",
+  "s1-pendidikan-guru-pendidikan-anak-usia-dini": "AQAS",
+  "s1-pendidikan-khusus": "AQAS",
+  "s1-pendidikan-bahasa-sastra-indonesia-dan-daerah": "AQAS",
+  "s1-pendidikan-bahasa-jerman": "AQAS",
+  "s1-pendidikan-seni-rupa": "AQAS",
+  "s1-pendidikan-seni-pertunjukan": "AQAS",
+  "s1-desain-komunikasi-visual": "AQAS",
+  "s1-manajemen": "AQAS",
+  "s1-akuntansi": "AQAS",
+  "s1-pendidikan-ekonomi": "AQAS",
+  "s1-pendidikan-geografi": "AQAS",
+  "s1-pendidikan-sosiologi": "AQAS",
+  "s1-pendidikan-sejarah": "AQAS",
+  "s1-pendidikan-kepelatihan-olahraga": "AQAS",
+};
+
+const CAMPUS1_SPOTS = [
+  {
+    id: "rektorat", num: "01", cat: "ikon", catLabel: "Akademik & Ikon",
+    name: "Graha Rektorat & GKB Kembar (A19–A20)", short: "Graha Rektorat",
+    x: 382, y: 244, color: "#FFB703", hub: true,
+    walk: "Pusat Kampus 1", zone: "Bundaran Utama · Jl. Semarang",
+    img: "assets/img/kampus-udara.jpg", lbGroup: "spots", lbIdx: 0,
+    desc: "Jantung Kampus 1 UM yang menghubungkan jalur masuk Jl. Semarang dengan gedung kuliah bersama 9 lantai (GKB A19 & A20) lintas fakultas.",
+    chips: ["Bundaran Ikonik", "GKB 9 Lantai", "Common Space"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Graha+Rektorat+Universitas+Negeri+Malang",
+  },
+  {
+    id: "fk-a1", num: "02", cat: "ikon", catLabel: "Akademik & Ikon",
+    name: "Gedung Fakultas Kedokteran (eks A1)", short: "Gedung FK (A1)",
+    x: 378, y: 324, color: "#86A371",
+    walk: "2 mnt jalan kaki", zone: "Sisi Selatan Bundaran",
+    img: "assets/img/rektorat-um.jpg", lbGroup: "gallery", lbIdx: 1,
+    desc: "Bangunan ikonik berlambang UM dekat Gerbang Jl. Semarang yang kini menjadi pusat perkuliahan Fakultas Kedokteran UM.",
+    chips: ["Fasad Ikonik UM", "Fakultas Kedokteran", "Dekat Gerbang Utama"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Fakultas+Kedokteran+Universitas+Negeri+Malang",
+  },
+  {
+    id: "perpus", num: "03", cat: "fasilitas", catLabel: "Fasilitas Mahasiswa",
+    name: "UPT Perpustakaan Pusat UM", short: "Perpustakaan",
+    x: 300, y: 202, color: "#0F766E",
+    walk: "3 mnt jalan kaki", zone: "Zona Tengah Barat",
+    img: "assets/img/perpus-um.jpg", lbGroup: "spots", lbIdx: 1,
+    desc: "Spot belajar andalan dengan koleksi buku cetak, akses e-journal internasional, ruang baca ber-AC, dan area diskusi mahasiswa.",
+    chips: ["Digital Library", "Ruang Baca AC", "Wi-Fi Kampus"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=UPT+Perpustakaan+Universitas+Negeri+Malang",
+  },
+  {
+    id: "masjid", num: "04", cat: "fasilitas", catLabel: "Fasilitas Mahasiswa",
+    name: "Masjid Al-Hikmah & Taman Kampus", short: "Masjid Al-Hikmah",
+    x: 228, y: 256, color: "#D97706",
+    walk: "3 mnt jalan kaki", zone: "Zona Barat · Dekat Kantin",
+    img: "assets/img/masjid-al-hikmah-um.jpg", lbGroup: "spots", lbIdx: 4,
+    desc: "Masjid berkubah hijau di tengah rimbunnya taman Kampus 1 untuk ibadah harian, kajian keislaman, sekaligus dekat area kantin mahasiswa.",
+    chips: ["Pusat Ibadah", "Taman Rindang", "Dekat Kantin"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Masjid+Al+Hikmah+Universitas+Negeri+Malang",
+  },
+  {
+    id: "gracha", num: "05", cat: "ikon", catLabel: "Akademik & Ikon",
+    name: "Graha Cakrawala (Gracha)", short: "Graha Cakrawala",
+    x: 526, y: 266, color: "#A1248F",
+    walk: "4 mnt jalan kaki", zone: "Koridor Jl. Cakrawala",
+    img: "assets/img/graha-cakrawala.jpg", lbGroup: "spots", lbIdx: 2,
+    desc: "Auditorium utama UM berkapasitas sekitar 6.000 orang yang menjadi lokasi PKKMB, wisuda, seminar akbar, dan festival kampus.",
+    chips: ["Kapasitas ~6.000", "PKKMB & Wisuda", "Parkir Basement"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Graha+Cakrawala+Universitas+Negeri+Malang",
+  },
+  {
+    id: "stadion", num: "06", cat: "fasilitas", catLabel: "Fasilitas Mahasiswa",
+    name: "Stadion Cakrawala & Kompleks FIK", short: "Stadion Cakrawala",
+    x: 562, y: 146, color: "#16A34A",
+    walk: "5 mnt jalan kaki", zone: "Zona Timur Laut · Jl. Surabaya",
+    img: "assets/img/spot-stadion.jpg", lbGroup: "spots", lbIdx: 3,
+    desc: "Stadion sepak bola bertribun, lintasan atletik, dan lapangan olahraga untuk kuliah FIK, latihan UKM, hingga meriahnya UKM Day.",
+    chips: ["Lintasan Atletik", "Area UKM Day", "Kompleks Olahraga"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Stadion+Cakrawala+Universitas+Negeri+Malang",
+  },
+  {
+    id: "sasbud", num: "07", cat: "fasilitas", catLabel: "Fasilitas Mahasiswa",
+    name: "Sasana Budaya & Sasana Krida", short: "Sasana Budaya",
+    x: 294, y: 318, color: "#7E22CE",
+    walk: "4 mnt jalan kaki", zone: "Jl. Semarang & Jl. Veteran",
+    img: "assets/img/spot-sasbud.jpg?v=real2", lbGroup: "spots", lbIdx: 6,
+    desc: "Panggung pertunjukan seni, seminar, serta gedung pameran dan job fair mahasiswa di lingkar utama Kampus 1 UM.",
+    chips: ["Pentas Seni", "Pameran & Expo", "Job Fair"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gedung+Sasana+Budaya+Universitas+Negeri+Malang",
+  },
+  {
+    id: "klinik", num: "08", cat: "fasilitas", catLabel: "Fasilitas Mahasiswa",
+    name: "Klinik Pratama UM (Paripurna)", short: "Klinik Pratama",
+    x: 470, y: 330, color: "#0284C7",
+    walk: "4 mnt jalan kaki", zone: "Koridor Selatan · Jl. Semarang",
+    img: "assets/img/spot-klinik.jpg?v=real2", lbGroup: "spots", lbIdx: 7,
+    desc: "Layanan kesehatan kampus berakreditasi Paripurna dan FKTP BPJS Kesehatan dengan Poli Umum, Poli Gigi, KIA, hingga Farmasi.",
+    chips: ["Akreditasi Paripurna", "FKTP BPJS", "Poli Umum & Gigi"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Poliklinik+Universitas+Negeri+Malang",
+  },
+  {
+    id: "museum", num: "09", cat: "ikon", catLabel: "Akademik & Ikon",
+    name: "Museum Pembelajaran (Gedung A14)", short: "Museum A14",
+    x: 446, y: 204, color: "#0D9488",
+    walk: "2 mnt jalan kaki", zone: "Samping Graha Rektorat",
+    img: "assets/img/spot-lab-museum.jpg?v=real2", lbGroup: "spots", lbIdx: 8,
+    desc: "Gedung bersejarah eks IKIP Malang yang menyimpan ribuan koleksi sejarah pendidikan Indonesia, bersebelahan dengan area lab modern.",
+    chips: ["Gedung A14", "Sejarah Pendidikan", "Dekat Lab Terpadu"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Museum+Pembelajaran+Universitas+Negeri+Malang",
+  },
+  {
+    id: "sekitar", num: "10", cat: "sekitar", catLabel: "Kos & Sekitar",
+    name: "Kawasan Kos Sumbersari & Akses Matos", short: "Kos Sumbersari & Matos",
+    x: 118, y: 170, color: "#F38221",
+    walk: "3–6 mnt jalan kaki", zone: "Tepi Barat & Utara (Jl. Veteran)",
+    img: "assets/img/gerbang-semarang.jpg", lbGroup: "gallery", lbIdx: 5,
+    desc: "Ribuan pilihan kos ramah mahasiswa, warung kuliner, fotokopi, kafe belajar di Sumbersari, hingga akses langsung ke Malang Town Square (Matos).",
+    chips: ["Area Kos Sumbersari", "Kuliner Mahasiswa", "Dekat Matos"],
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Sumbersari+Lowokwaru+Universitas+Negeri+Malang",
+  },
+];
+
+const ROADMAP_STEPS = [
+  {
+    id: "prep", num: "01", phase: "Jan – Feb", badge: "Tahap Awal",
+    title: "Persiapan & Cek Eligible", short: "Siap Daftar",
+    summary: "Langkah paling awal buat siswa kelas 12: pastikan akun SNPMB aktif, cek status eligible sekolah, dan kunci 2–3 prodi incaran sesuai minat serta datanya.",
+    highlights: ["Akun SNPMB Permanen", "Cek Keketatan & Akreditasi", "Diskusi Orang Tua"],
+    checks: [
+      "Registrasi dan simpan permanen akun portal SNPMB",
+      "Cek daftar siswa eligible sekolah (untuk jalur SNBP)",
+      "Simpan 2–3 prodi incaran UM dan bandingkan daya tampungnya",
+      "Cek estimasi UKT Golongan 1–7 bareng orang tua",
+    ],
+    cta: { label: "Coba Quiz Minat Prodi ↑", action: "scroll", target: "#quiz" },
+  },
+  {
+    id: "snbp", num: "02", phase: "Feb – Mar", badge: "Bebas IPI · Tanpa Tes",
+    title: "Seleksi Jalur SNBP", short: "Jalur SNBP",
+    summary: "Seleksi nasional berbasis nilai rapor semester 1–5 dan prestasi bagi siswa eligible. Kuota UM mencapai 4.001 kursi dan sepenuhnya bebas uang pangkal (IPI).",
+    highlights: ["Kuota 4.001 Kursi", "Tanpa Tes Tulis", "Bebas IPI (Uang Pangkal)"],
+    checks: [
+      "Siapkan sertifikat prestasi terbaik (maksimal 3 prestasi relevan)",
+      "Susun portofolio bila memilih prodi Seni atau Keolahragaan",
+      "Finalisasi pilihan prodi sebelum batas akhir portal SNPMB",
+    ],
+    cta: { label: "Buka Detail Jalur SNBP ↓", action: "path", target: "snbp" },
+  },
+  {
+    id: "snbt", num: "03", phase: "Mar – Mei", badge: "Bebas IPI · UTBK",
+    title: "Ujian Tulis UTBK-SNBT", short: "UTBK-SNBT",
+    summary: "Terbuka bagi lulusan tahun berjalan dan 2 tahun sebelumnya. Kuota terbesar di UM (4.597 kursi) dan tetap bebas uang pangkal (IPI) saat diterima.",
+    highlights: ["Kuota 4.597 Kursi", "Terbuka Gap Year", "Bebas IPI (Uang Pangkal)"],
+    checks: [
+      "Latihan rutin TPS, Literasi Bahasa Indonesia/Inggris, dan Penalaran Matematika",
+      "Pilih pusat UTBK dan cetak kartu peserta ujian lebih awal",
+      "Cek lokasi ruang ujian H-1 sebelum hari pelaksanaan UTBK",
+    ],
+    cta: { label: "Buka Detail UTBK-SNBT ↓", action: "path", target: "snbt" },
+  },
+  {
+    id: "mandiri", num: "04", phase: "Mei – Jul", badge: "5 Skema Jalur",
+    title: "Seleksi Mandiri UM", short: "Mandiri UM",
+    summary: "Peluang tambahan dengan 4.503 kursi melalui 5 pilihan skema: Prestasi, Skor UTBK-SNBT, TMBK (Tes UM), Kemitraan, dan Kelas Internasional (IUP).",
+    highlights: ["Kuota 4.503 Kursi", "Skor UTBK / Tes / Prestasi", "Info IPI Transparan"],
+    checks: [
+      "Pilih skema Mandiri UM paling sesuai (Skor UTBK, TMBK, atau Prestasi)",
+      "Simulasikan tarif UKT dan IPI 1 / IPI 2 sesuai prodi incaran",
+      "Pantau jadwal pendaftaran tiap gelombang langsung di seleksi.um.ac.id",
+    ],
+    cta: { label: "Buka Detail Mandiri UM ↓", action: "path", target: "mandiri" },
+  },
+  {
+    id: "maba", num: "05", phase: "Jul – Ags", badge: "Sah Jadi Maba UM",
+    title: "Daftar Ulang, UKT & PKKMB", short: "Daftar Ulang",
+    summary: "Saatnya resmi jadi bagian dari Universitas Negeri Malang! Lengkapi berkas penentuan golongan UKT di registrasi.um.ac.id, ikuti PKKMB di Graha Cakrawala, dan pilih UKM di UKM Day.",
+    highlights: ["Verifikasi Golongan UKT", "PKKMB Graha Cakrawala", "UKM Day Stadion"],
+    checks: [
+      "Siapkan scan KK, slip gaji/surat penghasilan, foto rumah, dan tagihan listrik",
+      "Selesaikan registrasi online di registrasi.um.ac.id sesuai tenggat",
+      "Cek informasi PKKMB dan Katalog Ormawa di pkkmb.um.ac.id",
+    ],
+    cta: { label: "Lihat Panduan UKT ↓", action: "scroll", target: "#ukt-guide" },
+  },
+];
+
+const CAREER_PATHS = [
+  {
+    id: "tech", label: "Teknologi & Teknik", color: "#D9191F",
+    tagline: "Rekayasa perangkat lunak, mesin, sipil, elektro, energi, dan manufaktur modern.",
+    prodiIds: [
+      "s1-teknik-informatika", "s1-teknik-industri", "s1-teknik-mesin",
+      "s1-teknik-elektro", "s1-teknik-sipil", "s1-arsitektur",
+      "d4-teknologi-rekayasa-manufaktur", "d4-teknologi-rekayasa-otomotif",
+    ],
+    skills: [
+      { t: "Rekayasa & Pemrograman", d: "Pengembangan software, AI/data, IoT, otomasi industri, serta CAD/BIM." },
+      { t: "Praktik Bengkel & Lab", d: "Didukung bengkel manufaktur, lab komputer, dan proyek terapan Fakultas Teknik & Vokasi." },
+      { t: "Kompetisi Inovasi", d: "Ekosistem tim juara seperti Semeru Team, REV Team (KMLI), KRTI, dan GEMASTIK." },
+      { t: "Magang Industri", d: "Koneksi kerja praktik ke manufaktur, konstruksi, energi, dan perusahaan teknologi." },
+    ],
+    roles: [
+      { sector: "Tech & Startup", role: "Software, AI & Cloud Engineer", desc: "Membangun aplikasi, sistem keamanan siber, dan infrastruktur digital modern." },
+      { sector: "Manufaktur & Energi", role: "Mechanical, Electrical & EV Engineer", desc: "Merancang produksi, otomasi pabrik, hingga pembangkit energi terbarukan." },
+      { sector: "Infrastruktur", role: "Civil Engineer & Arsitek", desc: "Mengelola proyek gedung, jembatan, tata kota, serta desain lanskap berkelanjutan." },
+      { sector: "Industri & Logistik", role: "Supply Chain & Industrial Engineer", desc: "Mengoptimalkan alur operasi, ERP, dan standar kualitas di perusahaan nasional/BUMN." },
+    ],
+  },
+  {
+    id: "biz", label: "Bisnis, Ekonomi & Hukum", color: "#2A5D96",
+    tagline: "Manajemen bisnis, keuangan, akuntansi, kebijakan ekonomi, pariwisata, dan hukum.",
+    prodiIds: [
+      "s1-manajemen", "s1-akuntansi", "s1-ekonomi-pembangunan",
+      "s1-hukum", "s1-pariwisata", "d4-manajemen-pemasaran", "d4-akuntansi",
+    ],
+    skills: [
+      { t: "Analisis Bisnis & Keuangan", d: "Audit, perpajakan, pemodelan finansial, dan strategi pemasaran digital." },
+      { t: "Legal & Kebijakan Publik", d: "Analisis hukum bisnis, perancangan kontrak, serta perencanaan ekonomi daerah." },
+      { t: "Akreditasi Global", d: "Prodi unggulan FEB (Manajemen & Akuntansi) mengantongi akreditasi internasional AQAS." },
+      { t: "Kewirausahaan Kampus", d: "Inkubasi bisnis mahasiswa, KOPMA UM, serta jejaring praktik korporasi." },
+    ],
+    roles: [
+      { sector: "Korporasi & BUMN", role: "Business, Finance & HR Manager", desc: "Mengelola strategi operasional, SDM, dan ekspansi perusahaan multinasional maupun BUMN." },
+      { sector: "Akuntansi & Pajak", role: "Auditor & Tax Consultant", desc: "Berkarier di Kantor Akuntan Publik, perbankan, hingga kontrol keuangan perusahaan." },
+      { sector: "Hukum & Pemerintahan", role: "Legal Officer, Advokat & Ekonom", desc: "Menangani kepatuhan hukum perusahaan, instansi peradilan, hingga analis kebijakan." },
+      { sector: "Digital & Hospitality", role: "Brand Strategist & Tourism Manager", desc: "Memimpin pemasaran e-commerce, MICE/event pariwisata, atau membangun usaha sendiri." },
+    ],
+  },
+  {
+    id: "health", label: "Kesehatan & Psikologi", color: "#476634",
+    tagline: "Kedokteran, keperawatan, kebidanan, gizi, kesehatan masyarakat, olahraga, dan psikologi.",
+    prodiIds: [
+      "s1-kedokteran", "s1-keperawatan", "s1-kebidanan",
+      "s1-gizi", "s1-kesehatan-masyarakat", "s1-psikologi", "s1-ilmu-keolahragaan",
+    ],
+    skills: [
+      { t: "Klinis & Kesehatan Publik", d: "Ilmu biomedis, asuhan klinis, nutrisi, epidemiologi, serta K3/HSE industri." },
+      { t: "Asesmen Perilaku & SDM", d: "Psikometri, konseling, riset perilaku konsumen, dan pengembangan talenta." },
+      { t: "Fasilitas Kesehatan Kampus", d: "Terintegrasi dengan Klinik Pratama Paripurna, pengembangan Klinik Utama, dan Stadion UM." },
+      { t: "Pendidikan Profesi", d: "Jalur jelas menuju profesi dokter, ners, bidan, nutrisionis, maupun psikolog." },
+    ],
+    roles: [
+      { sector: "Rumah Sakit & Klinik", role: "Dokter, Ners & Bidan Klinis", desc: "Memberikan layanan medis dan asuhan kesehatan setelah menempuh program profesi." },
+      { sector: "Gizi & Kebugaran", role: "Nutrisionis & Sport Scientist", desc: "Merancang program diet klinis, kebugaran atlet, hingga kualitas pangan industri." },
+      { sector: "Korporasi & Industri", role: "HSE / K3 Specialist & HRD", desc: "Menjaga keselamatan kerja industri, rekrutmen talenta, serta kesehatan mental kerja." },
+      { sector: "Riset & Kebijakan", role: "Epidemiolog & UX Researcher", desc: "Menganalisis kesehatan populasi di instansi kesehatan maupun riset perilaku pengguna." },
+    ],
+  },
+  {
+    id: "creative", label: "Kreatif, Bahasa & Media", color: "#A1248F",
+    tagline: "Desain visual, komunikasi, animasi, bahasa asing, sastra, kuliner, dan mode.",
+    prodiIds: [
+      "s1-desain-komunikasi-visual", "s1-ilmu-komunikasi", "s1-bahasa-dan-sastra-inggris",
+      "s1-bahasa-dan-sastra-indonesia", "d4-animasi", "d4-desain-mode", "d4-tata-boga",
+    ],
+    skills: [
+      { t: "Desain, Animasi & Visual", d: "Branding, UI/UX, ilustrasi, 3D/motion graphics, serta produksi film dan media." },
+      { t: "Komunikasi & Multibahasa", d: "Public relations, jurnalistik digital, hingga penguasaan bahasa Inggris, Jerman, Arab, Mandarin." },
+      { t: "Studio & Prestasi Nasional", d: "Lab Edu TV A20, studio kreatif FS & Vokasi, peraih Medali Emas Animasi GEMASTIK XIX." },
+      { t: "Portofolio Siap Kerja", d: "Tugas berbasis proyek pameran, fashion show, festival film, dan kolaborasi brand." },
+    ],
+    roles: [
+      { sector: "Agensi & Produk Digital", role: "UI/UX, Brand & Art Director", desc: "Merancang identitas visual brand, desain aplikasi digital, dan kampanye kreatif." },
+      { sector: "Animasi & Game", role: "3D Animator & Motion Designer", desc: "Memproduksi konten animasi, VFX, storyboard, dan aset visual untuk studio kreatif." },
+      { sector: "Media & Korporasi", role: "PR, Content Strategist & Penerjemah", desc: "Mengelola komunikasi publik perusahaan, media digital, hingga hubungan internasional." },
+      { sector: "Fesyen & Kuliner", role: "Fashion Designer & Executive Chef", desc: "Mengembangkan lini busana, manajemen F&B hotel, serta bisnis kuliner kreatif." },
+    ],
+  },
+  {
+    id: "edu", label: "Pendidikan & EdTech", color: "#0B3C8C",
+    tagline: "Guru profesional, teknologi pembelajaran digital, konselor, dan manajemen pendidikan.",
+    prodiIds: [
+      "s1-teknologi-pendidikan", "s1-pendidikan-guru-sekolah-dasar", "s1-bimbingan-dan-konseling",
+      "s1-manajemen-pendidikan", "s1-pendidikan-khusus", "s1-pendidikan-bahasa-inggris",
+      "s1-pendidikan-matematika", "s1-pendidikan-teknik-informatika",
+    ],
+    skills: [
+      { t: "Pedagogi & Kurikulum Modern", d: "Merancang pembelajaran efektif untuk sekolah formal, inklusi, hingga pelatihan korporat." },
+      { t: "Teknologi & Media Belajar", d: "Produksi e-learning, LMS, modul interaktif, dan inovasi EdTech berbasis digital." },
+      { t: "Jati Diri The Learning University", d: "Reputasi historis pendidikan UM dengan puluhan prodi berakreditasi Unggul & AQAS/ASIIN." },
+      { t: "Asistensi Mengajar Nyata", d: "Pengalaman langsung di sekolah mitra, lembaga pelatihan, dan komunitas pendidikan." },
+    ],
+    roles: [
+      { sector: "EdTech & Korporasi", role: "Instructional & Learning Designer", desc: "Merancang platform kursus online, akademi digital, dan program Corporate Training." },
+      { sector: "Sekolah & ASN", role: "Guru Profesional & Konselor BK", desc: "Berkarier di sekolah negeri/swasta, sekolah internasional, maupun jalur PPG & ASN." },
+      { sector: "Kebijakan & Manajemen", role: "Konsultan & Manajer Pendidikan", desc: "Mengelola yayasan pendidikan, dinas terkait, hingga riset pengembangan kurikulum." },
+      { sector: "Inklusi & Komunitas", role: "Terapis ABK & Pengelola Lembaga", desc: "Mendampingi pendidikan inklusif, PAUD modern, atau mendirikan lembaga kursus." },
+    ],
+  },
+  {
+    id: "science", label: "Sains, Data & Lingkungan", color: "#007539",
+    tagline: "Aktuaria, matematika, sains data, bioteknologi, kimia, fisika, geografi, dan lingkungan.",
+    prodiIds: [
+      "s1-sains-aktuaria", "s1-matematika", "s1-bioteknologi",
+      "s1-kimia", "s1-fisika", "s1-geografi", "s1-teknik-lingkungan",
+    ],
+    skills: [
+      { t: "Pemodelan Data & Risiko", d: "Statistika, aktuaria, pemrograman analitik, serta pemetaan spasial GIS." },
+      { t: "Riset Lab Terstandar", d: "UPT Laboratorium Terpadu (UIL) di GKB A19 dan laboratorium riset FMIPA." },
+      { t: "Standar Internasional ASIIN", d: "Rumpun MIPA UM mengantongi sertifikasi internasional ASIIN dari Jerman." },
+      { t: "Kultur Ilmiah & PIMNAS", d: "Pembinaan riset aktif yang membawa UM menembus 6 besar nasional PIMNAS ke-39." },
+    ],
+    roles: [
+      { sector: "Perbankan & Asuransi", role: "Aktuaris & Data Scientist", desc: "Menghitung risiko finansial, asuransi, dana pensiun, dan pemodelan big data." },
+      { sector: "Farmasi & Pangan", role: "Biotech R&D & QA/QC Analyst", desc: "Mengembangkan riset genetika, formulasi produk, dan kontrol mutu laboratorium." },
+      { sector: "Lingkungan & Tata Ruang", role: "GIS & Environmental Engineer", desc: "Pemetaan wilayah, analisis AMDAL, konservasi, dan pengelolaan lingkungan industri." },
+      { sector: "Lembaga Riset", role: "Peneliti Sains & Material", desc: "Berkarier di lembaga riset nasional, industri instrumentasi, hingga studi lanjut S2/S3." },
+    ],
+  },
+];
+
+/* Pasangkan otomatis akreditasi resmi, akreditasi internasional, prospek karier, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
 FACULTIES.forEach((f) => {
   f.prodi.forEach((p) => {
     p.akr = PRODI_AKR[p.id] || "Unggul";
+    p.intl = PRODI_INTL[p.id] || "";
     p.career = PRODI_CAREERS[p.id] || "";
     const ov = PRODI_EST_OVERRIDES[p.id];
     if (ov) {

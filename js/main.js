@@ -401,6 +401,9 @@
       if (d.open) d.close();
       if (window.selectCalcProdi) window.selectCalcProdi(b.dataset.calcProdi);
     });
+    window.openFacultyModal = (facId) => {
+      if (FACULTIES.some((x) => x.id === facId)) openFaculty(facId);
+    };
   }
 
   /* ---------- Jalur masuk (detail tepat di bawah tab aktif di HP, 3-kolom di desktop) + wizard ---------- */
@@ -1516,6 +1519,7 @@
       if (window.initQuiz) initQuiz();
       if (window.initCalculator) initCalculator();
       if (window.initInteractive) initInteractive();
+      if (window.initVisuals) initVisuals();
       trackEvent("page_view", { path: location.pathname });
     });
   });
