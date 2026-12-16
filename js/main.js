@@ -1064,8 +1064,20 @@
     qs.forEach((b, k) => {
       b.addEventListener("click", () => {
         const open = b.getAttribute("aria-expanded") === "true";
+        /* Eksklusif: saat 1 pertanyaan dibuka, otomatis tutup pertanyaan lainnya */
+        if (!open) {
+          qs.forEach((other) => {
+            if (other === b) return;
+            other.setAttribute("aria-expanded", "false");
+            const panel = $("#" + other.getAttribute("aria-controls"));
+            if (panel) panel.hidden = true;
+            const otherIcon = other.querySelector("span");
+            if (otherIcon) otherIcon.textContent = "+";
+          });
+        }
         b.setAttribute("aria-expanded", !open); $("#" + b.getAttribute("aria-controls")).hidden = open;
-        b.lastChild.textContent = open ? "+" : "−";
+        const icon = b.querySelector("span");
+        if (icon) icon.textContent = open ? "+" : "−";
         if (window.setCakraFaq) window.setCakraFaq(open ? -1 : k);
       });
       b.addEventListener("keydown", (e) => {
