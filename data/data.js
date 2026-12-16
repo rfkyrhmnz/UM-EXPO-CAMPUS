@@ -64,6 +64,8 @@ const CAKRA = {
     "Malang terkenal sejuk, ramah mahasiswa, dan pilihan makannya beragam!",
     "Ada 7 golongan UKT mulai Rp500 rb & KIP Kuliah biar kuliah tetap tenang!",
     "Banyak prodi bisa lintas jurusan kok, tinggal cek aturan SNPMB & Mandiri!",
+    "Sertifikat lomba, Tahfidz, sampai pengurus OSIS punya jalur khusus di Mandiri UM!",
+    "Di UM bisa ikut pertukaran ke luar negeri sampai magang/proyek tugas akhir juga lho!",
   ],
   footerQuotes: [
     "Sampai jumpa di Kampus UM ya! ✦",
@@ -361,7 +363,21 @@ const ADMISSION = {
         { badge: "Sub-Jalur 04 · Tes Mandiri UM", title: "SM Jalur TMBK (Tes Komputer)",
           desc: "Ujian tulis berbasis komputer yang diselenggarakan langsung oleh UM (umumnya dibuka beberapa gelombang). Terbuka bagi peserta yang belum punya skor UTBK atau ingin mencoba tes murni." },
         { badge: "Sub-Jalur 05 · Kerja Sama", title: "SM Jalur Kemitraan",
-          desc: "Jalur kerja sama resmi (MoU) UM dengan instansi pemerintah, Pemda, BUMN, perusahaan, atau yayasan (termasuk skema Kemitraan Institusi & Mitra Asuh). UM juga membuka skema Kelas Internasional pada periode tertentu." },
+          desc: "Jalur kerja sama resmi (MoU) UM dengan instansi pemerintah, Pemda, BUMN, perusahaan, atau yayasan (termasuk skema Kemitraan Institusi & Mitra Asuh). UM juga membuka skema Kelas Internasional (IUP) pada periode tertentu." },
+      ],
+      prestasiTitle: "Kategori Sertifikat yang Diakui (SM Prestasi & Leadership)",
+      prestasiNote: "Kejuaraan umumnya Juara 1–3 tingkat Provinsi, Nasional, atau Internasional dalam 3 tahun terakhir dari lembaga kredibel. Daftar cabang & syarat rinci tiap tahun cek di seleksi.um.ac.id.",
+      prestasiCats: [
+        { tag: "Akademik", title: "Penalaran & Olimpiade",
+          desc: "Olimpiade Sains (OSN), Soshum, LKTI/KIR, Debat (Bahasa Indonesia, Inggris, Arab), Story Telling, LKS SMK, dan Robotik." },
+        { tag: "Olahraga", title: "Cabang Olahraga & E-Sport",
+          desc: "Atletik, Renang, Bulutangkis, Basket, Voli, Sepak Bola/Futsal, Catur, Pencak Silat, Taekwondo, Karate, Panahan, E-Sport, dan cabang resmi lainnya." },
+        { tag: "Seni & Budaya", title: "Seni Pertunjukan & Rupa",
+          desc: "Vokal, alat musik tradisional/modern, tari, teater/monolog, baca puisi, lukis, kaligrafi, fotografi, hingga desain busana/interior." },
+        { tag: "Keagamaan", title: "MTQ, Tahfidz & Lintas Agama",
+          desc: "Tilawah, Tartil, Hifdzil Qur'an (Tahfidz), Syarhil, Fahmil, Kaligrafi, serta kejuaraan resmi Kristen, Katolik, Hindu, Buddha, dan Konghucu." },
+        { tag: "Leadership & Bahasa", title: "Pengurus OSIS & Skor Inggris",
+          desc: "SM Leadership khusus Ketua, Wakil, Sekretaris, atau Bendahara OSIS, MPK, Pramuka, dan PMR. SM Prestasi juga menerima skor IELTS, TOEFL iBT/ITP, atau Duolingo." },
       ],
       steps: [
         { t: "Buat Akun di Simaba UM", d: "Daftar akun calon mahasiswa baru melalui portal resmi seleksi.um.ac.id/app." },
@@ -585,6 +601,10 @@ const FAQ = [
     a: "UKT dibagi 7 golongan sesuai kemampuan ekonomi keluarga: Golongan 1 Rp500.000 dan Golongan 2 Rp1.000.000 per semester berlaku di seluruh 80 prodi S1 & D4. Kamu juga bisa mendaftar KIP Kuliah. Informasi resmi: seleksi.um.ac.id." },
   { q: "Apakah jurusan di kuliah harus sama dengan jurusan di sekolah?",
     a: "Untuk Seleksi Mandiri, prodi pilihan tidak harus sebidang dengan jurusan sekolah asal. Untuk SNBP/SNBT, ikuti ketentuan pada panduan SNPMB tahun berjalan." },
+  { q: "Punya sertifikat lomba, Tahfidz, atau pengurus OSIS bisa daftar UM?",
+    a: "Bisa. UM membuka Seleksi Mandiri Jalur Prestasi (untuk juara olimpiade sains/LKTI, olahraga, seni, MTQ/Tahfidz & keagamaan lintas iman, hingga sertifikat IELTS/TOEFL/Duolingo) serta Seleksi Mandiri Jalur Leadership khusus Ketua, Wakil, Sekretaris, atau Bendahara OSIS, MPK, Pramuka, dan PMR. Rincian syaratnya cek di seleksi.um.ac.id." },
+  { q: "Apakah di UM ada kelas internasional dan opsi tugas akhir selain skripsi?",
+    a: "Ada. UM membuka Seleksi Mandiri Kelas Internasional (IUP) dengan akses student exchange, double/joint degree, hingga KKN Internasional lewat OIA UM. Selain itu, mahasiswa UM bisa mengikuti Asistensi Mengajar atau Magang Industri berbobot hingga 20 SKS, dan di banyak prodi luaran artikel jurnal ilmiah maupun proyek karya dapat direkognisi sebagai tugas akhir sesuai pedoman departemen." },
 ];
 
 /* ==========================================================
@@ -867,6 +887,31 @@ const UKM_JOIN = [
   { step: "1", title: "Kunjungi UKM Day (Expo UKM)", text: "Di akhir rangkaian PKKMB (area kampus / Stadion Cakrawala), seluruh UKM buka stan. Kamu bisa lihat demo penampilan dan tanya langsung ke pengurus." },
   { step: "2", title: "Cek Katalog Ormawa & Media Sosial", text: "Pantau Katalog Ormawa di pkkmb.um.ac.id serta akun Instagram UKM incaran untuk jadwal Open Recruitment (Oprec) di awal semester." },
   { step: "3", title: "Daftar & Ikuti Seleksi/Diklat", text: "Isi formulir, lalu ikuti wawancara, uji bakat, atau diklat sesuai karakter UKM. Tips: pilih 1–2 UKM dulu supaya jadwal kuliah tetap aman." },
+];
+
+/* Pengalaman Kuliah & Peluang Global di UM (sumber resmi: um.ac.id, seleksi.um.ac.id, oia.um.ac.id, kampusmerdeka.um.ac.id) */
+const CAMPUS_EXP = [
+  {
+    badge: "Go Global · OIA & IUP UM",
+    color: "#0284C7",
+    title: "Kelas Internasional (IUP) & Program ke Luar Negeri",
+    desc: "Punya target pengalaman kuliah tingkat dunia? UM membuka Seleksi Mandiri Kelas Internasional (IUP) dengan syarat acuan rapor minimal 75 dan TOEFL ITP 450 / IELTS 5,5, serta akses mobilitas global ke kampus mitra di Jepang, Korea Selatan, Taiwan, Malaysia, Thailand, hingga Eropa.",
+    chips: ["Double & Joint Degree", "Student Exchange 1–2 Smt", "SEA-Teacher & IISMA", "KKN Internasional"],
+    links: [
+      { label: "Info IUP di seleksi.um.ac.id", href: "https://seleksi.um.ac.id" },
+      { label: "Mobilitas Global (OIA UM)", href: "https://oia.um.ac.id" },
+    ],
+  },
+  {
+    badge: "Kuliah Fleksibel · MBKM UM",
+    color: "#FFB703",
+    title: "Magang Industri, Asistensi Mengajar & Opsi Non-Skripsi",
+    desc: "Kuliah di UM tidak melulu duduk di kelas. Kamu bisa konversi hingga 20 SKS per semester lewat Magang Industri, Asistensi Mengajar di sekolah mitra, atau KKN Tematik. Di banyak program studi, artikel jurnal ilmiah maupun proyek karya inovatif juga bisa direkognisi sebagai tugas akhir sesuai pedoman departemen.",
+    chips: ["Asistensi Mengajar (20 SKS)", "Magang Industri", "KKN Tematik", "Opsi Artikel Jurnal / Proyek"],
+    links: [
+      { label: "Portal MBKM UM", href: "https://kampusmerdeka.um.ac.id" },
+    ],
+  },
 ];
 
 /* ==========================================================

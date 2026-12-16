@@ -483,6 +483,17 @@
                   </div>`).join("")}</div>
               </div>` : ""}
 
+              ${cur.prestasiCats && cur.prestasiCats.length ? `<div class="path-block path-prestasi">
+                <h4 class="path-h">${esc(cur.prestasiTitle || "Kategori Prestasi & Leadership")}</h4>
+                <div class="path-pcats">${cur.prestasiCats.map((pc) => `
+                  <div class="path-pcat">
+                    <span>${esc(pc.tag)}</span>
+                    <strong>${esc(pc.title)}</strong>
+                    <p>${esc(pc.desc)}</p>
+                  </div>`).join("")}</div>
+                ${cur.prestasiNote ? `<p class="small mt-xs">${esc(cur.prestasiNote)}</p>` : ""}
+              </div>` : ""}
+
               <div class="path-cols">
                 ${cur.steps && cur.steps.length ? `<div class="path-block">
                   <h4 class="path-h">Alur Pendaftaran</h4>
@@ -1029,6 +1040,19 @@
       <ol class="ukm-steps">${UKM_JOIN.map((s) => `
         <li><span class="ukm-step-num">${esc(s.step)}</span><div><strong>${esc(s.title)}</strong><p>${esc(s.text)}</p></div></li>`).join("")}</ol>
       <p class="small">Info lengkap seluruh organisasi kemahasiswaan tersedia di <a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">kemahasiswaan.um.ac.id</a> dan Katalog Ormawa saat PKKMB (<a href="https://pkkmb.um.ac.id" target="_blank" rel="noopener">pkkmb.um.ac.id</a>).</p>`;
+
+    const expBox = $("#campus-exp");
+    if (expBox && typeof CAMPUS_EXP !== "undefined" && CAMPUS_EXP.length) {
+      expBox.innerHTML = CAMPUS_EXP.map((it) => `
+        <article class="exp-card" style="--ec:${esc(it.color || "#FFB703")}">
+          <span class="exp-card__badge">${esc(it.badge)}</span>
+          <h4>${esc(it.title)}</h4>
+          <p>${esc(it.desc)}</p>
+          <div class="exp-card__chips">${(it.chips || []).map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+          ${it.links && it.links.length ? `<div class="exp-card__links">${it.links.map((lk) => `
+            <a href="${esc(lk.href)}" target="_blank" rel="noopener">${esc(lk.label)} ↗</a>`).join("")}</div>` : ""}
+        </article>`).join("");
+    }
   }
 
   /* ---------- Prestasi Mahasiswa & Kampus UM (6 kartu foto asli setara + sorotan tambahan) ---------- */

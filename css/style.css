@@ -339,7 +339,16 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
     radial-gradient(620px circle at 10% 88%, rgba(56, 189, 248, .22), transparent 54%),
     linear-gradient(168deg, rgba(5, 17, 46, .86) 0%, rgba(10, 42, 114, .76) 52%, rgba(5, 16, 44, .90) 100%);
 }
-.section--video h2 { color: #fff; }
+.section--video h2,
+.section--video .sub-h { color: #fff; }
+.section--video .sub-h {
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.section--video .sub-h::before {
+  content: ""; width: 10px; height: 10px; border-radius: 3px; flex: none;
+  background: linear-gradient(135deg, var(--c-accent), #FFE082);
+  box-shadow: 0 0 12px rgba(255, 183, 3, .75);
+}
 .section--video .lead { color: #D8E6FF; }
 
 /* Section Showcase Gelap Berlatar Foto Kampus UM (Suasana Kampus & UKM) */
@@ -3037,4 +3046,82 @@ body.is-cakra-flight .stats__dock {
   body.is-cakra-flight .bottom-nav,
   body.is-cakra-flight .bgm-fab { opacity: 1 !important; filter: none !important; }
   .fac__mascot, .topbar__slider, .bnav__slider { transition: none !important; }
+}
+
+/* ---------- Rincian Kategori Mandiri Prestasi & Leadership (dalam tab Mandiri) ---------- */
+.path-prestasi {
+  padding: 16px 15px; border-radius: 18px;
+  background: linear-gradient(155deg, rgba(15, 118, 110, .06) 0%, #F7FAFF 100%);
+  border: 1px solid rgba(15, 118, 110, .22);
+}
+.path-pcats { display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr); }
+.path-pcat {
+  padding: 11px 12px; border-radius: 14px; background: #fff;
+  border: 1px solid var(--c-border); border-top: 3px solid var(--fc, #0F766E);
+  display: grid; gap: 4px; align-content: start;
+}
+.path-pcat span {
+  font: 800 .68rem var(--font-head); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--fc, #0F766E);
+}
+.path-pcat strong { font: 800 .88rem/1.25 var(--font-head); color: var(--c-primary-dark); }
+.path-pcat p { margin: 0; font-size: .8rem; line-height: 1.46; color: var(--c-text-soft); }
+@media (min-width: 640px) and (max-width: 959px) {
+  .path-pcats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .path-pcat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 960px) {
+  .path-prestasi { padding: 18px 20px; }
+  .path-pcats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .path-pcat { grid-column: span 2; }
+  .path-pcat:nth-child(4), .path-pcat:nth-child(5) { grid-column: span 3; }
+}
+
+/* ---------- Pengalaman Kuliah & Peluang Global (IUP + MBKM/Non-Skripsi di #kampus) ---------- */
+.exp-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.exp-card {
+  position: relative; overflow: hidden; padding: 20px 18px; border-radius: 22px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-top: 3.5px solid var(--ec, #FFB703);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 20px 44px -14px rgba(2, 8, 26, .46);
+  transition: transform .42s cubic-bezier(.16, 1, .3, 1), border-color .3s ease, background .3s ease;
+}
+.exp-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, .11);
+  border-color: rgba(255, 255, 255, .28);
+}
+.exp-card__badge {
+  align-self: flex-start; padding: 4px 11px; border-radius: 999px;
+  font: 800 .72rem var(--font-head); letter-spacing: .02em;
+  background: rgba(255, 255, 255, .12); color: #FFE394;
+  border: 1px solid rgba(255, 255, 255, .20);
+}
+.exp-card h4 { margin: 0; font: 800 1.1rem/1.25 var(--font-head); color: #fff; }
+.exp-card p { margin: 0; font-size: .88rem; line-height: 1.56; color: #DCE8FF; }
+.exp-card__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.exp-card__chips span {
+  padding: 4px 10px; border-radius: 999px; font: 700 .73rem var(--font-head);
+  background: rgba(6, 20, 51, .52); color: #F1F6FF;
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.exp-card__links {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+.exp-card__links a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 5px 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, .12); color: #fff; text-decoration: none;
+  border: 1px solid rgba(255, 183, 3, .42); font: 700 .78rem var(--font-head);
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.exp-card__links a:hover {
+  background: var(--c-accent); color: var(--c-primary-dark); border-color: var(--c-accent);
+}
+@media (min-width: 768px) {
+  .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .exp-card { padding: 24px 24px; }
 }
