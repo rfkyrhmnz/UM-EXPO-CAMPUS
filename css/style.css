@@ -309,8 +309,8 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
   background-image: radial-gradient(rgba(11, 60, 140, .14) 1px, transparent 1px);
   background-size: 32px 32px; opacity: .55;
 }
-#jurusan::before { background-image: url("../assets/img/gedung-fisika-fmipa.jpg"); background-position: center 40%; }
-#daftar::before { background-image: url("../assets/img/ekonomi-um.jpg"); background-position: center 35%; opacity: .14; }
+#jurusan::before { background-image: url("../assets/img/gedung-fisika-fmipa.jpg"); background-size: cover; background-repeat: no-repeat; background-position: center 40%; }
+#daftar::before { background-image: url("../assets/img/ekonomi-um.jpg"); background-size: cover; background-repeat: no-repeat; background-position: center 35%; opacity: .14; }
 #faq::before {
   background-image:
     radial-gradient(rgba(11, 60, 140, .15) 1.25px, transparent 1.25px),
@@ -319,7 +319,7 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
   background-size: 26px 26px, 100% 100%, 100% 100%;
   opacity: .85;
 }
-#kontak::before { background-image: url("../assets/img/gerbang-semarang.jpg"); background-position: center 45%; opacity: .19; }
+#kontak::before { background-image: url("../assets/img/gerbang-semarang.jpg"); background-size: cover; background-repeat: no-repeat; background-position: center 45%; opacity: .19; }
 
 /* Section Video Profil Resmi UM (Pengenalan Kampus) */
 .section--video {
@@ -375,10 +375,29 @@ a { color: var(--c-primary); -webkit-tap-highlight-color: transparent; }
 .section--showcase .carousel__count { color: #DCE8FF; }
 .section--showcase .spot,
 .section--showcase .ukm-cat,
-.section--showcase .ukm-shell {
+.section--showcase .ukm-shell,
+.section--showcase .ach-card,
+.section--showcase .ach-more__item {
   color: var(--c-text);
   box-shadow: 0 20px 44px -12px rgba(2, 8, 26, .48);
   border-color: rgba(255, 255, 255, .22);
+}
+.section--prestasi::before {
+  background: url("../assets/img/kampus-udara.jpg") center 44% / cover no-repeat;
+  opacity: .24;
+}
+.section--prestasi .ach-foot {
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .20);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.section--prestasi .ach-foot p { color: #DCE8FF; }
+.section--prestasi .ach-foot .btn {
+  background: rgba(255, 255, 255, .14); color: #fff;
+  border-color: rgba(255, 183, 3, .55);
+}
+.section--prestasi .ach-foot .btn:hover {
+  background: var(--c-accent); color: var(--c-primary-dark); border-color: var(--c-accent);
 }
 .section--showcase .ukm-join {
   background: transparent;
