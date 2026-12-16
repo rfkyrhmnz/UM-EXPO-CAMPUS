@@ -2136,17 +2136,20 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   100% { opacity: 1; transform: none; }
 }
 .cakra-toast {
+  margin: 0; inset: auto; overflow: visible;
   position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 120;
   transform: translate(-50%, -18px) scale(.96); opacity: 0; pointer-events: none;
   display: inline-flex; align-items: center; gap: 10px; width: max-content; max-width: min(390px, calc(100vw - 24px));
   padding: 9px 15px 9px 11px; border-radius: 18px;
-  background: rgba(6, 20, 51, .94); color: #fff;
-  border: 1.5px solid rgba(255, 183, 3, .65);
+  background: rgba(6, 20, 51, .95); color: #fff;
+  border: 1.5px solid rgba(255, 183, 3, .72);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 16px 38px rgba(3, 10, 32, .42);
+  box-shadow: 0 18px 42px rgba(3, 10, 32, .52);
   font: 600 .82rem/1.38 var(--font-body);
   transition: transform .32s cubic-bezier(.22, 1.25, .36, 1), opacity .26s ease;
 }
+.cakra-toast[hidden] { display: none; }
+.cakra-toast::backdrop { display: none; }
 .cakra-toast.is-show { transform: translate(-50%, 0) scale(1); opacity: 1; }
 .cakra-toast img { width: 32px; height: 32px; object-fit: contain; flex: none; }
 
@@ -2646,6 +2649,7 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .bgm-fab { right: 22px; bottom: 22px; min-height: 48px; padding: 0 18px 0 15px; font-size: .84rem; }
   .wish-fab { left: 22px; bottom: 22px; min-height: 48px; padding: 0 15px 0 16px; font-size: .84rem; }
   .cakra-toast { top: 88px; }
+  html.is-modal-open .cakra-toast { top: 18px; }
   .topbar-wrap { display: block; position: fixed; top: 14px; left: 24px; right: 24px; z-index: 60; pointer-events: none; }
   .topbar {
     pointer-events: auto; max-width: var(--maxw); margin: 0 auto;

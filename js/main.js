@@ -1364,20 +1364,31 @@
       el.classList.add("is-pop");
     };
 
-    /* Notifikasi toast Cakra kontekstual saat interaksi penting (Peta Kampus, Wishlist, Bandingkan Prodi) */
+    /* Notifikasi toast Cakra kontekstual (Top-Layer popover agar selalu tampil di depan pop up modal) */
     const toast = $("#cakra-toast"), toastTxt = $("#cakra-toast-txt");
-    let toastTimer = null;
+    let toastTimer = null, toastHideTimer = null;
     window.notifyCakra = (text) => {
       if (!toast || !toastTxt || !text) return;
+      clearTimeout(toastTimer);
+      clearTimeout(toastHideTimer);
       toastTxt.textContent = text;
       toast.hidden = false;
+      if (typeof toast.showPopover === "function") {
+        try { if (toast.matches(":popover-open")) toast.hidePopover(); } catch (e) {}
+        try { toast.showPopover(); } catch (e) {}
+      }
       toast.classList.remove("is-show");
       void toast.offsetWidth;
       toast.classList.add("is-show");
-      clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove("is-show");
-        setTimeout(() => { if (!toast.classList.contains("is-show")) toast.hidden = true; }, 280);
+        toastHideTimer = setTimeout(() => {
+          if (toast.classList.contains("is-show")) return;
+          if (typeof toast.hidePopover === "function") {
+            try { if (toast.matches(":popover-open")) toast.hidePopover(); } catch (e) {}
+          }
+          toast.hidden = true;
+        }, 280);
       }, 3200);
     };
 
