@@ -155,8 +155,9 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = target.toLocaleString("id-ID") + suf; return; }
     const t0 = performance.now();
     (function tick(t) {
-      const p = Math.min((t - t0) / 1550, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 4))).toLocaleString("id-ID") + suf;
+      const p = Math.min((t - t0) / 1950, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * ease).toLocaleString("id-ID") + suf;
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
@@ -1366,20 +1367,114 @@
       }
     }
 
+    function launchCakraFlight() {
+      const heroBtn = $("#cakra-hero");
+      const heroImg = heroBtn ? heroBtn.querySelector("img") : null;
+      if (!heroImg) {
+        document.body.classList.add("intro-done");
+        setTimeout(() => { markIntroReady(); }, 600);
+        return;
+      }
+
+      document.body.classList.add("is-cakra-flight");
+      goTop();
+      window.dispatchEvent(new Event("scroll"));
+
+      const veil = document.createElement("div");
+      veil.id = "cakra-veil";
+      veil.className = "cakra-veil";
+      veil.setAttribute("aria-hidden", "true");
+
+      const fly = document.createElement("div");
+      fly.id = "cakra-fly";
+      fly.className = "cakra-fly";
+      fly.setAttribute("aria-hidden", "true");
+      fly.innerHTML = `<span class="cakra-fly__halo"></span><img src="${esc(heroImg.getAttribute("src") || "assets/img/cakra-welcome.webp")}" alt="" decoding="sync">`;
+
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const startW = Math.min(212, Math.max(150, Math.round(vw * 0.40)));
+      const startH = Math.round(startW * (138 / 128));
+      const startCx = vw / 2, startCy = vh / 2;
+
+      fly.style.left = (startCx - startW / 2).toFixed(1) + "px";
+      fly.style.top = (startCy - startH / 2).toFixed(1) + "px";
+      fly.style.width = startW + "px";
+      fly.style.height = startH + "px";
+
+      document.body.appendChild(veil);
+      document.body.appendChild(fly);
+
+      requestAnimationFrame(() => {
+        veil.classList.add("is-on");
+        fly.classList.add("is-center");
+      });
+
+      /* Beri jeda santai di tengah layar, lalu melayang lengkung mulus ke posisi Hero */
+      setTimeout(() => {
+        goTop();
+        window.dispatchEvent(new Event("scroll"));
+        const tr = heroImg.getBoundingClientRect();
+        if (!tr.width || !tr.height) {
+          veil.remove(); fly.remove();
+          document.body.classList.remove("is-cakra-flight");
+          document.body.classList.add("intro-done");
+          markIntroReady();
+          return;
+        }
+        const targetCx = tr.left + tr.width / 2;
+        const targetCy = tr.top + tr.height / 2;
+        const dx = targetCx - startCx;
+        const dy = targetCy - startCy;
+        const sc = tr.width / startW;
+        const midX = dx * 0.48;
+        const midY = dy * 0.48 - Math.min(48, Math.max(26, vh * 0.055));
+        const midSc = (1 + sc) * 0.52;
+        const lean = dx >= 0 ? -3.5 : 3.5;
+
+        fly.classList.add("is-flying");
+
+        const finishLanding = () => {
+          document.body.classList.remove("is-cakra-flight");
+          document.body.classList.add("intro-done", "is-cakra-landed");
+          veil.classList.remove("is-on");
+          fly.classList.add("is-handoff");
+          markIntroReady();
+          setTimeout(() => {
+            veil.remove();
+            fly.remove();
+          }, 1150);
+        };
+
+        if (typeof fly.animate === "function") {
+          const anim = fly.animate([
+            { transform: "translate3d(0px, 0px, 0) scale(1) rotate(0deg)", offset: 0 },
+            { transform: `translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 0) scale(${midSc.toFixed(4)}) rotate(${lean}deg)`, offset: 0.48 },
+            { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(4)}) rotate(0deg)`, offset: 1 },
+          ], {
+            duration: 1320,
+            easing: "cubic-bezier(.25, .8, .25, 1)",
+            fill: "forwards",
+          });
+          anim.onfinish = finishLanding;
+        } else {
+          fly.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+          setTimeout(finishLanding, 1320);
+        }
+      }, 1100);
+    }
+
     function closeIntro(fromGesture) {
       if (closed || !ready) return;
       closed = true;
       clearTimeout(readyTimer);
       if (fromGesture && window.unlockBgmFromGesture) window.unlockBgmFromGesture();
       document.body.classList.remove("is-intro");
-      document.body.classList.add("intro-done");
       goTop();
       el.classList.add("is-exit");
       window.dispatchEvent(new Event("scroll"));
       trackEvent("intro_complete", { manual: !!fromGesture });
-      /* Mulai animasi angka & reveal tepat setelah tirai intro terangkat agar terlihat jelas */
-      setTimeout(() => { markIntroReady(); }, 520);
-      setTimeout(() => { el.hidden = true; goTop(); window.dispatchEvent(new Event("scroll")); }, 740);
+      launchCakraFlight();
+      setTimeout(() => { el.hidden = true; goTop(); window.dispatchEvent(new Event("scroll")); }, 580);
     }
 
     if (barFill) {
