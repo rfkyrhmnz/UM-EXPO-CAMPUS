@@ -967,48 +967,69 @@
       <p class="small">Info lengkap seluruh organisasi kemahasiswaan tersedia di <a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">kemahasiswaan.um.ac.id</a> dan Katalog Ormawa saat PKKMB (<a href="https://pkkmb.um.ac.id" target="_blank" rel="noopener">pkkmb.um.ac.id</a>).</p>`;
   }
 
-  /* ---------- Prestasi Mahasiswa & Kampus UM ---------- */
+  /* ---------- Prestasi Mahasiswa & Kampus UM (6 kartu foto asli setara + sorotan tambahan) ---------- */
   function renderAchievements() {
     const root = $("#achievements");
     if (!root || typeof ACHIEVEMENTS === "undefined") return;
-    const f = ACHIEVEMENTS.featured;
     const items = ACHIEVEMENTS.items || [];
+    const highlights = ACHIEVEMENTS.highlights || [];
     root.innerHTML = `
-      ${f ? `<article class="ach-hero">
-        <figure class="ach-hero__media">
-          <img src="${esc(f.img)}" alt="${esc(f.alt)}" width="960" height="540" loading="lazy" decoding="async">
-          <span class="ach-hero__badge">${esc(f.badge)}</span>
-          ${f.credit ? `<figcaption class="ach-hero__credit">${esc(f.credit)}</figcaption>` : ""}
-        </figure>
-        <div class="ach-hero__body">
-          <h3>${esc(f.title)}</h3>
-          <p class="ach-hero__desc">${esc(f.desc)}</p>
-          ${f.stats && f.stats.length ? `<div class="ach-stats">${f.stats.map((st) => `
-            <div class="ach-stat">
-              <strong>${esc(st.v)}</strong>
-              <span>${esc(st.l)}</span>
-            </div>`).join("")}</div>` : ""}
-          ${f.link ? `<div class="ach-hero__act">
-            <a class="btn btn--primary" href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.linkLabel || "Pelajari selengkapnya")} ↗</a>
-          </div>` : ""}
+      <div class="ach-stage">
+        <div class="ach-grid" id="ach-track" tabindex="0" aria-label="Daftar ${items.length} prestasi mahasiswa dan kampus UM">
+          ${items.map((it) => `
+            <article class="ach-card" style="--ac:${esc(it.color || "#0B3C8C")}">
+              <figure class="ach-card__media">
+                <img src="${esc(it.img)}" alt="${esc(it.alt || it.title)}" width="960" height="600" loading="lazy" decoding="async">
+                <span class="ach-card__badge">${esc(it.badge)}</span>
+                ${it.credit ? `<figcaption class="ach-card__credit">${esc(it.credit)}</figcaption>` : ""}
+              </figure>
+              <div class="ach-card__body">
+                <span class="ach-card__cat">${esc(it.cat)}</span>
+                <h3>${esc(it.title)}</h3>
+                <p>${esc(it.desc)}</p>
+                <div class="ach-card__foot">
+                  <span class="ach-card__meta">${esc(it.meta)}</span>
+                  ${it.link ? `<a class="ach-card__link" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkLabel || "Detail")} ↗</a>` : ""}
+                </div>
+              </div>
+            </article>`).join("")}
         </div>
-      </article>` : ""}
-      <div class="ach-grid">
-        ${items.map((it) => `
-          <article class="ach-card" style="--ac:${esc(it.color || "#0B3C8C")}">
-            <div class="ach-card__top">
-              <span class="ach-card__cat"><b>${esc(it.num)}</b>${esc(it.cat)}</span>
-              <span class="ach-card__badge">${esc(it.badge)}</span>
-            </div>
-            <h4>${esc(it.title)}</h4>
-            <p>${esc(it.desc)}</p>
-            <span class="ach-card__meta">${esc(it.meta)}</span>
-          </article>`).join("")}
+        <button type="button" class="carousel__arrow carousel__arrow--prev ach-arrow" id="ach-prev" aria-label="Prestasi sebelumnya">‹</button>
+        <button type="button" class="carousel__arrow carousel__arrow--next ach-arrow" id="ach-next" aria-label="Prestasi berikutnya">›</button>
       </div>
+      <div class="carousel__bar ach-bar" id="ach-bar">
+        <div class="carousel__dots" id="ach-dots" aria-hidden="true">${items.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-ai="${i}" tabindex="-1"></button>`).join("")}</div>
+        <span class="carousel__count" id="ach-count">1 / ${items.length}</span>
+      </div>
+      ${highlights.length ? `<div class="ach-more">${highlights.map((h) => `
+        <div class="ach-more__item">
+          <span class="ach-more__tag">${esc(h.tag)}</span>
+          <strong>${esc(h.title)}</strong>
+          <p>${esc(h.text)}</p>
+        </div>`).join("")}</div>` : ""}
       <div class="ach-foot">
         <p>${esc(ACHIEVEMENTS.ctaText)}</p>
         <a class="btn btn--secondary" href="${esc(ACHIEVEMENTS.ctaLink)}" target="_blank" rel="noopener">${esc(ACHIEVEMENTS.ctaLabel)} ↗</a>
       </div>`;
+
+    /* Sinkronisasi carousel mobile (di desktop tampil 3×2 grid penuh) */
+    const tr = $("#ach-track", root), dots = [...root.querySelectorAll("#ach-dots .c-dot")], cnt = $("#ach-count", root);
+    const prev = $("#ach-prev", root), next = $("#ach-next", root);
+    const step = () => { const c = tr.querySelector(".ach-card"); return c ? c.offsetWidth + 14 : tr.clientWidth * 0.86; };
+    const sync = () => {
+      const i = Math.max(0, Math.min(items.length - 1, Math.round(tr.scrollLeft / Math.max(1, step()))));
+      const maxScroll = Math.max(0, tr.scrollWidth - tr.clientWidth);
+      dots.forEach((d, k) => d.classList.toggle("is-on", k === i));
+      if (cnt) cnt.textContent = `${i + 1} / ${items.length}`;
+      if (prev) prev.disabled = tr.scrollLeft <= 4;
+      if (next) next.disabled = maxScroll > 0 && tr.scrollLeft >= maxScroll - 4;
+    };
+    if (prev) prev.onclick = () => tr.scrollBy({ left: -step(), behavior: "smooth" });
+    if (next) next.onclick = () => tr.scrollBy({ left: step(), behavior: "smooth" });
+    dots.forEach((d) => { d.onclick = () => tr.scrollTo({ left: +d.dataset.ai * step(), behavior: "smooth" }); });
+    tr.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync, { passive: true });
+    sync();
   }
 
   /* ---------- FAQ akordeon (aksesibel) ---------- */
