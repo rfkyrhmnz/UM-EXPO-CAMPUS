@@ -786,7 +786,7 @@ img.hero__img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: co
   box-shadow: 0 22px 42px -12px rgba(11, 60, 140, .28), 0 0 0 2px rgba(11, 60, 140, .24);
 }
 .fac:hover::after, .fac:focus-visible::after { left: 140%; }
-.fac > *:not(.fac__wm) { position: relative; z-index: 2; }
+.fac > *:not(.fac__wm):not(.fac__mascot) { position: relative; z-index: 2; }
 
 .fac__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
 .fac__pill {
@@ -2749,8 +2749,265 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 @media (min-width: 1080px) {
   /* Desktop 5 kolom × 2 baris = seluruh 10 fakultas UM sejajar sempurna */
   .fac-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
-  .fac { padding: 16px; min-height: 230px; }
+  .fac { padding: 16px; min-height: 242px; }
   .fac__short { font-size: .98rem; }
   .fac__name { font-size: .96rem; }
   .fac__blurb { font-size: .8rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+/* ==========================================================
+   UPGRADE VISUAL (#1 Intipan Maskot Fakultas, #2 Hero Aura & Koreografi,
+   #4 Sliding Nav Pill & Glass Shrink, #5 Tipografi Editorial & Kedalaman Kartu)
+   ========================================================== */
+
+/* ---------- #1. Intipan Maskot di Kartu 10 Fakultas ---------- */
+.fac--mascot .fac__wm { right: auto; left: -6px; bottom: -14px; opacity: .065; }
+.fac__mascot {
+  position: absolute; right: 2px; bottom: -6px; z-index: 1;
+  width: 56px; height: auto; max-height: 70px; object-fit: contain;
+  pointer-events: none; user-select: none; opacity: .95;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: bottom right;
+  filter: drop-shadow(0 8px 14px rgba(4, 14, 38, .30));
+  transition: transform .34s cubic-bezier(.22, 1.28, .36, 1), filter .3s ease, opacity .25s ease;
+  will-change: transform;
+}
+.fac[data-light="true"] .fac__mascot {
+  filter: drop-shadow(0 8px 14px rgba(11, 37, 89, .22));
+}
+.fac:hover .fac__mascot,
+.fac:focus-visible .fac__mascot {
+  transform: translate3d(-2px, -8px, 0) scale(1.1) rotate(-3.5deg);
+  filter: drop-shadow(0 14px 20px rgba(4, 14, 38, .40));
+  opacity: 1;
+}
+.fac--mascot .fac__chips {
+  max-width: calc(100% - 54px);
+  flex-direction: column; align-items: flex-start; gap: 4px;
+}
+@media (min-width: 640px) {
+  .fac__mascot { width: 78px; max-height: 98px; right: 8px; bottom: -8px; }
+  .fac--mascot .fac__blurb { padding-right: 74px; }
+  .fac--mascot .fac__chips { max-width: calc(100% - 82px); flex-direction: row; align-items: center; }
+}
+@media (min-width: 1080px) {
+  .fac__mascot { width: 76px; max-height: 94px; right: 4px; bottom: -8px; }
+  .fac--mascot .fac__blurb { padding-right: 0; }
+  .fac--mascot .fac__chips {
+    max-width: calc(100% - 72px);
+    flex-direction: column; align-items: flex-start; gap: 4px;
+  }
+}
+
+/* ---------- #2. Aura Bergerak di Hero + Gold Shimmer + Koreografi Masuk Pasca-Intro ---------- */
+.hero__aurora {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+}
+.hero__orb {
+  position: absolute; border-radius: 50%; filter: blur(68px); opacity: .42;
+  will-change: transform;
+}
+.hero__orb--1 {
+  width: 420px; height: 420px; top: -110px; right: -80px;
+  background: radial-gradient(circle, rgba(255, 183, 3, .62) 0%, rgba(255, 159, 0, .06) 70%);
+  animation: heroOrbA 12s ease-in-out infinite alternate;
+}
+.hero__orb--2 {
+  width: 460px; height: 460px; bottom: -140px; left: -110px;
+  background: radial-gradient(circle, rgba(56, 189, 248, .50) 0%, rgba(44, 49, 146, .08) 72%);
+  animation: heroOrbB 15s ease-in-out infinite alternate;
+}
+.hero__orb--3 {
+  width: 300px; height: 300px; top: 34%; left: 42%; opacity: .24;
+  background: radial-gradient(circle, rgba(255, 224, 130, .48) 0%, transparent 70%);
+  animation: heroOrbC 10s ease-in-out infinite alternate;
+}
+@keyframes heroOrbA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-34px, 26px, 0) scale(1.12); }
+}
+@keyframes heroOrbB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(38px, -28px, 0) scale(1.1); }
+}
+@keyframes heroOrbC {
+  from { transform: translate3d(-18px, 12px, 0) scale(.94); }
+  to { transform: translate3d(22px, -16px, 0) scale(1.08); }
+}
+
+/* Judul Hero aksen emas berkilau halus menyambung nuansa Intro */
+.hero h1 span {
+  display: inline-block; position: relative; text-decoration: none;
+  background: linear-gradient(100deg, #FFE6A3 0%, #FFB703 44%, #FFF5D1 60%, #FFB703 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: introShimmer 3.8s linear infinite;
+}
+.hero h1 span::after {
+  content: ""; position: absolute; left: 2px; right: 2px; bottom: -2px; height: 4px; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 183, 3, .85), rgba(255, 224, 130, .35));
+  box-shadow: 0 2px 12px rgba(255, 183, 3, .52);
+}
+
+/* Kilau bingkai foto kampus di Hero */
+.hero__frame {
+  box-shadow: 0 28px 60px -14px rgba(2, 8, 26, .66), 0 0 0 1px rgba(255, 255, 255, .14), 0 0 42px -12px rgba(56, 189, 248, .32);
+}
+
+/* Koreografi masuk berurutan tepat saat tirai intro terangkat */
+body.is-intro .hero__brand,
+body.is-intro .hero h1,
+body.is-intro .hero__lead,
+body.is-intro .hero__cta,
+body.is-intro .hero__akr,
+body.is-intro .hero__frame,
+body.is-intro .hero__credit,
+body.is-intro .cakra-hero,
+body.is-intro .stats__dock {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.985);
+}
+body.is-intro .cakra-hero {
+  transform: translate3d(0, 34px, 0) scale(.76) rotate(-8deg);
+}
+body.intro-done .hero__brand { animation: heroStageIn .64s cubic-bezier(.22, 1, .36, 1) .08s both; }
+body.intro-done .hero h1 { animation: heroStageIn .70s cubic-bezier(.22, 1, .36, 1) .15s both; }
+body.intro-done .hero__lead { animation: heroStageIn .66s cubic-bezier(.22, 1, .36, 1) .23s both; }
+body.intro-done .hero__cta { animation: heroStageIn .64s cubic-bezier(.22, 1, .36, 1) .31s both; }
+body.intro-done .hero__akr { animation: heroStageIn .60s cubic-bezier(.22, 1, .36, 1) .38s both; }
+body.intro-done .hero__frame { animation: heroFrameIn .78s cubic-bezier(.22, 1, .36, 1) .20s both; }
+body.intro-done .hero__credit { animation: heroStageIn .58s cubic-bezier(.22, 1, .36, 1) .42s both; }
+body.intro-done .cakra-hero { animation: heroCakraPop .74s cubic-bezier(.22, 1.32, .36, 1) .46s both; }
+body.intro-done .stats__dock { animation: heroStageIn .68s cubic-bezier(.22, 1, .36, 1) .36s both; }
+
+@keyframes heroStageIn {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); filter: blur(4px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes heroFrameIn {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.95); filter: blur(4px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes heroCakraPop {
+  0% { opacity: 0; transform: translate3d(0, 34px, 0) scale(.74) rotate(-8deg); }
+  65% { opacity: 1; transform: translate3d(0, -6px, 0) scale(1.06) rotate(3deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+/* ---------- #4. Sliding Active Pill (Desktop & Mobile) + Glass Shrink Navbar ---------- */
+.bottom-nav a { position: relative; z-index: 1; }
+.bnav__slider {
+  position: absolute; top: 4px; bottom: 4px; left: 0; z-index: 0;
+  border-radius: 18px; pointer-events: none; opacity: 0;
+  background: var(--c-accent);
+  box-shadow: 0 4px 16px rgba(255, 183, 3, .46);
+  transition: transform .36s cubic-bezier(.22, 1.12, .36, 1), width .34s cubic-bezier(.22, 1.12, .36, 1), opacity .2s ease;
+  will-change: transform, width;
+}
+.bnav__slider.is-ready { opacity: 1; }
+.bottom-nav:has(.bnav__slider.is-ready) a[aria-current="true"] {
+  background: transparent; box-shadow: none;
+}
+
+@media (min-width: 960px) {
+  .topbar {
+    transition: min-height .28s cubic-bezier(.22, 1, .36, 1), padding .28s cubic-bezier(.22, 1, .36, 1),
+      background .28s ease, box-shadow .28s ease, border-color .28s ease;
+  }
+  .topbar.is-scrolled {
+    min-height: 54px; padding: 5px 8px 5px 16px;
+    background: rgba(255, 255, 255, .96);
+    border-color: rgba(11, 60, 140, .20);
+    box-shadow: 0 18px 44px -10px rgba(6, 20, 51, .28), inset 0 1px 0 rgba(255, 255, 255, .96);
+  }
+  .topbar.is-scrolled a.nav-link { min-height: 42px; }
+  .topbar nav { position: relative; }
+  .topbar ul { position: relative; z-index: 1; }
+  .topbar__slider {
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 0;
+    border-radius: 999px; pointer-events: none; opacity: 0;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-indigo));
+    box-shadow: 0 6px 18px -5px rgba(11, 60, 140, .58);
+    transition: transform .38s cubic-bezier(.22, 1.12, .36, 1), width .36s cubic-bezier(.22, 1.12, .36, 1), opacity .2s ease;
+    will-change: transform, width;
+  }
+  .topbar__slider.is-ready { opacity: 1; }
+  .topbar nav:has(.topbar__slider.is-ready) a.nav-link[aria-current="true"] {
+    background: transparent; box-shadow: none; color: #fff;
+  }
+  .topbar nav:has(.topbar__slider.is-ready) a.nav-link[aria-current="true"]:hover {
+    background: transparent; color: #fff;
+  }
+}
+
+/* ---------- #5. Tipografi Editorial & Kedalaman Latar Section Terang ---------- */
+[data-sec-num] { position: relative; }
+[data-sec-num] > * { position: relative; z-index: 1; }
+[data-sec-num]::before {
+  content: attr(data-sec-num);
+  position: absolute; left: -6px; top: -24px; z-index: 0;
+  font: 800 clamp(3.5rem, 8.8vw, 5.2rem)/1 var(--font-head);
+  letter-spacing: -.06em; font-variant-numeric: tabular-nums;
+  color: var(--c-primary); opacity: .065;
+  pointer-events: none; user-select: none;
+}
+.section--video [data-sec-num]::before,
+.section--showcase [data-sec-num]::before {
+  color: #fff; opacity: .08;
+}
+/* Garis aksen editorial tipis di atas judul utama section (bersih tanpa dot kuning) */
+[data-sec-num] h2::before {
+  content: ""; display: block; width: 38px; height: 4px; border-radius: 99px; margin-bottom: 11px;
+  background: linear-gradient(90deg, var(--c-primary) 0%, var(--c-accent) 100%);
+}
+.section--video [data-sec-num] h2::before,
+.section--showcase [data-sec-num] h2::before {
+  background: linear-gradient(90deg, var(--c-accent) 0%, #38BDF8 100%);
+  box-shadow: 0 0 12px rgba(255, 183, 3, .45);
+}
+
+/* Kedalaman permukaan & kilau tepi kartu pada section terang */
+.section:not(.section--video):not(.section--showcase) .card,
+.duel-shell,
+.campus-map-shell,
+.path-tab,
+.ug-tab,
+.schol-tab,
+.faq__item {
+  box-shadow:
+    0 14px 34px -14px rgba(6, 20, 51, .11),
+    0 2px 6px rgba(6, 20, 51, .04),
+    inset 0 1px 0 rgba(255, 255, 255, .96);
+}
+.section:not(.section--video):not(.section--showcase) .card:hover,
+.faq__item:hover {
+  border-color: rgba(11, 60, 140, .22);
+}
+
+/* Cahaya lembut tambahan di sudut section terang agar makin berdimensi */
+.section:not(.section--video):not(.section--showcase)::after {
+  border-bottom: 1px solid rgba(255, 255, 255, .45);
+}
+#lokasi, #quiz, #faq {
+  background:
+    radial-gradient(680px circle at 96% 4%, rgba(11, 60, 140, .13), transparent 54%),
+    radial-gradient(640px circle at 4% 94%, rgba(255, 183, 3, .16), transparent 52%),
+    radial-gradient(500px circle at 50% 0%, rgba(255, 255, 255, .72), transparent 58%),
+    linear-gradient(172deg, #F8FAFF 0%, #ECF2FE 54%, #FBF7EC 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__orb, .hero h1 span { animation: none !important; }
+  body.is-intro .hero__brand,
+  body.is-intro .hero h1,
+  body.is-intro .hero__lead,
+  body.is-intro .hero__cta,
+  body.is-intro .hero__akr,
+  body.is-intro .hero__frame,
+  body.is-intro .hero__credit,
+  body.is-intro .cakra-hero,
+  body.is-intro .stats__dock {
+    opacity: 1 !important; transform: none !important; filter: none !important;
+  }
+  .fac__mascot, .topbar__slider, .bnav__slider { transition: none !important; }
 }

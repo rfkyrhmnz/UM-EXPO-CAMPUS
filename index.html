@@ -84,13 +84,18 @@
         <span class="brand-sep" aria-hidden="true"></span>
         <span class="topbar__title"><strong>UM Expo</strong><small>Universitas Negeri Malang</small></span>
       </a>
-      <nav aria-label="Navigasi utama"><ul id="topbar-list"></ul></nav>
+      <nav aria-label="Navigasi utama"><span class="topbar__slider" id="topbar-slider" aria-hidden="true"></span><ul id="topbar-list"></ul></nav>
     </header>
   </div>
 
   <main id="konten">
     <!-- 1. HERO — Deep UM Architectural Stage -->
     <section class="hero" id="beranda" aria-labelledby="hero-title">
+      <div class="hero__aurora" aria-hidden="true">
+        <span class="hero__orb hero__orb--1"></span>
+        <span class="hero__orb hero__orb--2"></span>
+        <span class="hero__orb hero__orb--3"></span>
+      </div>
       <div class="hero__inner container">
         <div class="hero__copy">
           <div class="hero__brand">
@@ -138,7 +143,7 @@
     <!-- 3. PENGENALAN — Video Profil Resmi UM -->
     <section class="section section--video" id="video-profil" aria-labelledby="video-title">
       <div class="container">
-        <div class="sec-head">
+        <div class="sec-head" data-sec-num="01">
           <div>
             <h2 id="video-title">Mengenal Universitas Negeri Malang</h2>
           </div>
@@ -158,7 +163,7 @@
     <!-- 5. PRESTASI MAHASISWA & KAMPUS UM (Bukti kualitas sebelum memilih fakultas) -->
     <section class="section section--showcase section--prestasi" id="prestasi" aria-labelledby="pres-title">
       <div class="container">
-        <div class="sec-head">
+        <div class="sec-head" data-sec-num="02">
           <div>
             <h2 id="pres-title">Prestasi Mahasiswa &amp; Kampus UM</h2>
           </div>
@@ -171,7 +176,7 @@
     <!-- 6. JURUSAN — 10 Fakultas & 80 Prodi Resmi UM + Bandingkan 2 Prodi -->
     <section class="section section--alt" id="jurusan" aria-labelledby="jur-title">
       <div class="container">
-        <div class="sec-head">
+        <div class="sec-head" data-sec-num="03">
           <div>
             <h2 id="jur-title">Fakultas &amp; Prodi</h2>
           </div>
@@ -195,7 +200,7 @@
     <!-- 7. QUIZ — Cek Kecocokan Minat Prodi (RIASEC) -->
     <section class="section" id="quiz" aria-labelledby="quiz-title">
       <div class="container quiz-split">
-        <div class="quiz-split__info">
+        <div class="quiz-split__info" data-sec-num="04">
           <h2 id="quiz-title">Kamu Cocok Jurusan Apa?</h2>
           <p class="lead">Masih bingung mau pilih yang mana dari 80 prodi di atas? Jawab 7 pertanyaan santai ini biar langsung ketemu 3 prodi UM yang paling nyambung sama minatmu, plus kartu hasil yang siap dibagikan ke Story.</p>
           <div class="riasec-pills" aria-hidden="true">
@@ -219,7 +224,7 @@
     <!-- 8. DAFTAR: JALUR MASUK + WIZARD + BIAYA UKT/IPI + BEASISWA -->
     <section class="section section--alt" id="daftar" aria-labelledby="jalur-title">
       <div class="container">
-        <div class="sec-head">
+        <div class="sec-head" data-sec-num="05">
           <div>
             <h2 id="jalur-title">Tiga Jalan Menuju UM</h2>
           </div>
@@ -265,7 +270,7 @@
     <!-- 9. KEHIDUPAN KAMPUS & UKM -->
     <section class="section section--showcase" id="kampus" aria-labelledby="kampus-title">
       <div class="container">
-        <div class="sec-head">
+        <div class="sec-head" data-sec-num="06">
           <div>
             <h2 id="kampus-title">Suasana Kampus &amp; UKM UM</h2>
           </div>
@@ -291,7 +296,7 @@
     <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="container">
         <div class="faq-layout">
-          <div class="faq-layout__side">
+          <div class="faq-layout__side" data-sec-num="07">
             <h2 id="faq-title">Sering Ditanyakan</h2>
             <p class="lead">Jawaban singkat buat hal-hal yang paling sering bikin siswa SMA/SMK dan orang tua penasaran sebelum mantap daftar ke UM.</p>
             <a class="btn btn--secondary mt-xs" href="#kontak">Hubungi kanal resmi UM →</a>
@@ -325,7 +330,7 @@
     <!-- 11. KONTAK & KANAL RESMI UM (Paling Bawah sebelum Footer) -->
     <section class="section section--alt" id="kontak" aria-labelledby="kon-title">
       <div class="container">
-        <div class="sec-head">
+        <div class="sec-head" data-sec-num="08">
           <div>
             <h2 id="kon-title">Kontak &amp; Kanal Resmi UM</h2>
           </div>

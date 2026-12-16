@@ -64,22 +64,57 @@
     $("#last-updated").textContent = "Terakhir diperbarui: " + SITE.lastUpdated;
   }
   function renderNav() {
-    $("#bottom-nav").innerHTML = NAV.map((n) => `<a href="#${n.id}" data-nav="${n.id}">${icon(n.icon)}<span>${n.label}</span></a>`).join("");
+    $("#bottom-nav").innerHTML = `<span class="bnav__slider" id="bnav-slider" aria-hidden="true"></span>` +
+      NAV.map((n) => `<a href="#${n.id}" data-nav="${n.id}">${icon(n.icon)}<span>${n.label}</span></a>`).join("");
     $("#topbar-list").innerHTML = NAV.map((n) => `<li><a class="nav-link" href="#${n.id}" data-nav="${n.id}">${n.label}</a></li>`).join("");
   }
   function setupActiveNav() {
     const links = document.querySelectorAll("[data-nav]");
+    const topbar = document.querySelector(".topbar");
+    const topNav = topbar ? topbar.querySelector("nav") : null;
+    const topSlider = $("#topbar-slider");
+    const bnav = $("#bottom-nav");
+    const bSlider = $("#bnav-slider");
     let curId = "";
+
+    const moveSliders = () => {
+      if (topNav && topSlider) {
+        const act = topNav.querySelector('a.nav-link[aria-current="true"]');
+        if (act && act.offsetWidth > 0) {
+          const x = act.getBoundingClientRect().left - topNav.getBoundingClientRect().left;
+          topSlider.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+          topSlider.style.width = `${act.offsetWidth.toFixed(1)}px`;
+          topSlider.classList.add("is-ready");
+        }
+      }
+      if (bnav && bSlider) {
+        const act = bnav.querySelector('a[aria-current="true"]');
+        if (act && act.offsetWidth > 0) {
+          bSlider.style.transform = `translate3d(${act.offsetLeft.toFixed(1)}px, 0, 0)`;
+          bSlider.style.width = `${act.offsetWidth.toFixed(1)}px`;
+          bSlider.classList.add("is-ready");
+        }
+      }
+    };
+
+    const syncChrome = () => {
+      if (topbar) topbar.classList.toggle("is-scrolled", window.scrollY > 44);
+    };
+
     const set = (id) => {
-      if (!id || id === curId) return;
-      curId = id;
-      links.forEach((l) => l.dataset.nav === id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
+      if (!id) return;
+      if (id !== curId) {
+        curId = id;
+        links.forEach((l) => l.dataset.nav === id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
+      }
+      moveSliders();
     };
     const secs = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
     if (!secs.length) return;
     /* Urutkan berdasarkan posisi aktual di halaman agar scroll-spy selalu akurat */
     const ordered = () => secs.slice().sort((a, b) => a.offsetTop - b.offsetTop);
     const sync = () => {
+      syncChrome();
       const list = ordered();
       const docH = document.documentElement.scrollHeight;
       if (window.scrollY + window.innerHeight >= docH - 90) { set(list[list.length - 1].id); return; }
@@ -95,8 +130,13 @@
       requestAnimationFrame(() => { ticking = false; sync(); });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", () => { requestAnimationFrame(moveSliders); }, { passive: true });
+    window.addEventListener("um:intro-ready", () => { requestAnimationFrame(moveSliders); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(moveSliders));
+    }
     sync();
+    requestAnimationFrame(moveSliders);
   }
 
   /* ---------- Strip angka ---------- */
@@ -226,8 +266,9 @@
   function renderFaculties() {
     $("#fac-grid").innerHTML = FACULTIES.map((f) => {
       const dtSum = f.prodi.reduce((s, p) => s + (p.cap ? p.cap.dt : 0), 0);
-      return `<button type="button" class="fac" data-f="${f.id}" ${f.light ? 'data-light="true"' : ""} ${f.color.toUpperCase() === "#FFFFFF" ? 'data-white="true"' : ""} style="${facVars(f)}">
+      return `<button type="button" class="fac${f.mascot ? " fac--mascot" : ""}" data-f="${f.id}" ${f.light ? 'data-light="true"' : ""} ${f.color.toUpperCase() === "#FFFFFF" ? 'data-white="true"' : ""} style="${facVars(f)}">
         <span class="fac__wm" aria-hidden="true">${esc(f.short)}</span>
+        ${f.mascot ? `<img class="fac__mascot" src="${esc(f.mascot)}" alt="" width="82" height="100" loading="lazy" decoding="async" aria-hidden="true">` : ""}
         <span class="fac__top">
           <span class="fac__pill"><span class="fac__dot" aria-hidden="true"></span><span class="fac__short">${esc(f.short)}</span></span>
           <span class="fac__go" aria-hidden="true">↗</span>
