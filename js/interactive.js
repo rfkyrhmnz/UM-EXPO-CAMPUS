@@ -413,11 +413,12 @@ window.initInteractive = function () {
   }
 
   /* ==========================================================
-     4B. FILTER PINTAR: CEK PELUANG CEPAT RAPOR SNBP & SKOR UTBK (Fitur A.2)
+     4B. FILTER PINTAR: CEK PELUANG CEPAT RAPOR SNBP & SKOR UTBK (Pop-up Modal)
      ========================================================== */
   function setupScoreFinder() {
-    const root = $("#score-finder");
-    if (!root || typeof FACULTIES === "undefined") return;
+    const teaser = $("#score-finder");
+    const dlg = $("#finder-dialog");
+    if (!teaser || !dlg || typeof FACULTIES === "undefined") return;
 
     const all = [];
     FACULTIES.forEach((f) => f.prodi.forEach((p) => all.push({ f, p })));
@@ -430,73 +431,24 @@ window.initInteractive = function () {
     let utbkVal = 605;
     let tag = "all";
     let zone = "aman";
-    let showAll = false;
+    let mounted = false;
 
-    root.innerHTML = `
-      <div class="finder-head">
-        <div>
-          <span class="finder-pill">Cek Peluang Cepat · 80 Prodi UM</span>
-          <h3>Rapor atau Skor UTBK-ku Cocok di Prodi Mana?</h3>
-          <p class="finder-lead">Geser nilai rata-rata rapor SNBP atau target skor UTBK kamu untuk melihat pemetaan prodi UM dalam 3 zona realistis.</p>
-        </div>
-        <div class="finder-modes" role="tablist" aria-label="Pilih mode skor">
-          <button type="button" class="finder-mode is-active" role="tab" aria-selected="true" data-fmode="snbp">Rapor SNBP</button>
-          <button type="button" class="finder-mode" role="tab" aria-selected="false" data-fmode="utbk">Skor UTBK</button>
-        </div>
+    /* Kartu ringkas di halaman Jurusan agar tetap bersih dan rapi */
+    teaser.innerHTML = `
+      <div class="finder-teaser__copy">
+        <span class="finder-teaser__pill">Cek Peluang Cepat · 80 Prodi UM</span>
+        <h3>Rapor atau Skor UTBK-ku Cocok di Prodi Mana?</h3>
+        <p>Masukkan nilai rata-rata rapor SNBP atau target skor UTBK untuk melihat pemetaan 80 prodi UM di zona Aman, Kompetitif, dan Tantangan.</p>
       </div>
-
-      <div class="finder-ctrl">
-        <div class="finder-slider-row">
-          <div class="finder-slider-lbl">
-            <label for="finder-range" id="finder-range-lbl">Rata-rata Nilai Rapor (Semester 1–5)</label>
-            <small id="finder-range-sub">Skala 78,0 – 96,0</small>
-          </div>
-          <output class="finder-val" id="finder-val" for="finder-range">87,5</output>
-        </div>
-        <input type="range" class="finder-range" id="finder-range" min="78" max="96" step="0.5" value="87.5">
-        <div class="finder-ticks" id="finder-ticks" aria-hidden="true">
-          <span>78</span><span>84</span><span>90</span><span>96</span>
-        </div>
-      </div>
-
-      <div class="finder-chips" id="finder-chips" aria-label="Saring berdasarkan bidang minat">
-        <button type="button" class="finder-chip is-active" data-ftag="all" aria-pressed="true">Semua Bidang</button>
-        ${interests.map((t) => `<button type="button" class="finder-chip" data-ftag="${esc(t.id)}" aria-pressed="false">${esc(t.label)}</button>`).join("")}
-      </div>
-
-      <div class="finder-zones" role="tablist" aria-label="Zona peluang prodi">
-        <button type="button" class="finder-zone finder-zone--aman is-active" role="tab" aria-selected="true" data-fzone="aman">
-          <span class="finder-zone__dot" aria-hidden="true"></span>
-          <span>Peluang Aman</span>
-          <strong id="fz-cnt-aman">0</strong>
-        </button>
-        <button type="button" class="finder-zone finder-zone--komp" role="tab" aria-selected="false" data-fzone="kompetitif">
-          <span class="finder-zone__dot" aria-hidden="true"></span>
-          <span>Kompetitif</span>
-          <strong id="fz-cnt-kompetitif">0</strong>
-        </button>
-        <button type="button" class="finder-zone finder-zone--tant" role="tab" aria-selected="false" data-fzone="tantangan">
-          <span class="finder-zone__dot" aria-hidden="true"></span>
-          <span>Tantangan</span>
-          <strong id="fz-cnt-tantangan">0</strong>
-        </button>
-      </div>
-
-      <div class="finder-list" id="finder-list" aria-live="polite"></div>
-      <div class="finder-foot">
-        <button type="button" class="btn btn--secondary finder-more" id="finder-more" hidden></button>
-        <p class="small"><strong>Catatan jujur:</strong> Pemetaan ini estimasi awal berbasis daya tampung 2026 &amp; keketatan historis 2025, bukan batas resmi atau jaminan lolos SNPMB/UM.</p>
+      <div class="finder-teaser__acts">
+        <button type="button" class="btn btn--accent" data-open-finder="snbp">Cek Rapor SNBP →</button>
+        <button type="button" class="btn btn--glass" data-open-finder="utbk">Cek Skor UTBK →</button>
       </div>`;
 
-    const rangeEl = $("#finder-range", root);
-    const valEl = $("#finder-val", root);
-    const lblEl = $("#finder-range-lbl", root);
-    const subEl = $("#finder-range-sub", root);
-    const ticksEl = $("#finder-ticks", root);
-    const listEl = $("#finder-list", root);
-    const moreBtn = $("#finder-more", root);
+    let rangeEl, valEl, lblEl, subEl, ticksEl, listEl, bodyEl;
 
     const syncSliderMeta = () => {
+      if (!rangeEl) return;
       if (mode === "snbp") {
         rangeEl.min = "78"; rangeEl.max = "96"; rangeEl.step = "0.5"; rangeEl.value = String(snbpVal);
         lblEl.textContent = "Rata-rata Nilai Rapor (Semester 1–5)";
@@ -525,6 +477,7 @@ window.initInteractive = function () {
     };
 
     const render = () => {
+      if (!listEl) return;
       const val = mode === "snbp" ? snbpVal : utbkVal;
       const filtered = tag === "all" ? all : all.filter((x) => x.p.tags && x.p.tags.includes(tag));
       const buckets = { aman: [], kompetitif: [], tantangan: [] };
@@ -536,16 +489,16 @@ window.initInteractive = function () {
       buckets.kompetitif.sort((a, b) => a.dist - b.dist);
       buckets.tantangan.sort((a, b) => a.dist - b.dist);
 
-      $("#fz-cnt-aman", root).textContent = String(buckets.aman.length);
-      $("#fz-cnt-kompetitif", root).textContent = String(buckets.kompetitif.length);
-      $("#fz-cnt-tantangan", root).textContent = String(buckets.tantangan.length);
+      $("#fz-cnt-aman", dlg).textContent = String(buckets.aman.length);
+      $("#fz-cnt-kompetitif", dlg).textContent = String(buckets.kompetitif.length);
+      $("#fz-cnt-tantangan", dlg).textContent = String(buckets.tantangan.length);
 
       let curList = buckets[zone] || [];
       if (!curList.length) {
         const fallback = ["aman", "kompetitif", "tantangan"].find((k) => buckets[k].length);
         if (fallback && fallback !== zone) {
           zone = fallback;
-          root.querySelectorAll("[data-fzone]").forEach((b) => {
+          dlg.querySelectorAll("[data-fzone]").forEach((b) => {
             const on = b.dataset.fzone === zone;
             b.classList.toggle("is-active", on);
             b.setAttribute("aria-selected", String(on));
@@ -554,18 +507,16 @@ window.initInteractive = function () {
         }
       }
 
-      const limit = showAll ? curList.length : 6;
-      const shown = curList.slice(0, limit);
       const zMeta = {
         aman: { lbl: "Peluang Aman", cls: "finder-tag--aman" },
         kompetitif: { lbl: "Kompetitif", cls: "finder-tag--komp" },
         tantangan: { lbl: "Tantangan", cls: "finder-tag--tant" },
       }[zone];
 
-      if (!shown.length) {
+      if (!curList.length) {
         listEl.innerHTML = `<p class="finder-empty">Belum ada prodi di kategori ini. Coba geser skor atau pilih "Semua Bidang".</p>`;
       } else {
-        listEl.innerHTML = shown.map(({ f, p, est }) => {
+        listEl.innerHTML = curList.map(({ f, p, est }) => {
           const col = f.ink || (f.color === "#FFFFFF" ? "#0B3C8C" : f.color);
           const estTxt = mode === "snbp" ? `Rapor ${fmtDec(est[0])}–${fmtDec(est[1])}` : `UTBK ${est[0]}–${est[1]}`;
           return `
@@ -591,69 +542,148 @@ window.initInteractive = function () {
         }).join("");
       }
 
-      if (curList.length > 6) {
-        moreBtn.hidden = false;
-        moreBtn.textContent = showAll ? "Tampilkan lebih ringkas ↑" : `Lihat semua ${curList.length} prodi di zona ini ↓`;
-      } else {
-        moreBtn.hidden = true;
-      }
       if (window.UMWishlist) window.UMWishlist.syncButtons(listEl);
     };
 
-    rangeEl.addEventListener("input", () => {
-      if (mode === "snbp") snbpVal = Number(rangeEl.value);
-      else utbkVal = Number(rangeEl.value);
-      syncSliderMeta();
-      render();
-    });
+    const mountModal = () => {
+      if (mounted) return;
+      mounted = true;
+      dlg.innerHTML = `
+        <div class="finder-dlg__head">
+          <div>
+            <span class="finder-dlg__pill">Cek Peluang Cepat · 80 Prodi UM</span>
+            <h3 id="finder-dialog-title">Rapor atau Skor UTBK-ku Cocok di Mana?</h3>
+          </div>
+          <div class="finder-dlg__head-r">
+            <div class="finder-modes" role="tablist" aria-label="Pilih mode skor">
+              <button type="button" class="finder-mode is-active" role="tab" aria-selected="true" data-fmode="snbp">Rapor SNBP</button>
+              <button type="button" class="finder-mode" role="tab" aria-selected="false" data-fmode="utbk">Skor UTBK</button>
+            </div>
+            <button type="button" class="dlg__close finder-dlg__close" data-finder-close aria-label="Tutup cek peluang">✕</button>
+          </div>
+        </div>
+        <div class="finder-dlg__top">
+          <div class="finder-ctrl">
+            <div class="finder-slider-row">
+              <div class="finder-slider-lbl">
+                <label for="finder-range" id="finder-range-lbl">Rata-rata Nilai Rapor (Semester 1–5)</label>
+                <small id="finder-range-sub">Skala 78,0 – 96,0</small>
+              </div>
+              <output class="finder-val" id="finder-val" for="finder-range">87,5</output>
+            </div>
+            <input type="range" class="finder-range" id="finder-range" min="78" max="96" step="0.5" value="87.5">
+            <div class="finder-ticks" id="finder-ticks" aria-hidden="true">
+              <span>78</span><span>84</span><span>90</span><span>96</span>
+            </div>
+          </div>
+          <div class="finder-chips" id="finder-chips" aria-label="Saring berdasarkan bidang minat">
+            <button type="button" class="finder-chip is-active" data-ftag="all" aria-pressed="true">Semua Bidang</button>
+            ${interests.map((t) => `<button type="button" class="finder-chip" data-ftag="${esc(t.id)}" aria-pressed="false">${esc(t.label)}</button>`).join("")}
+          </div>
+          <div class="finder-zones" role="tablist" aria-label="Zona peluang prodi">
+            <button type="button" class="finder-zone finder-zone--aman is-active" role="tab" aria-selected="true" data-fzone="aman">
+              <span class="finder-zone__dot" aria-hidden="true"></span>
+              <span>Aman</span>
+              <strong id="fz-cnt-aman">0</strong>
+            </button>
+            <button type="button" class="finder-zone finder-zone--komp" role="tab" aria-selected="false" data-fzone="kompetitif">
+              <span class="finder-zone__dot" aria-hidden="true"></span>
+              <span>Kompetitif</span>
+              <strong id="fz-cnt-kompetitif">0</strong>
+            </button>
+            <button type="button" class="finder-zone finder-zone--tant" role="tab" aria-selected="false" data-fzone="tantangan">
+              <span class="finder-zone__dot" aria-hidden="true"></span>
+              <span>Tantangan</span>
+              <strong id="fz-cnt-tantangan">0</strong>
+            </button>
+          </div>
+        </div>
+        <div class="finder-dlg__body" id="finder-dlg-body">
+          <div class="finder-list" id="finder-list" aria-live="polite"></div>
+          <p class="small finder-note"><strong>Catatan jujur:</strong> Pemetaan ini estimasi awal berbasis daya tampung 2026 &amp; keketatan historis 2025, bukan batas resmi atau jaminan lolos SNPMB/UM.</p>
+        </div>`;
 
-    root.addEventListener("click", (e) => {
-      const mBtn = e.target.closest("[data-fmode]");
-      if (mBtn && mBtn.dataset.fmode !== mode) {
-        mode = mBtn.dataset.fmode;
-        showAll = false;
-        root.querySelectorAll("[data-fmode]").forEach((b) => {
+      rangeEl = $("#finder-range", dlg);
+      valEl = $("#finder-val", dlg);
+      lblEl = $("#finder-range-lbl", dlg);
+      subEl = $("#finder-range-sub", dlg);
+      ticksEl = $("#finder-ticks", dlg);
+      listEl = $("#finder-list", dlg);
+      bodyEl = $("#finder-dlg-body", dlg);
+
+      rangeEl.addEventListener("input", () => {
+        if (mode === "snbp") snbpVal = Number(rangeEl.value);
+        else utbkVal = Number(rangeEl.value);
+        syncSliderMeta();
+        render();
+      });
+
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg || e.target.closest("[data-finder-close]")) {
+          dlg.close();
+          return;
+        }
+        const mBtn = e.target.closest("[data-fmode]");
+        if (mBtn && mBtn.dataset.fmode !== mode) {
+          mode = mBtn.dataset.fmode;
+          dlg.querySelectorAll("[data-fmode]").forEach((b) => {
+            const on = b.dataset.fmode === mode;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          syncSliderMeta();
+          render();
+          if (bodyEl) bodyEl.scrollTop = 0;
+          trackEvent("score_finder_mode", { mode });
+          return;
+        }
+        const cBtn = e.target.closest("[data-ftag]");
+        if (cBtn) {
+          tag = cBtn.dataset.ftag;
+          dlg.querySelectorAll("[data-ftag]").forEach((b) => {
+            const on = b.dataset.ftag === tag;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+          render();
+          if (bodyEl) bodyEl.scrollTop = 0;
+          return;
+        }
+        const zBtn = e.target.closest("[data-fzone]");
+        if (zBtn) {
+          zone = zBtn.dataset.fzone;
+          dlg.querySelectorAll("[data-fzone]").forEach((b) => {
+            const on = b.dataset.fzone === zone;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          render();
+          if (bodyEl) bodyEl.scrollTop = 0;
+        }
+      });
+    };
+
+    const openFinder = (startMode) => {
+      mountModal();
+      if (startMode === "snbp" || startMode === "utbk") {
+        mode = startMode;
+        dlg.querySelectorAll("[data-fmode]").forEach((b) => {
           const on = b.dataset.fmode === mode;
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-selected", String(on));
         });
-        syncSliderMeta();
-        render();
-        trackEvent("score_finder_mode", { mode });
-        return;
       }
-      const cBtn = e.target.closest("[data-ftag]");
-      if (cBtn) {
-        tag = cBtn.dataset.ftag;
-        showAll = false;
-        root.querySelectorAll("[data-ftag]").forEach((b) => {
-          const on = b.dataset.ftag === tag;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        render();
-        return;
-      }
-      const zBtn = e.target.closest("[data-fzone]");
-      if (zBtn) {
-        zone = zBtn.dataset.fzone;
-        showAll = false;
-        root.querySelectorAll("[data-fzone]").forEach((b) => {
-          const on = b.dataset.fzone === zone;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
-        render();
-        return;
-      }
-      if (e.target.closest("#finder-more")) {
-        showAll = !showAll;
-        render();
-      }
-    });
+      syncSliderMeta();
+      render();
+      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+      if (bodyEl) bodyEl.scrollTop = 0;
+      trackEvent("score_finder_open", { mode });
+    };
 
-    syncSliderMeta();
-    render();
+    teaser.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-open-finder]");
+      if (btn) openFinder(btn.dataset.openFinder);
+    });
   }
 
   /* ==========================================================
