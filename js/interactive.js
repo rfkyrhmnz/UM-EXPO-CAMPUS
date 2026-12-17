@@ -441,8 +441,7 @@ window.initInteractive = function () {
         <p>Masukkan nilai rata-rata rapor SNBP atau target skor UTBK untuk melihat pemetaan 80 prodi UM di zona Aman, Kompetitif, dan Tantangan.</p>
       </div>
       <div class="finder-teaser__acts">
-        <button type="button" class="btn btn--accent" data-open-finder="snbp">Cek Rapor SNBP →</button>
-        <button type="button" class="btn btn--glass" data-open-finder="utbk">Cek Skor UTBK →</button>
+        <button type="button" class="btn btn--accent" data-open-finder="snbp">Cek Peluang Sekarang →</button>
       </div>`;
 
     let rangeEl, valEl, lblEl, subEl, ticksEl, listEl, bodyEl;
