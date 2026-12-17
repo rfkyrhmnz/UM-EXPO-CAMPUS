@@ -742,11 +742,12 @@ const CAMPUS_SPOTS = [
 
 /* ==========================================================
    KEHIDUPAN KAMPUS: UKM RESMI UM (sumber: um.ac.id / kemahasiswaan UM; daftar & medsos dapat berubah tiap periode)
-   Gambar tiap bidang berupa ilustrasi editorial di assets/img/ukm-*.jpg — ganti foto asli kapan saja.
+   Gambar tiap bidang berupa foto asli berlisensi terbuka di assets/img/ukm-*.jpg.
    ========================================================== */
 const UKM = [
   { id: "penalaran", cat: "Penalaran", color: "#0B3C8C",
-    img: "assets/img/ukm-penalaran.jpg", alt: "Ilustrasi kegiatan UKM bidang Penalaran: diskusi, menulis, dan public speaking",
+    img: "assets/img/ukm-penalaran.jpg?v=real2", alt: "Foto diskusi kelompok mahasiswa membahas riset dan tulisan di meja kerja",
+    credit: "Diskusi & Riset · Foto: Stinglehammer (CC BY-SA 4.0)",
     summary: "Wadah buat kamu yang suka menulis, riset, debat, public speaking, dan aksi edukasi.",
     items: [
       { name: "UKM Penulis (UKMP)", focus: "Penulisan & Sastra",
@@ -765,7 +766,8 @@ const UKM = [
     ] },
 
   { id: "seni", cat: "Kesenian", color: "#C2410C",
-    img: "assets/img/ukm-seni.jpg", alt: "Ilustrasi kegiatan UKM bidang Kesenian: tari tradisional, paduan suara, musik, dan seni rupa",
+    img: "assets/img/ukm-seni.jpg?v=real2", alt: "Foto pementasan Tari Topeng Malangan yang penuh warna di atas panggung",
+    credit: "Tari Topeng Malangan · Foto: Ivuvisual (CC BY-SA 4.0)",
     summary: "Salurkan bakat panggung, vokal, musik, tari, seni rupa, hingga perfilman.",
     items: [
       { name: "PSM Swara Satata Cakti (SSC)", focus: "Paduan Suara",
@@ -793,7 +795,8 @@ const UKM = [
     ] },
 
   { id: "olahraga", cat: "Olahraga & Bela Diri", color: "#15803D",
-    img: "assets/img/ukm-olahraga.jpg", alt: "Ilustrasi kegiatan UKM bidang Olahraga dan Bela Diri: basket, badminton, dan pencak silat",
+    img: "assets/img/ukm-olahraga.jpg?v=real2", alt: "Foto pertandingan Pencak Silat di arena indoor bersama wasit dan penonton",
+    credit: "Pencak Silat · Foto: Gunawan Kartapranata (CC BY-SA 3.0)",
     summary: "Jaga kebugaran, asah sportivitas, dan berprestasi di turnamen olahraga atau seni bela diri.",
     items: [
       { name: "UABB (Unit Aktivitas Bola Basket)", focus: "Olahraga Tim",
@@ -818,7 +821,8 @@ const UKM = [
     ] },
 
   { id: "khusus", cat: "Minat Khusus", color: "#0F766E",
-    img: "assets/img/ukm-khusus.jpg", alt: "Ilustrasi kegiatan UKM Minat Khusus: pecinta alam, fotografi, dan relawan kemanusiaan",
+    img: "assets/img/ukm-khusus.jpg?v=real2", alt: "Foto perkemahan tenda pendaki gunung di lereng pegunungan Indonesia saat pagi hari",
+    credit: "Ekspedisi Gunung · Foto: Ar09 (CC BY-SA 4.0)",
     summary: "Keterampilan lapangan, jelajah alam, fotografi, marching band, kedisiplinan, dan kemanusiaan.",
     items: [
       { name: "MPA Jonggring Salaka", focus: "Pecinta Alam",
@@ -847,7 +851,8 @@ const UKM = [
     ] },
 
   { id: "sosial", cat: "Kesejahteraan & Sosial", color: "#A16207",
-    img: "assets/img/ukm-sosial.jpg", alt: "Ilustrasi kegiatan UKM Kesejahteraan dan Sosial: kampus hijau, inklusi disabilitas, dan koperasi mahasiswa",
+    img: "assets/img/ukm-sosial.jpg?v=real2", alt: "Foto relawan mahasiswa melakukan penanaman bibit pohon bersama di area terbuka",
+    credit: "Aksi Hijau & Relawan · Foto: Ashour Rehana (CC BY-NC-SA 2.0)",
     summary: "Berkontribusi lewat kewirausahaan koperasi, inklusi disabilitas, lingkungan hijau, dan kampanye positif.",
     items: [
       { name: "KOPMA (Koperasi Mahasiswa)", focus: "Kewirausahaan & Bisnis",
@@ -868,7 +873,8 @@ const UKM = [
     ] },
 
   { id: "rohani", cat: "Kerohanian", color: "#7E22CE",
-    img: "assets/img/ukm-rohani.jpg", alt: "Ilustrasi kegiatan UKM bidang Kerohanian di lingkungan kampus yang sejuk dan harmonis",
+    img: "assets/img/ukm-rohani.jpg?v=real2", alt: "Foto interior ruang ibadah masjid tradisional Indonesia yang hangat dan teduh",
+    credit: "Ruang Ibadah · Foto: Saipullah Srg (CC BY-SA 4.0)",
     summary: "Ruang pembinaan spiritual, kajian keagamaan, dan kebersamaan lintas iman yang harmonis di kampus.",
     items: [
       { name: "BDM Al-Hikmah", focus: "Kerohanian Islam",

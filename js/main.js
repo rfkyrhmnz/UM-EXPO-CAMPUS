@@ -966,7 +966,7 @@
           <div class="ukm-head">
             <figure class="ukm-head__fig">
               <img src="${cur.img}" alt="${esc(cur.alt)}" width="720" height="405" loading="lazy" decoding="async">
-              <figcaption class="ukm-head__cap">Ilustrasi · Bidang ${esc(cur.cat)}</figcaption>
+              <figcaption class="ukm-head__cap">${esc(cur.credit || `Bidang ${cur.cat}`)}</figcaption>
             </figure>
             <div class="ukm-head__txt">
               <span class="ukm-badge" style="background:${cur.color}">${esc(cur.cat)} · ${cur.items.length} UKM</span>
