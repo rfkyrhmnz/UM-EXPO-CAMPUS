@@ -457,5 +457,14 @@
   <script src="js/quiz.js"></script>
   <script src="js/calculator.js"></script>
   <script src="js/interactive.js"></script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    if (location.protocol === "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      var vaScript = document.createElement("script");
+      vaScript.defer = true;
+      vaScript.src = "/_vercel/insights/script.js";
+      document.head.appendChild(vaScript);
+    }
+  </script>
 </body>
 </html>
