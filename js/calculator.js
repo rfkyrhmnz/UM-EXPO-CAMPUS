@@ -18,18 +18,22 @@ window.initCalculator = function () {
     return { f, p };
   }
 
+  let prevSnap = null;
+
   function update(track) {
     const { f, p } = currentProdi();
     const maxUkt = p.ukt[p.ukt.length - 1] || 1;
+    const pcts = p.ukt.map((v) => Math.max(8, Math.round((v / maxUkt) * 100)));
+    const canRoll = !!(track && prevSnap && typeof window.animateNumber === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
     const uktRows = p.ukt.map((v, idx) => {
-      const pct = Math.max(8, Math.round((v / maxUkt) * 100));
+      const startPct = canRoll && prevSnap.pcts[idx] != null ? prevSnap.pcts[idx] : pcts[idx];
       return `
       <tr>
         <td>
           <strong>UKT Golongan ${idx + 1}</strong>
-          <div class="ukt-meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+          <div class="ukt-meter" aria-hidden="true"><span data-ukt-bar="${idx}" style="width:${startPct}%"></span></div>
         </td>
-        <td>${rp(v)}</td>
+        <td class="ukt-num" data-ukt-val="${idx}">${rp(canRoll && prevSnap.ukt[idx] != null ? prevSnap.ukt[idx] : v)}</td>
       </tr>`;
     }).join("");
 
@@ -37,8 +41,8 @@ window.initCalculator = function () {
       metaBox.innerHTML = `
         <div class="calc-meta">
           <div class="calc-meta__stats">
-            <div><span>Daya Tampung 2026</span><strong>${p.cap.dt} kursi</strong></div>
-            <div><span>Keketatan 2025</span><strong>${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></div>
+            <div><span>Daya Tampung 2026</span><strong class="ukt-num" data-cm="dt">${p.cap.dt} kursi</strong></div>
+            <div><span>Keketatan 2025</span><strong class="ukt-num" data-cm="ketat">${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></div>
           </div>
           <div class="ipi-dark">
             <div class="ipi-dark__head">
@@ -46,14 +50,15 @@ window.initCalculator = function () {
               <span class="ipi-free">SNBP &amp; SNBT: Bebas IPI</span>
             </div>
             <div class="ipi-dark__grid">
-              <div><small>IPI 1</small><strong>${rp(p.ipi[0])}</strong></div>
-              <div><small>IPI 2</small><strong>${rp(p.ipi[1])}</strong></div>
+              <div><small>IPI 1</small><strong class="ukt-num" data-cm="ipi0">${rp(p.ipi[0])}</strong></div>
+              <div><small>IPI 2</small><strong class="ukt-num" data-cm="ipi1">${rp(p.ipi[1])}</strong></div>
             </div>
           </div>
         </div>`;
     }
 
-    $("#calc-out").innerHTML = `
+    const outBox = $("#calc-out");
+    outBox.innerHTML = `
       <div class="calc__out-head">
         <div>
           <span class="calc__fac-tag">${esc(f.short)} · ${esc(f.name)}</span>
@@ -68,6 +73,27 @@ window.initCalculator = function () {
       </div>
       <p class="small mt-xs">${esc(UKT.note)}</p>`;
 
+    if (canRoll) {
+      requestAnimationFrame(() => {
+        pcts.forEach((pct, idx) => {
+          const b = outBox.querySelector(`[data-ukt-bar="${idx}"]`);
+          if (b) b.style.width = pct + "%";
+        });
+      });
+      p.ukt.forEach((v, idx) => {
+        const td = outBox.querySelector(`[data-ukt-val="${idx}"]`);
+        const from = prevSnap.ukt[idx] != null ? prevSnap.ukt[idx] : v;
+        window.animateNumber(td, from, v, (val) => rp(Math.round(val / 1000) * 1000), 540);
+      });
+      if (metaBox) {
+        window.animateNumber(metaBox.querySelector('[data-cm="dt"]'), prevSnap.dt, p.cap.dt, (v) => `${Math.round(v)} kursi`, 500);
+        window.animateNumber(metaBox.querySelector('[data-cm="ketat"]'), prevSnap.ketat, p.ketat, (v) => `${v.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, 520);
+        window.animateNumber(metaBox.querySelector('[data-cm="ipi0"]'), prevSnap.ipi[0], p.ipi[0], (v) => rp(Math.round(v / 10000) * 10000), 560);
+        window.animateNumber(metaBox.querySelector('[data-cm="ipi1"]'), prevSnap.ipi[1], p.ipi[1], (v) => rp(Math.round(v / 10000) * 10000), 560);
+      }
+    }
+    prevSnap = { dt: p.cap.dt, ketat: p.ketat, ipi: p.ipi.slice(), ukt: p.ukt.slice(), pcts };
+
     if (track) trackEvent("calculator_click", { faculty: f.short, prodi: p.n });
   }
 
@@ -77,12 +103,14 @@ window.initCalculator = function () {
   /* Helper global: lompat dari Jelajah Prodi atau Hasil Quiz langsung ke rincian UKT & IPI prodi tsb */
   window.selectCalcProdi = function (prodiId) {
     for (const f of FACULTIES) {
-      if (f.prodi.some((p) => p.id === prodiId)) {
+      const hit = f.prodi.find((p) => p.id === prodiId);
+      if (hit) {
         facSel.value = f.id;
         fillProdi(prodiId);
         update(true);
         const target = $("#biaya") || $("#calc");
         if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (window.notifyCakra) window.notifyCakra(`Ini rincian UKT & IPI ${hit.lvl} ${hit.n} (${f.short})!`, f);
         return;
       }
     }

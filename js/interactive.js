@@ -7,6 +7,27 @@ window.initInteractive = function () {
     ? "Rp" + (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jt"
     : "Rp" + Math.round(n / 1000).toLocaleString("id-ID") + " rb";
 
+  /* Helper B.6: Smooth Number Rolling (cubic-out) agar perubahan angka mengalir halus */
+  const rollRafMap = new WeakMap();
+  window.animateNumber = function (el, from, to, fmt, dur = 540) {
+    if (!el) return;
+    const prevRaf = rollRafMap.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    if (reducedMotion() || !isFinite(from) || !isFinite(to) || Math.abs(to - from) < 0.001) {
+      el.textContent = fmt(to);
+      return;
+    }
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * ease);
+      if (p < 1) rollRafMap.set(el, requestAnimationFrame(tick));
+      else rollRafMap.delete(el);
+    };
+    rollRafMap.set(el, requestAnimationFrame(tick));
+  };
+
   /* ==========================================================
      1. TOP SCROLL PROGRESS BAR
      ========================================================== */
@@ -39,7 +60,12 @@ window.initInteractive = function () {
       cv.id = "fx-confetti";
       cv.className = "fx-confetti";
       cv.setAttribute("aria-hidden", "true");
+      if (typeof cv.showPopover === "function") cv.setAttribute("popover", "manual");
       document.body.appendChild(cv);
+    }
+    if (typeof cv.showPopover === "function") {
+      try { if (cv.matches(":popover-open")) cv.hidePopover(); } catch (e) {}
+      try { cv.showPopover(); } catch (e) {}
     }
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = window.innerWidth, H = window.innerHeight;
@@ -86,7 +112,13 @@ window.initInteractive = function () {
         ctx.restore();
       }
       if (alive) confettiRaf = requestAnimationFrame(frame);
-      else { ctx.clearRect(0, 0, W, H); confettiRaf = null; }
+      else {
+        ctx.clearRect(0, 0, W, H);
+        confettiRaf = null;
+        if (typeof cv.hidePopover === "function") {
+          try { if (cv.matches(":popover-open")) cv.hidePopover(); } catch (e) {}
+        }
+      }
     }
     confettiRaf = requestAnimationFrame(frame);
   };
@@ -160,6 +192,7 @@ window.initInteractive = function () {
       return `left:${left.toFixed(1)}%;width:${width.toFixed(1)}%`;
     };
 
+    let prevMetrics = null;
     function renderBoard(isUserAction) {
       const A = byId(selA.value), B = byId(selB.value);
       const colA = A.f.ink || (A.f.color === "#FFFFFF" ? "#0B3C8C" : A.f.color);
@@ -178,8 +211,11 @@ window.initInteractive = function () {
 
       const uktMaxA = A.p.ukt[A.p.ukt.length - 1], uktMaxB = B.p.ukt[B.p.ukt.length - 1];
       const uMax = Math.max(1, uktMaxA, uktMaxB);
+      const uPctA = Math.round((uktMaxA / uMax) * 100);
+      const uPctB = Math.round((uktMaxB / uMax) * 100);
       const sA = A.p.snbpEst || [82, 87], sB = B.p.snbpEst || [82, 87];
       const uA = A.p.utbkEst || [540, 595], uB = B.p.utbkEst || [540, 595];
+      const pm = isUserAction && !reducedMotion() ? prevMetrics : null;
 
       const cardSide = (item, col, side) => `
         <div class="duel-card" style="--dc:${col}">
@@ -217,12 +253,12 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${A.p.cap.dt} kursi</strong></div>
-                <div class="duel-track"><span style="width:${dtPctA}%"></span></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="dtA">${A.p.cap.dt} kursi</strong></div>
+                <div class="duel-track"><span data-bar="dtA" style="width:${pm ? pm.dtPctA : dtPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${B.p.cap.dt} kursi</strong></div>
-                <div class="duel-track"><span style="width:${dtPctB}%"></span></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="dtB">${B.p.cap.dt} kursi</strong></div>
+                <div class="duel-track"><span data-bar="dtB" style="width:${pm ? pm.dtPctB : dtPctB}%"></span></div>
               </div>
             </div>
           </div>
@@ -234,12 +270,12 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${esc(oddsText(A.p.ketat))}</strong></div>
-                <div class="duel-track"><span style="width:${kPctA}%"></span></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="kA">${esc(oddsText(A.p.ketat))}</strong></div>
+                <div class="duel-track"><span data-bar="kA" style="width:${pm ? pm.kPctA : kPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${esc(oddsText(B.p.ketat))}</strong></div>
-                <div class="duel-track"><span style="width:${kPctB}%"></span></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="kB">${esc(oddsText(B.p.ketat))}</strong></div>
+                <div class="duel-track"><span data-bar="kB" style="width:${pm ? pm.kPctB : kPctB}%"></span></div>
               </div>
             </div>
           </div>
@@ -285,12 +321,12 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · UKT s.d. ${rpShort(uktMaxA)}</span><strong>IPI ${rpShort(A.p.ipi[0])} / ${rpShort(A.p.ipi[1])}</strong></div>
-                <div class="duel-track"><span style="width:${Math.round((uktMaxA / uMax) * 100)}%"></span></div>
+                <div class="duel-bar-lbl"><span data-roll="uA">A · UKT s.d. ${rpShort(uktMaxA)}</span><strong>IPI ${rpShort(A.p.ipi[0])} / ${rpShort(A.p.ipi[1])}</strong></div>
+                <div class="duel-track"><span data-bar="uA" style="width:${pm ? pm.uPctA : uPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · UKT s.d. ${rpShort(uktMaxB)}</span><strong>IPI ${rpShort(B.p.ipi[0])} / ${rpShort(B.p.ipi[1])}</strong></div>
-                <div class="duel-track"><span style="width:${Math.round((uktMaxB / uMax) * 100)}%"></span></div>
+                <div class="duel-bar-lbl"><span data-roll="uB">B · UKT s.d. ${rpShort(uktMaxB)}</span><strong>IPI ${rpShort(B.p.ipi[0])} / ${rpShort(B.p.ipi[1])}</strong></div>
+                <div class="duel-track"><span data-bar="uB" style="width:${pm ? pm.uPctB : uPctB}%"></span></div>
               </div>
             </div>
           </div>
@@ -307,6 +343,23 @@ window.initInteractive = function () {
           </div>` : ""}
         </div>
         <p class="small mt-xs"><strong>Catatan:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""} Cek status SK akreditasi terbaru di <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">bpm.um.ac.id/akreditasi ↗</a>.</p>`;
+
+      if (pm) {
+        requestAnimationFrame(() => {
+          const targets = { dtA: dtPctA, dtB: dtPctB, kA: kPctA, kB: kPctB, uA: uPctA, uB: uPctB };
+          Object.entries(targets).forEach(([k, pct]) => {
+            const sp = board.querySelector(`[data-bar="${k}"]`);
+            if (sp) sp.style.width = pct + "%";
+          });
+        });
+        window.animateNumber(board.querySelector('[data-roll="dtA"]'), pm.dtA, A.p.cap.dt, (v) => `${Math.round(v)} kursi`, 520);
+        window.animateNumber(board.querySelector('[data-roll="dtB"]'), pm.dtB, B.p.cap.dt, (v) => `${Math.round(v)} kursi`, 520);
+        window.animateNumber(board.querySelector('[data-roll="kA"]'), pm.kA, A.p.ketat, (v) => oddsText(Math.max(0.1, v)), 560);
+        window.animateNumber(board.querySelector('[data-roll="kB"]'), pm.kB, B.p.ketat, (v) => oddsText(Math.max(0.1, v)), 560);
+        window.animateNumber(board.querySelector('[data-roll="uA"]'), pm.uA, uktMaxA, (v) => `A · UKT s.d. ${rpShort(v)}`, 560);
+        window.animateNumber(board.querySelector('[data-roll="uB"]'), pm.uB, uktMaxB, (v) => `B · UKT s.d. ${rpShort(v)}`, 560);
+      }
+      prevMetrics = { dtA: A.p.cap.dt, dtB: B.p.cap.dt, kA: A.p.ketat, kB: B.p.ketat, uA: uktMaxA, uB: uktMaxB, dtPctA, dtPctB, kPctA, kPctB, uPctA, uPctB };
 
       syncPresetState();
       if (window.UMWishlist) window.UMWishlist.syncButtons(board);
@@ -334,12 +387,13 @@ window.initInteractive = function () {
     });
 
     window.compareProdiPair = (idA, idB) => {
-      selA.value = byId(idA).p.id;
+      const hitA = byId(idA);
+      selA.value = hitA.p.id;
       selB.value = byId(idB).p.id;
       root.classList.add("is-duel-live");
       renderBoard(true);
       root.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (window.notifyCakra) window.notifyCakra("Siap! Yuk bandingkan langsung 2 prodi incaranmu!");
+      if (window.notifyCakra) window.notifyCakra("Siap! Yuk bandingkan langsung 2 prodi incaranmu!", hitA.f);
     };
 
     renderBoard(false);
@@ -356,6 +410,250 @@ window.initInteractive = function () {
       }, { threshold: 0.16 });
       io.observe(root);
     }
+  }
+
+  /* ==========================================================
+     4B. FILTER PINTAR: CEK PELUANG CEPAT RAPOR SNBP & SKOR UTBK (Fitur A.2)
+     ========================================================== */
+  function setupScoreFinder() {
+    const root = $("#score-finder");
+    if (!root || typeof FACULTIES === "undefined") return;
+
+    const all = [];
+    FACULTIES.forEach((f) => f.prodi.forEach((p) => all.push({ f, p })));
+    const interests = typeof INTERESTS !== "undefined" ? INTERESTS : [];
+    const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const akrCls = (a) => /^(Unggul|A)$/i.test(a) ? "badge--akr-top" : /Baik Sekali/i.test(a) ? "badge--akr-high" : /^(Baik|B|Terakreditasi)$/i.test(a) ? "badge--akr-mid" : "badge--akr-new";
+
+    let mode = "snbp";
+    let snbpVal = 87.5;
+    let utbkVal = 605;
+    let tag = "all";
+    let zone = "aman";
+    let showAll = false;
+
+    root.innerHTML = `
+      <div class="finder-head">
+        <div>
+          <span class="finder-pill">Cek Peluang Cepat · 80 Prodi UM</span>
+          <h3>Rapor atau Skor UTBK-ku Cocok di Prodi Mana?</h3>
+          <p class="finder-lead">Geser nilai rata-rata rapor SNBP atau target skor UTBK kamu untuk melihat pemetaan prodi UM dalam 3 zona realistis.</p>
+        </div>
+        <div class="finder-modes" role="tablist" aria-label="Pilih mode skor">
+          <button type="button" class="finder-mode is-active" role="tab" aria-selected="true" data-fmode="snbp">Rapor SNBP</button>
+          <button type="button" class="finder-mode" role="tab" aria-selected="false" data-fmode="utbk">Skor UTBK</button>
+        </div>
+      </div>
+
+      <div class="finder-ctrl">
+        <div class="finder-slider-row">
+          <div class="finder-slider-lbl">
+            <label for="finder-range" id="finder-range-lbl">Rata-rata Nilai Rapor (Semester 1–5)</label>
+            <small id="finder-range-sub">Skala 78,0 – 96,0</small>
+          </div>
+          <output class="finder-val" id="finder-val" for="finder-range">87,5</output>
+        </div>
+        <input type="range" class="finder-range" id="finder-range" min="78" max="96" step="0.5" value="87.5">
+        <div class="finder-ticks" id="finder-ticks" aria-hidden="true">
+          <span>78</span><span>84</span><span>90</span><span>96</span>
+        </div>
+      </div>
+
+      <div class="finder-chips" id="finder-chips" aria-label="Saring berdasarkan bidang minat">
+        <button type="button" class="finder-chip is-active" data-ftag="all" aria-pressed="true">Semua Bidang</button>
+        ${interests.map((t) => `<button type="button" class="finder-chip" data-ftag="${esc(t.id)}" aria-pressed="false">${esc(t.label)}</button>`).join("")}
+      </div>
+
+      <div class="finder-zones" role="tablist" aria-label="Zona peluang prodi">
+        <button type="button" class="finder-zone finder-zone--aman is-active" role="tab" aria-selected="true" data-fzone="aman">
+          <span class="finder-zone__dot" aria-hidden="true"></span>
+          <span>Peluang Aman</span>
+          <strong id="fz-cnt-aman">0</strong>
+        </button>
+        <button type="button" class="finder-zone finder-zone--komp" role="tab" aria-selected="false" data-fzone="kompetitif">
+          <span class="finder-zone__dot" aria-hidden="true"></span>
+          <span>Kompetitif</span>
+          <strong id="fz-cnt-kompetitif">0</strong>
+        </button>
+        <button type="button" class="finder-zone finder-zone--tant" role="tab" aria-selected="false" data-fzone="tantangan">
+          <span class="finder-zone__dot" aria-hidden="true"></span>
+          <span>Tantangan</span>
+          <strong id="fz-cnt-tantangan">0</strong>
+        </button>
+      </div>
+
+      <div class="finder-list" id="finder-list" aria-live="polite"></div>
+      <div class="finder-foot">
+        <button type="button" class="btn btn--secondary finder-more" id="finder-more" hidden></button>
+        <p class="small"><strong>Catatan jujur:</strong> Pemetaan ini estimasi awal berbasis daya tampung 2026 &amp; keketatan historis 2025, bukan batas resmi atau jaminan lolos SNPMB/UM.</p>
+      </div>`;
+
+    const rangeEl = $("#finder-range", root);
+    const valEl = $("#finder-val", root);
+    const lblEl = $("#finder-range-lbl", root);
+    const subEl = $("#finder-range-sub", root);
+    const ticksEl = $("#finder-ticks", root);
+    const listEl = $("#finder-list", root);
+    const moreBtn = $("#finder-more", root);
+
+    const syncSliderMeta = () => {
+      if (mode === "snbp") {
+        rangeEl.min = "78"; rangeEl.max = "96"; rangeEl.step = "0.5"; rangeEl.value = String(snbpVal);
+        lblEl.textContent = "Rata-rata Nilai Rapor (Semester 1–5)";
+        subEl.textContent = "Skala 78,0 – 96,0";
+        ticksEl.innerHTML = "<span>78</span><span>84</span><span>90</span><span>96</span>";
+        valEl.textContent = fmtDec(snbpVal);
+      } else {
+        rangeEl.min = "480"; rangeEl.max = "740"; rangeEl.step = "5"; rangeEl.value = String(utbkVal);
+        lblEl.textContent = "Target Skor UTBK–SNBT";
+        subEl.textContent = "Skala 480 – 740";
+        ticksEl.innerHTML = "<span>480</span><span>565</span><span>650</span><span>740</span>";
+        valEl.textContent = String(utbkVal);
+      }
+      const pct = ((Number(rangeEl.value) - Number(rangeEl.min)) / (Number(rangeEl.max) - Number(rangeEl.min))) * 100;
+      rangeEl.style.setProperty("--fpct", pct.toFixed(1) + "%");
+    };
+
+    const classify = (item, val) => {
+      const est = mode === "snbp" ? (item.p.snbpEst || [82, 87]) : (item.p.utbkEst || [540, 595]);
+      const [lo, hi] = est;
+      const safeLine = lo + (hi - lo) * 0.62;
+      const margin = mode === "snbp" ? 1.5 : 22;
+      if (val >= safeLine) return { z: "aman", est, dist: Math.abs(val - hi) };
+      if (val >= lo - margin) return { z: "kompetitif", est, dist: Math.abs(val - (lo + hi) / 2) };
+      return { z: "tantangan", est, dist: lo - val };
+    };
+
+    const render = () => {
+      const val = mode === "snbp" ? snbpVal : utbkVal;
+      const filtered = tag === "all" ? all : all.filter((x) => x.p.tags && x.p.tags.includes(tag));
+      const buckets = { aman: [], kompetitif: [], tantangan: [] };
+      filtered.forEach((item) => {
+        const info = classify(item, val);
+        buckets[info.z].push({ ...item, ...info });
+      });
+      buckets.aman.sort((a, b) => a.p.ketat - b.p.ketat);
+      buckets.kompetitif.sort((a, b) => a.dist - b.dist);
+      buckets.tantangan.sort((a, b) => a.dist - b.dist);
+
+      $("#fz-cnt-aman", root).textContent = String(buckets.aman.length);
+      $("#fz-cnt-kompetitif", root).textContent = String(buckets.kompetitif.length);
+      $("#fz-cnt-tantangan", root).textContent = String(buckets.tantangan.length);
+
+      let curList = buckets[zone] || [];
+      if (!curList.length) {
+        const fallback = ["aman", "kompetitif", "tantangan"].find((k) => buckets[k].length);
+        if (fallback && fallback !== zone) {
+          zone = fallback;
+          root.querySelectorAll("[data-fzone]").forEach((b) => {
+            const on = b.dataset.fzone === zone;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          curList = buckets[zone];
+        }
+      }
+
+      const limit = showAll ? curList.length : 6;
+      const shown = curList.slice(0, limit);
+      const zMeta = {
+        aman: { lbl: "Peluang Aman", cls: "finder-tag--aman" },
+        kompetitif: { lbl: "Kompetitif", cls: "finder-tag--komp" },
+        tantangan: { lbl: "Tantangan", cls: "finder-tag--tant" },
+      }[zone];
+
+      if (!shown.length) {
+        listEl.innerHTML = `<p class="finder-empty">Belum ada prodi di kategori ini. Coba geser skor atau pilih "Semua Bidang".</p>`;
+      } else {
+        listEl.innerHTML = shown.map(({ f, p, est }) => {
+          const col = f.ink || (f.color === "#FFFFFF" ? "#0B3C8C" : f.color);
+          const estTxt = mode === "snbp" ? `Rapor ${fmtDec(est[0])}–${fmtDec(est[1])}` : `UTBK ${est[0]}–${est[1]}`;
+          return `
+            <article class="finder-item" style="--fc:${col}">
+              <div class="finder-item__top">
+                <span class="finder-item__fac"><i style="background:${f.color}" aria-hidden="true"></i>${esc(f.short)}</span>
+                <div class="finder-item__badges">
+                  ${p.akr ? `<span class="badge ${akrCls(p.akr)}">${esc(p.akr)}</span>` : ""}
+                  <span class="finder-tag ${zMeta.cls}">${zMeta.lbl}</span>
+                </div>
+              </div>
+              <h4>${esc(p.lvl)} ${esc(p.n)}</h4>
+              <div class="finder-item__meta">
+                <span>Est. <b>${estTxt}</b></span>
+                <span>DT 2026: <b>${p.cap.dt}</b></span>
+                <span>Keketatan: <b>${fmtDec(p.ketat)}%</b></span>
+              </div>
+              <div class="finder-item__acts">
+                <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Cek UKT &amp; IPI →</button>
+                <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(p.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
+              </div>
+            </article>`;
+        }).join("");
+      }
+
+      if (curList.length > 6) {
+        moreBtn.hidden = false;
+        moreBtn.textContent = showAll ? "Tampilkan lebih ringkas ↑" : `Lihat semua ${curList.length} prodi di zona ini ↓`;
+      } else {
+        moreBtn.hidden = true;
+      }
+      if (window.UMWishlist) window.UMWishlist.syncButtons(listEl);
+    };
+
+    rangeEl.addEventListener("input", () => {
+      if (mode === "snbp") snbpVal = Number(rangeEl.value);
+      else utbkVal = Number(rangeEl.value);
+      syncSliderMeta();
+      render();
+    });
+
+    root.addEventListener("click", (e) => {
+      const mBtn = e.target.closest("[data-fmode]");
+      if (mBtn && mBtn.dataset.fmode !== mode) {
+        mode = mBtn.dataset.fmode;
+        showAll = false;
+        root.querySelectorAll("[data-fmode]").forEach((b) => {
+          const on = b.dataset.fmode === mode;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        syncSliderMeta();
+        render();
+        trackEvent("score_finder_mode", { mode });
+        return;
+      }
+      const cBtn = e.target.closest("[data-ftag]");
+      if (cBtn) {
+        tag = cBtn.dataset.ftag;
+        showAll = false;
+        root.querySelectorAll("[data-ftag]").forEach((b) => {
+          const on = b.dataset.ftag === tag;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        render();
+        return;
+      }
+      const zBtn = e.target.closest("[data-fzone]");
+      if (zBtn) {
+        zone = zBtn.dataset.fzone;
+        showAll = false;
+        root.querySelectorAll("[data-fzone]").forEach((b) => {
+          const on = b.dataset.fzone === zone;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        render();
+        return;
+      }
+      if (e.target.closest("#finder-more")) {
+        showAll = !showAll;
+        render();
+      }
+    });
+
+    syncSliderMeta();
+    render();
   }
 
   /* ==========================================================
@@ -396,21 +694,38 @@ window.initInteractive = function () {
   }
 
   /* ==========================================================
-     6. PARALLAX DEPTH HALUS DI HERO & SHOWCASE GELAP (Animasi #4)
+     6. PARALLAX DEPTH HALUS DI HERO, MOTES & GALERI KAMPUS (B.7)
      ========================================================== */
   function setupParallax() {
     if (reducedMotion()) return;
     const secs = [...document.querySelectorAll(".hero, .section--video, .section--showcase")];
-    if (!secs.length) return;
+    const heroFrame = $(".hero__frame");
+    const heroMotes = $(".hero__motes");
+    const galEl = $("#gallery");
+    if (!secs.length && !heroFrame && !galEl) return;
     let ticking = false;
     const update = () => {
       const vh = window.innerHeight || 800;
+      const sy = window.scrollY || 0;
       for (const s of secs) {
         const r = s.getBoundingClientRect();
         if (r.bottom < -60 || r.top > vh + 60) continue;
         const progress = ((r.top + r.height * 0.5) - vh * 0.5) / (vh + r.height);
         const shift = Math.max(-22, Math.min(22, progress * 34));
         s.style.setProperty("--sec-py", shift.toFixed(1) + "px");
+      }
+      if (heroFrame && sy < vh * 1.3) {
+        heroFrame.style.setProperty("--hero-py", Math.min(24, sy * 0.045).toFixed(1) + "px");
+      }
+      if (heroMotes && sy < vh * 1.3) {
+        heroMotes.style.setProperty("--mote-py", Math.min(34, sy * 0.075).toFixed(1) + "px");
+      }
+      if (galEl) {
+        const gr = galEl.getBoundingClientRect();
+        if (gr.bottom > -40 && gr.top < vh + 40) {
+          const gp = ((gr.top + gr.height * 0.5) - vh * 0.5) / (vh + gr.height);
+          galEl.style.setProperty("--gal-py", Math.max(-12, Math.min(12, gp * 24)).toFixed(1) + "px");
+        }
       }
     };
     window.addEventListener("scroll", () => {
@@ -515,10 +830,264 @@ window.initInteractive = function () {
               <a class="btn btn--primary" href="#jurusan" data-wish-close>Jelajahi 10 Fakultas ↓</a>
             </div>`}
         </div>
-        ${list.length ? `<div class="wish-dlg__foot">
+        ${list.length ? `<div class="wish-dlg__share">
+          <button type="button" class="btn btn--primary wish-dlg__wa" data-wish-wa>Kirim ke WhatsApp ↗</button>
+          <button type="button" class="btn btn--secondary wish-dlg__dl" data-wish-dl>Unduh Kartu Incaran</button>
+        </div>
+        <div class="wish-dlg__foot">
           ${list.length >= 2 ? `<button type="button" class="btn btn--accent" data-wish-compare>Bandingkan 2 Prodi Teratas →</button>` : `<span class="wish-dlg__hint">Simpan 1 prodi lagi untuk langsung dibandingkan berdampingan.</span>`}
           <button type="button" class="btn btn--ghost wish-dlg__clear" data-wish-clear>Kosongkan</button>
         </div>` : ""}`;
+    };
+
+    /* A.4: Kirim ringkasan rapi ke WhatsApp (buat diskusi dengan orang tua / guru BK) */
+    const shareWhatsApp = () => {
+      const list = ids.map((id) => allMap.get(id)).filter(Boolean);
+      if (!list.length) return;
+      const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const lines = [
+        "*Daftar Prodi Incaranku di Universitas Negeri Malang (UM)*",
+        "",
+      ];
+      list.forEach(({ f, p }, i) => {
+        const uktMin = p.ukt ? rpShort(p.ukt[0]) : "-";
+        const uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : "-";
+        const est = p.snbpEst && p.utbkEst ? `Est. Rapor ${fmtDec(p.snbpEst[0])}–${fmtDec(p.snbpEst[1])} | UTBK ${p.utbkEst[0]}–${p.utbkEst[1]}` : "";
+        lines.push(`${i + 1}. *${p.lvl} ${p.n}* (${f.short}${p.akr ? " · Akreditasi " + p.akr : ""})`);
+        lines.push(`   DT 2026: ${p.cap ? p.cap.dt : "-"} kursi | Keketatan: ${typeof p.ketat === "number" ? fmtDec(p.ketat) + "%" : "-"} | UKT: ${uktMin}–${uktMax}`);
+        if (est) lines.push(`   ${est}`);
+      });
+      lines.push("", "Cek info prodi, UKT & jalur masuk UM di:", "https://um-expo-campus.vercel.app");
+      const url = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+      window.open(url, "_blank", "noopener");
+      if (window.notifyCakra) window.notifyCakra("Ringkasan prodi incaran siap dikirim ke WhatsApp!", list[0].f);
+      trackEvent("wishlist_whatsapp", { count: list.length });
+    };
+
+    /* A.4: Ekspor Kartu Shortlist Prodi Incaran PNG (desain seragam biru-emas UM + maskot tiap prodi + QR) */
+    const loadWishImg = (src) => new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const im = new Image();
+      im.decoding = "sync";
+      im.onload = () => {
+        if (!im.naturalWidth) return resolve(null);
+        if (typeof im.decode === "function") im.decode().then(() => resolve(im), () => resolve(im));
+        else resolve(im);
+      };
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+
+    const rr = (ctx, x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    };
+
+    const drawCover = (ctx, img, dx, dy, dw, dh, alignY = 0.45) => {
+      const ir = img.naturalWidth / img.naturalHeight, br = dw / dh;
+      let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+      if (ir > br) { sw = Math.round(img.naturalHeight * br); sx = Math.round((img.naturalWidth - sw) / 2); }
+      else { sh = Math.round(img.naturalWidth / br); sy = Math.round((img.naturalHeight - sh) * alignY); }
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    };
+
+    let wishExporting = false;
+    const exportWishCard = (btn) => {
+      const list = ids.map((id) => allMap.get(id)).filter(Boolean);
+      if (!list.length || wishExporting) return;
+      wishExporting = true;
+      const origTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "Menyiapkan kartu..."; }
+
+      const sa = window.STORY_ASSETS || {};
+      const isHttp = location.protocol === "http:" || location.protocol === "https:";
+      const jobs = {
+        emblem: loadWishImg(sa.emblem || "assets/img/logo-um.png"),
+        brand: loadWishImg(sa.brand || "assets/img/logo-um-tlu.png"),
+        qr: loadWishImg(sa.qr || "assets/img/qr-um-expo.png"),
+        cakra: loadWishImg(sa.cakra || "assets/img/cakra-wave.webp"),
+        campus: isHttp ? loadWishImg("assets/img/kampus-udara.jpg") : Promise.resolve(null),
+      };
+      list.forEach(({ f }, i) => {
+        jobs["m" + i] = isHttp && f.mascot ? loadWishImg(f.mascot) : Promise.resolve(null);
+      });
+
+      const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+      const keys = Object.keys(jobs);
+      Promise.all([Promise.all(keys.map((k) => jobs[k])), fontsReady]).then(([vals]) => {
+        const A = {};
+        keys.forEach((k, i) => { A[k] = vals[i]; });
+        const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const rowH = 176, rowGap = 18;
+        const W = 1080, headerH = 336, footH = 278;
+        const H = headerH + 34 + list.length * (rowH + rowGap) + footH + 46;
+        const cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        const x = cv.getContext("2d");
+
+        /* Latar kertas cerah hangat seragam UM */
+        const bg = x.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#FFFDF7"); bg.addColorStop(0.55, "#F3F7FF"); bg.addColorStop(1, "#FFF7E2");
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+
+        /* Banner foto Kampus 1 UM di atas */
+        x.save();
+        x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, headerH - 22);
+        x.quadraticCurveTo(W / 2, headerH + 22, 0, headerH - 22); x.closePath(); x.clip();
+        const hb = x.createLinearGradient(0, 0, W, headerH);
+        hb.addColorStop(0, "#061945"); hb.addColorStop(0.55, "#0B3C8C"); hb.addColorStop(1, "#184FB8");
+        x.fillStyle = hb; x.fillRect(0, 0, W, headerH + 24);
+        if (A.campus) {
+          x.save(); x.globalAlpha = 0.82; drawCover(x, A.campus, 0, 0, W, headerH + 24, 0.42); x.restore();
+          const sh = x.createLinearGradient(0, 0, 0, headerH + 24);
+          sh.addColorStop(0, "rgba(6,22,64,0.52)"); sh.addColorStop(0.6, "rgba(8,30,84,0.68)"); sh.addColorStop(1, "rgba(6,20,58,0.88)");
+          x.fillStyle = sh; x.fillRect(0, 0, W, headerH + 24);
+        }
+        x.strokeStyle = "#FFB703"; x.lineWidth = 8;
+        x.beginPath(); x.moveTo(0, headerH - 24); x.quadraticCurveTo(W / 2, headerH + 20, W, headerH - 24); x.stroke();
+        x.restore();
+
+        /* Masthead logo UM + UM EXPO */
+        if (A.emblem || A.brand) {
+          const bw = A.brand ? Math.round(42 * (A.brand.naturalWidth / A.brand.naturalHeight)) : 0;
+          const pw = A.emblem && A.brand ? 102 + bw : (A.emblem ? 78 : 34 + bw);
+          x.fillStyle = "#FFFFFF"; rr(x, 60, 42, pw, 66, 18); x.fill();
+          if (A.emblem) x.drawImage(A.emblem, 72, 51, 48, 48);
+          if (A.emblem && A.brand) {
+            x.fillStyle = "#D6E0F0"; x.fillRect(130, 56, 2, 36);
+            x.drawImage(A.brand, 144, 54, bw, 42);
+          } else if (A.brand) { x.drawImage(A.brand, 72, 54, bw, 42); }
+        }
+        x.fillStyle = "#FFB703"; rr(x, W - 212, 48, 152, 48, 24); x.fill();
+        x.fillStyle = "#061433"; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+        x.textAlign = "center"; x.fillText("UM EXPO", W - 136, 79); x.textAlign = "left";
+
+        x.fillStyle = "#FFE074"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        x.fillText(`★ DAFTAR INCARAN · ${list.length} PRODI PILIHAN`, 60, 162);
+        x.fillStyle = "#FFFFFF"; x.font = "800 54px 'Plus Jakarta Sans', sans-serif";
+        x.fillText("Prodi Incaranku di UM", 60, 224);
+        x.fillStyle = "#E2EEFF"; x.font = "500 21px Inter, sans-serif";
+        x.fillText("Ringkasan pilihan jurusan untuk diskusi bareng orang tua & guru BK", 60, 266);
+
+        /* Daftar Kartu Prodi Incaran (dengan maskot Cakra tiap fakultas!) */
+        let cy = headerH + 28;
+        list.forEach(({ f, p }, i) => {
+          const cx = 60, cw = W - 120;
+          x.save();
+          x.fillStyle = "rgba(11,60,140,0.10)"; rr(x, cx + 6, cy + 7, cw, rowH, 26); x.fill();
+          x.restore();
+          x.fillStyle = "#FFFFFF"; rr(x, cx, cy, cw, rowH, 26); x.fill();
+          x.strokeStyle = "rgba(11,60,140,0.20)"; x.lineWidth = 2; rr(x, cx, cy, cw, rowH, 26); x.stroke();
+
+          /* Pita samping kiri biru royal UM + nomor */
+          x.save(); rr(x, cx, cy, cw, rowH, 26); x.clip();
+          const bar = x.createLinearGradient(cx, cy, cx, cy + rowH);
+          bar.addColorStop(0, "#071D52"); bar.addColorStop(1, "#184FB8");
+          x.fillStyle = bar; x.fillRect(cx, cy, 86, rowH);
+          x.fillStyle = "#FFB703"; x.fillRect(cx + 82, cy, 4, rowH);
+          x.restore();
+
+          x.fillStyle = "#FFE074"; x.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+          x.textAlign = "center"; x.fillText(String(i + 1), cx + 42, cy + 100); x.textAlign = "left";
+
+          /* Info prodi */
+          const tx = cx + 112;
+          x.fillStyle = f.color || "#0B3C8C";
+          x.beginPath(); x.arc(tx + 7, cy + 34, 7, 0, Math.PI * 2); x.fill();
+          x.strokeStyle = "#CBD5E1"; x.lineWidth = 1.4; x.stroke();
+          x.fillStyle = "#0B3C8C"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+          x.fillText(`${f.short} · ${f.name}`, tx + 22, cy + 40, cw - 290);
+
+          if (p.akr) {
+            const ak = "Akreditasi " + p.akr;
+            x.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+            const aw = Math.min(220, x.measureText(ak).width + 24);
+            x.fillStyle = "#DCFCE7"; rr(x, cx + cw - 134 - aw, cy + 18, aw, 32, 16); x.fill();
+            x.fillStyle = "#166534"; x.fillText(ak, cx + cw - 122 - aw, cy + 40, aw - 20);
+          }
+
+          x.fillStyle = "#071A4B"; x.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+          x.fillText(`${p.lvl} ${p.n}`, tx, cy + 88, cw - 245);
+
+          const uktMin = p.ukt ? rpShort(p.ukt[0]) : "-", uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : "-";
+          x.fillStyle = "#334155"; x.font = "700 18px Inter, sans-serif";
+          x.fillText(`DT 2026: ${p.cap ? p.cap.dt : "-"} kursi  ·  Keketatan: ${typeof p.ketat === "number" ? fmtDec(p.ketat) + "%" : "-"}  ·  UKT: ${uktMin}–${uktMax}`, tx, cy + 122, cw - 245);
+
+          if (p.snbpEst && p.utbkEst) {
+            x.fillStyle = "#526382"; x.font = "600 17px Inter, sans-serif";
+            x.fillText(`Est. Rapor SNBP: ${fmtDec(p.snbpEst[0])}–${fmtDec(p.snbpEst[1])}  ·  Est. Skor UTBK: ${p.utbkEst[0]}–${p.utbkEst[1]}`, tx, cy + 150, cw - 245);
+          }
+
+          /* Maskot Cakra fakultas di sisi kanan kartu */
+          const fm = A["m" + i] || A.cakra;
+          if (fm) {
+            const mh = 132, mw = Math.round(mh * (fm.naturalWidth / fm.naturalHeight));
+            x.save();
+            x.fillStyle = "#EFF5FF"; x.beginPath(); x.arc(cx + cw - 68, cy + rowH / 2, 54, 0, Math.PI * 2); x.fill();
+            x.drawImage(fm, Math.round(cx + cw - 68 - mw / 2), cy + Math.round((rowH - mh) / 2), mw, mh);
+            x.restore();
+          }
+          cy += rowH + rowGap;
+        });
+
+        /* Footer banner dengan QR Code */
+        const fy = cy + 10, fx = 60, fw = W - 120, fh = 226;
+        const fb = x.createLinearGradient(fx, fy, fx + fw, fy + fh);
+        fb.addColorStop(0, "#061945"); fb.addColorStop(0.55, "#0B3C8C"); fb.addColorStop(1, "#184FB8");
+        x.fillStyle = fb; rr(x, fx, fy, fw, fh, 30); x.fill();
+
+        x.fillStyle = "#FFFFFF"; rr(x, fx + 26, fy + 24, 178, 178, 20); x.fill();
+        if (A.qr) {
+          x.save(); x.imageSmoothingEnabled = false;
+          x.drawImage(A.qr, fx + 38, fy + 36, 154, 154);
+          x.restore();
+        }
+        const rx = fx + 228;
+        x.fillStyle = "#FFD452"; x.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+        x.fillText("Siap melangkah ke UM!", rx, fy + 64);
+        x.fillStyle = "#E6F0FF"; x.font = "500 19px Inter, sans-serif";
+        x.fillText("Scan QR atau buka web ini untuk cek UKT, jalur masuk & quiz:", rx, fy + 98, fw - 375);
+        x.fillStyle = "#FFB703"; rr(x, rx, fy + 118, 380, 52, 16); x.fill();
+        x.fillStyle = "#061433"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+        x.fillText("um-expo-campus.vercel.app", rx + 20, fy + 151);
+        x.fillStyle = "#CBE0FF"; x.font = "600 16px Inter, sans-serif";
+        x.fillText("Portal resmi kampus: um.ac.id · seleksi.um.ac.id", rx, fy + 196);
+
+        if (A.cakra) {
+          const ch = 122, cw = Math.round(ch * (A.cakra.naturalWidth / A.cakra.naturalHeight));
+          x.drawImage(A.cakra, fx + fw - cw - 18, fy + fh - ch - 14, cw, ch);
+        }
+
+        x.fillStyle = "#526382"; x.font = "600 17px Inter, sans-serif"; x.textAlign = "center";
+        x.fillText("Catatan diskusi calon maba · Bukan situs resmi penerimaan UM · UM Expo", W / 2, fy + fh + 38);
+        x.textAlign = "left";
+
+        const finishDl = (blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "prodi-incaran-um.png"; a.style.display = "none";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          if (window.notifyCakra) window.notifyCakra("Kartu Prodi Incaran berhasil diunduh!", list[0].f);
+          trackEvent("wishlist_download", { count: list.length });
+        };
+
+        cv.toBlob((blob) => {
+          if (blob) { finishDl(blob); return; }
+          try {
+            const parts = cv.toDataURL("image/png").split(",");
+            const bin = atob(parts[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            finishDl(new Blob([arr], { type: "image/png" }));
+          } catch (e) {}
+        }, "image/png");
+      }).finally(() => {
+        wishExporting = false;
+        if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = origTxt; }
+      });
     };
 
     const open = () => {
@@ -538,12 +1107,12 @@ window.initInteractive = function () {
         syncCounts();
         syncButtons(document);
         if (dlg && dlg.open) renderDialog();
-        if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} dihapus dari daftar incaran.`);
+        if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} dihapus dari daftar incaran.`, hit.f);
         trackEvent("wishlist_remove", { prodi: hit.p.n });
         return;
       }
       if (ids.length >= MAX) {
-        if (window.notifyCakra) window.notifyCakra(`Maksimal ${MAX} prodi incaran. Hapus salah satu dulu ya!`);
+        if (window.notifyCakra) window.notifyCakra(`Maksimal ${MAX} prodi incaran. Hapus salah satu dulu ya!`, hit.f);
         open();
         return;
       }
@@ -557,7 +1126,7 @@ window.initInteractive = function () {
         fab.classList.add("is-pop");
       }
       if (dlg && dlg.open) renderDialog();
-      if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} disimpan ke Incaran (${ids.length}/${MAX})!`);
+      if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} disimpan ke Incaran (${ids.length}/${MAX})!`, hit.f);
       trackEvent("wishlist_add", { prodi: hit.p.n, count: ids.length });
     };
 
@@ -579,7 +1148,15 @@ window.initInteractive = function () {
     });
 
     if (dlg) {
-      dlg.addEventListener("click", (e) => {
+      window.openCustomLightbox = (src, title, desc) => {
+      if (!src) return;
+      items = [{ src, alt: title || "Pratinjau gambar", tag: "Poster Story UM Expo", title: title || "", desc: desc || "", credit: "" }];
+      idx = 0;
+      draw();
+      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+    };
+
+    dlg.addEventListener("click", (e) => {
         if (e.target === dlg || e.target.closest("[data-wish-close]")) {
           dlg.close();
           return;
@@ -590,6 +1167,15 @@ window.initInteractive = function () {
         if (calc) {
           dlg.close();
           if (window.selectCalcProdi) window.selectCalcProdi(calc.dataset.wishCalc);
+          return;
+        }
+        if (e.target.closest("[data-wish-wa]")) {
+          shareWhatsApp();
+          return;
+        }
+        const dlBtn = e.target.closest("[data-wish-dl]");
+        if (dlBtn) {
+          exportWishCard(dlBtn);
           return;
         }
         if (e.target.closest("[data-wish-compare]") && ids.length >= 2) {
@@ -702,6 +1288,14 @@ window.initInteractive = function () {
       open(trig.dataset.lbGroup, trig.dataset.lbIdx);
     });
 
+    window.openCustomLightbox = (src, title, desc) => {
+      if (!src) return;
+      items = [{ src, alt: title || "Pratinjau gambar", tag: "Poster Story UM Expo", title: title || "", desc: desc || "", credit: "" }];
+      idx = 0;
+      draw();
+      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+    };
+
     dlg.addEventListener("click", (e) => {
       if (e.target === dlg || e.target.closest("[data-lb-close]")) { dlg.close(); return; }
       if (e.target.closest("[data-lb-prev]")) { step(-1); return; }
@@ -723,8 +1317,8 @@ window.initInteractive = function () {
      ========================================================== */
   function setupSoftRipple() {
     if (reducedMotion()) return;
-    const SEL = ".btn, .fac, .path-tab, .ug-tab, .schol-tab, .ukm-cat, .opt, .duel-preset";
-    const DARK_RIPPLE = ".btn--secondary, .btn--ghost, .path-tab:not(.is-active), .ug-tab:not(.is-active), .schol-tab:not(.is-active), .ukm-cat:not(.is-active), .opt, .duel-preset:not([aria-pressed='true']), .fac[data-light='true']";
+    const SEL = ".btn, .fac, .path-tab, .ug-tab, .schol-tab, .ukm-cat, .opt, .duel-preset, .finder-mode, .finder-zone, .finder-chip";
+    const DARK_RIPPLE = ".btn--secondary, .btn--ghost, .path-tab:not(.is-active), .ug-tab:not(.is-active), .schol-tab:not(.is-active), .ukm-cat:not(.is-active), .opt, .duel-preset:not([aria-pressed='true']), .fac[data-light='true'], .finder-mode:not(.is-active), .finder-zone, .finder-chip:not(.is-active)";
     document.addEventListener("pointerdown", (e) => {
       if (e.button && e.button !== 0) return;
       const el = e.target.closest(SEL);
@@ -784,6 +1378,7 @@ window.initInteractive = function () {
 
   setupScrollProgress();
   setupWishlist();
+  setupScoreFinder();
   setupProdiDuel();
   setupSpotlightHover();
   setupParallax();

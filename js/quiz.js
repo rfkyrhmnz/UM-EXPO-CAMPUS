@@ -1,13 +1,17 @@
 /* quiz.js — quiz minat RIASEC, kemiripan kosinus, kartu hasil via <canvas> */
 window.initQuiz = function () {
   const { $, esc } = UI;
-  const box = $("#quiz-box"), DIMS = ["R", "I", "A", "S", "E", "C"];
+  const box = $("#quiz-box"), dlg = $("#quiz-dialog"), DIMS = ["R", "I", "A", "S", "E", "C"];
   let step = 0, answers = [];
 
   /* Muat & decode semua aset poster (logo UM, foto kampus, Graha Cakrawala, QR, dan maskot Cakra tiap fakultas Top 3) */
   const imgCache = new Map();
   const isHttp = location.protocol === "http:" || location.protocol === "https:";
   let exporting = false;
+  let previewUrl = "";
+  let previewBlob = null;
+  let previewForRes = null;
+  let previewPromise = null;
 
   function loadImgOnce(src) {
     return new Promise((resolve, reject) => {
@@ -86,36 +90,86 @@ window.initQuiz = function () {
   }
   loadStoryImgs();
 
-  function start() {
-    step = 0; answers = [];
-    if (window.setCakraQuiz) window.setCakraQuiz("start");
+  function ensureDialog() {
+    if (!dlg) return box;
+    if (!dlg.querySelector("#quiz-dlg-body")) {
+      const cakraSrc = (typeof CAKRA !== "undefined" && CAKRA.poses && CAKRA.poses.quiz) ? CAKRA.poses.quiz : "assets/img/cakra-quiz.webp";
+      const cakraSay = (typeof CAKRA !== "undefined" && CAKRA.quizStart) ? CAKRA.quizStart : "Jawab 7 soal santai bareng Cakra yuk!";
+      dlg.innerHTML = `
+        <div class="quiz-dlg__head">
+          <div class="quiz-dlg__lead">
+            <img id="q-dlg-cakra-img" class="quiz-dlg__cakra" src="${cakraSrc}" alt="Cakra menemani quiz" width="52" height="62" decoding="async">
+            <div>
+              <span class="quiz-dlg__pill">Quiz Minat Prodi UM · 7 Soal</span>
+              <h3 id="quiz-dialog-title">Temukan Jurusanmu di UM</h3>
+              <p class="quiz-dlg__say" id="q-dlg-cakra-say">${esc(cakraSay)}</p>
+            </div>
+          </div>
+          <button type="button" class="dlg__close quiz-dlg__close" data-quiz-close aria-label="Tutup pop up quiz">✕</button>
+        </div>
+        <div class="quiz-dlg__body" id="quiz-dlg-body" aria-live="polite"></div>`;
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg || e.target.closest("[data-quiz-close]")) dlg.close();
+      });
+    }
+    if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+    return $("#quiz-dlg-body", dlg) || box;
+  }
+
+  function renderCover(lastRes) {
+    const p1 = lastRes && lastRes.ranked && lastRes.ranked[0];
     box.innerHTML = `
       <div class="quiz-cover">
         <div class="quiz-cover__meta">
           <span>7 Pertanyaan</span><span>±1 Menit</span><span>Top 3 Prodi UM</span>
         </div>
         <h3 class="quiz__intro">Siap tahu prodi UM yang paling nyambung sama minatmu?</h3>
-        <div class="quiz-preview" aria-hidden="true">
-          <div class="qp-row"><span>Kecocokan #1</span><div class="qp-bar"><span style="width:92%"></span></div><strong>92%</strong></div>
-          <div class="qp-row"><span>Kecocokan #2</span><div class="qp-bar"><span style="width:86%"></span></div><strong>86%</strong></div>
-          <div class="qp-row"><span>Kecocokan #3</span><div class="qp-bar"><span style="width:81%"></span></div><strong>81%</strong></div>
-        </div>
-        <button class="btn btn--primary quiz-cover__btn" type="button" id="quiz-start">Mulai Quiz Sekarang →</button>
+        ${p1 ? `
+          <div class="quiz-done-bar">
+            <div class="quiz-done-bar__txt">
+              <span>Hasil terakhirmu</span>
+              <strong>#1 ${esc(p1.lvl)} ${esc(p1.n)} (${p1.pct}% cocok)</strong>
+            </div>
+            <div class="quiz-done-bar__acts">
+              <button class="btn btn--primary" type="button" id="quiz-reopen">Lihat Hasil &amp; Poster →</button>
+              <button class="btn btn--secondary" type="button" id="quiz-start">Ulangi Quiz</button>
+            </div>
+          </div>` : `
+          <div class="quiz-preview" aria-hidden="true">
+            <div class="qp-row"><span>Kecocokan #1</span><div class="qp-bar"><span style="width:92%"></span></div><strong>92%</strong></div>
+            <div class="qp-row"><span>Kecocokan #2</span><div class="qp-bar"><span style="width:86%"></span></div><strong>86%</strong></div>
+            <div class="qp-row"><span>Kecocokan #3</span><div class="qp-bar"><span style="width:81%"></span></div><strong>81%</strong></div>
+          </div>
+          <button class="btn btn--primary quiz-cover__btn" type="button" id="quiz-start">Mulai Quiz Sekarang →</button>`}
       </div>`;
-    $("#quiz-start").onclick = () => { trackEvent("quiz_start"); ask(); };
+    const startBtn = $("#quiz-start", box);
+    if (startBtn) startBtn.onclick = () => { step = 0; answers = []; trackEvent("quiz_start"); ask(); };
+    const reopenBtn = $("#quiz-reopen", box);
+    if (reopenBtn && lastRes) reopenBtn.onclick = () => renderResultModal(lastRes, false);
   }
+
+  function start(openModal = false) {
+    step = 0; answers = [];
+    if (window.setCakraQuiz) window.setCakraQuiz("start");
+    renderCover(window.__quizResult);
+    if (openModal) { trackEvent("quiz_start"); ask(); }
+  }
+
   function ask() {
+    const host = ensureDialog();
     const q = QUIZ[step], pct = Math.round((step / QUIZ.length) * 100), keys = ["A", "B", "C", "D"];
-    if (window.setCakraQuiz && step > 0) window.setCakraQuiz("step", step - 1);
-    box.innerHTML = `
+    if (window.setCakraQuiz) window.setCakraQuiz(step > 0 ? "step" : "start", Math.max(0, step - 1));
+    host.innerHTML = `
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${QUIZ.length}" aria-valuenow="${step}" aria-label="Progres quiz"><span style="width:${pct}%"></span></div>
       <p class="step-meta">Pertanyaan ${step + 1} dari ${QUIZ.length}</p>
       <h3 id="q-title" tabindex="-1">${esc(q.q)}</h3>
       <div class="opts">${q.opts.map((o, k) => `<button type="button" class="opt ${answers[step] === k ? "sel" : ""}" data-k="${k}"><span class="opt__key">${keys[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
       ${step > 0 ? `<button class="btn btn--ghost" type="button" id="quiz-back">← Kembali</button>` : ""}`;
-    $("#q-title").focus({ preventScroll: true });
-    box.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { answers[step] = +b.dataset.k; step++; step < QUIZ.length ? ask() : finish(); }));
-    const back = $("#quiz-back"); if (back) back.onclick = () => { step--; ask(); };
+    host.scrollTop = 0;
+    const qt = $("#q-title", host);
+    if (qt) qt.focus({ preventScroll: true });
+    host.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { answers[step] = +b.dataset.k; step++; step < QUIZ.length ? ask() : finish(); }));
+    const back = $("#quiz-back", host); if (back) back.onclick = () => { step--; ask(); };
   }
 
   /* Vektor minat pengguna dinormalisasi terhadap skor maksimum tiap dimensi */
@@ -161,13 +215,20 @@ window.initQuiz = function () {
 
   function finish() {
     const res = compute(); window.__quizResult = res;
-    loadStoryImgs(res); /* Preload foto kampus & maskot Top 3 lebih awal agar langsung siap saat diunduh */
-    if (window.setCakraQuiz) window.setCakraQuiz("done");
-    if (window.burstConfetti) window.burstConfetti();
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
+    previewBlob = null; previewForRes = null; previewPromise = null;
     trackEvent("quiz_complete");
     trackEvent("quiz_result", { top3: res.ranked.map((r) => `${r.lvl} ${r.n}:${r.pct}`) });
     apiPost("/quiz-results", { top: res.ranked.map((r) => ({ prodi: `${r.lvl} ${r.n}`, pct: r.pct })), dims: res.top.map((t) => t[0]) }).catch(() => {});
-    box.innerHTML = `
+    renderCover(res);
+    renderResultModal(res, true);
+  }
+
+  function renderResultModal(res, celebrate) {
+    const host = ensureDialog();
+    if (window.setCakraQuiz) window.setCakraQuiz("done");
+    if (celebrate && window.burstConfetti) window.burstConfetti();
+    host.innerHTML = `
       <div class="progress"><span style="width:100%"></span></div>
       <h3 id="q-title" tabindex="-1">Prodi yang paling cocok buat kamu</h3>
       <ol class="results-list">${res.ranked.map((r, i) => `
@@ -184,20 +245,80 @@ window.initQuiz = function () {
               <button type="button" class="wish-btn" data-wish-toggle="${esc(r.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
             </div>` : ""}</div>
           <span class="res__pct">${r.pct}%</span></li>`).join("")}</ol>
-      <div class="hero__cta">
-        <button class="btn btn--primary" type="button" id="q-share">Bagikan</button>
-        <button class="btn btn--secondary" type="button" id="q-dl">Unduh gambar</button>
-        <button class="btn btn--ghost" type="button" id="q-redo">Ulangi Quiz</button></div>
+      <div class="quiz-poster-box">
+        <button type="button" class="quiz-poster-card${previewUrl && previewForRes === res ? "" : " is-loading"}" id="q-poster-card" aria-label="Perbesar pratinjau poster hasil quiz">
+          <img id="q-poster-img" alt="Pratinjau poster hasil quiz jurusan UM" width="216" height="384"${previewUrl && previewForRes === res ? ` src="${previewUrl}"` : ""}>
+          <span class="quiz-poster-glare" aria-hidden="true"></span>
+          <span class="quiz-poster-zoom" aria-hidden="true">Perbesar ↗</span>
+        </button>
+        <div class="quiz-poster-info">
+          <span class="quiz-poster-tag">Pratinjau Poster Story 9:16</span>
+          <h4>Poster hasil quizmu sudah siap!</h4>
+          <p>Sentuh atau miringkan kartu poster di samping untuk melihat hasilnya, lalu simpan atau langsung bagikan ke Instagram Story.</p>
+          <div class="quiz-poster-acts">
+            <button class="btn btn--primary" type="button" id="q-share">Bagikan</button>
+            <button class="btn btn--secondary" type="button" id="q-dl">Unduh gambar</button>
+            <button class="btn btn--ghost" type="button" id="q-redo">Ulangi Quiz</button>
+          </div>
+        </div>
+      </div>
       <p class="small" id="q-msg" role="status"></p>`;
-    $("#q-title").focus({ preventScroll: true });
-    if (window.UMWishlist) window.UMWishlist.syncButtons(box);
-    $("#q-redo").onclick = start;
-    $("#q-dl").onclick = () => exportCard((b) => {
+    host.scrollTop = 0;
+    const qt = $("#q-title", host);
+    if (qt) qt.focus({ preventScroll: true });
+    if (window.UMWishlist) window.UMWishlist.syncButtons(host);
+
+    /* Render pratinjau 3D poster live begitu hasil quiz muncul (juga jadi cache instan untuk tombol Unduh) */
+    const cardBtn = $("#q-poster-card", host), cardImg = $("#q-poster-img", host);
+    if (!(previewUrl && previewForRes === res)) {
+      buildPosterBlob(res).then((blob) => {
+        if (!blob || window.__quizResult !== res || !cardImg || !cardImg.isConnected) return;
+        previewUrl = URL.createObjectURL(blob);
+        cardImg.onload = () => { if (cardBtn) cardBtn.classList.remove("is-loading"); };
+        cardImg.src = previewUrl;
+      }).catch(() => { if (cardBtn) cardBtn.classList.remove("is-loading"); });
+    }
+
+    if (cardBtn) {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cardBtn.addEventListener("pointermove", (e) => {
+          const r = cardBtn.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+          cardBtn.style.setProperty("--prx", ((0.5 - py) * 14).toFixed(2) + "deg");
+          cardBtn.style.setProperty("--pry", ((px - 0.5) * 16).toFixed(2) + "deg");
+          cardBtn.style.setProperty("--pgx", (px * 100).toFixed(1) + "%");
+          cardBtn.style.setProperty("--pgy", (py * 100).toFixed(1) + "%");
+        }, { passive: true });
+        cardBtn.addEventListener("pointerleave", () => {
+          cardBtn.style.removeProperty("--prx");
+          cardBtn.style.removeProperty("--pry");
+          cardBtn.style.removeProperty("--pgx");
+          cardBtn.style.removeProperty("--pgy");
+        });
+      }
+      cardBtn.onclick = () => {
+        if (previewUrl && window.openCustomLightbox) {
+          const p1 = res.ranked && res.ranked[0];
+          window.openCustomLightbox(
+            previewUrl,
+            "Poster Hasil Quiz Jurusan UM",
+            p1 ? `Pilihan #1: ${p1.lvl} ${p1.n} (${p1.pct}% cocok)` : "Siap diunduh & dibagikan ke Instagram Story"
+          );
+        }
+      };
+    }
+
+    $("#q-redo", host).onclick = () => start(true);
+    $("#q-dl", host).onclick = () => exportCard((b) => {
       download(b);
-      const msg = $("#q-msg");
+      const msg = $("#q-msg", host);
       if (msg) msg.textContent = "Poster hasil quiz berhasil diunduh!";
+      const p1 = res.ranked && res.ranked[0];
+      if (window.notifyCakra) window.notifyCakra("Poster hasil quizmu berhasil diunduh! Siap masuk Story!", p1 && p1.fac);
     });
-    $("#q-share").onclick = share;
+    $("#q-share", host).onclick = share;
   }
 
   function dataUrlToBlob(url) {
@@ -224,15 +345,12 @@ window.initQuiz = function () {
     });
   }
 
-  /* Ekspor canvas ke Blob; pastikan seluruh font & aset foto/maskot selesai di-decode sebelum digambar */
-  function exportCard(cb) {
-    if (exporting) return;
-    exporting = true;
-    const dlBtn = $("#q-dl"), shBtn = $("#q-share"), msg = $("#q-msg");
-    if (dlBtn) dlBtn.disabled = true;
-    if (shBtn) shBtn.disabled = true;
-    if (msg) msg.textContent = "Menyiapkan poster hasil quiz...";
+  function buildPosterBlob(res) {
+    if (!res) return Promise.resolve(null);
+    if (previewBlob && previewForRes === res) return Promise.resolve(previewBlob);
+    if (previewPromise && previewForRes === res) return previewPromise;
 
+    previewForRes = res;
     const fontsReady = document.fonts
       ? Promise.all([
           document.fonts.ready.catch(() => {}),
@@ -241,9 +359,28 @@ window.initQuiz = function () {
         ])
       : Promise.resolve();
 
-    Promise.all([loadStoryImgs(window.__quizResult), fontsReady])
+    previewPromise = Promise.all([loadStoryImgs(res), fontsReady])
       .then(([assets]) => canvasToPngBlob(drawCard(assets, true))
         .catch(() => canvasToPngBlob(drawCard(assets, false))))
+      .then((blob) => {
+        if (previewForRes === res && blob) previewBlob = blob;
+        return blob;
+      });
+    return previewPromise;
+  }
+
+  /* Ekspor canvas ke Blob; langsung pakai cache pratinjau jika sudah siap agar unduh terasa instan */
+  function exportCard(cb) {
+    if (exporting) return;
+    exporting = true;
+    const dlBtn = $("#q-dl"), shBtn = $("#q-share"), msg = $("#q-msg");
+    if (dlBtn) dlBtn.disabled = true;
+    if (shBtn) shBtn.disabled = true;
+    if (msg && !(previewBlob && previewForRes === window.__quizResult)) {
+      msg.textContent = "Menyiapkan poster hasil quiz...";
+    }
+
+    buildPosterBlob(window.__quizResult)
       .then((blob) => { if (blob) cb(blob); })
       .catch(() => { if (msg) msg.textContent = "Gagal membuat gambar, coba tekan Unduh lagi ya."; })
       .finally(() => {
@@ -540,7 +677,7 @@ window.initQuiz = function () {
       x.strokeStyle = "rgba(255, 255, 255, 0.85)"; x.lineWidth = 2; x.stroke();
       x.restore();
       x.fillStyle = "#FFFFFF"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
-      const facSubtitle = f1.flag ? `${f1.short} · ${f1.name} (Bendera ${f1.flag})` : `${f1.short} · ${f1.name}`;
+      const facSubtitle = `${f1.short} · ${f1.name}`;
       x.fillText(facSubtitle, x1 + 60, y1 + 98, 636);
 
       /* Stempel Persentase Besar & Jelas di Kanan */

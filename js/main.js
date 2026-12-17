@@ -360,7 +360,7 @@
     d.setAttribute("style", facVars(f));
     d.toggleAttribute("data-light", !!f.light);
     d.innerHTML = `<div class="dlg__head${f.mascot ? " dlg__head--mascot" : ""}">
-      <div class="dlg__info"><span class="dlg__pill"><span class="fac__dot" aria-hidden="true"></span>${esc(f.short)}${f.flag ? " · Bendera " + esc(f.flag) : ""}</span><h3 id="fac-dialog-title">${esc(f.name)}</h3>
+      <div class="dlg__info"><span class="dlg__pill"><span class="fac__dot" aria-hidden="true"></span>${esc(f.short)}</span><h3 id="fac-dialog-title">${esc(f.name)}</h3>
       <span class="dlg__sub">${f.prodi.length} prodi · Total Daya Tampung 2026: ${dtSum.toLocaleString("id-ID")} kursi</span></div>
       <div class="dlg__right">
         ${f.mascot ? `<figure class="dlg__mascot"><img src="${esc(f.mascot)}" alt="Maskot Cakra ${esc(f.name)}" width="96" height="118" decoding="async"></figure>` : ""}
@@ -440,7 +440,7 @@
     d.addEventListener("close", stopFacVideo);
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-calc-prodi]"); if (!b) return;
-      if (d.open) d.close();
+      document.querySelectorAll("dialog[open]").forEach((m) => m.close());
       if (window.selectCalcProdi) window.selectCalcProdi(b.dataset.calcProdi);
     });
   }
@@ -1406,9 +1406,31 @@
         return;
       }
 
+      document.documentElement.classList.add("is-cakra-flight");
       document.body.classList.add("is-cakra-flight");
       goTop();
       window.dispatchEvent(new Event("scroll"));
+
+      /* Kunci penuh scroll, geser sentuh, dan tombol navigasi sampai Cakra mendarat di Hero */
+      const blockMove = (e) => { e.preventDefault(); };
+      const blockKeys = (e) => {
+        if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) {
+          e.preventDefault();
+        }
+      };
+      const pinTop = () => { if (window.scrollY > 0) goTop(); };
+      const unlockFlightScroll = () => {
+        document.documentElement.classList.remove("is-cakra-flight");
+        document.body.classList.remove("is-cakra-flight");
+        window.removeEventListener("wheel", blockMove);
+        window.removeEventListener("touchmove", blockMove);
+        window.removeEventListener("keydown", blockKeys);
+        window.removeEventListener("scroll", pinTop);
+      };
+      window.addEventListener("wheel", blockMove, { passive: false });
+      window.addEventListener("touchmove", blockMove, { passive: false });
+      window.addEventListener("keydown", blockKeys);
+      window.addEventListener("scroll", pinTop, { passive: true });
 
       const veil = document.createElement("div");
       veil.id = "cakra-veil";
@@ -1446,7 +1468,7 @@
         const tr = heroImg.getBoundingClientRect();
         if (!tr.width || !tr.height) {
           veil.remove(); fly.remove();
-          document.body.classList.remove("is-cakra-flight");
+          unlockFlightScroll();
           document.body.classList.add("intro-done");
           markIntroReady();
           return;
@@ -1464,7 +1486,7 @@
         fly.classList.add("is-flying");
 
         const finishLanding = () => {
-          document.body.classList.remove("is-cakra-flight");
+          unlockFlightScroll();
           document.body.classList.add("intro-done", "is-cakra-landed");
           veil.classList.remove("is-on");
           fly.classList.add("is-handoff");
@@ -1542,14 +1564,29 @@
       el.classList.add("is-pop");
     };
 
-    /* Notifikasi toast Cakra kontekstual (Top-Layer popover agar selalu tampil di depan pop up modal) */
+    /* Notifikasi toast Cakra kontekstual (Top-Layer popover + mendukung maskot spesifik 10 fakultas) */
     const toast = $("#cakra-toast"), toastTxt = $("#cakra-toast-txt");
+    const toastImg = toast ? toast.querySelector("img") : null;
+    const defaultToastSrc = (typeof CAKRA !== "undefined" && CAKRA.poses && CAKRA.poses.wave) ? CAKRA.poses.wave : "assets/img/cakra-wave.webp";
     let toastTimer = null, toastHideTimer = null;
-    window.notifyCakra = (text) => {
+    window.notifyCakra = (text, fac) => {
       if (!toast || !toastTxt || !text) return;
       clearTimeout(toastTimer);
       clearTimeout(toastHideTimer);
       toastTxt.textContent = text;
+      if (toastImg) {
+        const nextSrc = (fac && typeof fac === "object" && (fac.mascot || fac.img)) ? (fac.mascot || fac.img) : defaultToastSrc;
+        if (toastImg.getAttribute("src") !== nextSrc) toastImg.setAttribute("src", nextSrc);
+        toastImg.alt = fac && fac.short ? `Maskot Cakra ${fac.short}` : "";
+        const ring = fac && fac.color ? (fac.color === "#FFFFFF" ? "#FFB703" : fac.color) : "";
+        if (ring) {
+          toast.style.setProperty("--tc", ring);
+          toast.classList.add("has-fac-mascot");
+        } else {
+          toast.style.removeProperty("--tc");
+          toast.classList.remove("has-fac-mascot");
+        }
+      }
       toast.hidden = false;
       if (typeof toast.showPopover === "function") {
         try { if (toast.matches(":popover-open")) toast.hidePopover(); } catch (e) {}
@@ -1567,7 +1604,7 @@
           }
           toast.hidden = true;
         }, 280);
-      }, 3200);
+      }, 3400);
     };
 
     /* 1. Hero Cakra — sapaan otomatis santai, miring ramah mengikuti kursor, & klik percikan emas */
@@ -1625,23 +1662,23 @@
     const quizImg = $("#cakra-quiz-img"), quizSay = $("#cakra-quiz-say"), quizCard = $("#cakra-quiz-card");
     const quizAvatar = quizCard ? quizCard.querySelector(".cakra-avatar") : null;
     window.setCakraQuiz = (mode, stepIdx) => {
-      if (!quizImg || !quizSay) return;
-      if (mode === "done") {
-        quizImg.src = CAKRA.poses.wave;
-        quizImg.alt = "Cakra melompat gembira merayakan hasil quiz";
-        popSay(quizSay, CAKRA.quizDone);
-        boop(quizAvatar);
-      } else if (mode === "step") {
-        quizImg.src = CAKRA.poses.quiz;
-        quizImg.alt = "Cakra sedang menebak minat prodi UM";
-        const lines = CAKRA.quizSteps;
-        popSay(quizSay, lines[Math.min(stepIdx, lines.length - 1)] || CAKRA.quizStart);
-        boop(quizAvatar);
-      } else {
-        quizImg.src = CAKRA.poses.quiz;
-        quizImg.alt = "Cakra siap menemani quiz minat prodi UM";
-        popSay(quizSay, CAKRA.quizStart);
+      const dlgImg = $("#q-dlg-cakra-img"), dlgSay = $("#q-dlg-cakra-say");
+      const lines = CAKRA.quizSteps;
+      const nextSrc = mode === "done" ? CAKRA.poses.wave : CAKRA.poses.quiz;
+      const nextAlt = mode === "done"
+        ? "Cakra melompat gembira merayakan hasil quiz"
+        : (mode === "step" ? "Cakra sedang menebak minat prodi UM" : "Cakra siap menemani quiz minat prodi UM");
+      const nextTxt = mode === "done"
+        ? CAKRA.quizDone
+        : (mode === "step" ? (lines[Math.min(stepIdx, lines.length - 1)] || CAKRA.quizStart) : CAKRA.quizStart);
+      if (quizImg && quizSay) {
+        quizImg.src = nextSrc;
+        quizImg.alt = nextAlt;
+        popSay(quizSay, nextTxt);
+        if (mode === "done" || mode === "step") boop(quizAvatar);
       }
+      if (dlgImg) { dlgImg.src = nextSrc; dlgImg.alt = nextAlt; }
+      if (dlgSay) popSay(dlgSay, nextTxt);
     };
     if (quizAvatar && quizSay) {
       quizAvatar.addEventListener("click", () => {
@@ -1694,7 +1731,7 @@
       dlg.addEventListener("close", syncLock);
     });
     const inScrollable = (target) => {
-      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body") : null;
+      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body") : null;
       return !!(box && box.scrollHeight > box.clientHeight + 1);
     };
     document.addEventListener("wheel", (e) => {
