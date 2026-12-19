@@ -1692,17 +1692,22 @@ window.initInteractive = function () {
   });
 
   /* ==========================================================
-     12. CAKRA SCROLL COMPANION (Sapaan Kontekstual Mengikuti Bagian Halaman)
+     12. CAKRA SCROLL COMPANION (Otomatis Muncul Tiap Pindah Sesi Halaman)
      ========================================================== */
   function setupCakraCompanion() {
     const el = $("#cakra-comp");
     const items = (typeof CAKRA !== "undefined" && Array.isArray(CAKRA.companion)) ? CAKRA.companion : [];
     if (!el || !items.length) return;
 
-    let curSec = "", minimized = false, visible = false, dismissedOnce = false;
+    let curSec = "", minimized = false, visible = false, tuckTimer = 0;
     const avatarSrc = (typeof CAKRA !== "undefined" && CAKRA.poses && CAKRA.poses.wave) ? CAKRA.poses.wave : "assets/img/cakra-wave.webp";
 
+    const clearTuck = () => {
+      if (tuckTimer) { clearTimeout(tuckTimer); tuckTimer = 0; }
+    };
+
     const render = (item) => {
+      if (!item) return;
       el.classList.toggle("is-min", minimized);
       el.innerHTML = minimized
         ? `<button type="button" class="cakra-comp__mini" data-comp-expand aria-label="Tampilkan tips Cakra">
@@ -1722,45 +1727,63 @@ window.initInteractive = function () {
           </div>`;
     };
 
+    /* Di layar HP, setelah pesan sesi tampil ~5.5 detik, otomatis melipat manis ke ikon agar baca tetap lega
+       lalu langsung terbuka otomatis lagi saat masuk sesi berikutnya */
+    const scheduleTuck = () => {
+      clearTuck();
+      if (window.innerWidth >= 960) return;
+      tuckTimer = setTimeout(() => {
+        if (minimized || !visible) return;
+        minimized = true;
+        render(items.find((x) => x.sec === curSec) || items[0]);
+      }, 5500);
+    };
+
     const setSec = (secId) => {
       const item = items.find((x) => x.sec === secId);
       if (!item) return;
       if (secId !== curSec) {
         curSec = secId;
+        minimized = false;
         render(item);
-        if (!minimized) {
-          el.classList.remove("is-bump");
-          void el.offsetWidth;
-          el.classList.add("is-bump");
-        }
+        el.classList.remove("is-bump");
+        void el.offsetWidth;
+        el.classList.add("is-bump");
+        scheduleTuck();
       }
     };
 
     const syncVisibility = () => {
       const introActive = document.body.classList.contains("is-intro") || document.body.classList.contains("is-cakra-flight");
-      const show = !introActive && window.scrollY > 380;
+      const show = !introActive && window.scrollY > 340;
       if (show !== visible) {
         visible = show;
         el.hidden = !show;
-        if (show) requestAnimationFrame(() => el.classList.add("is-show"));
-        else el.classList.remove("is-show");
+        if (show) {
+          requestAnimationFrame(() => el.classList.add("is-show"));
+        } else {
+          el.classList.remove("is-show");
+          clearTuck();
+          curSec = "";
+        }
       }
       if (!show) return;
-      const mid = window.innerHeight * 0.42;
+      const mid = window.innerHeight * 0.48;
       let active = items[0].sec;
       for (const it of items) {
         const sec = document.getElementById(it.sec);
         if (!sec) continue;
         const r = sec.getBoundingClientRect();
-        if (r.top <= mid && r.bottom > 120) active = it.sec;
+        if (r.top <= mid) active = it.sec;
       }
       setSec(active);
     };
 
+    el.addEventListener("pointerenter", clearTuck);
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-comp-min]")) {
+        clearTuck();
         minimized = true;
-        dismissedOnce = true;
         UMSfx.pop();
         render(items.find((x) => x.sec === curSec) || items[0]);
         return;
@@ -1769,6 +1792,7 @@ window.initInteractive = function () {
         minimized = false;
         UMSfx.pop();
         render(items.find((x) => x.sec === curSec) || items[0]);
+        scheduleTuck();
         return;
       }
       if (e.target.closest("[data-comp-boop]")) {
@@ -1779,6 +1803,7 @@ window.initInteractive = function () {
       }
       const go = e.target.closest("[data-comp-go]");
       if (go) {
+        clearTuck();
         const act = go.dataset.compGo;
         UMSfx.pop();
         if (act === "open-finder") {
@@ -1794,9 +1819,6 @@ window.initInteractive = function () {
         }
       }
     });
-
-    /* Di layar HP mulai dalam mode mungil agar tetap lega, bisa diketuk kapan saja untuk membuka sapaan */
-    if (window.innerWidth < 960 && !dismissedOnce) minimized = true;
 
     let raf = 0;
     window.addEventListener("scroll", () => {
