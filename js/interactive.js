@@ -1150,11 +1150,13 @@ window.initInteractive = function () {
         syncCounts();
         syncButtons(document);
         if (dlg && dlg.open) renderDialog();
+        if (window.UMSfx) window.UMSfx.unstar();
         if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} dihapus dari daftar incaran.`, hit.f);
         trackEvent("wishlist_remove", { prodi: hit.p.n });
         return;
       }
       if (ids.length >= MAX) {
+        if (window.UMSfx) window.UMSfx.pop();
         if (window.notifyCakra) window.notifyCakra(`Maksimal ${MAX} prodi incaran. Hapus salah satu dulu ya!`, hit.f);
         open();
         return;
@@ -1169,6 +1171,7 @@ window.initInteractive = function () {
         fab.classList.add("is-pop");
       }
       if (dlg && dlg.open) renderDialog();
+      if (window.UMSfx) window.UMSfx.star();
       if (window.notifyCakra) window.notifyCakra(`${hit.p.lvl} ${hit.p.n} disimpan ke Incaran (${ids.length}/${MAX})!`, hit.f);
       trackEvent("wishlist_add", { prodi: hit.p.n, count: ids.length });
     };
@@ -1419,10 +1422,396 @@ window.initInteractive = function () {
     }, 1020);
   };
 
+  /* ==========================================================
+     10. MICRO-SOUND FX LEMBUT (Web Audio API — Tanpa File Audio Tambahan)
+     ========================================================== */
+  const UMSfx = (() => {
+    let ctx = null, lastTs = 0;
+    const ensure = () => {
+      if (ctx) {
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC(); } catch (e) { return null; }
+      return ctx;
+    };
+    const isMuted = () => {
+      const btn = $("#bgm-toggle");
+      return !!(btn && (btn.dataset.state === "paused" || btn.dataset.sfxMuted === "1"));
+    };
+    const tone = (freq, dur, type = "sine", vol = 0.045, delay = 0, slideTo = 0) => {
+      if (isMuted()) return;
+      const ac = ensure();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    };
+    const gate = (ms = 45) => {
+      const t = performance.now();
+      if (t - lastTs < ms) return false;
+      lastTs = t;
+      return true;
+    };
+    const FAC_PITCH = { fip: 523, fs: 554, fmipa: 587, feb: 622, ft: 659, fik: 698, fis: 740, fpsi: 784, fv: 831, fk: 880 };
+    return {
+      pop() {
+        if (!gate(40)) return;
+        tone(440, 0.075, "sine", 0.042, 0, 620);
+      },
+      star() {
+        if (!gate(50)) return;
+        tone(784, 0.14, "triangle", 0.048, 0);
+        tone(1046.5, 0.22, "sine", 0.052, 0.065);
+      },
+      unstar() {
+        if (!gate(50)) return;
+        tone(520, 0.11, "sine", 0.036, 0, 360);
+      },
+      fac(fid) {
+        if (!gate(55)) return;
+        const f = FAC_PITCH[fid] || 600;
+        tone(f, 0.13, "triangle", 0.042, 0);
+        tone(f * 1.25, 0.19, "sine", 0.04, 0.07);
+      },
+      fanfare() {
+        if (!gate(120)) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          tone(f, idx === 3 ? 0.34 : 0.16, idx === 3 ? "sine" : "triangle", 0.05, idx * 0.075);
+        });
+      },
+    };
+  })();
+  window.UMSfx = UMSfx;
+
+  /* ==========================================================
+     11. ANIMASI UNIK TRANSPARAN 10 MASKOT CAKRA FAKULTAS + PANGGUNG INTERAKTIF
+     ========================================================== */
+  const FAC_SVGS = {
+    /* FK: Stetoskop lembut + gelombang detak jantung EKG hidup + palang medis & hati */
+    fk: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-ecg">
+        <rect x="94" y="18" width="76" height="34" rx="10" fill="rgba(6,24,52,.78)" stroke="#4ADE80" stroke-width="1.8"/>
+        <path class="fx-ecg-line" d="M101 35 H114 L119 25 L125 44 L132 21 L138 40 L143 35 H163" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="fx-ecg-dot" cx="163" cy="35" r="3" fill="#BBF7D0"/>
+      </g>
+      <g class="fx-stetho">
+        <path d="M22 46 C22 66 36 74 44 62 C52 50 48 34 38 30" stroke="#E2E8F0" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="22" cy="44" r="8" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2.2"/>
+        <circle cx="22" cy="44" r="3" fill="#E0F2FE"/>
+      </g>
+      <g class="fx-float-a">
+        <rect x="138" y="64" width="22" height="22" rx="6" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.8"/>
+        <path d="M149 69 V81 M143 75 H155" stroke="#16A34A" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path class="fx-heart" d="M31 102 C31 96 22 95 22 102 C22 108 31 114 31 114 C31 114 40 108 40 102 C40 95 31 96 31 102 Z" fill="#FB7185" stroke="#FFFFFF" stroke-width="1.6"/>
+    </svg>`,
+
+    /* FT: Dua roda gigi berputar berlawanan + simbol coding </> + percikan las emas */
+    ft: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-gear-cw" transform-origin="34px 44px">
+        <circle cx="34" cy="44" r="14" stroke="#FFB703" stroke-width="5" stroke-dasharray="6 4.8"/>
+        <circle cx="34" cy="44" r="7" fill="#0B3C8C" stroke="#FFE074" stroke-width="2"/>
+      </g>
+      <g class="fx-gear-ccw" transform-origin="54px 66px">
+        <circle cx="54" cy="66" r="10" stroke="#38BDF8" stroke-width="4" stroke-dasharray="4.5 3.6"/>
+        <circle cx="54" cy="66" r="4.5" fill="#061433" stroke="#BAE6FD" stroke-width="1.6"/>
+      </g>
+      <g class="fx-code">
+        <rect x="114" y="22" width="54" height="28" rx="9" fill="rgba(6,20,51,.84)" stroke="#38BDF8" stroke-width="1.8"/>
+        <text x="141" y="41" text-anchor="middle" fill="#7DD3FC" font-size="14" font-weight="800" font-family="monospace">&lt;/&gt;</text>
+      </g>
+      <path class="fx-spark-a" d="M148 74 L151 82 L159 85 L151 88 L148 96 L145 88 L137 85 L145 82 Z" fill="#FFD452"/>
+      <path class="fx-spark-b" d="M28 110 L30 115 L35 117 L30 119 L28 124 L26 119 L21 117 L26 115 Z" fill="#38BDF8"/>
+    </svg>`,
+
+    /* FMIPA: Orbit atom 3D berputar + labu Erlenmeyer bergelembung + simbol pi/sigma */
+    fmipa: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-orbit-a" transform-origin="90px 92px">
+        <ellipse cx="90" cy="92" rx="72" ry="24" transform="rotate(-22 90 92)" stroke="#34D399" stroke-width="2" stroke-dasharray="5 4" opacity=".88"/>
+        <circle cx="156" cy="66" r="4.5" fill="#FFD452" stroke="#FFFFFF" stroke-width="1.4"/>
+      </g>
+      <g class="fx-orbit-b" transform-origin="90px 92px">
+        <ellipse cx="90" cy="92" rx="70" ry="22" transform="rotate(24 90 92)" stroke="#38BDF8" stroke-width="1.8" opacity=".78"/>
+        <circle cx="24" cy="66" r="4" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.4"/>
+      </g>
+      <g class="fx-flask">
+        <path d="M138 112 H152 M141 112 V122 L131 140 C129 144 132 148 136 148 H154 C158 148 161 144 159 140 L149 122 V112" fill="rgba(255,255,255,.88)" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M135 135 H155 L158 141 C159 144 157 146 154 146 H136 C133 146 131 144 132 141 Z" fill="#10B981"/>
+        <circle class="fx-bub-1" cx="143" cy="106" r="3" fill="#6EE7B7" stroke="#059669" stroke-width="1.2"/>
+        <circle class="fx-bub-2" cx="150" cy="96" r="2.4" fill="#A7F3D0" stroke="#059669" stroke-width="1.1"/>
+      </g>
+      <text class="fx-float-a" x="24" y="42" fill="#065F46" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-size="22" font-weight="800" font-family="serif">π</text>
+      <text class="fx-float-b" x="148" y="46" fill="#0B3C8C" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-size="20" font-weight="800" font-family="serif">∑ </text>
+    </svg>`,
+
+    /* FIP: Bohlam ide menyala hangat + badge A+ + bintang edukasi */
+    fip: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-bulb">
+        <path d="M36 20 V12 M18 28 L12 22 M54 28 L60 22" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M26 38 C26 31 31 26 36 26 C41 26 46 31 46 38 C46 42 43 45 41 49 H31 C29 45 26 42 26 38 Z" fill="#FFE074" stroke="#B45309" stroke-width="2"/>
+        <rect x="31" y="50" width="10" height="5" rx="2" fill="#0B3C8C"/>
+      </g>
+      <g class="fx-float-a">
+        <rect x="124" y="24" width="42" height="28" rx="9" fill="#0B3C8C" stroke="#FFD452" stroke-width="2"/>
+        <text x="145" y="43" text-anchor="middle" fill="#FFE074" font-size="14" font-weight="800" font-family="sans-serif">A+</text>
+      </g>
+      <path class="fx-spark-a" d="M144 92 L147 99 L154 102 L147 105 L144 112 L141 105 L134 102 L141 99 Z" fill="#FFB703"/>
+      <path class="fx-spark-b" d="M26 112 L28 117 L33 119 L28 121 L26 126 L24 121 L19 119 L24 117 Z" fill="#2563EB"/>
+    </svg>`,
+
+    /* FS: Kuas melukis berayun + percikan cat warna + not balok musik + ikon bahasa */
+    fs: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-brush" transform-origin="34px 58px">
+        <path d="M20 72 L46 34" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 36 C49 26 57 25 58 31 C59 37 51 42 44 36 Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="1.5"/>
+        <circle cx="58" cy="22" r="3.5" fill="#38BDF8"/>
+        <circle cx="65" cy="31" r="2.8" fill="#FFB703"/>
+      </g>
+      <g class="fx-note-1">
+        <text x="136" y="46" fill="#0B3C8C" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-size="24" font-weight="800">♪</text>
+      </g>
+      <g class="fx-note-2">
+        <text x="152" y="72" fill="#D946EF" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-size="20" font-weight="800">♫</text>
+      </g>
+      <g class="fx-float-b">
+        <rect x="118" y="102" width="48" height="26" rx="13" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8"/>
+        <text x="142" y="120" text-anchor="middle" fill="#0B3C8C" font-size="12" font-weight="800" font-family="sans-serif">Aa·文</text>
+      </g>
+    </svg>`,
+
+    /* FEB: Grafik batang bertumbuh + panah tren naik + koin emas berputar */
+    feb: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-chart">
+        <rect x="116" y="20" width="54" height="44" rx="10" fill="rgba(6,20,51,.84)" stroke="#FFD452" stroke-width="1.8"/>
+        <rect class="fx-bar-1" x="125" y="46" width="8" height="12" rx="2" fill="#38BDF8"/>
+        <rect class="fx-bar-2" x="139" y="38" width="8" height="20" rx="2" fill="#60A5FA"/>
+        <rect class="fx-bar-3" x="153" y="29" width="8" height="29" rx="2" fill="#FFB703"/>
+        <path class="fx-trend" d="M124 44 L140 35 L158 25" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g class="fx-coin" transform-origin="34px 48px">
+        <circle cx="34" cy="48" r="14" fill="#FFB703" stroke="#FFFFFF" stroke-width="2.2"/>
+        <circle cx="34" cy="48" r="10" fill="#FFE074"/>
+        <text x="34" y="53" text-anchor="middle" fill="#78350F" font-size="11" font-weight="900" font-family="sans-serif">Rp</text>
+      </g>
+      <path class="fx-spark-a" d="M150 86 L152.5 92 L158.5 94.5 L152.5 97 L150 103 L147.5 97 L141.5 94.5 L147.5 92 Z" fill="#FFD452"/>
+    </svg>`,
+
+    /* FIK: Bola olahraga memantul + garis kecepatan atletik + stopwatch */
+    fik: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-ball">
+        <circle cx="146" cy="118" r="15" fill="#F97316" stroke="#FFFFFF" stroke-width="2.2"/>
+        <path d="M132 118 H160 M146 104 V132 M136 108 C142 114 142 122 136 128 M156 108 C150 114 150 122 156 128" stroke="#7C2D12" stroke-width="1.6"/>
+      </g>
+      <ellipse class="fx-ball-sh" cx="146" cy="148" rx="13" ry="3.5" fill="rgba(6,20,51,.32)"/>
+      <g class="fx-speed">
+        <path d="M14 48 H38 M18 60 H34 M12 72 H30" stroke="#FFD452" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="fx-float-a">
+        <circle cx="144" cy="42" r="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4"/>
+        <path d="M140 24 H148 M144 42 V34 M144 42 L150 45" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </svg>`,
+
+    /* FIS: Neraca timbangan keadilan berayun + gelombang siaran komunikasi + pin peta */
+    fis: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-scale" transform-origin="144px 36px">
+        <path d="M144 24 V60 M122 36 H166" stroke="#FFD452" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M122 36 L116 50 H128 Z M166 36 L160 50 H172 Z" fill="rgba(255,212,82,.25)" stroke="#FFD452" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M134 60 H154" stroke="#FFD452" stroke-width="2.8" stroke-linecap="round"/>
+      </g>
+      <g class="fx-wave">
+        <circle cx="30" cy="42" r="4" fill="#F472B6"/>
+        <path class="fx-wave-1" d="M21 33 A13 13 0 0 1 39 33 M21 51 A13 13 0 0 0 39 51" stroke="#F9A8D4" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="fx-wave-2" d="M15 27 A21 21 0 0 1 45 27 M15 57 A21 21 0 0 0 45 57" stroke="#FBCFE8" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <path class="fx-spark-a" d="M148 96 L150.5 102 L156.5 104.5 L150.5 107 L148 113 L145.5 107 L139.5 104.5 L145.5 102 Z" fill="#FDE047"/>
+    </svg>`,
+
+    /* FPsi: Gelombang empati lembut + awan pikiran berhati hangat + simbol Psi */
+    fpsi: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <circle class="fx-ripple-1" cx="90" cy="90" r="46" stroke="#F9A8D4" stroke-width="2" opacity=".7"/>
+      <circle class="fx-ripple-2" cx="90" cy="90" r="64" stroke="#FBCFE8" stroke-width="1.6" opacity=".5"/>
+      <g class="fx-cloud">
+        <path d="M122 50 H156 C162 50 166 46 166 41 C166 36 162 32 157 32 C156 24 148 20 140 22 C134 23 130 27 129 32 C123 32 118 36 118 42 C118 47 120 50 122 50 Z" fill="#FFFFFF" stroke="#EC4899" stroke-width="1.8"/>
+        <path class="fx-heart" d="M142 36 C142 32 135 31 135 36 C135 40 142 44 142 44 C142 44 149 40 149 36 C149 31 142 32 142 36 Z" fill="#EC4899"/>
+      </g>
+      <text class="fx-float-a" x="26" y="48" fill="#FFFFFF" stroke="#BE185D" stroke-width="3" paint-order="stroke" font-size="24" font-weight="800" font-family="serif">Ψ</text>
+    </svg>`,
+
+    /* FV: Kunci pas berayun kerja lapangan + percikan emas + badge karya D4 */
+    fv: `<svg class="cakra-fx" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g class="fx-wrench" transform-origin="36px 56px">
+        <path d="M22 68 L44 46 C42 40 45 32 52 30 C56 29 59 31 59 31 L52 38 L56 42 L63 35 C63 35 65 38 64 42 C62 49 54 52 48 50 L26 72 C24 74 20 70 22 68 Z" fill="#FFFFFF" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+      <g class="fx-float-a">
+        <rect x="122" y="24" width="44" height="28" rx="9" fill="#061433" stroke="#F97316" stroke-width="2"/>
+        <text x="144" y="43" text-anchor="middle" fill="#FFD452" font-size="14" font-weight="800" font-family="sans-serif">D4</text>
+      </g>
+      <path class="fx-spark-a" d="M148 82 L151 89 L158 92 L151 95 L148 102 L145 95 L138 92 L145 89 Z" fill="#FFFFFF"/>
+      <path class="fx-spark-b" d="M32 108 L34 113 L39 115 L34 117 L32 122 L30 117 L25 115 L30 113 Z" fill="#FFD452"/>
+    </svg>`,
+  };
+
+  window.renderCakraFacScene = function (fac) {
+    if (!fac || !fac.mascot) return "";
+    const acts = (typeof CAKRA !== "undefined" && CAKRA.facultyActs) ? CAKRA.facultyActs : {};
+    const info = acts[fac.id] || { action: fac.short };
+    const svg = FAC_SVGS[fac.id] || "";
+    return `
+      <button type="button" class="cakra-scene cakra-scene--dlg cakra-scene--${esc(fac.id)}" data-cakra-scene="${esc(fac.id)}" aria-label="Animasi Cakra ${esc(fac.name)}: ${esc(info.action)}">
+        <span class="cakra-scene__aura" aria-hidden="true"></span>
+        ${svg}
+        <img class="cakra-scene__img" src="${esc(fac.mascot)}" alt="Maskot Cakra ${esc(fac.name)}" width="128" height="148" decoding="async">
+      </button>`;
+  };
+
+  document.addEventListener("click", (e) => {
+    const sc = e.target.closest("[data-cakra-scene]");
+    if (!sc) return;
+    sc.classList.remove("is-boop");
+    void sc.offsetWidth;
+    sc.classList.add("is-boop");
+    UMSfx.fac(sc.dataset.cakraScene);
+    const r = sc.getBoundingClientRect();
+    if (window.spawnGoldSparks) window.spawnGoldSparks(r.left + r.width * 0.5, r.top + r.height * 0.38);
+  });
+
+  /* ==========================================================
+     12. CAKRA SCROLL COMPANION (Sapaan Kontekstual Mengikuti Bagian Halaman)
+     ========================================================== */
+  function setupCakraCompanion() {
+    const el = $("#cakra-comp");
+    const items = (typeof CAKRA !== "undefined" && Array.isArray(CAKRA.companion)) ? CAKRA.companion : [];
+    if (!el || !items.length) return;
+
+    let curSec = "", minimized = false, visible = false, dismissedOnce = false;
+    const avatarSrc = (typeof CAKRA !== "undefined" && CAKRA.poses && CAKRA.poses.wave) ? CAKRA.poses.wave : "assets/img/cakra-wave.webp";
+
+    const render = (item) => {
+      el.classList.toggle("is-min", minimized);
+      el.innerHTML = minimized
+        ? `<button type="button" class="cakra-comp__mini" data-comp-expand aria-label="Tampilkan tips Cakra">
+            <img src="${avatarSrc}" alt="" width="34" height="34">
+            <span class="cakra-comp__dot" aria-hidden="true"></span>
+          </button>`
+        : `<div class="cakra-comp__card">
+            <button type="button" class="cakra-comp__ava" data-comp-boop aria-label="Sapa Cakra">
+              <img src="${avatarSrc}" alt="" width="40" height="40">
+            </button>
+            <div class="cakra-comp__body">
+              <span class="cakra-comp__tag">${esc(item.tag)}</span>
+              <p>${esc(item.msg)}</p>
+              ${item.cta ? `<button type="button" class="cakra-comp__cta" data-comp-go="${esc(item.action || item.href || "")}">${esc(item.cta)} →</button>` : ""}
+            </div>
+            <button type="button" class="cakra-comp__x" data-comp-min aria-label="Perkecil Cakra">✕</button>
+          </div>`;
+    };
+
+    const setSec = (secId) => {
+      const item = items.find((x) => x.sec === secId);
+      if (!item) return;
+      if (secId !== curSec) {
+        curSec = secId;
+        render(item);
+        if (!minimized) {
+          el.classList.remove("is-bump");
+          void el.offsetWidth;
+          el.classList.add("is-bump");
+        }
+      }
+    };
+
+    const syncVisibility = () => {
+      const introActive = document.body.classList.contains("is-intro") || document.body.classList.contains("is-cakra-flight");
+      const show = !introActive && window.scrollY > 380;
+      if (show !== visible) {
+        visible = show;
+        el.hidden = !show;
+        if (show) requestAnimationFrame(() => el.classList.add("is-show"));
+        else el.classList.remove("is-show");
+      }
+      if (!show) return;
+      const mid = window.innerHeight * 0.42;
+      let active = items[0].sec;
+      for (const it of items) {
+        const sec = document.getElementById(it.sec);
+        if (!sec) continue;
+        const r = sec.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > 120) active = it.sec;
+      }
+      setSec(active);
+    };
+
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-comp-min]")) {
+        minimized = true;
+        dismissedOnce = true;
+        UMSfx.pop();
+        render(items.find((x) => x.sec === curSec) || items[0]);
+        return;
+      }
+      if (e.target.closest("[data-comp-expand]")) {
+        minimized = false;
+        UMSfx.pop();
+        render(items.find((x) => x.sec === curSec) || items[0]);
+        return;
+      }
+      if (e.target.closest("[data-comp-boop]")) {
+        UMSfx.star();
+        const r = el.getBoundingClientRect();
+        if (window.spawnGoldSparks) window.spawnGoldSparks(r.left + 26, r.top + 22);
+        return;
+      }
+      const go = e.target.closest("[data-comp-go]");
+      if (go) {
+        const act = go.dataset.compGo;
+        UMSfx.pop();
+        if (act === "open-finder") {
+          const btn = document.querySelector("[data-open-finder]");
+          if (btn) btn.click();
+        } else if (act === "open-quiz") {
+          const btn = $("#quiz-start") || $("#quiz-reopen");
+          if (btn) btn.click();
+          else { const q = $("#quiz"); if (q) q.scrollIntoView({ behavior: "smooth" }); }
+        } else if (act && act.startsWith("#")) {
+          const tgt = document.querySelector(act);
+          if (tgt) tgt.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    });
+
+    /* Di layar HP mulai dalam mode mungil agar tetap lega, bisa diketuk kapan saja untuk membuka sapaan */
+    if (window.innerWidth < 960 && !dismissedOnce) minimized = true;
+
+    let raf = 0;
+    window.addEventListener("scroll", () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; syncVisibility(); });
+    }, { passive: true });
+    window.addEventListener("um:intro-done", () => setTimeout(syncVisibility, 400));
+    setTimeout(syncVisibility, 900);
+  }
+
   setupScrollProgress();
   setupWishlist();
   setupScoreFinder();
   setupProdiDuel();
+  setupCakraCompanion();
   setupSpotlightHover();
   setupParallax();
   setupLightbox();

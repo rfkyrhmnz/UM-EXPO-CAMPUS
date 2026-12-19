@@ -177,8 +177,13 @@ window.initQuiz = function () {
     host.scrollTop = 0;
     const qt = $("#q-title", host);
     if (qt) qt.focus({ preventScroll: true });
-    host.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { answers[step] = +b.dataset.k; step++; step < QUIZ.length ? ask() : finish(); }));
-    const back = $("#quiz-back", host); if (back) back.onclick = () => { step--; ask(); };
+    host.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+      if (window.UMSfx) window.UMSfx.pop();
+      answers[step] = +b.dataset.k;
+      step++;
+      step < QUIZ.length ? ask() : finish();
+    }));
+    const back = $("#quiz-back", host); if (back) back.onclick = () => { if (window.UMSfx) window.UMSfx.pop(); step--; ask(); };
   }
 
   /* Mesin skoring hybrid: Bidang Minat (54%) + Jalur Kuliah (24%) + RIASEC (22%) */
@@ -303,6 +308,7 @@ window.initQuiz = function () {
     const p1 = res.ranked && res.ranked[0];
     if (window.setCakraQuiz) window.setCakraQuiz("done");
     if (celebrate && window.burstConfetti) window.burstConfetti();
+    if (celebrate && window.UMSfx) window.UMSfx.fanfare();
 
     const tabsMarkup = `
       <button type="button" class="quiz-res-tab is-active" role="tab" aria-selected="true" data-qrtab="poster">

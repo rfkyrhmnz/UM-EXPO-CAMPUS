@@ -78,6 +78,29 @@ const CAKRA = {
     "Yuk wujudkan mimpimu kuliah di UM bareng ribuan mahasiswa baru!",
     "Jangan lupa simpan kartu hasil Quiz-mu buat Story!",
   ],
+  facultyActs: {
+    fip:   { action: "Mengajar & Ide Cemerlang",   line: "Siap jadi pendidik keren era digital? Di FIP UM ada PGSD, PAUD, BK, Teknologi Pendidikan, sampai Manajemen Pendidikan!" },
+    fs:    { action: "Melukis, Musik & Bahasa",    line: "Suka desain, seni, atau bahasa dunia? Di Fakultas Sastra UM ada DKV, Seni Rupa & Pertunjukan, hingga 5 prodi bahasa!" },
+    fmipa: { action: "Eksperimen Lab & Atom",      line: "Penasaran gimana alam bekerja? Di FMIPA UM kita ngulik Matematika, Aktuaria, Fisika, Kimia, Bioteknologi, sampai Gizi!" },
+    feb:   { action: "Analisis Bisnis & Keuangan", line: "Punya jiwa bisnis atau teliti urusan angka? Di FEB UM ada Manajemen, Akuntansi, Ekonomi Pembangunan, & Bisnis!" },
+    ft:    { action: "Rekayasa Mesin & Coding",    line: "Siap bikin inovasi nyata? Di FT UM ada Informatika, Teknik Mesin, Elektro, Sipil, Arsitektur, sampai Semeru Team!" },
+    fik:   { action: "Latihan & Sport Science",    line: "Aktif bergerak dan peduli kebugaran? Di FIK UM ada PJKR, Ilmu Keolahragaan, Kepelatihan, hingga Kesehatan Masyarakat!" },
+    fis:   { action: "Hukum, Peta & Siaran Media", line: "Kritis soal hukum, media, sosial, atau wisata? FIS UM rumah buat Hukum, Ilmu Komunikasi, Geografi, Sejarah, & Pariwisata!" },
+    fpsi:  { action: "Empati & Kesehatan Mental",  line: "Peka memahami pikiran dan perasaan orang? Fakultas Psikologi UM siap membekalimu di bidang psikologi, konseling, & SDM!" },
+    fv:    { action: "Praktik Lapangan & Karya",   line: "Pengen kuliah porsi praktik besar biar cepat siap kerja? Fakultas Vokasi UM punya 11 prodi Sarjana Terapan (D4)!" },
+    fk:    { action: "Cek Detak Jantung & Pasien", line: "Siap mengabdi di dunia kesehatan? Di FK UM kamu bisa kenalan sama Kedokteran, Keperawatan, dan Kebidanan!" },
+  },
+  companion: [
+    { sec: "video-profil", tag: "Profil UM",       msg: "Tonton video profil UM dulu yuk, biar makin kebayang suasana kampusnya!", cta: "Tonton video", href: "#video-profil" },
+    { sec: "lokasi-kampus",tag: "3 Kampus UM",     msg: "UM punya 3 lokasi kampus: Jl. Semarang, Sawojajar Malang, dan Kota Blitar!", cta: "Cek peta", href: "#lokasi-kampus" },
+    { sec: "prestasi",     tag: "Prestasi Dunia",  msg: "Tahu nggak? Semeru Team UM juara 1 Shell Eco-marathon Qatar & 8x juara KMHE!", cta: "Lihat prestasi", href: "#prestasi" },
+    { sec: "jurusan",      tag: "80 Prodi UM",     msg: "Klik fakultas buat lihat animasi Cakra tiap fakultas, mapel SNBP, & portofolio!", cta: "Cek peluang", action: "open-finder" },
+    { sec: "quiz",         tag: "Quiz 12 Soal",    msg: "Bingung pilih dari 80 prodi? Coba Quiz 12 soal biar langsung dapat poster hasilnya!", cta: "Mulai quiz", action: "open-quiz" },
+    { sec: "daftar",       tag: "Bebas Uang Pangkal", msg: "Kabar baik: jalur SNBP & SNBT di UM bebas IPI (uang pangkal), cukup UKT aja!", cta: "Cek UKT", href: "#biaya" },
+    { sec: "biaya",        tag: "UKT & Beasiswa",  msg: "UKT UM dibagi 7 golongan mulai Rp500 rb/smt, plus ada KIP Kuliah & beasiswa!", cta: "Hitung UKT", href: "#biaya" },
+    { sec: "kampus",       tag: "Suasana & UKM",   msg: "Di UM ada puluhan UKM seru dari riset, seni, olahraga, sampai pecinta alam!", cta: "Lihat UKM", href: "#kampus" },
+    { sec: "faq",          tag: "Tanya Cakra",     msg: "Masih ragu soal lintas jurusan, SMK, atau kelas internasional? Cek FAQ di sini!", cta: "Baca FAQ", href: "#faq" },
+  ],
 };
 
 const NAV = [

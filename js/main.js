@@ -368,16 +368,18 @@
       <div class="dlg__info"><span class="dlg__pill"><span class="fac__dot" aria-hidden="true"></span>${esc(f.short)}</span><h3 id="fac-dialog-title">${esc(f.name)}</h3>
       <span class="dlg__sub">${f.prodi.length} prodi · Total Daya Tampung 2026: ${dtSum.toLocaleString("id-ID")} kursi</span></div>
       <div class="dlg__right">
-        ${f.mascot ? `<figure class="dlg__mascot"><img src="${esc(f.mascot)}" alt="Maskot Cakra ${esc(f.name)}" width="96" height="118" decoding="async"></figure>` : ""}
+        ${f.mascot ? (window.renderCakraFacScene ? window.renderCakraFacScene(f, "dlg") : `<figure class="dlg__mascot"><img src="${esc(f.mascot)}" alt="Maskot Cakra ${esc(f.name)}" width="96" height="118" decoding="async"></figure>`) : ""}
         <button class="dlg__close" type="button" aria-label="Tutup" data-close>✕</button>
       </div></div>
       <div class="dlg__body">${facVidHtml}<ul class="prodi-list">${f.prodi.map((p) => prodiCard(p, f)).join("")}</ul>
       <p class="small"><strong>Sumber resmi:</strong> Daya tampung 2026, keketatan 2025, UKT &amp; IPI dari seleksi.um.ac.id; Akreditasi Prodi dari <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">BPM UM (bpm.um.ac.id) ↗</a>.</p>
       <p class="small mt-xs"><strong>Catatan estimasi &amp; SNBP:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""}${typeof SNBP_MAPEL_NOTE !== "undefined" ? " " + esc(SNBP_MAPEL_NOTE) : ""}</p></div>`;
     d.showModal ? d.showModal() : d.setAttribute("open", "");
+    if (window.UMSfx) window.UMSfx.fac(f.id);
     if (window.UMWishlist) window.UMWishlist.syncButtons(d);
     trackEvent("faculty_open", { faculty: f.short });
   }
+  window.openFacultyDialog = openFaculty;
   function setupFaculties() {
     renderFaculties();
     const grid = $("#fac-grid");
