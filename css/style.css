@@ -2021,7 +2021,13 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
 }
 .footer__meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
 .footer__copy { margin: 0; font: 700 .88rem var(--font-head); color: #fff; }
-.footer__author { color: #FFD15C; font-weight: 800; }
+.footer__author {
+  display: inline-flex; align-items: center; padding: 2px 9px; margin-left: 3px; border-radius: 99px;
+  background: rgba(255, 183, 3, .16); border: 1px solid rgba(255, 183, 3, .45);
+  color: #FFD15C; font-weight: 800; text-decoration: none;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.footer__author:hover { background: var(--c-accent); border-color: var(--c-accent); color: #061433; transform: translateY(-1px); }
 .footer__disc { margin: 0; font-size: .8rem; line-height: 1.45; color: #D7E5FF; }
 .footer__upd { margin: 0; font-size: .78rem; line-height: 1.45; color: #B8CAED; }
 .footer__top {
