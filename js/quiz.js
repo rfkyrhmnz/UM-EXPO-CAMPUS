@@ -1,7 +1,9 @@
-/* quiz.js — quiz minat RIASEC, kemiripan kosinus, kartu hasil via <canvas> */
+/* quiz.js — quiz minat hybrid (Bidang Minat × Jalur Kuliah × RIASEC), kartu hasil via <canvas> */
 window.initQuiz = function () {
   const { $, esc } = UI;
   const box = $("#quiz-box"), dlg = $("#quiz-dialog"), DIMS = ["R", "I", "A", "S", "E", "C"];
+  const DOM_KEYS = Object.keys(typeof QUIZ_DOMAINS !== "undefined" ? QUIZ_DOMAINS : {});
+  const TRK_KEYS = ["edu", "pure", "voc"];
   let step = 0, answers = [];
 
   /* Muat & decode semua aset poster (logo UM, foto kampus, Graha Cakrawala, QR, dan maskot Cakra tiap fakultas Top 3) */
@@ -94,19 +96,20 @@ window.initQuiz = function () {
     if (!dlg) return box;
     if (!dlg.querySelector("#quiz-dlg-body")) {
       const cakraSrc = (typeof CAKRA !== "undefined" && CAKRA.poses && CAKRA.poses.quiz) ? CAKRA.poses.quiz : "assets/img/cakra-quiz.webp";
-      const cakraSay = (typeof CAKRA !== "undefined" && CAKRA.quizStart) ? CAKRA.quizStart : "Jawab 7 soal santai bareng Cakra yuk!";
+      const cakraSay = (typeof CAKRA !== "undefined" && CAKRA.quizStart) ? CAKRA.quizStart : `Jawab ${QUIZ.length} soal santai bareng Cakra yuk!`;
       dlg.innerHTML = `
         <div class="quiz-dlg__head">
           <div class="quiz-dlg__lead">
             <img id="q-dlg-cakra-img" class="quiz-dlg__cakra" src="${cakraSrc}" alt="Cakra menemani quiz" width="52" height="62" decoding="async">
             <div>
-              <span class="quiz-dlg__pill">Quiz Minat Prodi UM · 7 Soal</span>
+              <span class="quiz-dlg__pill">Quiz Minat Prodi UM · ${QUIZ.length} Soal</span>
               <h3 id="quiz-dialog-title">Temukan Jurusanmu di UM</h3>
               <p class="quiz-dlg__say" id="q-dlg-cakra-say">${esc(cakraSay)}</p>
             </div>
           </div>
           <button type="button" class="dlg__close quiz-dlg__close" data-quiz-close aria-label="Tutup pop up quiz">✕</button>
         </div>
+        <div class="quiz-dlg__tabs" id="quiz-dlg-tabs" role="tablist" aria-label="Tampilan hasil quiz" hidden></div>
         <div class="quiz-dlg__body" id="quiz-dlg-body" aria-live="polite"></div>
         <div class="quiz-dlg__foot" id="quiz-dlg-foot" hidden></div>`;
       dlg.addEventListener("click", (e) => {
@@ -122,7 +125,7 @@ window.initQuiz = function () {
     box.innerHTML = `
       <div class="quiz-cover">
         <div class="quiz-cover__meta">
-          <span>7 Pertanyaan</span><span>±1 Menit</span><span>Top 3 Prodi UM</span>
+          <span>${QUIZ.length} Pertanyaan</span><span>±2 Menit</span><span>80 Prodi · 10 Fakultas</span>
         </div>
         <h3 class="quiz__intro">Siap tahu prodi UM yang paling nyambung sama minatmu?</h3>
         ${p1 ? `
@@ -137,9 +140,9 @@ window.initQuiz = function () {
             </div>
           </div>` : `
           <div class="quiz-preview" aria-hidden="true">
-            <div class="qp-row"><span>Kecocokan #1</span><div class="qp-bar"><span style="width:92%"></span></div><strong>92%</strong></div>
-            <div class="qp-row"><span>Kecocokan #2</span><div class="qp-bar"><span style="width:86%"></span></div><strong>86%</strong></div>
-            <div class="qp-row"><span>Kecocokan #3</span><div class="qp-bar"><span style="width:81%"></span></div><strong>81%</strong></div>
+            <div class="qp-row"><span>Kecocokan #1</span><div class="qp-bar"><span style="width:94%"></span></div><strong>94%</strong></div>
+            <div class="qp-row"><span>Kecocokan #2</span><div class="qp-bar"><span style="width:88%"></span></div><strong>88%</strong></div>
+            <div class="qp-row"><span>Kecocokan #3</span><div class="qp-bar"><span style="width:83%"></span></div><strong>83%</strong></div>
           </div>
           <button class="btn btn--primary quiz-cover__btn" type="button" id="quiz-start">Mulai Quiz Sekarang →</button>`}
       </div>`;
@@ -159,15 +162,17 @@ window.initQuiz = function () {
   function ask() {
     const host = ensureDialog();
     if (dlg) dlg.classList.remove("is-result");
+    const tabsEl = dlg ? $("#quiz-dlg-tabs", dlg) : null;
+    if (tabsEl) { tabsEl.hidden = true; tabsEl.innerHTML = ""; }
     const foot = dlg ? $("#quiz-dlg-foot", dlg) : null;
     if (foot) { foot.hidden = true; foot.innerHTML = ""; }
-    const q = QUIZ[step], pct = Math.round((step / QUIZ.length) * 100), keys = ["A", "B", "C", "D"];
+    const q = QUIZ[step], pct = Math.round((step / QUIZ.length) * 100), keys = ["A", "B", "C", "D", "E", "F"];
     if (window.setCakraQuiz) window.setCakraQuiz(step > 0 ? "step" : "start", Math.max(0, step - 1));
     host.innerHTML = `
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${QUIZ.length}" aria-valuenow="${step}" aria-label="Progres quiz"><span style="width:${pct}%"></span></div>
       <p class="step-meta">Pertanyaan ${step + 1} dari ${QUIZ.length}</p>
       <h3 id="q-title" tabindex="-1">${esc(q.q)}</h3>
-      <div class="opts">${q.opts.map((o, k) => `<button type="button" class="opt ${answers[step] === k ? "sel" : ""}" data-k="${k}"><span class="opt__key">${keys[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
+      <div class="opts${q.grid === 2 ? " opts--grid" : ""}">${q.opts.map((o, k) => `<button type="button" class="opt ${answers[step] === k ? "sel" : ""}" data-k="${k}"><span class="opt__key">${keys[k] || k + 1}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
       ${step > 0 ? `<button class="btn btn--ghost" type="button" id="quiz-back">← Kembali</button>` : ""}`;
     host.scrollTop = 0;
     const qt = $("#q-title", host);
@@ -176,23 +181,61 @@ window.initQuiz = function () {
     const back = $("#quiz-back", host); if (back) back.onclick = () => { step--; ask(); };
   }
 
-  /* Vektor minat pengguna dinormalisasi terhadap skor maksimum tiap dimensi */
-  function userVector() {
-    const sum = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 }, max = { ...sum };
+  /* Mesin skoring hybrid: Bidang Minat (54%) + Jalur Kuliah (24%) + RIASEC (22%) */
+  function userProfile() {
+    const rSum = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    const rMax = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    const dSum = {};
+    DOM_KEYS.forEach((k) => { dSum[k] = 0; });
+    const tSum = { edu: 0, pure: 0, voc: 0 };
+
     QUIZ.forEach((q, i) => {
-      q.opts.forEach((o) => { for (const d in o.w) max[d] += 0; });
-      for (const d in sum) max[d] += Math.max(0, ...q.opts.map((o) => o.w[d] || 0));
-      const o = q.opts[answers[i]]; for (const d in o.w) sum[d] += o.w[d];
+      for (const d in rSum) rMax[d] += Math.max(0, ...q.opts.map((o) => (o.w && o.w[d]) || 0));
+      const o = q.opts[answers[i]];
+      if (!o) return;
+      if (o.w) for (const d in o.w) rSum[d] += o.w[d];
+      if (o.dom) for (const k in o.dom) dSum[k] = (dSum[k] || 0) + o.dom[k];
+      if (o.avoidDom) for (const k in o.avoidDom) dSum[k] = (dSum[k] || 0) + o.avoidDom[k];
+      if (o.trk) for (const k in o.trk) tSum[k] = (tSum[k] || 0) + o.trk[k];
     });
-    return DIMS.map((d) => (max[d] ? sum[d] / max[d] : 0));
+
+    const uRiasec = DIMS.map((d) => (rMax[d] ? rSum[d] / rMax[d] : 0));
+
+    let dPeak = 0;
+    DOM_KEYS.forEach((k) => { if (dSum[k] > dPeak) dPeak = dSum[k]; });
+    const dNorm = {};
+    DOM_KEYS.forEach((k) => {
+      dNorm[k] = dSum[k] < 0 ? -0.18 : (dPeak > 0 ? dSum[k] / dPeak : 0);
+    });
+
+    const tVals = TRK_KEYS.map((k) => tSum[k]);
+    const tMax = Math.max(...tVals), tMin = Math.min(...tVals), tSpread = tMax - tMin;
+    const tNorm = {};
+    let chosenTrack = "flex";
+    if (tSpread < 2.2) {
+      TRK_KEYS.forEach((k) => { tNorm[k] = 0.88; });
+    } else {
+      TRK_KEYS.forEach((k) => { tNorm[k] = 0.04 + 0.96 * ((tSum[k] - tMin) / tSpread); });
+      chosenTrack = TRK_KEYS.slice().sort((a, b) => tSum[b] - tSum[a])[0];
+    }
+
+    const topDom = DOM_KEYS.slice().sort((a, b) => (dSum[b] || 0) - (dSum[a] || 0))[0] || "";
+    return { uRiasec, dSum, dNorm, tSum, tNorm, chosenTrack, topDom };
   }
+
   const cosine = (a, b) => {
     let dot = 0, na = 0, nb = 0;
     a.forEach((x, i) => { dot += x * b[i]; na += x * x; nb += b[i] * b[i]; });
     return na && nb ? dot / Math.sqrt(na * nb) : 0;
   };
+
   function compute() {
-    const u = userVector(), top = DIMS.map((d, i) => [d, u[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    const prof = userProfile();
+    const u = prof.uRiasec;
+    const top = DIMS.map((d, i) => [d, u[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    const domLabels = typeof QUIZ_DOMAINS !== "undefined" ? QUIZ_DOMAINS : {};
+    const trkLabels = typeof QUIZ_TRACKS !== "undefined" ? QUIZ_TRACKS : {};
+
     const ranked = PRODI_PROFILES.map((p) => {
       const norm = p.v.map((x) => x / 5);
       let fac = null, item = null;
@@ -200,21 +243,44 @@ window.initQuiz = function () {
         const hit = f.prodi.find((x) => x.lvl === p.lvl && x.n === p.n);
         if (hit) { fac = f; item = hit; break; }
       }
-      /* skala kecocokan: kosinus (0..1) dipetakan agar rentang lebih bermakna */
-      const sim = cosine(u, norm);
+      let dTot = 0, dW = 0, bestDomKey = "", bestDomContrib = -1;
+      const pDom = p.dom || {};
+      for (const k in pDom) {
+        const contrib = (prof.dNorm[k] || 0) * pDom[k];
+        dTot += contrib;
+        dW += pDom[k];
+        if (contrib > bestDomContrib) { bestDomContrib = contrib; bestDomKey = k; }
+      }
+      const domScore = dW > 0 ? Math.max(0, dTot / dW) : 0;
+      const trkScore = prof.tNorm[p.trk || "pure"] ?? 0.85;
+      const rScore = cosine(u, norm);
+      const raw = dW > 0 ? (0.54 * domScore + 0.24 * trkScore + 0.22 * rScore) : rScore;
+      const pct = Math.round(Math.max(40, Math.min(99, ((raw - 0.06) / 0.94) * 100)));
       return {
         id: item ? item.id : "", lvl: p.lvl, n: p.n, fac, cap: item ? item.cap : null, ketat: item ? item.ketat : null,
         akr: item ? item.akr : "", career: item ? item.career : "", snbpEst: item ? item.snbpEst : null, utbkEst: item ? item.utbkEst : null,
-        pct: Math.round(Math.max(0, Math.min(1, (sim - 0.4) / 0.6)) * 100), v: p.v,
+        pct, raw, v: p.v, trk: p.trk || "pure", bestDomKey,
       };
-    }).sort((a, b) => b.pct - a.pct).slice(0, 3);
+    }).sort((a, b) => b.raw - a.raw).slice(0, 3);
+
     ranked.forEach((r) => {
       const best = DIMS.map((d, i) => [d, r.v[i]]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       const shared = top.map((t) => t[0]).filter((d) => best.slice(0, 3).includes(d));
       const ds = (shared.length ? shared : top.map((t) => t[0])).slice(0, 2).map((d) => RIASEC[d].toLowerCase());
-      r.reason = `Cocok karena kamu cenderung ${ds.join(" dan ")}, dan prodi ini banyak memakai sisi itu.`;
+      const domPhrase = domLabels[r.bestDomKey] || "";
+      const trkHint = r.trk === "voc" ? "jalur praktik Vokasi D4" : (r.trk === "edu" ? "jalur kependidikan" : "jalur S1 non-kependidikan");
+      r.reason = domPhrase
+        ? `Pas dengan minatmu di ${domPhrase} (${trkHint}) dan karaktermu yang ${ds.join(" serta ")}.`
+        : `Cocok karena kamu cenderung ${ds.join(" dan ")}, dan prodi ini banyak memakai sisi itu.`;
     });
-    return { ranked, top };
+
+    return {
+      ranked,
+      top,
+      trackKey: prof.chosenTrack,
+      trackLabel: trkLabels[prof.chosenTrack] || "Fleksibel (S1 / D4)",
+      topDomLabel: domLabels[prof.topDom] || "",
+    };
   }
 
   function finish() {
@@ -231,49 +297,77 @@ window.initQuiz = function () {
   function renderResultModal(res, celebrate) {
     const host = ensureDialog();
     if (dlg) dlg.classList.add("is-result");
+    const tabsEl = dlg ? $("#quiz-dlg-tabs", dlg) : null;
     const foot = dlg ? $("#quiz-dlg-foot", dlg) : null;
     const p1 = res.ranked && res.ranked[0];
     if (window.setCakraQuiz) window.setCakraQuiz("done");
     if (celebrate && window.burstConfetti) window.burstConfetti();
 
+    const tabsMarkup = `
+      <button type="button" class="quiz-res-tab is-active" role="tab" aria-selected="true" data-qrtab="poster">
+        <span class="quiz-res-tab__dot" aria-hidden="true"></span>Poster Hasil
+      </button>
+      <button type="button" class="quiz-res-tab" role="tab" aria-selected="false" data-qrtab="details">
+        Detail Top 3 <b>3</b>
+      </button>`;
+
+    if (tabsEl) {
+      tabsEl.innerHTML = tabsMarkup;
+      tabsEl.hidden = false;
+    }
+
+    const traitPills = (res.top || []).map((t) => `<span class="quiz-prof__pill">${esc(RIASEC[t[0]] || t[0])}</span>`).join("");
+
     host.innerHTML = `
-      <div class="quiz-res-tabs" role="tablist" aria-label="Tampilan hasil quiz">
-        <button type="button" class="quiz-res-tab is-active" role="tab" aria-selected="true" data-qrtab="poster">
-          <span class="quiz-res-tab__dot" aria-hidden="true"></span>Poster Story
-        </button>
-        <button type="button" class="quiz-res-tab" role="tab" aria-selected="false" data-qrtab="details">
-          Detail Top 3 <b>3</b>
-        </button>
-      </div>
-      <div class="quiz-res-grid" id="quiz-res-grid" data-tab="poster">
-        <div class="quiz-res-poster">
-          ${p1 ? `<div class="quiz-res-win" id="q-title" tabindex="-1"><span class="quiz-res-win__tag">★ #1 Cocok ${p1.pct}%</span><strong>${esc(p1.lvl)} ${esc(p1.n)}</strong></div>` : `<h3 id="q-title" tabindex="-1">Poster Hasil Quiz UM</h3>`}
-          <button type="button" class="quiz-poster-card${previewUrl && previewForRes === res ? "" : " is-loading"}" id="q-poster-card" aria-label="Perbesar pratinjau poster hasil quiz">
-            <img id="q-poster-img" alt="Pratinjau poster hasil quiz jurusan UM" width="240" height="426"${previewUrl && previewForRes === res ? ` src="${previewUrl}"` : ""}>
-            <span class="quiz-poster-glare" aria-hidden="true"></span>
-            <span class="quiz-poster-zoom" aria-hidden="true">Perbesar ↗</span>
+      <div class="quiz-res-views" id="quiz-res-views" data-tab="poster">
+        <div class="quiz-res-poster-view" id="q-title" tabindex="-1">
+          <figure class="quiz-poster-full${previewUrl && previewForRes === res ? "" : " is-loading"}" id="q-poster-wrap">
+            <img id="q-poster-img" alt="Poster hasil quiz jurusan UM ukuran penuh"${previewUrl && previewForRes === res ? ` src="${previewUrl}"` : ""}>
+          </figure>
+          <button type="button" class="quiz-poster-switch" data-goto-details>
+            Lihat detail poin, estimasi rapor/UTBK &amp; cek UKT →
           </button>
-          <p class="quiz-poster-tip">Ketuk poster untuk perbesar penuh</p>
         </div>
+
         <div class="quiz-res-details">
-          <div class="quiz-res-details__head">
-            <h4>3 Prodi UM yang Paling Nyambung</h4>
-            <span>Ketuk Simpan ★ atau langsung cek rincian UKT &amp; IPI</span>
+          <div class="quiz-prof">
+            <div class="quiz-prof__row">
+              <span class="quiz-prof__lbl">Karakter &amp; Arahmu</span>
+              <div class="quiz-prof__pills">
+                ${traitPills}
+                ${res.trackLabel ? `<span class="quiz-prof__pill quiz-prof__pill--track">${esc(res.trackLabel)}</span>` : ""}
+              </div>
+            </div>
+            ${res.topDomLabel ? `<p class="quiz-prof__dom">Minat paling kuat: <strong>${esc(res.topDomLabel)}</strong></p>` : ""}
           </div>
+
           <ol class="results-list">${res.ranked.map((r, i) => `
-            <li class="res" style="--fc:${r.fac ? (r.fac.ink || r.fac.color) : "#0B3C8C"};--fc-bar:${r.fac ? (r.fac.color === "#FFFFFF" ? "#0B3C8C" : r.fac.color) : "#0B3C8C"}">
-              <span class="res__rank">${i + 1}</span>
-              <div><strong>${esc(r.lvl)} ${esc(r.n)}</strong><span class="meta">${r.fac ? esc(r.fac.name) : ""}${r.akr ? ` · Akreditasi <strong>${esc(r.akr)}</strong>` : ""}</span>
-                ${r.cap ? `<span class="meta">DT 2026: <strong>${r.cap.dt} kursi</strong> · Keketatan 2025: <strong>${r.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></span>` : ""}
-                ${r.snbpEst && r.utbkEst ? `<span class="meta">Est. Rapor SNBP: <strong>${r.snbpEst[0].toLocaleString("id-ID", { minimumFractionDigits: 1 })}–${r.snbpEst[1].toLocaleString("id-ID", { minimumFractionDigits: 1 })}</strong> · Est. UTBK: <strong>${r.utbkEst[0]}–${r.utbkEst[1]}</strong></span>` : ""}
-                ${r.career ? `<span class="meta res__career">Prospek karier: ${esc(r.career)}</span>` : ""}
-                <div class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
-                <span class="meta">${esc(r.reason)}</span>
-                ${r.id ? `<div class="prodi__acts">
-                  <button type="button" class="prodi__calc" data-calc-prodi="${esc(r.id)}">Cek UKT &amp; IPI →</button>
-                  <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(r.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
-                </div>` : ""}</div>
-              <span class="res__pct">${r.pct}%</span></li>`).join("")}</ol>
+            <li class="res-card" style="--fc:${r.fac ? (r.fac.ink || r.fac.color) : "#0B3C8C"};--fc-bar:${r.fac ? (r.fac.color === "#FFFFFF" ? "#0B3C8C" : r.fac.color) : "#0B3C8C"}">
+              <div class="res-card__head">
+                <span class="res-card__rank">#${i + 1}</span>
+                <div class="res-card__title">
+                  <strong>${esc(r.lvl)} ${esc(r.n)}</strong>
+                  <span>${r.fac ? `${esc(r.fac.short)} · ${esc(r.fac.name)}` : ""}</span>
+                </div>
+                <div class="res-card__score">
+                  <b>${r.pct}%</b>
+                  <small>Cocok</small>
+                </div>
+              </div>
+              <div class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
+              <div class="res-stats">
+                ${r.akr ? `<div class="res-stat"><span>Akreditasi</span><strong>${esc(r.akr)}</strong></div>` : ""}
+                ${r.cap ? `<div class="res-stat"><span>Kuota 2026 &amp; Keketatan</span><strong>${r.cap.dt} kursi · ${r.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></div>` : ""}
+                ${r.snbpEst ? `<div class="res-stat"><span>Est. Rapor SNBP</span><strong>${r.snbpEst[0].toLocaleString("id-ID", { minimumFractionDigits: 1 })}–${r.snbpEst[1].toLocaleString("id-ID", { minimumFractionDigits: 1 })}</strong></div>` : ""}
+                ${r.utbkEst ? `<div class="res-stat"><span>Est. Skor UTBK</span><strong>${r.utbkEst[0]}–${r.utbkEst[1]}</strong></div>` : ""}
+              </div>
+              <p class="res-reason">${esc(r.reason)}</p>
+              ${r.career ? `<p class="res-career"><b>Prospek karier:</b> ${esc(r.career)}</p>` : ""}
+              ${r.id ? `<div class="prodi__acts">
+                <button type="button" class="prodi__calc" data-calc-prodi="${esc(r.id)}">Cek UKT &amp; IPI →</button>
+                <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(r.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
+              </div>` : ""}
+            </li>`).join("")}</ol>
         </div>
       </div>`;
 
@@ -281,7 +375,7 @@ window.initQuiz = function () {
     const actMarkup = `
       <div class="quiz-dlg__acts">
         <button class="btn btn--primary" type="button" id="q-share">Bagikan</button>
-        <button class="btn btn--secondary" type="button" id="q-dl">Unduh gambar</button>
+        <button class="btn btn--secondary" type="button" id="q-dl">Unduh Poster</button>
         <button class="btn btn--ghost" type="button" id="q-redo">Ulangi</button>
       </div>
       <p class="small quiz-dlg__msg" id="q-msg" role="status"></p>`;
@@ -297,60 +391,33 @@ window.initQuiz = function () {
     if (qt) qt.focus({ preventScroll: true });
     if (window.UMWishlist) window.UMWishlist.syncButtons(host);
 
-    /* Tab switch instan di layar sempit/mobile (Poster Story <-> Detail Top 3) */
-    const gridEl = $("#quiz-res-grid", host);
-    host.querySelectorAll("[data-qrtab]").forEach((tb) => {
-      tb.onclick = () => {
-        const next = tb.dataset.qrtab;
-        if (gridEl) gridEl.dataset.tab = next;
-        host.querySelectorAll("[data-qrtab]").forEach((b) => {
-          const on = b.dataset.qrtab === next;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
-        host.scrollTop = 0;
-      };
+    /* Tab switch instan (Poster Hasil Full <-> Detail Top 3) */
+    const viewsEl = $("#quiz-res-views", host);
+    const tabRoot = tabsEl || host;
+    const setTab = (next) => {
+      if (viewsEl) viewsEl.dataset.tab = next;
+      tabRoot.querySelectorAll("[data-qrtab]").forEach((b) => {
+        const on = b.dataset.qrtab === next;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      host.scrollTop = 0;
+    };
+    tabRoot.querySelectorAll("[data-qrtab]").forEach((tb) => {
+      tb.onclick = () => setTab(tb.dataset.qrtab);
     });
+    const gotoDet = $("[data-goto-details]", host);
+    if (gotoDet) gotoDet.onclick = () => setTab("details");
 
-    /* Render pratinjau 3D poster live begitu hasil quiz muncul (juga jadi cache instan untuk tombol Unduh) */
-    const cardBtn = $("#q-poster-card", host), cardImg = $("#q-poster-img", host);
+    /* Render poster penuh tajam langsung begitu hasil quiz muncul (sekaligus cache instan untuk tombol Unduh) */
+    const posterWrap = $("#q-poster-wrap", host), posterImg = $("#q-poster-img", host);
     if (!(previewUrl && previewForRes === res)) {
       buildPosterBlob(res).then((blob) => {
-        if (!blob || window.__quizResult !== res || !cardImg || !cardImg.isConnected) return;
+        if (!blob || window.__quizResult !== res || !posterImg || !posterImg.isConnected) return;
         previewUrl = URL.createObjectURL(blob);
-        cardImg.onload = () => { if (cardBtn) cardBtn.classList.remove("is-loading"); };
-        cardImg.src = previewUrl;
-      }).catch(() => { if (cardBtn) cardBtn.classList.remove("is-loading"); });
-    }
-
-    if (cardBtn) {
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        cardBtn.addEventListener("pointermove", (e) => {
-          const r = cardBtn.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-          const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-          cardBtn.style.setProperty("--prx", ((0.5 - py) * 14).toFixed(2) + "deg");
-          cardBtn.style.setProperty("--pry", ((px - 0.5) * 16).toFixed(2) + "deg");
-          cardBtn.style.setProperty("--pgx", (px * 100).toFixed(1) + "%");
-          cardBtn.style.setProperty("--pgy", (py * 100).toFixed(1) + "%");
-        }, { passive: true });
-        cardBtn.addEventListener("pointerleave", () => {
-          cardBtn.style.removeProperty("--prx");
-          cardBtn.style.removeProperty("--pry");
-          cardBtn.style.removeProperty("--pgx");
-          cardBtn.style.removeProperty("--pgy");
-        });
-      }
-      cardBtn.onclick = () => {
-        if (previewUrl && window.openCustomLightbox) {
-          window.openCustomLightbox(
-            previewUrl,
-            "Poster Hasil Quiz Jurusan UM",
-            p1 ? `Pilihan #1: ${p1.lvl} ${p1.n} (${p1.pct}% cocok)` : "Siap diunduh & dibagikan ke Instagram Story"
-          );
-        }
-      };
+        posterImg.onload = () => { if (posterWrap) posterWrap.classList.remove("is-loading"); };
+        posterImg.src = previewUrl;
+      }).catch(() => { if (posterWrap) posterWrap.classList.remove("is-loading"); });
     }
 
     $("#q-redo", actContainer).onclick = () => start(true);

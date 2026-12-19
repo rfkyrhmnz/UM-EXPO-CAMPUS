@@ -48,13 +48,18 @@ const CAKRA = {
   ],
   quizSteps: [
     "Pilihan pertama keren! Lanjut yuk~",
-    "Ooh menarik nih gaya belajarmu!",
-    "Mantap! Cakra catat dulu minatmu ya~",
-    "Sudah setengah jalan, gas terus!",
-    "Cakra mulai kebayang prodi cocok buatmu!",
-    "Dikit lagi nih, tinggal 1 soal lagi!",
+    "Ooh, ruang praktik pilihanmu seru banget!",
+    "Sip, Cakra catat arah jalur kuliahmu ya~",
+    "Keren! Cakra makin kenal kekuatan belajarmu!",
+    "Asyik, hobi weekend-mu bikin makin jelas!",
+    "Setengah jalan! Peranmu di tim mantap nih~",
+    "Noted! Cakra sesuaikan sama kenyamananmu ya!",
+    "Pilihan yang bermakna banget, gas lanjut!",
+    "Cakra mulai mengerucutkan 80 prodi UM nih!",
+    "Bentar lagi ketemu! Gaya komunikasimu unik!",
+    "Satu soal terakhir, siap lihat hasilnya?",
   ],
-  quizStart: "Bingung pilih jurusan? Jawab 7 soal santai bareng Cakra yuk!",
+  quizStart: "Bingung pilih jurusan? Jawab 12 soal santai bareng Cakra yuk!",
   quizDone:  "Yeay ketemu! Ini Top 3 prodi UM paling nyambung buat kamu!",
   faqDefault: "Penasaran soal kuliah di UM? Klik pertanyaannya, Cakra siap bantu!",
   faqReplies: [
@@ -1012,111 +1017,258 @@ const ACHIEVEMENTS = {
 };
 
 /* ==========================================================
-   QUIZ "Kamu cocok jurusan apa?" — model RIASEC
-   Dimensi: R Realistic, I Investigative, A Artistic, S Social, E Enterprising, C Conventional
-   Bobot opsi: 0-3 per dimensi. Profil prodi: skala 0-5 urutan [R,I,A,S,E,C].
-   CATATAN: profil RIASEC prodi = PENILAIAN AWAL (bukan data resmi UM). Silakan sesuaikan.
+   QUIZ "Kamu cocok jurusan apa?" — Model Hybrid (Bidang Minat × Jalur × RIASEC)
+   12 pertanyaan terarah mencakup 80 prodi S1 & D4 di 10 fakultas UM.
+   Dimensi RIASEC: R Realistic, I Investigative, A Artistic, S Social, E Enterprising, C Conventional.
+   Micro-domain: it, eng, arch_des, cul_fash, sains, health, sport, psych, lang, comm_tour, law_soc, biz.
+   Jalur (trk): edu (Kependidikan), pure (S1 Non-Kependidikan), voc (Vokasi D4).
+   CATATAN: profil prodi = panduan awal minat (bukan tes psikologi resmi UM).
    ========================================================== */
 const RIASEC = {
   R: "Praktis & teknis", I: "Analitis & penasaran", A: "Kreatif & ekspresif",
   S: "Peduli & suka membantu", E: "Pemimpin & penggerak", C: "Teliti & terstruktur",
 };
 
+const QUIZ_DOMAINS = {
+  it:        "teknologi digital & informatika",
+  eng:       "rekayasa & teknik",
+  arch_des:  "desain visual, seni & arsitektur",
+  cul_fash:  "kuliner & tata busana",
+  sains:     "matematika & sains eksakta",
+  health:    "kesehatan & medis",
+  sport:     "olahraga & kebugaran",
+  psych:     "psikologi & pendampingan manusia",
+  lang:      "bahasa & sastra",
+  comm_tour: "komunikasi, media & pariwisata",
+  law_soc:   "hukum, sosial & humaniora",
+  biz:       "bisnis, ekonomi & manajemen",
+};
+
+const QUIZ_TRACKS = {
+  edu:  "Kependidikan (Guru / Pendidik)",
+  pure: "S1 Non-Kependidikan (Profesional / Riset)",
+  voc:  "Vokasi D4 (Sarjana Terapan / Praktik)",
+  flex: "Fleksibel (S1 / D4)",
+};
+
 const QUIZ = [
-  { q: "Pas ada tugas kelompok, kamu biasanya jadi...", opts: [
-    { t: "Yang memastikan semua kebagian tugas & deadline aman", w: { C: 2, E: 2 } },
-    { t: "Yang mikirin ide & tampilan biar hasilnya keren", w: { A: 3 } },
-    { t: "Yang riset & ngulik datanya sampai paham", w: { I: 3 } },
-    { t: "Yang ngajak ngobrol & jaga suasana tim tetap enak", w: { S: 3 } } ] },
-  { q: "Weekend kosong, kamu paling betah...", opts: [
-    { t: "Utak-atik gadget, motor, atau bikin sesuatu dengan tangan", w: { R: 3 } },
-    { t: "Nonton video sains / baca artikel yang bikin mikir", w: { I: 3 } },
-    { t: "Gambar, bikin konten, main musik, atau nulis", w: { A: 3 } },
-    { t: "Kumpul bareng teman atau ikut kegiatan sosial", w: { S: 2, E: 1 } } ] },
-  { q: "Teman curhat soal masalahnya. Reaksimu?", opts: [
-    { t: "Dengerin dulu, lalu temani dia cari jalan keluar", w: { S: 3 } },
-    { t: "Analisis masalahnya & kasih solusi logis", w: { I: 2, C: 1 } },
-    { t: "Ajak keluar biar mood-nya naik, aku yang atur rencananya", w: { E: 2, S: 1 } },
-    { t: "Bantu langsung secara nyata, misal antar atau urusin sesuatu", w: { R: 2, S: 1 } } ] },
-  { q: "Kalau diminta bikin acara sekolah, kamu pilih...", opts: [
-    { t: "Jadi ketua / yang bikin acara jalan & cari sponsor", w: { E: 3 } },
-    { t: "Jadi sie dekorasi, desain, atau dokumentasi", w: { A: 3 } },
-    { t: "Jadi bendahara / sekretaris yang rapi administrasi", w: { C: 3 } },
-    { t: "Jadi sie perlengkapan, sound & listrik", w: { R: 3 } } ] },
-  { q: "Pelajaran yang paling bikin kamu semangat?", opts: [
-    { t: "Matematika, Fisika, Kimia, Biologi", w: { I: 3 } },
-    { t: "Bahasa, Seni, atau Sejarah", w: { A: 2, S: 1 } },
-    { t: "Ekonomi, Sosiologi, atau Kewirausahaan", w: { E: 2, C: 1 } },
-    { t: "Informatika, Prakarya, atau praktik kejuruan", w: { R: 2, I: 1 } } ] },
-  { q: "Kamu lebih suka kerjaan yang...", opts: [
-    { t: "Ketemu banyak orang & mengajar / membimbing", w: { S: 3 } },
-    { t: "Punya hasil nyata yang bisa dipegang atau dijalankan", w: { R: 3 } },
-    { t: "Jelas aturannya, rapi, dan akurat", w: { C: 3 } },
-    { t: "Bebas berkreasi dan beda dari yang lain", w: { A: 3 } } ] },
-  { q: "10 tahun lagi, kamu membayangkan dirimu...", opts: [
-    { t: "Jadi guru / dosen yang menginspirasi banyak murid", w: { S: 3, I: 1 } },
-    { t: "Punya usaha atau memimpin sebuah tim", w: { E: 3 } },
-    { t: "Jadi ahli / peneliti / engineer di bidangku", w: { I: 2, R: 2 } },
-    { t: "Berkarya di bidang kreatif, media, atau desain", w: { A: 3 } } ] },
+  {
+    q: "Bidang mana yang paling bikin kamu tertarik buat dipelajari lebih dalam?",
+    grid: 2,
+    opts: [
+      { t: "Komputer, aplikasi, AI, atau teknologi digital", w: { I: 2, R: 2 }, dom: { it: 4.5 } },
+      { t: "Mesin, otomotif, listrik, bangunan, atau rekayasa teknik", w: { R: 3, I: 1 }, dom: { eng: 4.5 } },
+      { t: "Sains (Matematika, Fisika, Kimia, Biologi) atau dunia kesehatan & medis", w: { I: 3, S: 1 }, dom: { sains: 3.5, health: 3.5 } },
+      { t: "Desain visual, animasi, arsitektur, seni, kuliner, atau fesyen", w: { A: 3, R: 1 }, dom: { arch_des: 3.5, cul_fash: 3.5 } },
+      { t: "Bisnis, manajemen, akuntansi, hukum, komunikasi, atau pariwisata", w: { E: 3, C: 1 }, dom: { biz: 3.5, law_soc: 3.2, comm_tour: 3.5 } },
+      { t: "Bahasa & sastra, psikologi, pendidikan/mengajar, atau olahraga", w: { S: 3, A: 1 }, dom: { lang: 3.5, psych: 3.5, sport: 3.5 } },
+    ],
+  },
+  {
+    q: "Kalau boleh langsung masuk ruang praktik kampus hari ini, tempat mana yang pengen kamu kunjungi duluan?",
+    grid: 2,
+    opts: [
+      { t: "Lab pemrograman, studio animasi/desain, atau studio arsitektur", w: { A: 2, I: 2, R: 1 }, dom: { it: 3.5, arch_des: 4 } },
+      { t: "Bengkel otomotif/manufaktur, lab elektro, atau lab teknik sipil & lingkungan", w: { R: 3, I: 2 }, dom: { eng: 4.5 } },
+      { t: "Rumah sakit/klinik simulasi, lab gizi, atau ruang konseling psikologi", w: { S: 3, I: 2 }, dom: { health: 4, psych: 4 } },
+      { t: "Lab riset sains/bioteknologi, ruang statistik/aktuaria, atau lab keuangan & akuntansi", w: { I: 3, C: 3 }, dom: { sains: 4.5, biz: 3.5 } },
+      { t: "Dapur kuliner profesional, studio mode/busana, atau stadion & sport center", w: { R: 3, A: 2 }, dom: { cul_fash: 4.5, sport: 4.5 } },
+      { t: "Studio penyiaran & media, ruang sidang hukum, atau pusat bahasa & sastra", w: { E: 2, A: 2, S: 2 }, dom: { comm_tour: 4, law_soc: 4, lang: 4 } },
+    ],
+  },
+  {
+    q: "Soal jalur kuliah dan rencana karier nanti, mana yang paling cocok buatmu?",
+    opts: [
+      { t: "Ingin jadi guru, dosen, konselor sekolah, atau berkarya di dunia pendidikan", w: { S: 3, I: 1 }, trk: { edu: 5.5, pure: -2, voc: -2.5 }, dom: { psych: 1 } },
+      { t: "Ingin jalur S1 non-kependidikan: jadi profesional, engineer, dokter, atau praktisi industri", w: { I: 2, E: 2 }, trk: { pure: 5.5, voc: 0.5, edu: -4.5 } },
+      { t: "Ingin kuliah Vokasi (D4) yang porsi praktiknya besar dan cepat siap kerja di lapangan", w: { R: 3, C: 1 }, trk: { voc: 6, pure: 0.5, edu: -4 } },
+      { t: "Masih terbuka! Kependidikan, S1 murni, atau D4 sama-sama oke asal bidangnya pas", w: { I: 1, S: 1, R: 1, E: 1 }, trk: { pure: 1.5, edu: 1.5, voc: 1.5 } },
+    ],
+  },
+  {
+    q: "Di sekolah, kelompok pelajaran atau kegiatan mana yang biasanya paling kamu kuasai?",
+    opts: [
+      { t: "Matematika, Fisika, Kimia, Biologi, atau Informatika", w: { I: 3, R: 1 }, dom: { sains: 3, it: 2.5, eng: 2.5, health: 2.5 } },
+      { t: "Ekonomi, Akuntansi, Sosiologi, Geografi, Sejarah, atau PPKn", w: { E: 2, C: 2, S: 1 }, dom: { biz: 3, law_soc: 3, comm_tour: 1.5 } },
+      { t: "Bahasa Indonesia, Bahasa Inggris/Asing, Seni Budaya, atau Desain/Kriya", w: { A: 3, S: 1 }, dom: { lang: 3.5, arch_des: 2.5, comm_tour: 2 } },
+      { t: "Olahraga (PJOK), Prakarya/Tata Boga/Busana, PMR/Kesehatan, atau kegiatan BK & OSIS", w: { R: 2, S: 3 }, dom: { sport: 3.5, cul_fash: 3, psych: 2.5, health: 1.5 } },
+    ],
+  },
+  {
+    q: "Pas weekend kosong, aktivitas mana yang paling bikin kamu betah berjam-jam?",
+    opts: [
+      { t: "Ngulik komputer/aplikasi, ngoprek mesin/elektronika, atau bikin proyek teknis", w: { R: 3, I: 2 }, dom: { it: 3, eng: 3 } },
+      { t: "Baca/nonton sains, info kesehatan, psikologi manusia, atau bahas sejarah & hukum", w: { I: 3 }, dom: { sains: 2.5, health: 2.5, psych: 2.5, law_soc: 2.5 } },
+      { t: "Menggambar, edit konten visual, masak/eksperimen resep, styling baju, atau menulis", w: { A: 3 }, dom: { arch_des: 3, cul_fash: 3, lang: 2.5, comm_tour: 2 } },
+      { t: "Olahraga bareng, jualan/bikin ide bisnis, ikut event/jalan-jalan, atau aksi relawan", w: { E: 2, S: 2, R: 1 }, dom: { sport: 3, biz: 2.5, comm_tour: 2.5, psych: 1.5 } },
+    ],
+  },
+  {
+    q: "Saat ada proyek kelompok besar, kamu paling nyaman mengambil peran sebagai...",
+    opts: [
+      { t: "Koordinator yang bagi tugas, negosiasi, dan tampil presentasi di depan", w: { E: 3, S: 1 }, dom: { biz: 2.5, comm_tour: 2.5, law_soc: 2 } },
+      { t: "Pengelola data, anggaran, jadwal, atau dokumen biar semuanya rapi & akurat", w: { C: 3, I: 1 }, dom: { biz: 2.5, sains: 2, it: 1.5, lang: 1 } },
+      { t: "Desainer tampilan, pembuat konten, penulis naskah, atau pengarah gaya karya", w: { A: 3 }, dom: { arch_des: 3, comm_tour: 2.5, cul_fash: 2, lang: 2 } },
+      { t: "Eksekutor teknis di lapangan/lab atau pendamping anggota yang butuh bantuan", w: { R: 2, S: 2, I: 1 }, dom: { eng: 2.5, health: 2.5, psych: 2.5, sport: 2, sains: 1.5 } },
+    ],
+  },
+  {
+    q: "Jujur aja, seberapa nyaman kamu kalau kuliahnya banyak hitung-hitungan, rumus, atau logika angka?",
+    opts: [
+      { t: "Sangat nyaman! Aku malah suka matematika, statistik, fisika, atau algoritma", w: { I: 3, C: 2 }, dom: { sains: 3.5, it: 3, eng: 2.5, biz: 1.5 } },
+      { t: "Cukup nyaman kalau diterapkan ke hal nyata seperti akuntansi, bisnis, teknik, atau medis/gizi", w: { C: 2, R: 2, E: 1 }, dom: { biz: 2.5, eng: 2, health: 2, it: 1.5 } },
+      { t: "Lebih nyaman analisis manusia, bacaan, bahasa, hukum, atau sosial dibanding rumus berat", w: { S: 2, A: 2, E: 1 }, dom: { law_soc: 3, lang: 3, psych: 3, comm_tour: 2.5, health: 1 }, avoidDom: { sains: -2.5, eng: -2 } },
+      { t: "Kurang suka rumus rumit; aku lebih bersinar di praktik kreatif, visual, kuliner, atau lapangan", w: { A: 3, R: 2 }, dom: { arch_des: 2.5, cul_fash: 3, sport: 3, comm_tour: 2 }, avoidDom: { sains: -3.5, eng: -1.5, it: -1.5 } },
+    ],
+  },
+  {
+    q: "Masalah dunia nyata mana yang paling ingin kamu bantu pecahkan lewat ilmumu?",
+    opts: [
+      { t: "Bikin aplikasi pintar, infrastruktur kuat, energi bersih, atau inovasi sains & industri", w: { R: 2, I: 3 }, dom: { it: 3.5, eng: 3.5, sains: 2.5 } },
+      { t: "Meningkatkan kesehatan, gizi, kebugaran atlet, atau kesehatan mental masyarakat", w: { S: 3, I: 2 }, dom: { health: 3.5, sport: 3, psych: 3.5 } },
+      { t: "Memajukan bisnis, ekonomi kreatif, keadilan hukum, media positif, atau pariwisata", w: { E: 3, S: 1 }, dom: { biz: 3, law_soc: 3, comm_tour: 3.5, cul_fash: 1.5 } },
+      { t: "Menciptakan karya seni/desain berkesan, melestarikan bahasa & budaya, atau memajukan pendidikan", w: { A: 3, S: 2 }, dom: { arch_des: 3, lang: 3.5, psych: 2 }, trk: { edu: 1.2 } },
+    ],
+  },
+  {
+    q: "Aktivitas kerja harian seperti apa yang paling tidak bikin kamu cepat bosan?",
+    opts: [
+      { t: "Bekerja fokus dengan kode, data, laporan keuangan, regulasi, atau sistem terstruktur", w: { C: 3, I: 2 }, dom: { it: 3, biz: 3, sains: 2, law_soc: 2 } },
+      { t: "Bergerak aktif di lapangan, bengkel, proyek konstruksi, lab alam, atau arena olahraga", w: { R: 4 }, dom: { eng: 3, sport: 3.5, sains: 1.5 } },
+      { t: "Bikin karya nyata dengan rasa estetika: desain, animasi, ruang bangunan, masakan, atau busana", w: { A: 3, R: 2 }, dom: { arch_des: 3.5, cul_fash: 3.5 } },
+      { t: "Berinteraksi langsung: mengajar, merawat pasien, konseling, atau komunikasi lintas budaya", w: { S: 4 }, dom: { health: 2.5, psych: 3.5, lang: 2.5, comm_tour: 2.5 } },
+    ],
+  },
+  {
+    q: "Cara menyampaikan ide atau hasil kerja mana yang paling kamu kuasai?",
+    opts: [
+      { t: "Lewat bahasa tulis/lisan, bahasa asing, sastra, atau mengkurasi bacaan & arsip", w: { A: 2, S: 2, C: 1 }, dom: { lang: 4.5, law_soc: 1 } },
+      { t: "Lewat visual & karya rupa: gambar, animasi, sketsa arsitektur, fesyen, atau plating kuliner", w: { A: 4 }, dom: { arch_des: 4, cul_fash: 4 } },
+      { t: "Lewat tampil di depan publik/kamera, kampanye media, PR, pemasaran, atau event & wisata", w: { E: 3, S: 2 }, dom: { comm_tour: 4.5, biz: 2.5 } },
+      { t: "Lewat argumen hukum/data, riset ilmiah, prototipe alat, atau praktik medis & olahraga", w: { I: 2, R: 2, C: 1 }, dom: { law_soc: 3.5, it: 2.5, eng: 2.5, sains: 2.5, health: 2.5, sport: 2.5 } },
+    ],
+  },
+  {
+    q: "Kalau memotret dirimu 5 tahun setelah lulus kuliah, kamu paling bahagia kerja di mana?",
+    opts: [
+      { t: "Perusahaan teknologi, industri manufaktur/energi, proyek sipil, atau biro arsitektur", w: { R: 2, I: 2 }, dom: { it: 3.5, eng: 3.5, arch_des: 2 } },
+      { t: "Rumah sakit/klinik, lab riset farmasi & pangan, lembaga kesehatan, atau biro psikologi & HRD", w: { I: 2, S: 3 }, dom: { health: 3.5, sains: 2.5, psych: 3.5 } },
+      { t: "Korporasi/perbankan, kantor hukum/pemerintahan, agensi media/PR, atau hotel & pariwisata", w: { E: 3, C: 2 }, dom: { biz: 3.5, law_soc: 3.5, comm_tour: 3.5 } },
+      { t: "Sekolah/lembaga pendidikan, studio desain/kuliner/fesyen, lembaga bahasa, atau klub olahraga", w: { A: 2, S: 2 }, dom: { lang: 3, cul_fash: 3, sport: 3, arch_des: 2, psych: 1.5 }, trk: { edu: 1.2 } },
+    ],
+  },
+  {
+    q: "Terakhir! Hal utama apa yang paling kamu cari dari jurusan kuliah pilihanmu di UM?",
+    opts: [
+      { t: "Ilmu terapan konkret, banyak praktikum alat/studio/dapur/lapangan, dan skill siap pakai", w: { R: 3 }, trk: { voc: 2.5, pure: 1 }, dom: { eng: 1.5, cul_fash: 2, arch_des: 1.5, sport: 1.5, it: 1.5 } },
+      { t: "Kedalaman analisis, riset ilmiah, pemecahan masalah kompleks, dan dasar teori yang kuat", w: { I: 3 }, trk: { pure: 2.5 }, dom: { sains: 2.5, health: 2, it: 2, law_soc: 1.5, psych: 1.5 } },
+      { t: "Ruang luas buat kreativitas, komunikasi, bahasa, budaya, dan membangun relasi atau bisnis", w: { A: 2, E: 2 }, trk: { pure: 1.5, voc: 1 }, dom: { arch_des: 2, comm_tour: 2.5, lang: 2.5, biz: 2.5 } },
+      { t: "Kesempatan mengajar, membimbing, melayani sesama, dan berdampak langsung ke orang banyak", w: { S: 3 }, trk: { edu: 2.5 }, dom: { psych: 2.5, health: 2, sport: 1.5, law_soc: 1 } },
+    ],
+  },
 ];
 
-/* Profil RIASEC prodi: [R, I, A, S, E, C]. lvl + n harus persis dengan FACULTIES. */
+/* Profil lengkap SELURUH 80 prodi S1 & D4 UM: [R,I,A,S,E,C], domain (jumlah bobot = 1.0), dan jalur (edu/pure/voc). */
 const PRODI_PROFILES = [
-  { lvl: "S1", n: "Pendidikan Guru Sekolah Dasar", v: [1, 1, 2, 5, 2, 2] },
-  { lvl: "S1", n: "Pendidikan Guru Pendidikan Anak Usia Dini", v: [1, 1, 3, 5, 1, 2] },
-  { lvl: "S1", n: "Bimbingan dan Konseling", v: [0, 2, 1, 5, 2, 1] },
-  { lvl: "S1", n: "Teknologi Pendidikan", v: [2, 3, 3, 3, 2, 2] },
-  { lvl: "S1", n: "Manajemen Pendidikan", v: [0, 1, 1, 4, 4, 4] },
-  { lvl: "S1", n: "Pendidikan Matematika", v: [1, 5, 1, 3, 1, 3] },
-  { lvl: "S1", n: "Matematika", v: [1, 5, 1, 1, 1, 4] },
-  { lvl: "S1", n: "Sains Aktuaria", v: [0, 5, 0, 0, 3, 5] },
-  { lvl: "S1", n: "Fisika", v: [3, 5, 1, 0, 1, 2] },
-  { lvl: "S1", n: "Kimia", v: [4, 5, 1, 0, 1, 2] },
-  { lvl: "S1", n: "Pendidikan Biologi", v: [2, 4, 1, 4, 1, 2] },
-  { lvl: "S1", n: "Biologi", v: [3, 5, 1, 1, 0, 2] },
-  { lvl: "S1", n: "Bioteknologi", v: [4, 5, 1, 0, 1, 2] },
-  { lvl: "S1", n: "Gizi", v: [3, 4, 1, 4, 1, 2] },
-  { lvl: "S1", n: "Pendidikan Bahasa Inggris", v: [0, 2, 3, 5, 2, 2] },
-  { lvl: "S1", n: "Bahasa dan Sastra Indonesia", v: [0, 3, 5, 2, 1, 2] },
-  { lvl: "S1", n: "Ilmu Perpustakaan", v: [0, 3, 1, 3, 1, 5] },
-  { lvl: "S1", n: "Pendidikan Seni Rupa", v: [2, 1, 5, 4, 1, 1] },
-  { lvl: "S1", n: "Desain Komunikasi Visual", v: [2, 1, 5, 1, 3, 1] },
-  { lvl: "S1", n: "Manajemen", v: [0, 1, 1, 2, 5, 4] },
-  { lvl: "S1", n: "Akuntansi", v: [0, 2, 0, 0, 3, 5] },
-  { lvl: "S1", n: "Ekonomi Pembangunan", v: [0, 4, 0, 2, 4, 4] },
-  { lvl: "S1", n: "Pendidikan Administrasi Perkantoran", v: [0, 1, 1, 3, 3, 5] },
-  { lvl: "S1", n: "Pendidikan Bisnis", v: [0, 1, 1, 3, 5, 3] },
-  { lvl: "S1", n: "Teknik Informatika", v: [4, 5, 2, 1, 2, 3] },
-  { lvl: "S1", n: "Pendidikan Teknik Informatika", v: [4, 4, 2, 3, 2, 3] },
-  { lvl: "S1", n: "Teknik Elektro", v: [5, 4, 1, 0, 1, 3] },
-  { lvl: "S1", n: "Teknik Mesin", v: [5, 4, 1, 0, 2, 2] },
-  { lvl: "S1", n: "Pendidikan Teknik Mesin", v: [5, 3, 1, 3, 1, 2] },
-  { lvl: "S1", n: "Teknik Sipil", v: [5, 4, 2, 0, 2, 3] },
-  { lvl: "S1", n: "Teknik Industri", v: [4, 4, 1, 1, 3, 4] },
-  { lvl: "S1", n: "Teknik Lingkungan", v: [4, 5, 1, 2, 1, 2] },
-  { lvl: "S1", n: "Arsitektur", v: [4, 3, 5, 1, 2, 2] },
-  { lvl: "S1", n: "Pendidikan Tata Boga", v: [3, 1, 4, 3, 3, 2] },
-  { lvl: "S1", n: "Pendidikan Tata Busana", v: [3, 1, 5, 3, 2, 2] },
-  { lvl: "S1", n: "Pendidikan Pancasila dan Kewarganegaraan", v: [0, 2, 1, 5, 3, 2] },
-  { lvl: "S1", n: "Pendidikan Sejarah", v: [0, 4, 3, 4, 1, 2] },
-  { lvl: "S1", n: "Hukum", v: [0, 3, 1, 3, 4, 4] },
-  { lvl: "S1", n: "Ilmu Komunikasi", v: [1, 2, 4, 4, 4, 1] },
-  { lvl: "S1", n: "Pariwisata", v: [1, 1, 3, 4, 4, 2] },
-  { lvl: "S1", n: "Geografi", v: [3, 5, 1, 1, 1, 3] },
-  { lvl: "S1", n: "Psikologi", v: [0, 4, 1, 5, 2, 2] },
-  { lvl: "S1", n: "Pendidikan Jasmani, Kesehatan dan Rekreasi", v: [4, 1, 1, 5, 3, 1] },
-  { lvl: "S1", n: "Ilmu Keolahragaan", v: [4, 3, 1, 3, 2, 2] },
-  { lvl: "S1", n: "Kesehatan Masyarakat", v: [1, 4, 1, 5, 2, 3] },
-  { lvl: "S1", n: "Kedokteran", v: [3, 5, 0, 5, 1, 3] },
-  { lvl: "S1", n: "Keperawatan", v: [3, 3, 0, 5, 1, 3] },
-  { lvl: "S1", n: "Kebidanan", v: [3, 3, 0, 5, 1, 2] },
-  { lvl: "D4", n: "Animasi", v: [2, 2, 5, 1, 2, 2] },
-  { lvl: "D4", n: "Manajemen Pemasaran", v: [0, 1, 2, 3, 5, 3] },
-  { lvl: "D4", n: "Akuntansi", v: [1, 2, 0, 0, 2, 5] },
-  { lvl: "D4", n: "Desain Mode", v: [3, 1, 5, 1, 3, 1] },
-  { lvl: "D4", n: "Tata Boga", v: [4, 1, 4, 2, 3, 2] },
-  { lvl: "D4", n: "Perpustakaan Digital", v: [2, 3, 1, 2, 1, 5] },
-  { lvl: "D4", n: "Teknologi Rekayasa Otomotif", v: [5, 3, 0, 1, 2, 2] },
+  /* FIP (7) */
+  { lvl: "S1", n: "Bimbingan dan Konseling", v: [0, 3, 1, 5, 2, 2], dom: { psych: 0.90, health: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Teknologi Pendidikan", v: [2, 3, 3, 3, 2, 3], dom: { it: 0.55, psych: 0.30, arch_des: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Manajemen Pendidikan", v: [0, 2, 1, 4, 5, 4], dom: { biz: 0.55, psych: 0.45 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Nonformal", v: [1, 2, 1, 5, 3, 2], dom: { psych: 0.65, law_soc: 0.35 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Guru Sekolah Dasar", v: [1, 2, 2, 5, 2, 2], dom: { psych: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Guru Pendidikan Anak Usia Dini", v: [1, 1, 4, 5, 1, 2], dom: { psych: 0.85, arch_des: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Khusus", v: [1, 3, 1, 5, 1, 2], dom: { psych: 0.80, health: 0.20 }, trk: "edu" },
+
+  /* FS (11) */
+  { lvl: "S1", n: "Pendidikan Bahasa, Sastra Indonesia dan Daerah", v: [0, 2, 4, 5, 1, 2], dom: { lang: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Bahasa dan Sastra Indonesia", v: [0, 3, 5, 2, 1, 2], dom: { lang: 0.90, comm_tour: 0.10 }, trk: "pure" },
+  { lvl: "S1", n: "Ilmu Perpustakaan", v: [0, 3, 1, 3, 1, 5], dom: { lang: 0.65, it: 0.20, biz: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Bahasa Inggris", v: [0, 2, 3, 5, 3, 2], dom: { lang: 0.90, comm_tour: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Bahasa dan Sastra Inggris", v: [0, 3, 5, 3, 3, 2], dom: { lang: 0.85, comm_tour: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Bahasa Arab", v: [0, 3, 3, 5, 1, 3], dom: { lang: 0.90, law_soc: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Bahasa Jerman", v: [0, 3, 3, 4, 2, 3], dom: { lang: 0.95, comm_tour: 0.05 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Bahasa Mandarin", v: [0, 3, 3, 4, 3, 3], dom: { lang: 0.85, biz: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Seni Rupa", v: [2, 1, 5, 4, 1, 1], dom: { arch_des: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Seni Pertunjukan", v: [2, 1, 5, 5, 2, 1], dom: { arch_des: 0.85, comm_tour: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Desain Komunikasi Visual", v: [2, 2, 5, 1, 3, 2], dom: { arch_des: 0.90, comm_tour: 0.10 }, trk: "pure" },
+
+  /* FMIPA (12) */
+  { lvl: "S1", n: "Pendidikan Matematika", v: [1, 5, 1, 4, 1, 4], dom: { sains: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Matematika", v: [1, 5, 1, 1, 1, 4], dom: { sains: 0.85, it: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Sains Aktuaria", v: [0, 5, 0, 0, 3, 5], dom: { sains: 0.65, biz: 0.35 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Fisika", v: [3, 5, 1, 4, 1, 2], dom: { sains: 0.85, eng: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Fisika", v: [3, 5, 1, 0, 1, 2], dom: { sains: 0.80, eng: 0.20 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Kimia", v: [3, 5, 1, 4, 1, 3], dom: { sains: 0.90, health: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Kimia", v: [4, 5, 1, 0, 1, 3], dom: { sains: 0.85, health: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Biologi", v: [2, 4, 1, 4, 1, 2], dom: { sains: 0.75, health: 0.25 }, trk: "edu" },
+  { lvl: "S1", n: "Biologi", v: [3, 5, 1, 1, 0, 2], dom: { sains: 0.80, health: 0.20 }, trk: "pure" },
+  { lvl: "S1", n: "Bioteknologi", v: [4, 5, 1, 1, 1, 3], dom: { sains: 0.70, health: 0.20, it: 0.10 }, trk: "pure" },
+  { lvl: "S1", n: "Gizi", v: [3, 4, 1, 4, 1, 2], dom: { health: 0.70, sains: 0.30 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Ilmu Pengetahuan Alam", v: [2, 4, 1, 5, 1, 2], dom: { sains: 0.90, psych: 0.10 }, trk: "edu" },
+
+  /* FEB (7) */
+  { lvl: "S1", n: "Pendidikan Bisnis", v: [0, 1, 2, 4, 5, 3], dom: { biz: 0.90, comm_tour: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Administrasi Perkantoran", v: [0, 1, 1, 4, 3, 5], dom: { biz: 0.90, lang: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Manajemen", v: [0, 2, 1, 3, 5, 3], dom: { biz: 0.90, comm_tour: 0.10 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Akuntansi", v: [0, 2, 0, 4, 2, 5], dom: { biz: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Akuntansi", v: [0, 3, 0, 1, 2, 5], dom: { biz: 0.85, sains: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Ekonomi", v: [0, 3, 0, 4, 4, 4], dom: { biz: 0.80, law_soc: 0.20 }, trk: "edu" },
+  { lvl: "S1", n: "Ekonomi Pembangunan", v: [0, 4, 0, 2, 4, 4], dom: { biz: 0.70, law_soc: 0.30 }, trk: "pure" },
+
+  /* FT (14) */
+  { lvl: "S1", n: "Pendidikan Teknik Mesin", v: [5, 3, 1, 4, 1, 2], dom: { eng: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Teknik Otomotif", v: [5, 3, 1, 4, 2, 2], dom: { eng: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Teknik Mesin", v: [5, 4, 1, 0, 2, 2], dom: { eng: 1.0 }, trk: "pure" },
+  { lvl: "S1", n: "Teknik Industri", v: [4, 4, 1, 2, 4, 4], dom: { eng: 0.65, biz: 0.35 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Teknik Bangunan", v: [5, 3, 2, 4, 1, 2], dom: { eng: 0.80, arch_des: 0.20 }, trk: "edu" },
+  { lvl: "S1", n: "Teknik Sipil", v: [5, 4, 2, 1, 2, 3], dom: { eng: 0.85, arch_des: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Arsitektur", v: [4, 3, 5, 1, 2, 2], dom: { arch_des: 0.65, eng: 0.35 }, trk: "pure" },
+  { lvl: "S1", n: "Teknik Lingkungan", v: [4, 5, 1, 2, 1, 2], dom: { eng: 0.60, sains: 0.40 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Teknik Informatika", v: [4, 4, 2, 4, 2, 3], dom: { it: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Teknik Elektro", v: [5, 4, 1, 4, 1, 3], dom: { eng: 0.80, it: 0.20 }, trk: "edu" },
+  { lvl: "S1", n: "Teknik Informatika", v: [3, 5, 2, 1, 2, 4], dom: { it: 1.0 }, trk: "pure" },
+  { lvl: "S1", n: "Teknik Elektro", v: [5, 4, 1, 0, 1, 3], dom: { eng: 0.80, it: 0.20 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Tata Boga", v: [4, 1, 4, 4, 3, 2], dom: { cul_fash: 0.90, biz: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Tata Busana", v: [3, 1, 5, 4, 2, 2], dom: { cul_fash: 0.85, arch_des: 0.15 }, trk: "edu" },
+
+  /* FIK (4) */
+  { lvl: "S1", n: "Pendidikan Jasmani, Kesehatan dan Rekreasi", v: [4, 1, 1, 5, 3, 1], dom: { sport: 0.90, health: 0.10 }, trk: "edu" },
+  { lvl: "S1", n: "Kesehatan Masyarakat", v: [1, 4, 1, 5, 3, 3], dom: { health: 0.75, law_soc: 0.25 }, trk: "pure" },
+  { lvl: "S1", n: "Ilmu Keolahragaan", v: [5, 4, 1, 3, 2, 2], dom: { sport: 0.80, health: 0.20 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Kepelatihan Olahraga", v: [5, 2, 1, 4, 4, 2], dom: { sport: 1.0 }, trk: "edu" },
+
+  /* FIS (10) */
+  { lvl: "S1", n: "Pendidikan Pancasila dan Kewarganegaraan", v: [0, 3, 1, 5, 3, 3], dom: { law_soc: 1.0 }, trk: "edu" },
+  { lvl: "S1", n: "Hukum", v: [0, 4, 1, 3, 5, 4], dom: { law_soc: 0.90, biz: 0.10 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Geografi", v: [3, 4, 1, 4, 1, 3], dom: { sains: 0.55, law_soc: 0.45 }, trk: "edu" },
+  { lvl: "S1", n: "Geografi", v: [4, 5, 1, 1, 1, 3], dom: { sains: 0.65, law_soc: 0.35 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Sejarah", v: [0, 4, 3, 4, 1, 2], dom: { law_soc: 0.85, lang: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Sejarah", v: [0, 5, 3, 2, 1, 3], dom: { law_soc: 0.85, lang: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Pendidikan Ilmu Pengetahuan Sosial", v: [0, 3, 1, 5, 2, 2], dom: { law_soc: 0.85, psych: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Pendidikan Sosiologi", v: [0, 4, 1, 5, 2, 2], dom: { law_soc: 0.85, psych: 0.15 }, trk: "edu" },
+  { lvl: "S1", n: "Ilmu Komunikasi", v: [1, 2, 4, 4, 5, 1], dom: { comm_tour: 0.85, arch_des: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Pariwisata", v: [1, 1, 3, 4, 5, 2], dom: { comm_tour: 0.75, biz: 0.25 }, trk: "pure" },
+
+  /* FPsi (1) */
+  { lvl: "S1", n: "Psikologi", v: [0, 4, 1, 5, 2, 2], dom: { psych: 0.85, health: 0.15 }, trk: "pure" },
+
+  /* FV (11 — D4 Sarjana Terapan) */
+  { lvl: "D4", n: "Perpustakaan Digital", v: [2, 3, 1, 2, 1, 5], dom: { it: 0.60, lang: 0.40 }, trk: "voc" },
+  { lvl: "D4", n: "Animasi", v: [3, 2, 5, 1, 2, 2], dom: { arch_des: 0.75, it: 0.25 }, trk: "voc" },
+  { lvl: "D4", n: "Manajemen Pemasaran", v: [0, 1, 3, 3, 5, 3], dom: { biz: 0.75, comm_tour: 0.25 }, trk: "voc" },
+  { lvl: "D4", n: "Akuntansi", v: [1, 3, 0, 1, 2, 5], dom: { biz: 1.0 }, trk: "voc" },
+  { lvl: "D4", n: "Teknologi Rekayasa Otomotif", v: [5, 3, 0, 1, 2, 2], dom: { eng: 1.0 }, trk: "voc" },
+  { lvl: "D4", n: "Teknologi Rekayasa dan Pemeliharaan Bangunan Sipil", v: [5, 3, 1, 1, 2, 3], dom: { eng: 0.90, arch_des: 0.10 }, trk: "voc" },
+  { lvl: "D4", n: "Teknologi Rekayasa Manufaktur", v: [5, 4, 1, 0, 2, 3], dom: { eng: 1.0 }, trk: "voc" },
+  { lvl: "D4", n: "Teknologi Rekayasa Pembangkit Energi", v: [5, 4, 0, 0, 1, 3], dom: { eng: 0.85, sains: 0.15 }, trk: "voc" },
+  { lvl: "D4", n: "Teknologi Rekayasa Sistem Elektronika", v: [5, 4, 1, 0, 1, 3], dom: { eng: 0.70, it: 0.30 }, trk: "voc" },
+  { lvl: "D4", n: "Tata Boga", v: [4, 1, 4, 2, 3, 2], dom: { cul_fash: 0.85, biz: 0.15 }, trk: "voc" },
+  { lvl: "D4", n: "Desain Mode", v: [3, 1, 5, 1, 3, 1], dom: { cul_fash: 0.80, arch_des: 0.20 }, trk: "voc" },
+
+  /* FK (3) */
+  { lvl: "S1", n: "Kedokteran", v: [3, 5, 0, 5, 1, 3], dom: { health: 0.90, sains: 0.10 }, trk: "pure" },
+  { lvl: "S1", n: "Keperawatan", v: [3, 3, 0, 5, 1, 3], dom: { health: 0.85, psych: 0.15 }, trk: "pure" },
+  { lvl: "S1", n: "Kebidanan", v: [3, 3, 0, 5, 1, 2], dom: { health: 0.85, psych: 0.15 }, trk: "pure" },
 ];
 
 /* ==========================================================
