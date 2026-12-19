@@ -2020,7 +2020,9 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14);
 }
 .footer__meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
-.footer__copy { margin: 0; font: 700 .86rem var(--font-head); color: #fff; }
+.footer__copy { margin: 0; font: 700 .88rem var(--font-head); color: #fff; }
+.footer__author { color: #FFD15C; font-weight: 800; }
+.footer__disc { margin: 0; font-size: .8rem; line-height: 1.45; color: #D7E5FF; }
 .footer__upd { margin: 0; font-size: .78rem; line-height: 1.45; color: #B8CAED; }
 .footer__top {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
@@ -2782,7 +2784,7 @@ dialog[data-light] .dlg__close { background: rgba(16, 32, 63, .10); border-color
   .footer__col--loc { grid-column: auto; }
   .footer__links a { font-size: .92rem; }
   .footer__bar { padding-right: 0; }
-  .footer__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+  .footer__meta { display: grid; gap: 4px; }
 }
 @media (min-width: 1080px) {
   /* Desktop 5 kolom × 2 baris = seluruh 10 fakultas UM sejajar sempurna */
