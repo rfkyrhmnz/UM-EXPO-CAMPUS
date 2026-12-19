@@ -861,6 +861,27 @@ img.hero__img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: co
 .badge--akr-high { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
 .badge--akr-mid { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
 .badge--akr-new { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+.badge--port { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+.prodi__snbp { display: grid; gap: 7px; margin-top: 8px; }
+.prodi__mapel {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px;
+  padding: 8px 11px; border-radius: 10px; background: #F4F8FF;
+  border: 1px solid rgba(11, 60, 140, .12); font-size: .82rem;
+}
+.prodi__mapel span {
+  font: 700 .7rem var(--font-head); letter-spacing: .04em; text-transform: uppercase; color: var(--c-text-soft);
+}
+.prodi__mapel strong { font: 700 .84rem var(--font-head); color: var(--c-primary-dark); }
+.prodi__port-note {
+  display: grid; gap: 2px; padding: 9px 11px; border-radius: 10px;
+  background: #F5F3FF; border: 1px solid #DDD6FE; border-left: 3.5px solid #7C3AED;
+}
+.prodi__port-note span {
+  font: 800 .68rem var(--font-head); letter-spacing: .05em; text-transform: uppercase; color: #6D28D9;
+}
+.prodi__port-note strong { font: 800 .86rem var(--font-head); color: #3B0764; }
+.prodi__port-note small { font-size: .75rem; color: #5B21B6; }
+.duel-port-flag { display: inline-block; margin-top: 3px; color: #6D28D9; font: 700 .78rem var(--font-head); }
 .est-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 9px;
   font-variant-numeric: tabular-nums;
@@ -3456,6 +3477,13 @@ body.intro-done .hero__media img.hero__img {
 }
 .res-stat span { font: 600 .69rem var(--font-head); color: var(--c-muted); }
 .res-stat strong { font: 800 .82rem/1.25 var(--font-head); color: var(--c-primary-dark); font-variant-numeric: tabular-nums; }
+.res-stat--full { grid-column: 1 / -1; }
+.res-port {
+  margin: 0; padding: 8px 11px; border-radius: 11px; background: #F5F3FF;
+  border: 1px solid #DDD6FE; border-left: 3px solid #7C3AED;
+  font-size: .8rem; line-height: 1.42; color: #4C1D95;
+}
+.res-port b { color: #3B0764; }
 .res-reason { margin: 0; font-size: .84rem; line-height: 1.48; color: var(--c-text); }
 .res-career {
   margin: 0; padding: 9px 11px; border-radius: 11px; background: #EFF5FF;

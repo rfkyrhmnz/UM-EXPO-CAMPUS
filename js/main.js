@@ -233,6 +233,7 @@
         <div class="prodi__badges">
           ${akrBadge(p.akr)}
           ${ketatBadge(p.ketat)}
+          ${p.portfolio ? `<span class="badge badge--port">Wajib Portofolio</span>` : ""}
         </div>
       </div>
       ${q ? `<div class="dt-grid" aria-label="Daya tampung 2026">
@@ -252,6 +253,10 @@
           <strong>${utbk[0]} – ${utbk[1]}</strong>
           <small>Bawah ${utbk[0]} · Atas ${utbk[1]}</small>
         </div>
+      </div>` : ""}
+      ${(p.snbpMapel || p.portfolio) ? `<div class="prodi__snbp">
+        ${p.snbpMapel ? `<div class="prodi__mapel"><span>Mapel pendukung SNBP</span><strong>${esc(p.snbpMapel)}</strong></div>` : ""}
+        ${p.portfolio ? `<div class="prodi__port-note"><span>Wajib Portofolio SNBP &amp; SNBT</span><strong>${esc(p.portfolio)}</strong><small>Unggah sesuai template resmi di snpmb.id</small></div>` : ""}
       </div>` : ""}
       ${p.career ? `<div class="prodi__career"><span>Prospek karier</span><p>${esc(p.career)}</p></div>` : ""}
       <div class="prodi__fee">
@@ -368,7 +373,7 @@
       </div></div>
       <div class="dlg__body">${facVidHtml}<ul class="prodi-list">${f.prodi.map((p) => prodiCard(p, f)).join("")}</ul>
       <p class="small"><strong>Sumber resmi:</strong> Daya tampung 2026, keketatan 2025, UKT &amp; IPI dari seleksi.um.ac.id; Akreditasi Prodi dari <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">BPM UM (bpm.um.ac.id) ↗</a>.</p>
-      <p class="small mt-xs"><strong>Catatan estimasi:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""}</p></div>`;
+      <p class="small mt-xs"><strong>Catatan estimasi &amp; SNBP:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""}${typeof SNBP_MAPEL_NOTE !== "undefined" ? " " + esc(SNBP_MAPEL_NOTE) : ""}</p></div>`;
     d.showModal ? d.showModal() : d.setAttribute("open", "");
     if (window.UMWishlist) window.UMWishlist.syncButtons(d);
     trackEvent("faculty_open", { faculty: f.short });

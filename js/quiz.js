@@ -259,6 +259,7 @@ window.initQuiz = function () {
       return {
         id: item ? item.id : "", lvl: p.lvl, n: p.n, fac, cap: item ? item.cap : null, ketat: item ? item.ketat : null,
         akr: item ? item.akr : "", career: item ? item.career : "", snbpEst: item ? item.snbpEst : null, utbkEst: item ? item.utbkEst : null,
+        portfolio: item ? item.portfolio : "", snbpMapel: item ? item.snbpMapel : "",
         pct, raw, v: p.v, trk: p.trk || "pure", bestDomKey,
       };
     }).sort((a, b) => b.raw - a.raw).slice(0, 3);
@@ -360,7 +361,9 @@ window.initQuiz = function () {
                 ${r.cap ? `<div class="res-stat"><span>Kuota 2026 &amp; Keketatan</span><strong>${r.cap.dt} kursi · ${r.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></div>` : ""}
                 ${r.snbpEst ? `<div class="res-stat"><span>Est. Rapor SNBP</span><strong>${r.snbpEst[0].toLocaleString("id-ID", { minimumFractionDigits: 1 })}–${r.snbpEst[1].toLocaleString("id-ID", { minimumFractionDigits: 1 })}</strong></div>` : ""}
                 ${r.utbkEst ? `<div class="res-stat"><span>Est. Skor UTBK</span><strong>${r.utbkEst[0]}–${r.utbkEst[1]}</strong></div>` : ""}
+                ${r.snbpMapel ? `<div class="res-stat res-stat--full"><span>Mapel Pendukung SNBP</span><strong>${esc(r.snbpMapel)}</strong></div>` : ""}
               </div>
+              ${r.portfolio ? `<p class="res-port"><b>Wajib Portofolio SNBP &amp; SNBT:</b> ${esc(r.portfolio)} (template resmi snpmb.id)</p>` : ""}
               <p class="res-reason">${esc(r.reason)}</p>
               ${r.career ? `<p class="res-career"><b>Prospek karier:</b> ${esc(r.career)}</p>` : ""}
               ${r.id ? `<div class="prodi__acts">

@@ -223,6 +223,7 @@ window.initInteractive = function () {
             <span class="duel-side-tag">PRODI ${side}</span>
             <div class="duel-card__tags">
               ${item.p.akr ? `<span class="badge ${akrCls(item.p.akr)}">${esc(item.p.akr)}</span>` : ""}
+              ${item.p.portfolio ? `<span class="badge badge--port">Portofolio</span>` : ""}
               <span class="duel-fac-tag">${esc(item.f.short)}</span>
             </div>
           </div>
@@ -330,6 +331,17 @@ window.initInteractive = function () {
               </div>
             </div>
           </div>
+
+          ${(A.p.snbpMapel || B.p.snbpMapel || A.p.portfolio || B.p.portfolio) ? `<div class="duel-row">
+            <div class="duel-row__head">
+              <div class="duel-row__title"><strong>Mapel Pendukung SNBP &amp; Portofolio</strong><small>Acuan Kepmendikbudristek 345/M/2022 &amp; SNPMB</small></div>
+              <span class="duel-badge">SNBP / SNBT</span>
+            </div>
+            <div class="duel-careers">
+              <div class="duel-career" style="--dc:${colA}"><span>A · ${esc(A.p.n)}</span><p>${esc(A.p.snbpMapel || "-")}${A.p.portfolio ? `<br><strong class="duel-port-flag">Wajib Portofolio: ${esc(A.p.portfolio)}</strong>` : ""}</p></div>
+              <div class="duel-career" style="--dc:${colB}"><span>B · ${esc(B.p.n)}</span><p>${esc(B.p.snbpMapel || "-")}${B.p.portfolio ? `<br><strong class="duel-port-flag">Wajib Portofolio: ${esc(B.p.portfolio)}</strong>` : ""}</p></div>
+            </div>
+          </div>` : ""}
 
           ${(A.p.career || B.p.career) ? `<div class="duel-row">
             <div class="duel-row__head">
@@ -524,6 +536,7 @@ window.initInteractive = function () {
                 <span class="finder-item__fac"><i style="background:${f.color}" aria-hidden="true"></i>${esc(f.short)}</span>
                 <div class="finder-item__badges">
                   ${p.akr ? `<span class="badge ${akrCls(p.akr)}">${esc(p.akr)}</span>` : ""}
+                  ${p.portfolio ? `<span class="badge badge--port">Portofolio</span>` : ""}
                   <span class="finder-tag ${zMeta.cls}">${zMeta.lbl}</span>
                 </div>
               </div>
@@ -532,6 +545,7 @@ window.initInteractive = function () {
                 <span>Est. <b>${estTxt}</b></span>
                 <span>DT 2026: <b>${p.cap.dt}</b></span>
                 <span>Keketatan: <b>${fmtDec(p.ketat)}%</b></span>
+                ${p.snbpMapel ? `<span>Mapel SNBP: <b>${esc(p.snbpMapel)}</b></span>` : ""}
               </div>
               <div class="finder-item__acts">
                 <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Cek UKT &amp; IPI →</button>

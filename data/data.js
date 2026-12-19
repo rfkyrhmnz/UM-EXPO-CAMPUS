@@ -1456,6 +1456,126 @@ const PRODI_CAREERS = {
 };
 
 /* ==========================================================
+   SYARAT WAJIB PORTOFOLIO SNBP/SNBT & ACUAN MAPEL PENDUKUNG SNBP
+   Sumber acuan: SNPMB (snpmb.id) & Kepmendikbudristek No. 345/M/2022
+   Catatan: untuk siswa SMK, mata pelajaran kejuruan/kompetensi keahlian yang relevan juga diperhitungkan.
+   ========================================================== */
+const SNBP_MAPEL_NOTE = "Acuan mapel pendukung merujuk Kepmendikbudristek No. 345/M/2022 (untuk SMK termasuk mapel kejuruan relevan). Prodi bertanda Wajib Portofolio harus mengunggah template resmi dari snpmb.id pada SNBP & SNBT.";
+
+const PRODI_PORTFOLIO = {
+  "s1-pendidikan-seni-rupa":                     "Seni Rupa, Desain & Kriya",
+  "s1-pendidikan-seni-pertunjukan":              "Sendratasik (Seni Tari / Musik)",
+  "s1-desain-komunikasi-visual":                 "Seni Rupa, Desain & Kriya",
+  "d4-animasi":                                  "Seni Rupa, Desain & Kriya",
+  "d4-desain-mode":                              "Seni Rupa, Desain & Kriya",
+  "s1-pendidikan-jasmani-kesehatan-dan-rekreasi":"Olahraga",
+  "s1-ilmu-keolahragaan":                        "Olahraga",
+  "s1-pendidikan-kepelatihan-olahraga":          "Olahraga",
+};
+
+const PRODI_SNBP_MAPEL = {
+  /* FIP (7) */
+  "s1-bimbingan-dan-konseling":                  "Sosiologi & Bahasa Indonesia",
+  "s1-teknologi-pendidikan":                     "Informatika & Matematika",
+  "s1-manajemen-pendidikan":                     "Ekonomi & Sosiologi",
+  "s1-pendidikan-nonformal":                     "Sosiologi & Bahasa Indonesia",
+  "s1-pendidikan-guru-sekolah-dasar":            "Bahasa Indonesia & Matematika",
+  "s1-pendidikan-guru-pendidikan-anak-usia-dini":"Sosiologi & Seni Budaya",
+  "s1-pendidikan-khusus":                        "Sosiologi & Biologi",
+
+  /* FS (11) */
+  "s1-pendidikan-bahasa-sastra-indonesia-dan-daerah": "Bahasa Indonesia",
+  "s1-bahasa-dan-sastra-indonesia":              "Bahasa Indonesia",
+  "s1-ilmu-perpustakaan":                        "Bahasa Indonesia & Informatika",
+  "s1-pendidikan-bahasa-inggris":                "Bahasa Inggris",
+  "s1-bahasa-dan-sastra-inggris":                "Bahasa Inggris",
+  "s1-pendidikan-bahasa-arab":                   "Bahasa Arab / Bahasa Indonesia",
+  "s1-pendidikan-bahasa-jerman":                 "Bahasa Jerman / Bahasa Inggris",
+  "s1-pendidikan-bahasa-mandarin":               "Bahasa Mandarin / Bahasa Inggris",
+  "s1-pendidikan-seni-rupa":                     "Seni Budaya",
+  "s1-pendidikan-seni-pertunjukan":              "Seni Budaya",
+  "s1-desain-komunikasi-visual":                 "Seni Budaya & Matematika",
+
+  /* FMIPA (12) */
+  "s1-pendidikan-matematika":                    "Matematika Tingkat Lanjut",
+  "s1-matematika":                               "Matematika Tingkat Lanjut",
+  "s1-sains-aktuaria":                           "Matematika Tingkat Lanjut & Ekonomi",
+  "s1-pendidikan-fisika":                        "Fisika & Matematika",
+  "s1-fisika":                                   "Fisika & Matematika Tingkat Lanjut",
+  "s1-pendidikan-kimia":                         "Kimia & Matematika",
+  "s1-kimia":                                    "Kimia & Matematika",
+  "s1-pendidikan-biologi":                       "Biologi",
+  "s1-biologi":                                  "Biologi",
+  "s1-bioteknologi":                             "Biologi & Kimia",
+  "s1-gizi":                                     "Biologi & Kimia",
+  "s1-pendidikan-ilmu-pengetahuan-alam":         "Biologi, Fisika, atau Kimia",
+
+  /* FEB (7) */
+  "s1-pendidikan-bisnis":                        "Ekonomi & Matematika",
+  "s1-pendidikan-administrasi-perkantoran":      "Ekonomi & Bahasa Indonesia",
+  "s1-manajemen":                                "Ekonomi & Matematika",
+  "s1-pendidikan-akuntansi":                     "Ekonomi & Matematika",
+  "s1-akuntansi":                                "Ekonomi & Matematika",
+  "s1-pendidikan-ekonomi":                       "Ekonomi & Matematika",
+  "s1-ekonomi-pembangunan":                      "Ekonomi & Matematika",
+
+  /* FT (14) */
+  "s1-pendidikan-teknik-mesin":                  "Fisika & Matematika",
+  "s1-pendidikan-teknik-otomotif":               "Fisika & Matematika",
+  "s1-teknik-mesin":                             "Fisika & Matematika Tingkat Lanjut",
+  "s1-teknik-industri":                          "Matematika Tingkat Lanjut & Fisika",
+  "s1-pendidikan-teknik-bangunan":               "Fisika & Matematika",
+  "s1-teknik-sipil":                             "Fisika & Matematika Tingkat Lanjut",
+  "s1-arsitektur":                               "Matematika & Fisika",
+  "s1-teknik-lingkungan":                        "Kimia & Fisika / Biologi",
+  "s1-pendidikan-teknik-informatika":            "Matematika & Informatika",
+  "s1-pendidikan-teknik-elektro":                "Fisika & Matematika",
+  "s1-teknik-informatika":                       "Matematika Tingkat Lanjut & Informatika",
+  "s1-teknik-elektro":                           "Fisika & Matematika Tingkat Lanjut",
+  "s1-pendidikan-tata-boga":                     "Kimia / Biologi & Prakarya",
+  "s1-pendidikan-tata-busana":                   "Seni Budaya & Prakarya",
+
+  /* FIK (4) */
+  "s1-pendidikan-jasmani-kesehatan-dan-rekreasi":"PJOK & Biologi",
+  "s1-kesehatan-masyarakat":                     "Biologi & Sosiologi",
+  "s1-ilmu-keolahragaan":                        "PJOK & Biologi",
+  "s1-pendidikan-kepelatihan-olahraga":          "PJOK & Biologi",
+
+  /* FIS (10) */
+  "s1-pendidikan-pancasila-dan-kewarganegaraan": "Pendidikan Pancasila / PPKn",
+  "s1-hukum":                                    "Sosiologi & Pendidikan Pancasila",
+  "s1-pendidikan-geografi":                      "Geografi",
+  "s1-geografi":                                 "Geografi & Matematika",
+  "s1-pendidikan-sejarah":                       "Sejarah",
+  "s1-sejarah":                                  "Sejarah",
+  "s1-pendidikan-ilmu-pengetahuan-sosial":       "Sosiologi & Geografi / Ekonomi",
+  "s1-pendidikan-sosiologi":                     "Sosiologi",
+  "s1-ilmu-komunikasi":                          "Sosiologi & Bahasa Indonesia",
+  "s1-pariwisata":                               "Ekonomi & Bahasa Inggris",
+
+  /* FPsi (1) */
+  "s1-psikologi":                                "Sosiologi & Matematika",
+
+  /* FV (11 — D4 Sarjana Terapan) */
+  "d4-perpustakaan-digital":                     "Informatika & Bahasa Indonesia",
+  "d4-animasi":                                  "Seni Budaya & Informatika",
+  "d4-manajemen-pemasaran":                      "Ekonomi & Matematika",
+  "d4-akuntansi":                                "Ekonomi & Matematika",
+  "d4-teknologi-rekayasa-otomotif":              "Fisika & Matematika",
+  "d4-teknologi-rekayasa-dan-pemeliharaan-bangunan-sipil": "Fisika & Matematika",
+  "d4-teknologi-rekayasa-manufaktur":            "Fisika & Matematika",
+  "d4-teknologi-rekayasa-pembangkit-energi":     "Fisika & Matematika",
+  "d4-teknologi-rekayasa-sistem-elektronika":    "Fisika & Matematika / Informatika",
+  "d4-tata-boga":                                "Kimia / Biologi & Prakarya",
+  "d4-desain-mode":                              "Seni Budaya & Prakarya",
+
+  /* FK (3) */
+  "s1-kedokteran":                               "Biologi & Kimia",
+  "s1-keperawatan":                              "Biologi & Kimia",
+  "s1-kebidanan":                                "Biologi & Kimia",
+};
+
+/* ==========================================================
    PANDUAN PENENTUAN GOLONGAN UKT & BANDING / KERINGANAN UKT UM
    Sumber resmi: um.ac.id, registrasi.um.ac.id, siakad.um.ac.id, support.um.ac.id
    ========================================================== */
@@ -1529,11 +1649,13 @@ const UKT_GUIDE = [
   },
 ];
 
-/* Pasangkan otomatis akreditasi resmi, prospek karier, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
+/* Pasangkan otomatis akreditasi resmi, prospek karier, syarat portofolio, mapel SNBP, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
 FACULTIES.forEach((f) => {
   f.prodi.forEach((p) => {
     p.akr = PRODI_AKR[p.id] || "Unggul";
     p.career = PRODI_CAREERS[p.id] || "";
+    p.portfolio = PRODI_PORTFOLIO[p.id] || "";
+    p.snbpMapel = PRODI_SNBP_MAPEL[p.id] || "";
     const ov = PRODI_EST_OVERRIDES[p.id];
     if (ov) {
       p.snbpEst = [ov[0], ov[1]];
