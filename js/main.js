@@ -1420,12 +1420,23 @@
         "Yuk gas ke Kota Malang!",
         "Klik Lanjutkan biar makin seru!",
       ];
+      let introEaster = null;
       cakraBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         hopCakra();
-        setBubble(taps[tapIdx % taps.length]);
-        tapIdx += 1;
-        if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
+        if (!introEaster && window.createCakraEasterTracker) introEaster = window.createCakraEasterTracker();
+        let handled = false;
+        if (introEaster) {
+          const st = introEaster((msg, unlocked) => {
+            setBubble(unlocked ? "✨ Mode rahasia Cakra aktif!" : msg);
+          });
+          if (st !== "normal") handled = true;
+        }
+        if (!handled) {
+          setBubble(taps[tapIdx % taps.length]);
+          tapIdx += 1;
+          if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
+        }
       });
     }
 
@@ -1677,10 +1688,22 @@
       if (introReady) startAutoCycle();
       else window.addEventListener("um:intro-ready", startAutoCycle, { once: true });
 
+      let heroEaster = null;
       heroBtn.addEventListener("click", (e) => {
-        nextQuote();
         boop(heroBtn);
         if (heroCycleTimer) { clearInterval(heroCycleTimer); heroCycleTimer = null; startAutoCycle(); }
+        if (!heroEaster && window.createCakraEasterTracker) heroEaster = window.createCakraEasterTracker();
+        let handled = false;
+        if (heroEaster) {
+          const st = heroEaster((msg, unlocked) => {
+            popSay(heroSay, unlocked ? "✨ Hoki Calon Maba UM 2026 aktif!" : msg);
+          });
+          if (st !== "normal") handled = true;
+        }
+        if (!handled) {
+          nextQuote();
+          if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
+        }
         if (window.spawnGoldSparks) {
           const r = heroBtn.getBoundingClientRect();
           window.spawnGoldSparks(e.clientX || (r.left + r.width * 0.55), e.clientY || (r.top + r.height * 0.55));
@@ -1779,7 +1802,7 @@
       dlg.addEventListener("close", syncLock);
     });
     const inScrollable = (target) => {
-      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body") : null;
+      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body") : null;
       return !!(box && box.scrollHeight > box.clientHeight + 1);
     };
     document.addEventListener("wheel", (e) => {

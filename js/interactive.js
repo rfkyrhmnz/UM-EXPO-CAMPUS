@@ -1473,6 +1473,16 @@ window.initInteractive = function () {
         if (!gate(40)) return;
         tone(440, 0.075, "sine", 0.042, 0, 620);
       },
+      tap() {
+        if (!gate(40)) return;
+        tone(587.33, 0.08, "triangle", 0.042, 0, 783.99);
+      },
+      easter() {
+        if (!gate(160)) return;
+        [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, idx) => {
+          tone(f, idx === 5 ? 0.44 : 0.16, idx % 2 === 0 ? "triangle" : "sine", 0.052, idx * 0.068);
+        });
+      },
       star() {
         if (!gate(50)) return;
         tone(784, 0.14, "triangle", 0.048, 0);
@@ -1833,6 +1843,119 @@ window.initInteractive = function () {
   setupWishlist();
   setupScoreFinder();
   setupProdiDuel();
+  /* ==========================================================
+     13. AKSEN WARNA FAKULTAS HIDUP (#jurusan) & EASTER EGG CAKRA 5x TAP
+     ========================================================== */
+  function setupFacultyAtmosphere() {
+    const sec = $("#jurusan");
+    const grid = $("#fac-grid");
+    if (!sec || !grid || typeof FACULTIES === "undefined") return;
+    const facMap = new Map(FACULTIES.map((f) => [f.id, f]));
+    let activeId = null;
+
+    const pickColor = (f) => {
+      if (!f) return "";
+      const c = String(f.color || "").toUpperCase();
+      if (c === "#FFFFFF") return "#0B3C8C";
+      if (c === "#FFF100") return "#D99B00";
+      return f.color || (f.bg && f.bg[0]) || "#0B3C8C";
+    };
+    const applyTint = (fid) => {
+      const f = fid ? facMap.get(fid) : null;
+      if (!f) {
+        activeId = null;
+        sec.classList.remove("has-fac-tint");
+        sec.style.removeProperty("--fac-live");
+        return;
+      }
+      if (activeId === fid) return;
+      activeId = fid;
+      sec.style.setProperty("--fac-live", pickColor(f));
+      sec.classList.add("has-fac-tint");
+    };
+
+    grid.addEventListener("pointerover", (e) => {
+      const card = e.target.closest(".fac[data-f]");
+      if (card) applyTint(card.dataset.f);
+    });
+    grid.addEventListener("focusin", (e) => {
+      const card = e.target.closest(".fac[data-f]");
+      if (card) applyTint(card.dataset.f);
+    });
+    grid.addEventListener("pointerleave", () => {
+      if (!document.querySelector("#fac-dialog[open]")) applyTint(null);
+    });
+    grid.addEventListener("click", (e) => {
+      const card = e.target.closest(".fac[data-f]");
+      if (card) applyTint(card.dataset.f);
+    });
+    const dlg = $("#fac-dialog");
+    if (dlg) {
+      dlg.addEventListener("close", () => applyTint(null));
+    }
+  }
+
+  window.launchStarRain = function () {
+    if (reducedMotion()) return;
+    const wrap = document.createElement("div");
+    wrap.className = "cakra-star-rain";
+    wrap.setAttribute("aria-hidden", "true");
+    const palette = ["#FFC83D", "#FFB703", "#FFFFFF", "#60A5FA", "#FFE082"];
+    const count = window.innerWidth < 640 ? 24 : 38;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement("span");
+      s.className = "cakra-star-rain__p";
+      const size = 10 + Math.round(Math.random() * 14);
+      s.style.left = (2 + Math.random() * 96).toFixed(1) + "%";
+      s.style.setProperty("--sz", size + "px");
+      s.style.setProperty("--d", (1.8 + Math.random() * 1.4).toFixed(2) + "s");
+      s.style.setProperty("--dl", (Math.random() * 0.55).toFixed(2) + "s");
+      s.style.setProperty("--dx", (-42 + Math.random() * 84).toFixed(0) + "px");
+      s.style.setProperty("--rot", (180 + Math.random() * 320).toFixed(0) + "deg");
+      s.style.color = palette[i % palette.length];
+      s.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>`;
+      wrap.appendChild(s);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 3600);
+  };
+
+  window.createCakraEasterTracker = function () {
+    let streak = 0, timer = 0;
+    const secrets = [
+      "Mode Rahasia Cakra Terbuka! Semoga 2026 langsung lolos prodi impianmu di UM ya!",
+      "Hoki Calon Maba UM aktif! Jangan lupa cek peluang & bikin KTM Virtualmu di bawah!",
+      "Cakra doain skor UTBK & rapormu tembus pilihan pertama di UM tahun ini!",
+    ];
+    let si = 0;
+    return function registerTap(onFeedback) {
+      clearTimeout(timer);
+      streak += 1;
+      timer = setTimeout(() => { streak = 0; }, 3500);
+      if (streak === 3) {
+        if (onFeedback) onFeedback("Eh geli tau! Ketuk terus nih? (3/5)", false);
+        return "hint";
+      }
+      if (streak === 4) {
+        if (onFeedback) onFeedback("Satu ketukan lagi ada kejutan lho... (4/5)", false);
+        return "hint";
+      }
+      if (streak >= 5) {
+        streak = 0;
+        clearTimeout(timer);
+        const msg = secrets[si % secrets.length];
+        si += 1;
+        if (window.UMSfx && window.UMSfx.easter) window.UMSfx.easter();
+        if (window.launchStarRain) window.launchStarRain();
+        if (window.notifyCakra) window.notifyCakra("✨ " + msg, 5400);
+        if (onFeedback) onFeedback("✨ " + msg, true);
+        return "unlocked";
+      }
+      return "normal";
+    };
+  };
+
+  setupFacultyAtmosphere();
   setupCakraCompanion();
   setupSpotlightHover();
   setupParallax();
