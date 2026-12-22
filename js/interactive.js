@@ -742,7 +742,7 @@ window.initInteractive = function () {
   function setupParallax() {
     if (reducedMotion()) return;
     const secs = [...document.querySelectorAll(".hero, .section--video, .section--showcase")];
-    const heroFrame = $(".hero__frame");
+    const heroFrame = $(".hero__frame") || $(".hero__backdrop");
     const heroMotes = $(".hero__motes");
     const galEl = $("#gallery");
     if (!secs.length && !heroFrame && !galEl) return;
