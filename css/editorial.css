@@ -7,18 +7,17 @@
 
 :root {
   --font-head: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
 
-  --ed-paper: #FAF7F0;
-  --ed-stone: #F1ECE1;
-  --ed-card: #FFFDF9;
+  --ed-paper: #FAF9F6;
+  --ed-stone: #F2F1EC;
+  --ed-card: #FFFFFF;
   --ed-ink: #0B1936;
-  --ed-ink-soft: #435069;
+  --ed-ink-soft: #475569;
   --ed-midnight: #07142E;
   --ed-midnight-2: #0D2047;
-  --ed-rule: rgba(11, 25, 54, .14);
-  --ed-rule-dark: rgba(255, 255, 255, .16);
+  --ed-rule: rgba(11, 25, 54, .12);
+  --ed-rule-dark: rgba(255, 255, 255, .15);
 
   --c-bg: var(--ed-paper);
   --c-bg-alt: var(--ed-stone);
@@ -48,52 +47,31 @@ h1, h2, h3, h4 {
   letter-spacing: -.03em;
 }
 h2 {
-  font-size: clamp(1.88rem, 4.4vw, 3.05rem);
+  font-size: clamp(1.82rem, 4.1vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -.035em;
-}
-h2 em, .intro__title em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -.01em;
-  font-size: 1.12em;
-  padding-left: .06em;
-  padding-right: .04em;
-}
-.section:not(.section--video):not(.section--showcase) h2 em {
-  color: var(--c-primary);
-}
-.section--video h2 em,
-.section--showcase h2 em {
-  color: #FFD15C;
-}
-
-/* Intro splash ikut selaras tipografi editorial */
-.intro {
-  background: radial-gradient(circle at 50% 34%, #102B63 0%, #07142E 58%, #040B1C 100%);
+  line-height: 1.09;
+  letter-spacing: -.032em;
 }
 .intro__title {
   font-family: var(--font-head);
-  letter-spacing: -.035em;
+  letter-spacing: -.032em;
 }
 .intro__title em {
-  font-size: 1.16em;
-  padding-left: .06em;
+  font-style: normal;
+  color: #FFD15C;
 }
 
-/* ---------- Navigasi Editorial (Translucent Warm Ivory Bar) ---------- */
+/* ---------- Navigasi Editorial (Translucent Off-White Bar) ---------- */
 @media (min-width: 960px) {
   .topbar {
-    background: rgba(250, 247, 240, .90);
-    border: 1px solid rgba(11, 25, 54, .13);
-    box-shadow: 0 12px 32px -14px rgba(7, 20, 46, .18);
+    background: rgba(250, 249, 246, .92);
+    border: 1px solid rgba(11, 25, 54, .12);
+    box-shadow: 0 12px 32px -14px rgba(7, 20, 46, .16);
   }
   .topbar.is-scrolled {
-    background: rgba(250, 247, 240, .96);
-    border-color: rgba(11, 25, 54, .18);
-    box-shadow: 0 16px 36px -14px rgba(7, 20, 46, .24);
+    background: rgba(250, 249, 246, .97);
+    border-color: rgba(11, 25, 54, .16);
+    box-shadow: 0 16px 36px -14px rgba(7, 20, 46, .22);
   }
   .topbar__title strong { letter-spacing: -.02em; }
   .topbar a.nav-link { font-weight: 700; letter-spacing: -.01em; }
@@ -165,14 +143,13 @@ body.intro-done .hero__backdrop img.hero__img {
   min-height: calc(min(86svh, 700px) - 72px);
 }
 
+.hero__motes { display: none !important; }
 .hero__ed-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, .18);
 }
 .hero__brand {
   width: auto;
@@ -230,25 +207,20 @@ body.intro-done .hero__backdrop img.hero__img {
   background: var(--c-accent);
 }
 .hero h1 {
-  color: #FAF7F0;
+  color: #FFFFFF;
   font-family: var(--font-head);
-  font-size: clamp(2.55rem, 10.5vw, 5.25rem);
+  font-size: clamp(2.45rem, 9.6vw, 4.75rem);
   font-weight: 800;
-  line-height: .99;
-  letter-spacing: -.042em;
+  line-height: 1.02;
+  letter-spacing: -.038em;
   margin: 0 0 14px;
   text-shadow: 0 10px 30px rgba(4, 12, 32, .42);
 }
 .hero h1 span {
-  display: inline-block;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.15em;
-  letter-spacing: -.01em;
-  margin: 0 .06em 0 .14em;
-  padding-right: .04em;
-  color: #FFD15C;
+  font-family: var(--font-head);
+  font-style: normal;
+  font-weight: 800;
+  color: #FFC83D;
   text-decoration: none;
   background: none;
   -webkit-background-clip: initial;
@@ -331,17 +303,17 @@ body.intro-done .hero__backdrop img.hero__img {
 
 @media (min-width: 960px) {
   .hero {
-    min-height: min(88svh, 760px);
-    padding: 112px 32px 46px;
+    min-height: min(84svh, 720px);
+    padding: 112px 32px 48px;
   }
   .hero__inner {
-    min-height: calc(min(88svh, 760px) - 158px);
+    min-height: calc(min(84svh, 720px) - 160px);
     align-items: stretch;
+    justify-content: flex-end;
     gap: 28px;
   }
+  .hero__ed-top { display: none; }
   .hero__brand { display: none; }
-  .hero__ed-meta { display: flex; }
-  .hero__ed-top { justify-content: flex-end; padding-bottom: 14px; }
   .hero__stage {
     grid-template-columns: 1.28fr .72fr;
     gap: 44px;
@@ -404,16 +376,7 @@ body.intro-done .hero__backdrop img.hero__img {
 .stats .stat:nth-child(2n) { border-right: 0; }
 .stats .stat:nth-last-child(-n+2) { border-bottom: 0; }
 .stats .stat:hover { background: rgba(11, 25, 54, .03); }
-.stat__ico {
-  width: 28px;
-  height: 28px;
-  margin: 0 0 8px;
-  border-radius: 7px;
-  background: transparent;
-  border: 1px solid var(--ed-rule);
-  color: var(--ed-ink);
-}
-.stat__ico .icon { width: 16px; height: 16px; }
+.stat__ico { display: none; }
 .stat__num {
   font-family: var(--font-head);
   font-size: clamp(1.9rem, 4.4vw, 3rem);
@@ -520,58 +483,14 @@ body.intro-done .hero__backdrop img.hero__img {
   .section--showcase { padding: 88px 32px; }
 }
 
-/* ---------- 4. EDITORIAL SECTION HEADERS (Indeks Serif 01..08 + Garis Hairline) ---------- */
-.sec-head,
-.quiz-split__info[data-sec-num],
-.faq-layout__side[data-sec-num] {
-  position: relative;
-}
-.sec-head[data-sec-num] {
-  padding-top: 18px;
-  border-top: 1.5px solid rgba(11, 25, 54, .22);
-  margin-bottom: 34px;
-  row-gap: 10px;
-}
-.section--video .sec-head[data-sec-num],
-.section--showcase .sec-head[data-sec-num] {
-  border-top-color: rgba(255, 255, 255, .24);
-}
+/* ---------- 4. SECTION HEADERS (Bersih tanpa label Bagian 01..08 & garis dekoratif berulang) ---------- */
 [data-sec-num]::before,
-.sec-head[data-sec-num]::before,
-.quiz-split__info[data-sec-num]::before,
-.faq-layout__side[data-sec-num]::before {
-  content: "Bagian " attr(data-sec-num);
-  position: static;
-  inset: auto;
-  left: auto;
-  top: auto;
-  z-index: auto;
-  opacity: 1;
-  pointer-events: auto;
-  display: inline-block;
-  margin-bottom: 6px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.24rem;
-  line-height: 1.2;
-  letter-spacing: .02em;
-  color: var(--c-primary);
-  grid-column: 1 / -1;
-}
-.section--video [data-sec-num]::before,
-.section--showcase [data-sec-num]::before {
-  color: #FFD15C;
-  opacity: 1;
-}
 [data-sec-num] h2::before {
   display: none !important;
   content: none !important;
 }
-.quiz-split__info[data-sec-num],
-.faq-layout__side[data-sec-num] {
-  padding-top: 18px;
-  border-top: 1.5px solid rgba(11, 25, 54, .22);
+.sec-head {
+  margin-bottom: 32px;
 }
 .sec-head .lead {
   font-size: .98rem;
