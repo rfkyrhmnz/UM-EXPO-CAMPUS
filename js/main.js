@@ -1387,17 +1387,57 @@
       return;
     }
 
-    let closed = false, ready = false, readyTimer = null;
+    let closed = false, ready = false, readyTimer = null, midTimer = null, tapIdx = 0;
     const goBtn = $("#intro-go");
     const statusEl = $("#intro-status");
     const barFill = $("#intro-bar-fill");
+    const bubbleEl = $("#intro-bubble");
+    const cakraImg = $("#intro-cakra");
+    const cakraBtn = $("#intro-cakra-btn");
+
+    const setBubble = (text) => {
+      if (!bubbleEl) return;
+      bubbleEl.textContent = text;
+      bubbleEl.classList.remove("is-pop");
+      void bubbleEl.offsetWidth;
+      bubbleEl.classList.add("is-pop");
+    };
+    const hopCakra = () => {
+      if (!cakraImg) return;
+      cakraImg.classList.remove("is-hop");
+      void cakraImg.offsetWidth;
+      cakraImg.classList.add("is-hop");
+    };
+
+    midTimer = setTimeout(() => {
+      if (!ready && !closed) setBubble("Siap kenalan sama UM?");
+    }, 1250);
+
+    if (cakraBtn) {
+      const taps = [
+        "Hehe halo! Semangat ya!",
+        "Ada 80 prodi keren di UM!",
+        "Yuk gas ke Kota Malang!",
+        "Klik Lanjutkan biar makin seru!",
+      ];
+      cakraBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hopCakra();
+        setBubble(taps[tapIdx % taps.length]);
+        tapIdx += 1;
+        if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
+      });
+    }
 
     function revealContinue() {
       if (ready || closed) return;
       ready = true;
       clearTimeout(readyTimer);
+      clearTimeout(midTimer);
       el.classList.add("is-ready");
       if (statusEl) statusEl.textContent = "Siap dijelajahi!";
+      setBubble("Yuk masuk, klik Lanjutkan!");
+      hopCakra();
       if (goBtn) {
         goBtn.disabled = false;
         goBtn.removeAttribute("aria-hidden");
@@ -1526,6 +1566,7 @@
       if (closed || !ready) return;
       closed = true;
       clearTimeout(readyTimer);
+      clearTimeout(midTimer);
       if (fromGesture && window.unlockBgmFromGesture) window.unlockBgmFromGesture();
       document.body.classList.remove("is-intro");
       goTop();

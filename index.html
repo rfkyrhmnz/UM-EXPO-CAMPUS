@@ -23,24 +23,34 @@
   <div class="scroll-bar" id="scroll-bar" aria-hidden="true"></div>
   <a class="skip-link" href="#konten">Lewati ke konten</a>
 
-  <!-- Intro Pembuka Cakra — Senada dengan Tampilan Kampus -->
+  <!-- Intro Pembuka Cakra — Hidup & Senada dengan Tampilan Kampus -->
   <div class="intro" id="intro-splash" role="dialog" aria-modal="true" aria-label="Animasi pembuka UM Expo">
     <div class="intro__bg" aria-hidden="true">
       <img class="intro__photo" src="assets/img/kampus-udara.jpg" alt="" width="1600" height="1066" fetchpriority="high">
       <div class="intro__scrim"></div>
+      <div class="intro__sun"></div>
     </div>
 
     <div class="intro__stage">
-      <div class="intro__brand">
-        <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="30" height="30">
+      <div class="intro__brand" aria-label="Logo Universitas Negeri Malang">
+        <img class="brand-logo brand-logo--emblem" data-logo="emblem" src="assets/img/logo-um.png" alt="Lambang Universitas Negeri Malang" width="32" height="32">
         <span class="brand-sep" aria-hidden="true"></span>
-        <img class="brand-logo brand-logo--tlu" data-logo="brand" src="assets/img/logo-um-tlu.png" alt="Logo UM The Learning University" width="36" height="29">
-        <span class="brand-sep" aria-hidden="true"></span>
-        <span class="intro__brand-name">Universitas Negeri Malang</span>
+        <img class="brand-logo brand-logo--tlu" data-logo="brand" src="assets/img/logo-um-tlu.png" alt="Logo UM The Learning University" width="38" height="31">
       </div>
 
       <div class="intro__portal">
-        <img class="intro__cakra" src="assets/img/cakra-wave.webp" alt="Cakra, Maskot Universitas Negeri Malang" width="168" height="163" fetchpriority="high">
+        <span class="intro__bubble" id="intro-bubble" aria-live="polite">Halo! Aku Cakra 👋</span>
+        <span class="intro__aura" aria-hidden="true"></span>
+        <span class="intro__stars" aria-hidden="true">
+          <svg class="intro__star intro__star--1" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+          <svg class="intro__star intro__star--2" viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+          <svg class="intro__star intro__star--3" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+          <svg class="intro__star intro__star--4" viewBox="0 0 24 24" width="10" height="10"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+        </span>
+        <button type="button" class="intro__cakra-btn" id="intro-cakra-btn" aria-label="Sapa Cakra">
+          <img class="intro__cakra" id="intro-cakra" src="assets/img/cakra-wave.webp" alt="Cakra, Maskot Universitas Negeri Malang" width="184" height="178" fetchpriority="high">
+        </button>
+        <span class="intro__shadow" aria-hidden="true"></span>
       </div>
 
       <div class="intro__copy">
@@ -55,7 +65,7 @@
         </div>
         <button type="button" class="intro__go" id="intro-go" disabled aria-hidden="true">
           <span>Lanjutkan</span>
-          <span aria-hidden="true">→</span>
+          <span class="intro__arrow" aria-hidden="true">→</span>
         </button>
       </div>
     </div>
