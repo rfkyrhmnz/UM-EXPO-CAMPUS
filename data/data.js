@@ -18,7 +18,7 @@ const SITE = {
   hero: {
     title: "Temukan Jalurmu di UM",
     subtitle:
-      "Wujudkan mimpimu kuliah di Kota Malang! Di sini kamu bisa kenalan sama 80 prodi S1 & D4 Universitas Negeri Malang, cek daya tampung dan keketatan, lihat tarif UKT resmi, sampai coba quiz minat jurusan.",
+      "Siap kuliah di Kota Malang bareng angkatan 2027? Di sini kamu bisa intip 80 prodi S1 & D4 Universitas Negeri Malang, cek daya tampung dan tarif UKT, coba quiz jurusan, sampai bikin KTM virtualmu.",
     imageLabel: "Foto Kampus Universitas Negeri Malang",
     ctaPrimary: { label: "Mulai Quiz", href: "#quiz" },
     ctaSecondary: { label: "Lihat Jurusan", href: "#jurusan" },
@@ -41,10 +41,10 @@ const CAKRA = {
   },
   heroQuotes: [
     "Halo! Aku Cakra, yuk kenalan sama UM!",
-    "UM punya 10 fakultas & 80 prodi S1/D4, yuk pilih incaranmu!",
+    "Siap jadi maba UM angkatan 2027? Yuk cek 80 prodinya!",
     "Jalur SNBP & SNBT di UM bebas uang pangkal (IPI) lho!",
-    "Siap pakai almamater biru UM di Kota Malang?",
-    "Kota Malang sejuk & seru banget buat kuliah dan berkembang!",
+    "Siap pakai almamater biru UM di sejuknya Kota Malang?",
+    "Coba quiz minat jurusan & bikin KTM virtualmu di bawah yuk!",
   ],
   quizSteps: [
     "Pilihan pertama keren! Lanjut yuk~",
@@ -73,10 +73,10 @@ const CAKRA = {
     "Di UM bisa ikut pertukaran ke luar negeri sampai magang/proyek tugas akhir juga lho!",
   ],
   footerQuotes: [
-    "Sampai jumpa di Kampus UM ya! ✦",
-    "Semangat pejuang PTN! Cakra tunggu kamu di Malang!",
-    "Yuk wujudkan mimpimu kuliah di UM bareng ribuan mahasiswa baru!",
-    "Jangan lupa simpan kartu hasil Quiz-mu buat Story!",
+    "Sampai ketemu di Kampus UM angkatan 2027 ya! ✦",
+    "Semangat pejuang PTN 2027! Cakra tunggu kamu di Malang!",
+    "Yuk wujudkan targetmu kuliah di UM bareng ribuan maba lainnya!",
+    "Jangan lupa unduh poster Quiz & KTM Virtualmu buat Story!",
   ],
   facultyActs: {
     fip:   { action: "Mengajar & Ide Cemerlang",   line: "Siap jadi pendidik keren era digital? Di FIP UM ada PGSD, PAUD, BK, Teknologi Pendidikan, sampai Manajemen Pendidikan!" },

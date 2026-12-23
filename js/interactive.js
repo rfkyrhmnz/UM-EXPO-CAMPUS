@@ -148,7 +148,7 @@ window.initInteractive = function () {
           </div>
           <button type="button" class="btn btn--secondary duel-rand" id="duel-rand">Acak ↻</button>
         </div>
-        <p class="duel-lead">Bandingkan langsung Daya Tampung 2026, keketatan 2025, estimasi rapor SNBP &amp; UTBK, hingga tarif UKT &amp; IPI secara berdampingan.</p>
+        <p class="duel-lead">Galau milih antara dua prodi UM? Bandingin langsung daya tampung 2026, keketatan 2025, perkiraan rapor &amp; UTBK, sampai tarif UKT-nya di sini.</p>
       </div>
       ${presets.length ? `<div class="duel-presets" aria-label="Contoh perbandingan cepat">${presets.map((pr, idx) => `
         <button type="button" class="duel-preset" data-da="${esc(pr.a)}" data-db="${esc(pr.b)}"${idx === 0 ? ' aria-pressed="true"' : ""}>${esc(pr.label)}</button>`).join("")}</div>` : ""}
@@ -448,9 +448,9 @@ window.initInteractive = function () {
     /* Kartu ringkas di halaman Jurusan agar tetap bersih dan rapi */
     teaser.innerHTML = `
       <div class="finder-teaser__copy">
-        <span class="finder-teaser__pill">Cek Peluang Cepat · 80 Prodi UM</span>
-        <h3>Rapor atau Skor UTBK-ku Cocok di Prodi Mana?</h3>
-        <p>Masukkan nilai rata-rata rapor SNBP atau target skor UTBK untuk melihat pemetaan 80 prodi UM di zona Aman, Kompetitif, dan Tantangan.</p>
+        <span class="finder-teaser__pill">Cek Peluang · 80 Prodi UM</span>
+        <h3>Nilai Rapor atau Skor UTBK-mu Masuk Prodi UM Mana?</h3>
+        <p>Masukkan rata-rata rapor SNBP atau target skor UTBK-mu biar langsung kelihatan prodi UM mana saja yang peluangnya aman, ketat, atau menantang.</p>
       </div>
       <div class="finder-teaser__acts">
         <button type="button" class="btn btn--accent" data-open-finder="snbp">Cek Peluang Sekarang →</button>
@@ -613,7 +613,7 @@ window.initInteractive = function () {
         </div>
         <div class="finder-dlg__body" id="finder-dlg-body">
           <div class="finder-list" id="finder-list" aria-live="polite"></div>
-          <p class="small finder-note"><strong>Catatan jujur:</strong> Pemetaan ini estimasi awal berbasis daya tampung 2026 &amp; keketatan historis 2025, bukan batas resmi atau jaminan lolos SNPMB/UM.</p>
+          <p class="small finder-note"><strong>Catatan:</strong> Perkiraan ini disusun dari daya tampung 2026 &amp; keketatan 2025 sebagai gambaran awal, bukan batas resmi kelulusan SNPMB/UM ya.</p>
         </div>`;
 
       rangeEl = $("#finder-range", dlg);
@@ -1005,7 +1005,7 @@ window.initInteractive = function () {
         x.fillStyle = "#FFFFFF"; x.font = "800 54px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         x.fillText("Prodi Incaranku di UM", 60, 220);
         x.fillStyle = "rgba(232,240,255,0.88)"; x.font = "500 21px 'DM Sans', system-ui, sans-serif";
-        x.fillText("Ringkasan pilihan jurusan untuk diskusi bareng orang tua & guru BK", 60, 264);
+        x.fillText("Daftar prodi UM incaranku buat persiapan seleksi angkatan 2027", 60, 264);
 
         /* Daftar Kartu Prodi Incaran (Bersih Hairline + Maskot Cakra Tiap Fakultas) */
         let cy = headerH + 28;
@@ -1093,7 +1093,7 @@ window.initInteractive = function () {
         }
 
         x.fillStyle = "#475569"; x.font = "600 17px 'DM Sans', system-ui, sans-serif"; x.textAlign = "center";
-        x.fillText("Catatan diskusi calon maba · Bukan situs resmi penerimaan Universitas Negeri Malang", W / 2, fy + fh + 38);
+        x.fillText("Target Kuliah Universitas Negeri Malang 2027 · um-expo-campus.vercel.app", W / 2, fy + fh + 38);
         x.textAlign = "left";
 
         const finishDl = (blob) => {

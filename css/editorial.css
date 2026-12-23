@@ -1761,14 +1761,6 @@ body.intro-done .hero__backdrop img.hero__img {
   text-align: center;
   letter-spacing: .01em;
 }
-.ktm-hint {
-  margin: 0;
-  font-size: .78rem;
-  color: var(--ed-ink-soft);
-  text-align: center;
-  max-width: 46ch;
-}
-
 /* Form Controls KTM */
 .ktm-form {
   display: grid;
@@ -1778,30 +1770,10 @@ body.intro-done .hero__backdrop img.hero__img {
   display: grid;
   gap: 5px;
 }
-.ktm-field__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .ktm-field label,
 .ktm-lbl {
   font: 700 .8rem var(--font-head);
   color: var(--ed-ink);
-}
-.ktm-nim-reroll {
-  border: 1px solid var(--ed-rule);
-  background: #FFFFFF;
-  color: var(--ed-ink);
-  border-radius: 99px;
-  padding: 3px 10px;
-  font: 700 .72rem var(--font-head);
-  cursor: pointer;
-  transition: background .16s ease, border-color .16s ease;
-}
-.ktm-nim-reroll:hover {
-  background: var(--ed-stone);
-  border-color: rgba(11, 25, 54, .32);
 }
 .ktm-form .input {
   width: 100%;
@@ -1890,9 +1862,6 @@ body.intro-done .hero__backdrop img.hero__img {
   .ktm-card__bottom { grid-template-columns: 1fr 84px; gap: 8px; }
   .ktm-card__mascot-box img { width: 44px; height: 44px; }
   .ktm-barcode { width: 76%; height: 19px; }
-}
-@media (hover: none) {
-  .ktm-hint { display: none; }
 }
 @media (min-width: 820px) {
   .ktm-dlg__body { padding: 24px 26px 26px; }

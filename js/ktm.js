@@ -34,24 +34,36 @@
     };
   }
 
-  /* NIM simulasi acak unik 12 digit bergaya angkatan 2027 (27 + kode fakultas + 8 digit acak) */
-  function generateRandomNim(facId) {
-    const fc = FAC_CODE[facId] || "05";
+  /* 8 digit acak unik per pengguna (disimpan lokal agar tiap pengunjung beda otomatis tanpa tombol acak) */
+  let sessionTail = "";
+  function getUserNimTail() {
+    if (sessionTail) return sessionTail;
+    try {
+      const saved = localStorage.getItem("um_expo_nim_tail_v1");
+      if (saved && /^[1-9]\d{7}$/.test(saved)) {
+        sessionTail = saved;
+        return sessionTail;
+      }
+    } catch (e) {}
     let digits = "";
     if (window.crypto && typeof window.crypto.getRandomValues === "function") {
       const buf = new Uint32Array(8);
       window.crypto.getRandomValues(buf);
       for (let i = 0; i < 8; i++) {
-        const d = i === 0 ? (1 + (buf[i] % 9)) : (buf[i] % 10);
-        digits += String(d);
+        digits += String(i === 0 ? (1 + (buf[i] % 9)) : (buf[i] % 10));
       }
     } else {
       for (let i = 0; i < 8; i++) {
-        const d = i === 0 ? (1 + Math.floor(Math.random() * 9)) : Math.floor(Math.random() * 10);
-        digits += String(d);
+        digits += String(i === 0 ? (1 + Math.floor(Math.random() * 9)) : Math.floor(Math.random() * 10));
       }
     }
-    return `27${fc}${digits}`;
+    sessionTail = digits;
+    try { localStorage.setItem("um_expo_nim_tail_v1", digits); } catch (e) {}
+    return sessionTail;
+  }
+
+  function makeUserNim(facId) {
+    return `27${FAC_CODE[facId] || "05"}${getUserNimTail()}`;
   }
 
   function loadImg(src) {
@@ -261,11 +273,11 @@
 
     ctx.fillStyle = "rgba(232, 240, 255, 0.88)";
     ctx.font = `600 ${17 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("um-expo-campus.vercel.app · Panduan Calon Maba", tx, hy + 42 * s, tw);
+    ctx.fillText("um-expo-campus.vercel.app · Calon Mahasiswa Baru", tx, hy + 42 * s, tw);
 
-    /* Pill tegas SIMULASI CALON MABA 2027 (memastikan tidak disalahgunakan) */
+    /* Pill CALON MABA 2027 */
     const badgeY = hy + 78 * s;
-    const bTxt = "SIMULASI CALON MABA 2027";
+    const bTxt = "CALON MABA 2027";
     ctx.font = `800 ${14.5 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
     const bw = Math.min(tw, ctx.measureText(bTxt).width + 28 * s);
     rrect(ctx, tx, badgeY, bw, 32 * s, 16 * s);
@@ -371,7 +383,7 @@
     ctx.textBaseline = "top";
     ctx.fillStyle = "#475569";
     ctx.font = `700 ${14.5 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("KARTU SIMULASI PENYEMANGAT · BUKAN KTM RESMI UNIVERSITAS NEGERI MALANG", w / 2, bodyH + 88 * s);
+    ctx.fillText("KARTU VIRTUAL CALON MAHASISWA UM 2027 · UM-EXPO-CAMPUS.VERCEL.APP", w / 2, bodyH + 88 * s);
 
     /* Border tipis luar kartu */
     rrect(ctx, 1 * s, 1 * s, w - 2 * s, h - 2 * s, 34 * s);
@@ -512,7 +524,7 @@
     ctx.textAlign = "left";
     ctx.fillStyle = "#0B3C8C";
     ctx.font = "800 21px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("PANDUAN MANDIRI CALON MABA UM", 386, qy + 50);
+    ctx.fillText("YUK KULIAH DI UNIVERSITAS NEGERI MALANG", 386, qy + 50);
 
     ctx.fillStyle = "#0B1936";
     ctx.font = "800 40px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
@@ -520,7 +532,7 @@
 
     ctx.fillStyle = "#475569";
     ctx.font = "500 24px 'DM Sans', system-ui, sans-serif";
-    const subLines = wrapLines(ctx, "Cek 80 prodi, quiz minat jurusan, kalkulator UKT, dan bikin KTM Virtual di:", 590, 2);
+    const subLines = wrapLines(ctx, "Intip 80 prodi UM, coba quiz jurusan, cek UKT, dan bikin KTM Calon Maba 2027 di:", 590, 2);
     subLines.forEach((ln, idx) => ctx.fillText(ln, 386, qy + 146 + idx * 34));
 
     rrect(ctx, 386, qy + 232, 434, 56, 28);
@@ -536,7 +548,7 @@
     ctx.textBaseline = "top";
     ctx.fillStyle = "rgba(226, 236, 255, 0.74)";
     ctx.font = "500 21px 'DM Sans', system-ui, sans-serif";
-    ctx.fillText("Kartu simulasi penyemangat · Bukan KTM resmi Universitas Negeri Malang", 540, 1824);
+    ctx.fillText("Kartu Virtual Calon Maba UM 2027 · um-expo-campus.vercel.app", 540, 1824);
 
     return c;
   }
@@ -558,7 +570,7 @@
       rawPhotoName: "",
       userPhotoUrl: "",
       format: "card",
-      nim: generateRandomNim(defaultFac.id),
+      nim: makeUserNim(defaultFac.id),
       exporting: false,
       cropping: false,
       crop: { zoom: 1, x: 0, y: 0 },
@@ -568,10 +580,10 @@
     teaser.innerHTML = `
       <div class="ktm-teaser__inner">
         <div class="ktm-teaser__copy">
-          <h3>Bikin KTM Virtual Calon Maba UM</h3>
-          <p>Isi nama dan prodi impianmu, pakai maskot Cakra fakultas atau crop foto 1:1 kamu sendiri, lalu unduh sebagai kartu atau poster IG Story.</p>
+          <h3>Siap Jadi Maba UM 2027? Bikin KTM Virtualmu!</h3>
+          <p>Tulis namamu, pilih prodi incaran di UM, lalu pasang fotomu sendiri atau maskot Cakra fakultas. Tinggal unduh dan pamerin di Story!</p>
           <div class="ktm-teaser__actions">
-            <button type="button" class="btn btn--accent" data-open-ktm>Buat KTM Virtual →</button>
+            <button type="button" class="btn btn--accent" data-open-ktm>Bikin KTM Sekarang →</button>
           </div>
         </div>
         <div class="ktm-teaser__mini" aria-hidden="true" data-open-ktm>
@@ -585,14 +597,14 @@
                   <span class="ktm-mini-card__emblem"><img src="assets/img/logo-um.png" alt="" width="18" height="18"></span>
                   <div>
                     <strong>UNIVERSITAS NEGERI MALANG</strong>
-                    <small>SIMULASI CALON MABA 2027</small>
+                    <small>CALON MABA 2027</small>
                   </div>
                 </div>
               </div>
               <div class="ktm-mini-card__bot">
                 <div class="ktm-mini-card__info">
                   <strong>NAMAMU DI SINI</strong>
-                  <code>270584910273</code>
+                  <code>${esc(state.nim)}</code>
                   <span>S1 Teknik Informatika</span>
                   <em>FT · Fakultas Teknik</em>
                 </div>
@@ -613,7 +625,7 @@
         <div class="ktm-dlg__head">
           <div>
             <h3 id="ktm-dialog-title">KTM Virtual Calon Maba UM</h3>
-            <p class="ktm-dlg__sub">Kartu simulasi penyemangat · Bukan KTM resmi UM</p>
+            <p class="ktm-dlg__sub">Buat kartu virtual calon mahasiswa baru UM angkatan 2027</p>
           </div>
           <button type="button" class="dlg__close" data-ktm-close aria-label="Tutup generator KTM">✕</button>
         </div>
@@ -658,10 +670,10 @@
                           </span>
                           <div class="ktm-card__titles">
                             <strong>UNIVERSITAS NEGERI MALANG</strong>
-                            <span>um-expo-campus.vercel.app · Panduan Calon Maba</span>
+                            <span>um-expo-campus.vercel.app · Calon Mahasiswa Baru</span>
                           </div>
                         </div>
-                        <span class="ktm-card__pill">SIMULASI CALON MABA 2027</span>
+                        <span class="ktm-card__pill">CALON MABA 2027</span>
                       </div>
                     </div>
 
@@ -681,19 +693,15 @@
                   </div>
                   <div class="ktm-card__bar">
                     <span class="ktm-barcode" aria-hidden="true"></span>
-                    <span class="ktm-card__disc">Kartu simulasi penyemangat · Bukan KTM resmi UM</span>
+                    <span class="ktm-card__disc">KARTU VIRTUAL CALON MAHASISWA UM 2027 · UM-EXPO-CAMPUS.VERCEL.APP</span>
                   </div>
                 </div>
-                <p class="ktm-hint">Foto pada kartu selalu rapi 1:1. Warna, NIM acak, dan maskot Cakra otomatis menyesuaikan fakultasmu.</p>
               </div>
             </div>
 
             <div class="ktm-form">
               <div class="ktm-field">
-                <div class="ktm-field__row">
-                  <label for="ktm-name">Nama di Kartu</label>
-                  <button type="button" class="ktm-nim-reroll" id="ktm-reroll-nim" title="Buat nomor NIM simulasi acak baru">Acak NIM ↻</button>
-                </div>
+                <label for="ktm-name">Nama di Kartu</label>
                 <input type="text" id="ktm-name" class="input" maxlength="28" autocomplete="name" placeholder="Contoh: Rifky Pratama">
               </div>
 
@@ -708,7 +716,7 @@
               </div>
 
               <div class="ktm-field">
-                <span class="ktm-lbl">Foto di Kartu (Rasio 1:1)</span>
+                <span class="ktm-lbl">Foto di Kartu (1:1)</span>
                 <div class="ktm-seg" role="group" aria-label="Pilih sumber foto kartu">
                   <button type="button" class="ktm-seg__btn is-active" data-ktm-photo="cakra">Maskot Cakra</button>
                   <button type="button" class="ktm-seg__btn" data-ktm-photo="custom">Foto Sendiri</button>
@@ -717,7 +725,7 @@
                 <div class="ktm-upload-row" id="ktm-upload-row" hidden>
                   <button type="button" class="btn btn--secondary ktm-upload-btn" id="ktm-pick-btn">Pilih Foto</button>
                   <button type="button" class="btn btn--secondary ktm-upload-btn" id="ktm-recrop-btn" hidden>Atur Crop 1:1</button>
-                  <span class="ktm-upload-note" id="ktm-upload-note">Otomatis crop 1:1 lokal</span>
+                  <span class="ktm-upload-note" id="ktm-upload-note">Siap diatur crop 1:1</span>
                 </div>
               </div>
 
@@ -733,7 +741,7 @@
                 <button type="button" class="btn btn--accent" id="ktm-download">Unduh PNG</button>
                 <button type="button" class="btn btn--secondary" id="ktm-share">Bagikan</button>
               </div>
-              <p class="ktm-privacy">Foto di-crop &amp; diproses 100% di perangkatmu tanpa diunggah ke server. NIM dibuat acak sebagai simulasi penyemangat, bukan KTM resmi UM.</p>
+              <p class="ktm-privacy">Fotomu diproses langsung di perangkatmu dan tidak dikirim ke server mana pun.</p>
             </div>
           </div>
         </div>
@@ -755,7 +763,6 @@
       const cropReset = $("#ktm-crop-reset", dlg);
       const cropApply = $("#ktm-crop-apply", dlg);
       const cropCancel = $("#ktm-crop-cancel", dlg);
-      const rerollBtn = $("#ktm-reroll-nim", dlg);
       const dlBtn = $("#ktm-download", dlg);
       const shBtn = $("#ktm-share", dlg);
 
@@ -941,16 +948,11 @@
         state.name = nameIn.value;
         syncCard();
       });
-      rerollBtn.addEventListener("click", () => {
-        state.nim = generateRandomNim(state.fac.id);
-        syncCard();
-        if (window.UMSfx) window.UMSfx.pop();
-      });
       facSel.addEventListener("change", () => {
         const next = facMap.get(facSel.value);
         if (!next) return;
         state.fac = next;
-        state.nim = generateRandomNim(next.id);
+        state.nim = makeUserNim(next.id);
         fillProdi(null);
         syncCard();
         if (window.UMSfx) window.UMSfx.fac(next.id);
@@ -1105,7 +1107,7 @@
 
       dlg._syncInit = (facId, prodiName) => {
         if (facId && facMap.has(facId)) state.fac = facMap.get(facId);
-        state.nim = generateRandomNim(state.fac.id);
+        state.nim = makeUserNim(state.fac.id);
         facSel.value = state.fac.id;
         fillProdi(prodiName);
         nameIn.value = state.name;
