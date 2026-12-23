@@ -15,6 +15,7 @@
 const GATEWAY_EDITS_URL = "https://ai-gateway.vercel.sh/v1/images/edits";
 const GATEWAY_CHAT_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const GATEWAY_EDIT_MODELS = [
+  "bfl/flux-kontext-pro",
   "bfl/flux-2-pro",
   "bfl/flux-2-klein-9b",
   "bfl/flux-2-klein-4b",
@@ -148,6 +149,15 @@ function buildGeminiPrompt(poseDesc, styleCfg) {
     `POSE & FRAMING: Medium waist-up / three-quarter portrait of the person standing naturally in the center foreground right in front of the central white pillar, ${poseDesc}. Make sure the entire 'GRAHA REKTORAT' sign remains clearly visible and unobstructed above the person's head!`,
     "REALISM: Natural soft bright overcast outdoor Malang lighting matching Image 2, realistic fabric folds, natural shadows and skin texture, authentic candid student photo taken on a modern smartphone camera. No watermarks, no borders, no added text.",
   ].join("\n");
+}
+
+function buildKontextPrompt(poseDesc, styleCfg) {
+  return [
+    "Edit this photo of the person. Keep the face, head shape, hairstyle or hijab, glasses, skin tone and expression EXACTLY identical to the original, do not alter the identity in any way.",
+    `Change only the clothing: dress the person in a deep dark-navy university almamater blazer (single-breasted, notched lapels, dark buttons), ${styleCfg.desc}, with one small round green-and-gold university emblem patch on the left chest and no other logos or text.`,
+    "Change the background to the front entrance of a modern white university building: a wide white canopy supported by large round white pillars, giant blue-and-white 3D letters spelling GRAHA REKTORAT on the canopy, bougainvillea flowers and concrete steps, soft overcast daylight.",
+    `Pose: ${poseDesc}. Natural realistic smartphone photo, matching lighting, no watermark.`,
+  ].join(" ");
 }
 
 function buildFluxPrompt(poseDesc, styleCfg) {
@@ -297,12 +307,17 @@ async function runVercelGateway({ origin, token, userDataUrl, poseDesc, styleCfg
   for (const model of GATEWAY_EDIT_MODELS) {
     const form = new FormData();
     form.append("model", model);
-    form.append("prompt", prompt);
+    const isKontext = model.includes("kontext");
+    form.append("prompt", isKontext ? buildKontextPrompt(poseDesc, styleCfg) : prompt);
+    if (isKontext) {
+      form.append("image", new Blob([userParsed.buf], { type: userParsed.mime }), "person.jpg");
+    } else {
     form.append("size", "768x1024");
     form.append("image[]", new Blob([userParsed.buf], { type: userParsed.mime }), "person.jpg");
     form.append("image[]", new Blob([bgRef.buf], { type: bgRef.mime }), "grarek.jpg");
     form.append("image[]", new Blob([almetRef.buf], { type: almetRef.mime }), "almet.jpg");
     form.append("image[]", new Blob([logoRef.buf], { type: logoRef.mime }), "logo-um.png");
+    }
 
     const res = await fetch(GATEWAY_EDITS_URL, {
       method: "POST",
