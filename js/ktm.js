@@ -34,7 +34,7 @@
     };
   }
 
-  /* NIM simulasi acak unik 12 digit bergaya angkatan 2026 (26 + kode fakultas + 8 digit acak) */
+  /* NIM simulasi acak unik 12 digit bergaya angkatan 2027 (27 + kode fakultas + 8 digit acak) */
   function generateRandomNim(facId) {
     const fc = FAC_CODE[facId] || "05";
     let digits = "";
@@ -51,7 +51,7 @@
         digits += String(d);
       }
     }
-    return `26${fc}${digits}`;
+    return `27${fc}${digits}`;
   }
 
   function loadImg(src) {
@@ -263,9 +263,9 @@
     ctx.font = `600 ${17 * s}px 'DM Sans', system-ui, sans-serif`;
     ctx.fillText("um-expo-campus.vercel.app · Panduan Calon Maba", tx, hy + 42 * s, tw);
 
-    /* Pill tegas SIMULASI CALON MABA 2026 (memastikan tidak disalahgunakan) */
+    /* Pill tegas SIMULASI CALON MABA 2027 (memastikan tidak disalahgunakan) */
     const badgeY = hy + 78 * s;
-    const bTxt = "SIMULASI CALON MABA 2026";
+    const bTxt = "SIMULASI CALON MABA 2027";
     ctx.font = `800 ${14.5 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
     const bw = Math.min(tw, ctx.measureText(bTxt).width + 28 * s);
     rrect(ctx, tx, badgeY, bw, 32 * s, 16 * s);
@@ -342,7 +342,7 @@
     ctx.fillText(`TIM ${st.fac.short} UM`, rx + rw / 2, ry + rh - 52 * s);
     ctx.fillStyle = "rgba(226, 236, 255, 0.78)";
     ctx.font = `600 ${13 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("Calon Maba 2026", rx + rw / 2, ry + rh - 30 * s);
+    ctx.fillText("Calon Maba 2027", rx + rw / 2, ry + rh - 30 * s);
 
     /* 6. STRIP BARCODE OFF-WHITE DI DASAR KARTU (Ikonik & Jelas Berlabel Simulasi) */
     ctx.fillStyle = "#FAF9F6";
@@ -447,7 +447,7 @@
     ctx.textBaseline = "top";
     ctx.fillStyle = "#FFC83D";
     ctx.font = "800 25px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("TARGET KULIAH 2026", 540, 218);
+    ctx.fillText("TARGET KULIAH 2027", 540, 218);
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "800 66px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
@@ -488,7 +488,7 @@
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "700 31px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    const quote = `Doain ya, semoga 2026 bisa kuliah di ${st.prodiName} Universitas Negeri Malang!`;
+    const quote = `Doain ya, semoga 2027 bisa kuliah di ${st.prodiName} Universitas Negeri Malang!`;
     const qLines = wrapLines(ctx, quote, 680, 3);
     qLines.forEach((ln, idx) => ctx.fillText(ln, 300, my + 82 + idx * 42));
 
@@ -585,14 +585,14 @@
                   <span class="ktm-mini-card__emblem"><img src="assets/img/logo-um.png" alt="" width="18" height="18"></span>
                   <div>
                     <strong>UNIVERSITAS NEGERI MALANG</strong>
-                    <small>SIMULASI CALON MABA 2026</small>
+                    <small>SIMULASI CALON MABA 2027</small>
                   </div>
                 </div>
               </div>
               <div class="ktm-mini-card__bot">
                 <div class="ktm-mini-card__info">
                   <strong>NAMAMU DI SINI</strong>
-                  <code>260584910273</code>
+                  <code>270584910273</code>
                   <span>S1 Teknik Informatika</span>
                   <em>FT · Fakultas Teknik</em>
                 </div>
@@ -661,7 +661,7 @@
                             <span>um-expo-campus.vercel.app · Panduan Calon Maba</span>
                           </div>
                         </div>
-                        <span class="ktm-card__pill">SIMULASI CALON MABA 2026</span>
+                        <span class="ktm-card__pill">SIMULASI CALON MABA 2027</span>
                       </div>
                     </div>
 
@@ -675,7 +675,7 @@
                       <div class="ktm-card__mascot-box">
                         <img id="ktm-cheer-img" src="assets/img/mascot-ft.png" alt="Maskot Cakra Fakultas">
                         <strong id="ktm-cheer-tag">TIM FT UM</strong>
-                        <span>Calon Maba 2026</span>
+                        <span>Calon Maba 2027</span>
                       </div>
                     </div>
                   </div>
@@ -1064,7 +1064,7 @@
               await navigator.share({
                 files: [file],
                 title: "KTM Virtual Calon Maba UM",
-                text: `Target kuliah 2026 di ${state.prodiName} Universitas Negeri Malang! Bikin versi kamu di https://um-expo-campus.vercel.app`,
+                text: `Target kuliah 2027 di ${state.prodiName} Universitas Negeri Malang! Bikin versi kamu di https://um-expo-campus.vercel.app`,
               });
               if (window.UMSfx) window.UMSfx.star();
               if (window.notifyCakra) window.notifyCakra("KTM Virtual siap dibagikan ke temanmu!");

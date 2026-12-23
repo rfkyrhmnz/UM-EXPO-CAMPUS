@@ -277,7 +277,7 @@ const FACULTIES = [
 
 /* Jalur masuk. Tanggal = ACUAN tahun 2026; jadwal tahun berikutnya cek seleksi.um.ac.id */
 const ADMISSION = {
-  note: "Tanggal di bawah adalah acuan tahun 2026. Jadwal tahun berikutnya belum dirilis, jadi selalu cek seleksi.um.ac.id.",
+  note: "Tanggal di bawah adalah acuan tahun 2026. Jadwal resmi seleksi 2027 belum dirilis, jadi selalu cek seleksi.um.ac.id.",
   paths: [
     {
       id: "snbp", name: "SNBP", full: "Seleksi Nasional Berdasarkan Prestasi", color: "#0B3C8C",

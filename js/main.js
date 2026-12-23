@@ -1696,7 +1696,7 @@
         let handled = false;
         if (heroEaster) {
           const st = heroEaster((msg, unlocked) => {
-            popSay(heroSay, unlocked ? "✨ Hoki Calon Maba UM 2026 aktif!" : msg);
+            popSay(heroSay, unlocked ? "✨ Hoki Calon Maba UM 2027 aktif!" : msg);
           });
           if (st !== "normal") handled = true;
         }

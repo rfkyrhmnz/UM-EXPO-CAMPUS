@@ -1912,7 +1912,7 @@ window.initInteractive = function () {
   window.createCakraEasterTracker = function () {
     let streak = 0, timer = 0;
     const secrets = [
-      "Mode Rahasia Cakra Terbuka! Semoga 2026 langsung lolos prodi impianmu di UM ya!",
+      "Mode Rahasia Cakra Terbuka! Semoga 2027 langsung lolos prodi impianmu di UM ya!",
       "Hoki Calon Maba UM aktif! Jangan lupa cek peluang & bikin KTM Virtualmu di bawah!",
       "Cakra doain skor UTBK & rapormu tembus pilihan pertama di UM tahun ini!",
     ];
