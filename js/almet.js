@@ -77,6 +77,147 @@
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   }
 
+  /* ==========================================================================
+     Kunci wajah asli: AI hanya membuat jas, pose & latar. Wajah dari foto unggahan
+     ditempel kembali (selaras mata, skala, rotasi, tepi lembut) agar 100% sama.
+     ========================================================================== */
+  const MP_ESM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+  const MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+  const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+  let faceDetPromise = null;
+
+  function getFaceDetector() {
+    if (faceDetPromise) return faceDetPromise;
+    faceDetPromise = (async () => {
+      const vision = await import(/* @vite-ignore */ MP_ESM);
+      const fileset = await vision.FilesetResolver.forVisionTasks(MP_WASM);
+      const make = (delegate) => vision.FaceDetector.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: FACE_MODEL, delegate },
+        runningMode: "IMAGE",
+        minDetectionConfidence: 0.3,
+      });
+      try { return await make("GPU"); } catch (e) { return await make("CPU"); }
+    })().catch((e) => { faceDetPromise = null; throw e; });
+    return faceDetPromise;
+  }
+
+  function urlToImage(url) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("img"));
+      im.src = url;
+    });
+  }
+
+  function detectEyes(fd, img) {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth || img.width;
+    c.height = img.naturalHeight || img.height;
+    c.getContext("2d").drawImage(img, 0, 0);
+    const out = fd.detect(c);
+    const list = (out && out.detections) || [];
+    let best = null, bestArea = 0;
+    for (const d of list) {
+      const bb = d.boundingBox;
+      if (!bb || !d.keypoints || d.keypoints.length < 2) continue;
+      const area = bb.width * bb.height;
+      if (area > bestArea) { bestArea = area; best = d; }
+    }
+    if (!best) return null;
+    const pts = best.keypoints.slice(0, 2).map((k) => ({ x: k.x * c.width, y: k.y * c.height }));
+    pts.sort((a, b) => a.x - b.x);
+    return { a: pts[0], b: pts[1], w: c.width, h: c.height };
+  }
+
+  async function restoreOriginalFace(userUrl, aiUrl) {
+    try {
+      const [userImg, aiImg] = await Promise.all([urlToImage(userUrl), urlToImage(aiUrl)]);
+      const fd = await getFaceDetector();
+      const eu = detectEyes(fd, userImg);
+      const ea = detectEyes(fd, aiImg);
+      if (!eu || !ea) return aiUrl;
+
+      const W = ea.w, H = ea.h;
+      const du = Math.hypot(eu.b.x - eu.a.x, eu.b.y - eu.a.y);
+      const da = Math.hypot(ea.b.x - ea.a.x, ea.b.y - ea.a.y);
+      if (du < 4 || da < 4) return aiUrl;
+      const s = da / du;
+      const rot = Math.atan2(ea.b.y - ea.a.y, ea.b.x - ea.a.x) - Math.atan2(eu.b.y - eu.a.y, eu.b.x - eu.a.x);
+      const cu = { x: (eu.a.x + eu.b.x) / 2, y: (eu.a.y + eu.b.y) / 2 };
+      const ca = { x: (ea.a.x + ea.b.x) / 2, y: (ea.a.y + ea.b.y) / 2 };
+
+      /* 1. Wajah asli yang sudah diselaraskan ke posisi wajah di hasil AI */
+      const layer = document.createElement("canvas");
+      layer.width = W; layer.height = H;
+      const lctx = layer.getContext("2d");
+      lctx.save();
+      lctx.translate(ca.x, ca.y);
+      lctx.rotate(rot);
+      lctx.scale(s, s);
+      lctx.drawImage(userImg, -cu.x, -cu.y);
+      lctx.restore();
+
+      /* 2. Elips wajah (dahi sampai dagu) pada koordinat hasil AI */
+      const ang = Math.atan2(ea.b.y - ea.a.y, ea.b.x - ea.a.x);
+      const fcx = ca.x - Math.sin(ang) * da * 0.3;
+      const fcy = ca.y + Math.cos(ang) * da * 0.3;
+      const rx = da * 1.12, ry = da * 1.5;
+
+      /* 3. Samakan rona kulit sedikit dengan cahaya hasil AI (tanpa mengubah bentuk) */
+      const aiCanvas = document.createElement("canvas");
+      aiCanvas.width = W; aiCanvas.height = H;
+      const actx = aiCanvas.getContext("2d");
+      actx.drawImage(aiImg, 0, 0);
+      const x0 = Math.max(0, Math.floor(fcx - rx)), y0 = Math.max(0, Math.floor(fcy - ry));
+      const x1 = Math.min(W, Math.ceil(fcx + rx)), y1 = Math.min(H, Math.ceil(fcy + ry));
+      const bw = x1 - x0, bh = y1 - y0;
+      if (bw < 8 || bh < 8) return aiUrl;
+      const lData = lctx.getImageData(x0, y0, bw, bh);
+      const aData = actx.getImageData(x0, y0, bw, bh);
+      const sumL = [0, 0, 0], sumA = [0, 0, 0];
+      let n = 0;
+      for (let y = 0; y < bh; y += 3) {
+        for (let x = 0; x < bw; x += 3) {
+          const dx = (x0 + x - fcx) / rx, dy = (y0 + y - fcy) / ry;
+          if (dx * dx + dy * dy > 0.6) continue;
+          const i = (y * bw + x) * 4;
+          if (lData.data[i + 3] < 250) continue;
+          for (let k = 0; k < 3; k++) { sumL[k] += lData.data[i + k]; sumA[k] += aData.data[i + k]; }
+          n++;
+        }
+      }
+      if (n > 50) {
+        const gain = sumL.map((v, k) => {
+          const g = (sumA[k] / n) / Math.max(1, v / n);
+          return 1 + (Math.min(1.12, Math.max(0.88, g)) - 1) * 0.5;
+        });
+        for (let i = 0; i < lData.data.length; i += 4) {
+          for (let k = 0; k < 3; k++) lData.data[i + k] = Math.min(255, lData.data[i + k] * gain[k]);
+        }
+        lctx.putImageData(lData, x0, y0);
+      }
+
+      /* 4. Topeng elips bertepi lembut, lalu tempel ke hasil AI */
+      lctx.save();
+      lctx.globalCompositeOperation = "destination-in";
+      lctx.translate(fcx, fcy);
+      lctx.rotate(ang);
+      lctx.scale(1, ry / rx);
+      const grad = lctx.createRadialGradient(0, 0, rx * 0.62, 0, 0, rx);
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      lctx.fillStyle = grad;
+      lctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+      lctx.restore();
+
+      actx.drawImage(layer, 0, 0);
+      return aiCanvas.toDataURL("image/jpeg", 0.93);
+    } catch (e) {
+      return aiUrl;
+    }
+  }
+
   async function renderExportBlob(resultDataUrl, format) {
     const resImg = await new Promise((resolve) => {
       const im = new Image();
@@ -510,7 +651,8 @@
         if (!res.ok || !data || !data.image) {
           throw new Error((data && data.error) || "Gagal memproses foto AI. Coba lagi sebentar ya.");
         }
-        state.resultImage = data.image;
+        tipEl.textContent = "Mengunci wajah aslimu agar tetap sama persis…";
+        state.resultImage = await restoreOriginalFace(state.userPhoto, data.image);
         tipEl.classList.remove("is-err");
         tipEl.textContent = "Jadi! Kamu bisa langsung simpan, bagikan, atau pilih pose lain di samping.";
         if (window.UMSfx) window.UMSfx.star();

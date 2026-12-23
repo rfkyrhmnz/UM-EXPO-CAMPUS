@@ -140,6 +140,7 @@ function detectActiveProvider() {
 function buildGeminiPrompt(poseDesc, styleCfg) {
   return [
     "Create ONE photorealistic 3:4 vertical smartphone-camera portrait photograph combining the 4 reference images below.",
+    "CRITICAL: do NOT redraw, beautify, slim, smooth, age or restyle the face. The face, head shape, jawline, eyes, nose, lips, skin tone, hair/hijab and glasses must look like an untouched copy of Image 1.",
     "Image 1 is the PERSON (subject): strictly preserve their EXACT facial identity, face shape, eyes, nose, smile, skin tone, age, gender, hairstyle or hijab (if wearing hijab, keep their exact hijab style naturally draped with the blazer), and glasses (if wearing glasses).",
     "Image 2 is the EXACT BACKGROUND location: Graha Rektorat Universitas Negeri Malang. Keep 100% of this exact real building, exact giant blue-and-white 3D 'GRAHA REKTORAT' letters, white round pillars, colorful bougainvillea flowers, concrete stairs, and overcast Malang daylight.",
     `Image 3 is the EXACT GARMENT: the matte deep dark-navy (#182436) Universitas Negeri Malang almamater blazer (single-breasted, notched lapels, two dark buttons). Dress the person from Image 1 in this exact blazer, ${styleCfg.desc}, wearing neat dark trousers/skirt.`,
@@ -152,6 +153,7 @@ function buildGeminiPrompt(poseDesc, styleCfg) {
 function buildFluxPrompt(poseDesc, styleCfg) {
   return [
     "Photorealistic 3:4 vertical candid smartphone portrait photograph.",
+    "CRITICAL: do NOT redraw, beautify, slim, smooth or restyle the face; keep head shape, jawline, eyes, nose, lips and skin tone as an untouched copy of image 0.",
     "Take the EXACT person from image 0 (preserve their exact face, facial features, expression, skin tone, hair or hijab, and glasses).",
     "Place them standing naturally in the center foreground of the EXACT building in image 1 (Graha Rektorat Universitas Negeri Malang, keeping the giant blue-and-white 'GRAHA REKTORAT' letters, white pillars, bougainvillea flowers, and concrete steps completely visible and unobstructed above their head).",
     `Dress the person in the EXACT matte deep dark-navy university almamater blazer from image 2, ${styleCfg.desc}, with ONLY the circular Universitas Negeri Malang emblem from image 3 stitched neatly on their left chest (no extra text or logos).`,
