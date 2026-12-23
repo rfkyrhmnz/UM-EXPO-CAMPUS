@@ -532,12 +532,12 @@ window.initQuiz = function () {
     const p1 = r[0];
     const f1 = (p1 && p1.fac) || { short: "UM", name: "Universitas Negeri Malang", color: "#0B3C8C", flag: "Biru" };
 
-    /* Palet seragam UM (identik untuk seluruh 10 fakultas agar tidak ada hasil yang tampak polos/pudar) */
-    const UM_DARK = "#061945";
-    const UM_BLUE = "#0B3C8C";
-    const UM_MID  = "#184FB8";
+    /* Palet seragam dengan tema web sekarang (Off-White #FAF9F6, Deep UM Midnight #07142E, Emas #FFC83D) */
+    const UM_DARK = "#07142E";
+    const UM_BLUE = "#0B1936";
+    const UM_MID  = "#0D2454";
     const UM_GOLD = "#FFB703";
-    const UM_GOLD_LIGHT = "#FFD452";
+    const UM_GOLD_LIGHT = "#FFC83D";
 
     const okImg = (im) => (withAssets && im && im.complete && im.naturalWidth > 0 && im.naturalHeight > 0 ? im : null);
     const em = okImg(assets.emblem);
@@ -548,195 +548,124 @@ window.initQuiz = function () {
     const campImg = okImg(assets.campus);
     const grachaImg = okImg(assets.gracha);
 
-    /* 1. Kertas Poster Cerah Hangat Seragam UM */
-    const paper = x.createLinearGradient(0, 0, 1080, 1920);
-    paper.addColorStop(0, "#FFFDF7");
-    paper.addColorStop(0.52, "#F3F7FF");
-    paper.addColorStop(1, "#FFF7E2");
-    x.fillStyle = paper; x.fillRect(0, 0, 1080, 1920);
+    /* 1. Kertas Off-White Bersih Senada Halaman Web (tanpa blob pelangi / dot-grid) */
+    x.fillStyle = "#FAF9F6";
+    x.fillRect(0, 0, 1080, 1920);
 
-    const softBlob = (cx, cy, rad, col) => {
-      const gr = x.createRadialGradient(cx, cy, 20, cx, cy, rad);
-      gr.addColorStop(0, col); gr.addColorStop(1, "rgba(255,255,255,0)");
-      x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
-    };
-    softBlob(120, 760, 420, "rgba(11, 60, 140, 0.10)");
-    softBlob(980, 1140, 420, "rgba(255, 183, 3, 0.16)");
-    softBlob(140, 1440, 360, "rgba(24, 79, 184, 0.09)");
-
-    /* Titik cetak editorial super halus di latar kertas */
-    x.save();
-    x.fillStyle = "rgba(11, 60, 140, 0.05)";
-    for (let gy = 560; gy < 1470; gy += 34) {
-      for (let gx = 46; gx < 1040; gx += 34) {
-        x.beginPath(); x.arc(gx, gy, 1.8, 0, Math.PI * 2); x.fill();
-      }
-    }
-    x.restore();
-
-    /* 2. BANNER FOTO ASLI KAMPUS 1 UM YANG CERAH & SERAGAM (y = 0..532) */
+    /* 2. HEADER ARSITEKTURAL FOTO UDARA KAMPUS 1 UM (y = 0..508, lurus rapi + garis emas tipis) */
     x.save();
     x.beginPath();
-    x.moveTo(0, 0); x.lineTo(1080, 0); x.lineTo(1080, 486);
-    x.quadraticCurveTo(540, 554, 0, 486);
-    x.closePath();
+    x.rect(0, 0, 1080, 508);
     x.clip();
 
-    const heroBase = x.createLinearGradient(0, 0, 1080, 530);
+    const heroBase = x.createLinearGradient(0, 0, 1080, 508);
     heroBase.addColorStop(0, UM_DARK);
-    heroBase.addColorStop(0.55, UM_BLUE);
-    heroBase.addColorStop(1, UM_MID);
-    x.fillStyle = heroBase; x.fillRect(0, 0, 1080, 554);
+    heroBase.addColorStop(0.6, UM_MID);
+    heroBase.addColorStop(1, UM_DARK);
+    x.fillStyle = heroBase; x.fillRect(0, 0, 1080, 508);
 
     if (campImg) {
       x.save();
-      x.globalAlpha = 0.92;
-      drawCover(x, campImg, 0, 0, 1080, 554, 0.42);
+      x.globalAlpha = 0.88;
+      drawCover(x, campImg, 0, 0, 1080, 508, 0.40);
       x.restore();
-      const shade = x.createLinearGradient(0, 0, 0, 548);
-      shade.addColorStop(0, "rgba(6, 22, 64, 0.44)");
-      shade.addColorStop(0.36, "rgba(11, 52, 128, 0.20)");
-      shade.addColorStop(0.72, "rgba(6, 24, 68, 0.68)");
-      shade.addColorStop(1, "rgba(6, 20, 58, 0.86)");
-      x.fillStyle = shade; x.fillRect(0, 0, 1080, 554);
+      const shade = x.createLinearGradient(0, 0, 0, 508);
+      shade.addColorStop(0, "rgba(5, 14, 34, 0.62)");
+      shade.addColorStop(0.45, "rgba(7, 20, 46, 0.44)");
+      shade.addColorStop(1, "rgba(5, 14, 34, 0.90)");
+      x.fillStyle = shade; x.fillRect(0, 0, 1080, 508);
 
-      const leftShade = x.createLinearGradient(0, 150, 720, 440);
-      leftShade.addColorStop(0, "rgba(6, 20, 58, 0.68)");
-      leftShade.addColorStop(0.64, "rgba(6, 20, 58, 0.22)");
-      leftShade.addColorStop(1, "rgba(6, 20, 58, 0)");
-      x.fillStyle = leftShade; x.fillRect(0, 0, 1080, 554);
+      const leftShade = x.createLinearGradient(0, 120, 740, 440);
+      leftShade.addColorStop(0, "rgba(5, 14, 34, 0.72)");
+      leftShade.addColorStop(0.66, "rgba(7, 20, 46, 0.24)");
+      leftShade.addColorStop(1, "rgba(7, 20, 46, 0)");
+      x.fillStyle = leftShade; x.fillRect(0, 0, 1080, 508);
     }
 
-    /* Pita lengkung emas tipis di dasar banner foto */
-    x.strokeStyle = UM_GOLD; x.lineWidth = 10;
-    x.beginPath(); x.moveTo(0, 484); x.quadraticCurveTo(540, 552, 1080, 484); x.stroke();
+    /* Garis aksen emas bersih di tepi bawah header */
+    x.fillStyle = UM_GOLD_LIGHT;
+    x.fillRect(0, 502, 1080, 6);
     x.restore();
 
-    /* Konfeti editorial warna UM di tepi poster */
-    const bits = [
-      { bx: 54, by: 536, w: 22, h: 10, rot: -0.45, col: UM_GOLD },
-      { bx: 626, by: 534, w: 18, h: 9, rot: 0.36, col: UM_MID },
-      { bx: 1022, by: 544, w: 20, h: 10, rot: -0.35, col: UM_BLUE },
-      { bx: 996, by: 598, w: 12, h: 12, rot: 0.2, col: UM_GOLD, circ: true },
-      { bx: 48, by: 1072, w: 16, h: 8, rot: 0.48, col: UM_GOLD },
-      { bx: 1028, by: 1066, w: 16, h: 8, rot: -0.48, col: UM_BLUE },
-    ];
-    bits.forEach((b) => {
-      x.save(); x.translate(b.bx, b.by); x.rotate(b.rot); x.fillStyle = b.col;
-      if (b.circ) { x.beginPath(); x.arc(0, 0, b.w / 2, 0, Math.PI * 2); x.fill(); }
-      else { roundRect(x, -b.w / 2, -b.h / 2, b.w, b.h, 4); x.fill(); }
-      x.restore();
-    });
-
-    /* Masthead Atas: Pill Logo UM + Stempel UM EXPO Emas */
+    /* Masthead Atas: Pill 2 Logo UM Bersih (Senada Intro & Hero) */
     if (em || br) {
-      const bw = br ? Math.round(48 * (br.naturalWidth / br.naturalHeight)) : 0;
-      const pw = em && br ? 114 + bw : (em ? 88 : 36 + bw);
+      const bw = br ? Math.round(44 * (br.naturalWidth / br.naturalHeight)) : 0;
+      const pw = em && br ? 110 + bw : (em ? 84 : 36 + bw);
       x.save();
-      x.shadowColor = "rgba(6, 20, 51, 0.34)"; x.shadowBlur = 18; x.shadowOffsetY = 6;
-      x.fillStyle = "#FFFFFF"; roundRect(x, 64, 50, pw, 74, 20); x.fill();
+      x.shadowColor = "rgba(4, 12, 32, 0.32)"; x.shadowBlur = 16; x.shadowOffsetY = 6;
+      x.fillStyle = "#FAF9F6"; roundRect(x, 64, 48, pw, 70, 35); x.fill();
       x.restore();
-      if (em) x.drawImage(em, 78, 60, 54, 54);
+      if (em) x.drawImage(em, 78, 58, 50, 50);
       if (em && br) {
-        x.fillStyle = "#D6E0F0"; x.fillRect(144, 67, 2, 40);
-        x.drawImage(br, 158, 63, bw, 48);
+        x.fillStyle = "rgba(11, 25, 54, 0.20)"; x.fillRect(140, 65, 2, 36);
+        x.drawImage(br, 154, 61, bw, 44);
       } else if (br) {
-        x.drawImage(br, 78, 63, bw, 48);
+        x.drawImage(br, 78, 61, bw, 44);
       }
-      const tx = 64 + pw + 18;
-      x.save();
-      x.shadowColor = "rgba(4, 14, 40, 0.65)"; x.shadowBlur = 10;
-      x.fillStyle = "#FFFFFF"; x.font = "800 23px 'Plus Jakarta Sans', sans-serif";
-      x.fillText("Universitas Negeri Malang", tx, 83);
-      x.fillStyle = "#E6F0FF"; x.font = "600 17px Inter, sans-serif";
-      x.fillText("The Learning University", tx, 109);
-      x.restore();
     }
 
-    /* Stempel UM EXPO di kanan atas */
+    /* Judul Display Tegas Senada Hero Web */
     x.save();
-    x.shadowColor = "rgba(6, 20, 51, 0.34)"; x.shadowBlur = 16; x.shadowOffsetY = 5;
-    const tagG = x.createLinearGradient(854, 58, 1016, 112);
-    tagG.addColorStop(0, UM_GOLD_LIGHT); tagG.addColorStop(1, UM_GOLD);
-    x.fillStyle = tagG; roundRect(x, 854, 60, 162, 52, 26); x.fill();
-    x.restore();
-    x.fillStyle = "#061433"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
-    x.textAlign = "center"; x.fillText("UM EXPO", 935, 94); x.textAlign = "left";
+    x.shadowColor = "rgba(4, 12, 32, 0.56)"; x.shadowBlur = 14; x.shadowOffsetY = 4;
+    x.fillStyle = "#FFC83D"; x.font = "800 19px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    x.fillText("HASIL QUIZ MINAT PRODI", 64, 198);
 
-    /* Judul Editorial Cerah di Sisi Kiri Foto Kampus */
-    x.save();
-    x.shadowColor = "rgba(4, 14, 40, 0.56)"; x.shadowBlur = 14; x.shadowOffsetY = 4;
-    x.fillStyle = "#FFE074"; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("HASIL QUIZ JURUSAN", 64, 204);
-
-    x.fillStyle = "#FFFFFF"; x.font = "800 68px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("Pilihan Jurusanku", 64, 282);
-    x.fillStyle = UM_GOLD_LIGHT; x.font = "800 72px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("di UM!", 64, 360);
+    x.fillStyle = "#FFFFFF"; x.font = "800 68px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    x.fillText("Pilihan Jurusanku", 64, 276);
+    x.fillStyle = UM_GOLD_LIGHT; x.font = "800 72px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    x.fillText("di UM!", 64, 354);
     x.restore();
 
-    /* Garis lengkung kuas emas di bawah "di UM!" */
-    x.save();
-    x.strokeStyle = UM_GOLD; x.lineWidth = 7; x.lineCap = "round";
-    x.beginPath(); x.moveTo(68, 376); x.quadraticCurveTo(182, 366, 286, 380); x.stroke();
-    x.restore();
+    x.fillStyle = "rgba(240, 244, 255, 0.90)"; x.font = "500 22px 'DM Sans', system-ui, sans-serif";
+    x.fillText("3 prodi yang paling nyambung sama minatku", 64, 412);
 
-    x.fillStyle = "#EDF4FF"; x.font = "600 22.5px Inter, sans-serif";
-    x.fillText("3 prodi yang paling nyambung sama minatku", 64, 424);
-
-    /* 3. STIKER POLAROID MASKOT CAKRA FAKULTAS #1 — LATAR BIRU-EMAS UM SERAGAM (SEMUA FAKULTAS KONTRAS & HIDUP) */
+    /* 3. KARTU MASKOT CAKRA FAKULTAS #1 — BERSIH TANPA MIRING BERLEBIH */
     x.save();
-    const mx = 848, my = 368;
+    const mx = 850, my = 356;
     x.translate(mx, my);
-    x.rotate(0.048);
-    x.shadowColor = "rgba(6, 20, 51, 0.34)"; x.shadowBlur = 28; x.shadowOffsetY = 14;
-    x.fillStyle = "#FFFFFF"; roundRect(x, -146, -168, 292, 336, 32); x.fill();
+    x.shadowColor = "rgba(4, 12, 32, 0.34)"; x.shadowBlur = 26; x.shadowOffsetY = 12;
+    x.fillStyle = "#FFFFFF"; roundRect(x, -142, -160, 284, 322, 26); x.fill();
     x.shadowColor = "transparent";
 
-    /* Latar dalam Polaroid seragam Biru Royal UM + pendar emas agar kostum Cakra (termasuk putih FIP) tetap kontras */
-    const cardG = x.createLinearGradient(-132, -154, 132, 104);
+    const cardG = x.createLinearGradient(-128, -146, 128, 98);
     cardG.addColorStop(0, UM_DARK);
-    cardG.addColorStop(0.55, UM_BLUE);
     cardG.addColorStop(1, UM_MID);
-    x.fillStyle = cardG; roundRect(x, -132, -154, 264, 254, 22); x.fill();
+    x.fillStyle = cardG; roundRect(x, -128, -146, 256, 244, 18); x.fill();
 
-    /* Sorot pendar emas-putih lembut di belakang Cakra */
-    const halo = x.createRadialGradient(0, -24, 14, 0, -24, 118);
-    halo.addColorStop(0, "rgba(255, 224, 116, 0.42)");
-    halo.addColorStop(0.55, "rgba(255, 255, 255, 0.14)");
+    const halo = x.createRadialGradient(0, -24, 12, 0, -24, 110);
+    halo.addColorStop(0, "rgba(255, 200, 61, 0.34)");
     halo.addColorStop(1, "rgba(255, 255, 255, 0)");
-    x.fillStyle = halo; x.beginPath(); x.arc(0, -24, 118, 0, Math.PI * 2); x.fill();
+    x.fillStyle = halo; x.beginPath(); x.arc(0, -24, 110, 0, Math.PI * 2); x.fill();
 
     if (fm0) {
-      const mh = 264, mw = Math.round(mh * (fm0.naturalWidth / fm0.naturalHeight));
+      const mh = 250, mw = Math.round(mh * (fm0.naturalWidth / fm0.naturalHeight));
       x.save();
-      x.shadowColor = "rgba(4, 14, 40, 0.34)"; x.shadowBlur = 16; x.shadowOffsetY = 8;
-      x.drawImage(fm0, Math.round(-mw / 2), -166, mw, mh);
+      x.shadowColor = "rgba(4, 12, 32, 0.34)"; x.shadowBlur = 14; x.shadowOffsetY = 6;
+      x.drawImage(fm0, Math.round(-mw / 2), -154, mw, mh);
       x.restore();
     }
 
-    /* Caption bawah kartu Polaroid + titik warna bendera fakultas mungil */
     const capTxt = `Tim ${f1.short} nih!`;
-    x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+    x.font = "800 21px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
     const capW = x.measureText(capTxt).width;
     const dotR = 7, startX = -(capW + dotR * 2 + 10) / 2;
     x.fillStyle = f1.color || UM_BLUE;
-    x.beginPath(); x.arc(startX + dotR, 134, dotR, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(startX + dotR, 128, dotR, 0, Math.PI * 2); x.fill();
     x.strokeStyle = "#CBD5E1"; x.lineWidth = 1.6; x.stroke();
-    x.fillStyle = "#071A4B";
-    x.fillText(capTxt, startX + dotR * 2 + 10, 142);
+    x.fillStyle = "#0B1936";
+    x.fillText(capTxt, startX + dotR * 2 + 10, 136);
     x.restore();
 
     /* 4. STRIP KARAKTER MINAT NATURAL (y = 548..616) */
     if (topDims.length) {
-      x.fillStyle = "#526382"; x.font = "700 19px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#475569"; x.font = "700 19px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText("Karakterku:", 64, 588);
-      const pillBgs = [UM_BLUE, UM_GOLD];
-      const pillFgs = ["#FFFFFF", "#061433"];
+      const pillBgs = [UM_DARK, UM_GOLD];
+      const pillFgs = ["#FFFFFF", "#0B1936"];
       let px = 186;
       topDims.slice(0, 2).forEach((d, k) => {
         const lbl = RIASEC[d[0]] || d[0];
-        x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        x.font = "800 18px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         const maxW = k === 0 ? 245 : Math.max(170, 684 - px);
         const tw = Math.min(maxW, x.measureText(lbl).width + 32);
         if (tw < 86) return;
@@ -761,32 +690,28 @@ window.initQuiz = function () {
       roundRect(x, x1, y1, w1, h1, 34); x.clip();
       x.fillStyle = "#FFFFFF"; x.fillRect(x1, y1, w1, h1);
 
-      /* Pita header seragam Biru Royal UM + strip emas tipis */
+      /* Pita header seragam Deep Midnight UM + garis emas tipis */
       const hBan = 122;
-      const hg1 = x.createLinearGradient(x1, y1, x1 + w1, y1 + hBan);
-      hg1.addColorStop(0, UM_DARK); hg1.addColorStop(0.55, UM_BLUE); hg1.addColorStop(1, UM_MID);
-      x.fillStyle = hg1; x.fillRect(x1, y1, w1, hBan);
+      x.fillStyle = UM_DARK; x.fillRect(x1, y1, w1, hBan);
 
       /* Watermark singkatan fakultas halus di belakang header */
       x.save();
-      x.fillStyle = "rgba(255, 255, 255, 0.10)";
-      x.font = "900 124px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "rgba(255, 255, 255, 0.08)";
+      x.font = "800 124px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText(f1.short, x1 + 492, y1 + 108);
       x.restore();
 
-      const goldLine = x.createLinearGradient(x1, 0, x1 + w1, 0);
-      goldLine.addColorStop(0, UM_GOLD); goldLine.addColorStop(0.6, UM_GOLD_LIGHT); goldLine.addColorStop(1, UM_GOLD);
-      x.fillStyle = goldLine; x.fillRect(x1, y1 + hBan - 4, w1, 4);
+      x.fillStyle = UM_GOLD_LIGHT; x.fillRect(x1, y1 + hBan - 4, w1, 4);
       x.restore();
 
-      /* Bingkai luar bersih */
-      x.strokeStyle = "rgba(11, 60, 140, 0.24)";
-      x.lineWidth = 2.5;
-      roundRect(x, x1, y1, w1, h1, 34); x.stroke();
+      /* Bingkai luar bersih hairline */
+      x.strokeStyle = "rgba(11, 25, 54, 0.16)";
+      x.lineWidth = 2;
+      roundRect(x, x1, y1, w1, h1, 28); x.stroke();
 
       /* Badge #1 Paling Cocok + Nama Fakultas dengan titik bendera kecil */
       x.fillStyle = UM_GOLD; roundRect(x, x1 + 32, y1 + 22, 224, 38, 19); x.fill();
-      x.fillStyle = "#061433"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#0B1936"; x.font = "800 18px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText("★  #1 PALING COCOK", x1 + 50, y1 + 47);
 
       x.save();
@@ -794,26 +719,26 @@ window.initQuiz = function () {
       x.beginPath(); x.arc(x1 + 42, y1 + 91, 7.5, 0, Math.PI * 2); x.fill();
       x.strokeStyle = "rgba(255, 255, 255, 0.85)"; x.lineWidth = 2; x.stroke();
       x.restore();
-      x.fillStyle = "#FFFFFF"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#FFFFFF"; x.font = "800 22px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       const facSubtitle = `${f1.short} · ${f1.name}`;
       x.fillText(facSubtitle, x1 + 60, y1 + 98, 636);
 
       /* Stempel Persentase Besar & Jelas di Kanan */
       const sx = x1 + w1 - 110, sy = y1 + 118, sr = 74;
       x.save();
-      x.shadowColor = "rgba(6, 20, 51, 0.24)"; x.shadowBlur = 22; x.shadowOffsetY = 8;
+      x.shadowColor = "rgba(7, 20, 46, 0.20)"; x.shadowBlur = 20; x.shadowOffsetY = 8;
       x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
       x.restore();
       x.strokeStyle = UM_GOLD; x.lineWidth = 8;
       x.beginPath(); x.arc(sx, sy, sr - 6, 0, Math.PI * 2); x.stroke();
-      x.fillStyle = "#061433"; x.font = "800 48px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#0B1936"; x.font = "800 48px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.textAlign = "center"; x.fillText(p1.pct + "%", sx, sy + 10);
-      x.fillStyle = UM_BLUE; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#475569"; x.font = "800 15px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText("COCOK", sx, sy + 35);
       x.textAlign = "left";
 
       /* Nama Prodi #1 */
-      x.fillStyle = "#071A4B"; x.font = "800 42px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#0B1936"; x.font = "800 42px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       const lines1 = wrapCount(x, `${p1.lvl} ${p1.n}`, x1 + 34, y1 + 178, 684, 50, 2);
       const afterTitleY = y1 + 178 + (lines1 - 1) * 50;
 
@@ -825,7 +750,7 @@ window.initQuiz = function () {
         const isTop = /^(Unggul|A)$/i.test(p1.akr), isHigh = /Baik Sekali/i.test(p1.akr), isMid = /^(Baik|B|Terakreditasi)$/i.test(p1.akr);
         const aBg = isTop ? "#DCFCE7" : isHigh ? "#E0F2FE" : isMid ? "#FEF3C7" : "#EDE9FE";
         const aFg = isTop ? "#166534" : isHigh ? "#075985" : isMid ? "#92400E" : "#5B21B6";
-        x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        x.font = "800 18px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         const aw = Math.min(265, x.measureText(aTxt).width + 30);
         x.fillStyle = aBg; roundRect(x, cx, chipY, aw, 38, 19); x.fill();
         x.fillStyle = aFg; x.fillText(aTxt, cx + 15, chipY + 25, aw - 28);
@@ -834,10 +759,10 @@ window.initQuiz = function () {
       if (p1.cap) {
         const dtTxt = `Kuota 2026: ${p1.cap.dt} kursi`;
         const ktTxt = `Keketatan: ${p1.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%`;
-        x.font = "700 18px Inter, sans-serif";
+        x.font = "700 18px 'DM Sans', system-ui, sans-serif";
         const dw = x.measureText(dtTxt).width + 28, kw = x.measureText(ktTxt).width + 28;
-        x.fillStyle = "#EEF4FF"; roundRect(x, cx, chipY, dw, 38, 19); x.fill();
-        x.fillStyle = "#0B2559"; x.fillText(dtTxt, cx + 14, chipY + 25);
+        x.fillStyle = "#F2F1EC"; roundRect(x, cx, chipY, dw, 38, 19); x.fill();
+        x.fillStyle = "#0B1936"; x.fillText(dtTxt, cx + 14, chipY + 25);
         cx += dw + 10;
         if (cx + kw <= x1 + w1 - 28) {
           x.fillStyle = "#FFF4D4"; roundRect(x, cx, chipY, kw, 38, 19); x.fill();
@@ -849,17 +774,17 @@ window.initQuiz = function () {
       const carY = chipY + 50;
       const carH = lines1 > 1 ? 74 : 94;
       if (p1.career && carY + carH < y1 + h1 - 52) {
-        x.fillStyle = "#EFF5FF";
+        x.fillStyle = "#FAF9F6";
         roundRect(x, x1 + 34, carY, w1 - 68, carH, 16); x.fill();
-        x.fillStyle = UM_BLUE; roundRect(x, x1 + 34, carY, 7, carH, 4); x.fill();
-        x.fillStyle = UM_BLUE; x.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+        x.fillStyle = UM_DARK; roundRect(x, x1 + 34, carY, 6, carH, 3); x.fill();
+        x.fillStyle = UM_DARK; x.font = "800 15px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         x.fillText("PROSPEK KARIER", x1 + 56, carY + 25);
-        x.fillStyle = "#1E293B"; x.font = "600 19px Inter, sans-serif";
+        x.fillStyle = "#1E293B"; x.font = "600 19px 'DM Sans', system-ui, sans-serif";
         wrapEllipsis(x, p1.career, x1 + 56, carY + 53, w1 - 110, 26, lines1 > 1 ? 1 : 2);
       }
 
       /* Alasan natural lengkap */
-      x.fillStyle = "#475569"; x.font = "500 18.5px Inter, sans-serif";
+      x.fillStyle = "#475569"; x.font = "500 18.5px 'DM Sans', system-ui, sans-serif";
       wrapEllipsis(x, p1.reason || "", x1 + 34, y1 + h1 - 42, w1 - 68, 25, 2);
     }
 
@@ -879,11 +804,9 @@ window.initQuiz = function () {
       roundRect(x, bx, by, bw, bh, 30); x.clip();
       x.fillStyle = "#FFFFFF"; x.fillRect(bx, by, bw, bh);
 
-      /* Header Biru Royal UM Seragam + strip emas */
+      /* Header Deep Midnight Seragam + garis emas tipis */
       const hBan2 = 116;
-      const hg = x.createLinearGradient(bx, by, bx + bw, by + hBan2);
-      hg.addColorStop(0, UM_DARK); hg.addColorStop(0.55, UM_BLUE); hg.addColorStop(1, UM_MID);
-      x.fillStyle = hg; x.fillRect(bx, by, bw, hBan2);
+      x.fillStyle = UM_DARK; x.fillRect(bx, by, bw, hBan2);
 
       /* Sorot lingkaran lembut & Maskot Cakra fakultas #2 / #3 di kanan header */
       const mcx = bx + bw - 78, mcy = by + 62;
@@ -904,26 +827,26 @@ window.initQuiz = function () {
       x.fillStyle = UM_GOLD; x.fillRect(bx, by + hBan2 - 3.5, bw, 3.5);
       x.restore();
 
-      x.strokeStyle = "rgba(11, 60, 140, 0.22)";
+      x.strokeStyle = "rgba(11, 25, 54, 0.16)";
       x.lineWidth = 2;
-      roundRect(x, bx, by, bw, bh, 30); x.stroke();
+      roundRect(x, bx, by, bw, bh, 26); x.stroke();
 
       /* Badge Pilihan #2 / #3 + persentase di sisi kiri header */
-      x.fillStyle = "rgba(255, 212, 82, 0.20)";
-      x.strokeStyle = "rgba(255, 212, 82, 0.55)"; x.lineWidth = 1.5;
+      x.fillStyle = "rgba(255, 200, 61, 0.18)";
+      x.strokeStyle = "rgba(255, 200, 61, 0.55)"; x.lineWidth = 1.5;
       roundRect(x, bx + 22, by + 18, 126, 34, 17); x.fill(); x.stroke();
-      x.fillStyle = "#FFE074"; x.font = "800 17px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#FFC83D"; x.font = "800 17px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText(`Pilihan #${idx + 2}`, bx + 42, by + 41);
 
       const pctTxt = p.pct + "%";
-      x.fillStyle = "#FFFFFF"; x.font = "800 44px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#FFFFFF"; x.font = "800 44px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText(pctTxt, bx + 22, by + 98);
       const pctW = x.measureText(pctTxt).width;
-      x.fillStyle = "#CFE0FF"; x.font = "800 14px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "rgba(226, 236, 255, 0.80)"; x.font = "800 14px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       x.fillText("COCOK", bx + 28 + pctW, by + 95);
 
       /* Nama Prodi #2 / #3 */
-      x.fillStyle = "#071A4B"; x.font = "800 29px 'Plus Jakarta Sans', sans-serif";
+      x.fillStyle = "#0B1936"; x.font = "800 29px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
       const ln = wrapCount(x, `${p.lvl} ${p.n}`, bx + 24, by + 158, bw - 48, 36, 2);
       const afterN = by + 158 + (ln - 1) * 36;
 
@@ -935,7 +858,7 @@ window.initQuiz = function () {
         x.beginPath(); x.arc(bx + 31, afterN + 26, 6, 0, Math.PI * 2); x.fill();
         x.strokeStyle = "#CBD5E1"; x.lineWidth = 1.4; x.stroke();
         x.restore();
-        x.fillStyle = UM_BLUE; x.font = "700 18px 'Plus Jakarta Sans', sans-serif";
+        x.fillStyle = "#475569"; x.font = "700 18px 'DM Sans', system-ui, sans-serif";
         x.fillText(fTxt, bx + 46, afterN + 32, bw - 70);
       }
 
@@ -944,7 +867,7 @@ window.initQuiz = function () {
       const cy2 = by + 278;
       if (p.akr) {
         const ak = p.akr.length > 14 ? p.akr.split(" ")[0] : p.akr;
-        x.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+        x.font = "800 16px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         const akw = x.measureText(ak).width + 24;
         x.fillStyle = "#DCFCE7"; roundRect(x, cx2, cy2, akw, 32, 16); x.fill();
         x.fillStyle = "#166534"; x.fillText(ak, cx2 + 12, cy2 + 22);
@@ -952,17 +875,17 @@ window.initQuiz = function () {
       }
       if (p.cap) {
         const dtTxt = `Kuota ${p.cap.dt} · ${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%`;
-        x.font = "700 16px Inter, sans-serif";
+        x.font = "700 16px 'DM Sans', system-ui, sans-serif";
         const dw = Math.min(bw - 24 - (cx2 - bx), x.measureText(dtTxt).width + 24);
-        x.fillStyle = "#EEF4FF"; roundRect(x, cx2, cy2, dw, 32, 16); x.fill();
-        x.fillStyle = "#0B2559"; x.fillText(dtTxt, cx2 + 12, cy2 + 22, dw - 20);
+        x.fillStyle = "#F2F1EC"; roundRect(x, cx2, cy2, dw, 32, 16); x.fill();
+        x.fillStyle = "#0B1936"; x.fillText(dtTxt, cx2 + 12, cy2 + 22, dw - 20);
       }
 
-      /* Progress bar seragam Biru-Emas UM */
-      x.fillStyle = "#E8EFFB"; roundRect(x, bx + 24, by + 330, bw - 48, 12, 6); x.fill();
+      /* Progress bar seragam Deep Midnight-Emas */
+      x.fillStyle = "#F2F1EC"; roundRect(x, bx + 24, by + 330, bw - 48, 10, 5); x.fill();
       const barG = x.createLinearGradient(bx + 24, 0, bx + bw - 24, 0);
-      barG.addColorStop(0, UM_BLUE); barG.addColorStop(1, UM_GOLD);
-      x.fillStyle = barG; roundRect(x, bx + 24, by + 330, Math.max(24, (bw - 48) * p.pct / 100), 12, 6); x.fill();
+      barG.addColorStop(0, UM_DARK); barG.addColorStop(1, UM_GOLD);
+      x.fillStyle = barG; roundRect(x, bx + 24, by + 330, Math.max(24, (bw - 48) * p.pct / 100), 10, 5); x.fill();
     });
 
     /* 7. BANNER AJAKAN HANGAT KE UM + QR CODE + FOTO GRAHA CAKRAWALA JELAS (y = 1482..1836) */
@@ -975,23 +898,20 @@ window.initQuiz = function () {
     x.save();
     roundRect(x, fx, fy, fw, fh, 36); x.clip();
     const dockBg = x.createLinearGradient(fx, fy, fx + fw, fy + fh);
-    dockBg.addColorStop(0, UM_DARK); dockBg.addColorStop(0.55, UM_BLUE); dockBg.addColorStop(1, UM_MID);
+    dockBg.addColorStop(0, UM_DARK); dockBg.addColorStop(1, UM_MID);
     x.fillStyle = dockBg; x.fillRect(fx, fy, fw, fh);
     if (grachaImg) {
       x.save();
-      x.globalAlpha = 0.62;
+      x.globalAlpha = 0.42;
       drawCover(x, grachaImg, fx, fy, fw, fh, 0.36);
       x.restore();
       const gShade = x.createLinearGradient(fx, fy, fx + fw, fy);
-      gShade.addColorStop(0, "rgba(6, 22, 64, 0.72)");
-      gShade.addColorStop(0.52, "rgba(11, 48, 122, 0.56)");
-      gShade.addColorStop(1, "rgba(6, 22, 64, 0.78)");
+      gShade.addColorStop(0, "rgba(7, 20, 46, 0.84)");
+      gShade.addColorStop(0.55, "rgba(7, 20, 46, 0.72)");
+      gShade.addColorStop(1, "rgba(7, 20, 46, 0.88)");
       x.fillStyle = gShade; x.fillRect(fx, fy, fw, fh);
     }
-    /* Strip aksen emas seragam di puncak banner ajakan */
-    const topStrip = x.createLinearGradient(fx, fy, fx + fw, fy);
-    topStrip.addColorStop(0, UM_GOLD); topStrip.addColorStop(0.5, UM_GOLD_LIGHT); topStrip.addColorStop(1, UM_GOLD);
-    x.fillStyle = topStrip; x.fillRect(fx, fy, fw, 8);
+    x.fillStyle = UM_GOLD_LIGHT; x.fillRect(fx, fy, fw, 6);
     x.restore();
 
     /* Kiri: Kartu QR Code Tajam & Jelas */
@@ -1051,10 +971,10 @@ window.initQuiz = function () {
       x.restore();
     }
 
-    /* Catatan kaki jujur & natural */
-    x.fillStyle = "#526382"; x.font = "600 18px Inter, sans-serif";
+    /* Catatan kaki jujur & seragam dengan footer web */
+    x.fillStyle = "#475569"; x.font = "600 18px 'DM Sans', system-ui, sans-serif";
     x.textAlign = "center";
-    x.fillText("Panduan awal berdasarkan minat, bukan tes psikologi resmi · UM Expo", 540, 1882);
+    x.fillText("Panduan mandiri oleh @zrfkyyy_ · Bukan situs resmi UM maupun tes psikologi resmi", 540, 1882);
     x.textAlign = "left";
     return c;
   }

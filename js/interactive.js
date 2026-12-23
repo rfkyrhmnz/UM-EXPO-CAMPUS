@@ -970,132 +970,121 @@ window.initInteractive = function () {
         cv.width = W; cv.height = H;
         const x = cv.getContext("2d");
 
-        /* Latar kertas cerah hangat seragam UM */
-        const bg = x.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, "#FFFDF7"); bg.addColorStop(0.55, "#F3F7FF"); bg.addColorStop(1, "#FFF7E2");
-        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        /* Latar Off-White Bersih Senada Tema Web Sekarang */
+        x.fillStyle = "#FAF9F6"; x.fillRect(0, 0, W, H);
 
-        /* Banner foto Kampus 1 UM di atas */
+        /* Header Arsitektural Foto Udara Kampus 1 UM (Lurus Rapi + Garis Emas Tipis) */
         x.save();
-        x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, headerH - 22);
-        x.quadraticCurveTo(W / 2, headerH + 22, 0, headerH - 22); x.closePath(); x.clip();
+        x.beginPath(); x.rect(0, 0, W, headerH); x.clip();
         const hb = x.createLinearGradient(0, 0, W, headerH);
-        hb.addColorStop(0, "#061945"); hb.addColorStop(0.55, "#0B3C8C"); hb.addColorStop(1, "#184FB8");
-        x.fillStyle = hb; x.fillRect(0, 0, W, headerH + 24);
+        hb.addColorStop(0, "#07142E"); hb.addColorStop(0.6, "#0D2454"); hb.addColorStop(1, "#07142E");
+        x.fillStyle = hb; x.fillRect(0, 0, W, headerH);
         if (A.campus) {
-          x.save(); x.globalAlpha = 0.82; drawCover(x, A.campus, 0, 0, W, headerH + 24, 0.42); x.restore();
-          const sh = x.createLinearGradient(0, 0, 0, headerH + 24);
-          sh.addColorStop(0, "rgba(6,22,64,0.52)"); sh.addColorStop(0.6, "rgba(8,30,84,0.68)"); sh.addColorStop(1, "rgba(6,20,58,0.88)");
-          x.fillStyle = sh; x.fillRect(0, 0, W, headerH + 24);
+          x.save(); x.globalAlpha = 0.80; drawCover(x, A.campus, 0, 0, W, headerH, 0.40); x.restore();
+          const sh = x.createLinearGradient(0, 0, 0, headerH);
+          sh.addColorStop(0, "rgba(5,14,34,0.62)"); sh.addColorStop(0.55, "rgba(7,20,46,0.58)"); sh.addColorStop(1, "rgba(5,14,34,0.92)");
+          x.fillStyle = sh; x.fillRect(0, 0, W, headerH);
         }
-        x.strokeStyle = "#FFB703"; x.lineWidth = 8;
-        x.beginPath(); x.moveTo(0, headerH - 24); x.quadraticCurveTo(W / 2, headerH + 20, W, headerH - 24); x.stroke();
+        x.fillStyle = "#FFC83D"; x.fillRect(0, headerH - 6, W, 6);
         x.restore();
 
-        /* Masthead logo UM + UM EXPO */
+        /* Masthead 2 Logo UM Bersih (tanpa pill teks tambahan, senada Intro & Hero) */
         if (A.emblem || A.brand) {
-          const bw = A.brand ? Math.round(42 * (A.brand.naturalWidth / A.brand.naturalHeight)) : 0;
-          const pw = A.emblem && A.brand ? 102 + bw : (A.emblem ? 78 : 34 + bw);
-          x.fillStyle = "#FFFFFF"; rr(x, 60, 42, pw, 66, 18); x.fill();
-          if (A.emblem) x.drawImage(A.emblem, 72, 51, 48, 48);
+          const bw = A.brand ? Math.round(40 * (A.brand.naturalWidth / A.brand.naturalHeight)) : 0;
+          const pw = A.emblem && A.brand ? 100 + bw : (A.emblem ? 76 : 34 + bw);
+          x.fillStyle = "#FAF9F6"; rr(x, 60, 42, pw, 64, 32); x.fill();
+          if (A.emblem) x.drawImage(A.emblem, 72, 50, 46, 46);
           if (A.emblem && A.brand) {
-            x.fillStyle = "#D6E0F0"; x.fillRect(130, 56, 2, 36);
-            x.drawImage(A.brand, 144, 54, bw, 42);
-          } else if (A.brand) { x.drawImage(A.brand, 72, 54, bw, 42); }
+            x.fillStyle = "rgba(11,25,54,0.20)"; x.fillRect(128, 56, 2, 34);
+            x.drawImage(A.brand, 142, 54, bw, 40);
+          } else if (A.brand) { x.drawImage(A.brand, 72, 54, bw, 40); }
         }
-        x.fillStyle = "#FFB703"; rr(x, W - 212, 48, 152, 48, 24); x.fill();
-        x.fillStyle = "#061433"; x.font = "800 20px 'Plus Jakarta Sans', sans-serif";
-        x.textAlign = "center"; x.fillText("UM EXPO", W - 136, 79); x.textAlign = "left";
 
-        x.fillStyle = "#FFE074"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
-        x.fillText(`★ DAFTAR INCARAN · ${list.length} PRODI PILIHAN`, 60, 162);
-        x.fillStyle = "#FFFFFF"; x.font = "800 54px 'Plus Jakarta Sans', sans-serif";
-        x.fillText("Prodi Incaranku di UM", 60, 224);
-        x.fillStyle = "#E2EEFF"; x.font = "500 21px Inter, sans-serif";
-        x.fillText("Ringkasan pilihan jurusan untuk diskusi bareng orang tua & guru BK", 60, 266);
+        x.fillStyle = "#FFC83D"; x.font = "800 18px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+        x.fillText(`★ DAFTAR INCARAN · ${list.length} PRODI PILIHAN`, 60, 158);
+        x.fillStyle = "#FFFFFF"; x.font = "800 54px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+        x.fillText("Prodi Incaranku di UM", 60, 220);
+        x.fillStyle = "rgba(232,240,255,0.88)"; x.font = "500 21px 'DM Sans', system-ui, sans-serif";
+        x.fillText("Ringkasan pilihan jurusan untuk diskusi bareng orang tua & guru BK", 60, 264);
 
-        /* Daftar Kartu Prodi Incaran (dengan maskot Cakra tiap fakultas!) */
+        /* Daftar Kartu Prodi Incaran (Bersih Hairline + Maskot Cakra Tiap Fakultas) */
         let cy = headerH + 28;
         list.forEach(({ f, p }, i) => {
           const cx = 60, cw = W - 120;
           x.save();
-          x.fillStyle = "rgba(11,60,140,0.10)"; rr(x, cx + 6, cy + 7, cw, rowH, 26); x.fill();
+          x.fillStyle = "rgba(7,20,46,0.06)"; rr(x, cx + 4, cy + 6, cw, rowH, 22); x.fill();
           x.restore();
-          x.fillStyle = "#FFFFFF"; rr(x, cx, cy, cw, rowH, 26); x.fill();
-          x.strokeStyle = "rgba(11,60,140,0.20)"; x.lineWidth = 2; rr(x, cx, cy, cw, rowH, 26); x.stroke();
+          x.fillStyle = "#FFFFFF"; rr(x, cx, cy, cw, rowH, 22); x.fill();
+          x.strokeStyle = "rgba(11,25,54,0.14)"; x.lineWidth = 2; rr(x, cx, cy, cw, rowH, 22); x.stroke();
 
-          /* Pita samping kiri biru royal UM + nomor */
-          x.save(); rr(x, cx, cy, cw, rowH, 26); x.clip();
-          const bar = x.createLinearGradient(cx, cy, cx, cy + rowH);
-          bar.addColorStop(0, "#071D52"); bar.addColorStop(1, "#184FB8");
-          x.fillStyle = bar; x.fillRect(cx, cy, 86, rowH);
-          x.fillStyle = "#FFB703"; x.fillRect(cx + 82, cy, 4, rowH);
+          /* Pita samping kiri Deep Midnight UM + garis emas */
+          x.save(); rr(x, cx, cy, cw, rowH, 22); x.clip();
+          x.fillStyle = "#07142E"; x.fillRect(cx, cy, 84, rowH);
+          x.fillStyle = "#FFC83D"; x.fillRect(cx + 80, cy, 4, rowH);
           x.restore();
 
-          x.fillStyle = "#FFE074"; x.font = "800 32px 'Plus Jakarta Sans', sans-serif";
-          x.textAlign = "center"; x.fillText(String(i + 1), cx + 42, cy + 100); x.textAlign = "left";
+          x.fillStyle = "#FFC83D"; x.font = "800 32px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+          x.textAlign = "center"; x.fillText(String(i + 1), cx + 40, cy + 100); x.textAlign = "left";
 
           /* Info prodi */
-          const tx = cx + 112;
+          const tx = cx + 110;
           x.fillStyle = f.color || "#0B3C8C";
           x.beginPath(); x.arc(tx + 7, cy + 34, 7, 0, Math.PI * 2); x.fill();
           x.strokeStyle = "#CBD5E1"; x.lineWidth = 1.4; x.stroke();
-          x.fillStyle = "#0B3C8C"; x.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+          x.fillStyle = "#0B1936"; x.font = "800 18px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
           x.fillText(`${f.short} · ${f.name}`, tx + 22, cy + 40, cw - 290);
 
           if (p.akr) {
             const ak = "Akreditasi " + p.akr;
-            x.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+            x.font = "800 16px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
             const aw = Math.min(220, x.measureText(ak).width + 24);
             x.fillStyle = "#DCFCE7"; rr(x, cx + cw - 134 - aw, cy + 18, aw, 32, 16); x.fill();
             x.fillStyle = "#166534"; x.fillText(ak, cx + cw - 122 - aw, cy + 40, aw - 20);
           }
 
-          x.fillStyle = "#071A4B"; x.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+          x.fillStyle = "#0B1936"; x.font = "800 30px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
           x.fillText(`${p.lvl} ${p.n}`, tx, cy + 88, cw - 245);
 
           const uktMin = p.ukt ? rpShort(p.ukt[0]) : "-", uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : "-";
-          x.fillStyle = "#334155"; x.font = "700 18px Inter, sans-serif";
+          x.fillStyle = "#334155"; x.font = "700 18px 'DM Sans', system-ui, sans-serif";
           x.fillText(`DT 2026: ${p.cap ? p.cap.dt : "-"} kursi  ·  Keketatan: ${typeof p.ketat === "number" ? fmtDec(p.ketat) + "%" : "-"}  ·  UKT: ${uktMin}–${uktMax}`, tx, cy + 122, cw - 245);
 
           if (p.snbpEst && p.utbkEst) {
-            x.fillStyle = "#526382"; x.font = "600 17px Inter, sans-serif";
+            x.fillStyle = "#475569"; x.font = "600 17px 'DM Sans', system-ui, sans-serif";
             x.fillText(`Est. Rapor SNBP: ${fmtDec(p.snbpEst[0])}–${fmtDec(p.snbpEst[1])}  ·  Est. Skor UTBK: ${p.utbkEst[0]}–${p.utbkEst[1]}`, tx, cy + 150, cw - 245);
           }
 
           /* Maskot Cakra fakultas di sisi kanan kartu */
           const fm = A["m" + i] || A.cakra;
           if (fm) {
-            const mh = 132, mw = Math.round(mh * (fm.naturalWidth / fm.naturalHeight));
+            const mh = 130, mw = Math.round(mh * (fm.naturalWidth / fm.naturalHeight));
             x.save();
-            x.fillStyle = "#EFF5FF"; x.beginPath(); x.arc(cx + cw - 68, cy + rowH / 2, 54, 0, Math.PI * 2); x.fill();
+            x.fillStyle = "#F2F1EC"; x.beginPath(); x.arc(cx + cw - 68, cy + rowH / 2, 54, 0, Math.PI * 2); x.fill();
             x.drawImage(fm, Math.round(cx + cw - 68 - mw / 2), cy + Math.round((rowH - mh) / 2), mw, mh);
             x.restore();
           }
           cy += rowH + rowGap;
         });
 
-        /* Footer banner dengan QR Code */
+        /* Footer banner Deep Midnight dengan QR Code */
         const fy = cy + 10, fx = 60, fw = W - 120, fh = 226;
-        const fb = x.createLinearGradient(fx, fy, fx + fw, fy + fh);
-        fb.addColorStop(0, "#061945"); fb.addColorStop(0.55, "#0B3C8C"); fb.addColorStop(1, "#184FB8");
-        x.fillStyle = fb; rr(x, fx, fy, fw, fh, 30); x.fill();
+        x.fillStyle = "#07142E"; rr(x, fx, fy, fw, fh, 26); x.fill();
 
-        x.fillStyle = "#FFFFFF"; rr(x, fx + 26, fy + 24, 178, 178, 20); x.fill();
+        x.fillStyle = "#FAF9F6"; rr(x, fx + 26, fy + 24, 178, 178, 18); x.fill();
         if (A.qr) {
           x.save(); x.imageSmoothingEnabled = false;
           x.drawImage(A.qr, fx + 38, fy + 36, 154, 154);
           x.restore();
         }
         const rx = fx + 228;
-        x.fillStyle = "#FFD452"; x.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+        x.fillStyle = "#FFC83D"; x.font = "800 30px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         x.fillText("Siap melangkah ke UM!", rx, fy + 64);
-        x.fillStyle = "#E6F0FF"; x.font = "500 19px Inter, sans-serif";
+        x.fillStyle = "rgba(232,240,255,0.88)"; x.font = "500 19px 'DM Sans', system-ui, sans-serif";
         x.fillText("Scan QR atau buka web ini untuk cek UKT, jalur masuk & quiz:", rx, fy + 98, fw - 375);
-        x.fillStyle = "#FFB703"; rr(x, rx, fy + 118, 380, 52, 16); x.fill();
-        x.fillStyle = "#061433"; x.font = "800 22px 'Plus Jakarta Sans', sans-serif";
-        x.fillText("um-expo-campus.vercel.app", rx + 20, fy + 151);
-        x.fillStyle = "#CBE0FF"; x.font = "600 16px Inter, sans-serif";
+        x.fillStyle = "#FFB703"; rr(x, rx, fy + 118, 380, 52, 26); x.fill();
+        x.fillStyle = "#0B1936"; x.font = "800 22px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+        x.fillText("um-expo-campus.vercel.app", rx + 22, fy + 151);
+        x.fillStyle = "rgba(203,218,245,0.82)"; x.font = "600 16px 'DM Sans', system-ui, sans-serif";
         x.fillText("Portal resmi kampus: um.ac.id · seleksi.um.ac.id", rx, fy + 196);
 
         if (A.cakra) {
@@ -1103,8 +1092,8 @@ window.initInteractive = function () {
           x.drawImage(A.cakra, fx + fw - cw - 18, fy + fh - ch - 14, cw, ch);
         }
 
-        x.fillStyle = "#526382"; x.font = "600 17px Inter, sans-serif"; x.textAlign = "center";
-        x.fillText("Catatan diskusi calon maba · Bukan situs resmi penerimaan UM · UM Expo", W / 2, fy + fh + 38);
+        x.fillStyle = "#475569"; x.font = "600 17px 'DM Sans', system-ui, sans-serif"; x.textAlign = "center";
+        x.fillText("Panduan mandiri oleh @zrfkyyy_ · Bukan situs resmi penerimaan UM", W / 2, fy + fh + 38);
         x.textAlign = "left";
 
         const finishDl = (blob) => {

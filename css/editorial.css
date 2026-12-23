@@ -1106,7 +1106,91 @@ body.intro-done .hero__backdrop img.hero__img {
   100% { opacity: 0; transform: translate3d(var(--dx, 0px), 102vh, 0) rotate(var(--rot, 240deg)) scale(1.05); }
 }
 
-/* ---------- 11. GENERATOR KTM VIRTUAL CALON MABA UM ---------- */
+/* ---------- 11. PENYERAGAMAN KOMPONEN & MODAL WEB (Bebas Sisa Tema Lama) ---------- */
+.btn--primary {
+  background: var(--ed-ink);
+  color: #FFFFFF;
+  box-shadow: 0 10px 22px -10px rgba(7, 20, 46, .42);
+}
+.btn--primary:hover {
+  background: #132854;
+  box-shadow: 0 14px 28px -10px rgba(7, 20, 46, .52);
+}
+.btn--accent {
+  background: #FFB703;
+  color: var(--ed-ink);
+  box-shadow: 0 10px 24px -10px rgba(7, 20, 46, .36);
+}
+.btn--accent:hover {
+  background: #FFC83D;
+  box-shadow: 0 14px 28px -10px rgba(7, 20, 46, .45);
+}
+.btn--primary::after,
+.btn--accent::after {
+  display: none;
+}
+.btn--secondary {
+  background: #FFFFFF;
+  color: var(--ed-ink);
+  border: 1px solid rgba(11, 25, 54, .20);
+  box-shadow: none;
+}
+.btn--secondary:hover {
+  background: var(--ed-stone);
+  border-color: rgba(11, 25, 54, .32);
+}
+
+/* Header gelap & kartu modal seluruh web seragam Deep UM Midnight (#07142E) + Off-White (#FAF9F6) */
+.path-hero,
+.wish-dlg__head,
+.quiz-dlg__head,
+.finder-dlg__head,
+.calc__side {
+  background: var(--ed-midnight);
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+.wish-dlg,
+.quiz-dlg,
+.finder-dlg,
+#fac-dialog {
+  border-radius: 20px;
+  border: 1px solid rgba(11, 25, 54, .18);
+  background: var(--ed-paper);
+}
+.wish-dlg__body,
+.quiz-dlg__body,
+.finder-dlg__body {
+  background: var(--ed-paper);
+}
+.quiz-res-tab.is-active,
+.finder-mode.is-active {
+  background: var(--ed-ink);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+.cakra-card,
+.cakra-card--guide {
+  background: #FFFFFF;
+  border: 1px solid var(--ed-rule);
+  border-left: 3px solid #FFB703;
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.cakra-card .cakra-tag,
+.cakra-card--guide .cakra-tag {
+  background: var(--ed-stone);
+  color: var(--ed-ink);
+}
+.bottom-nav,
+.cakra-comp__card,
+.cakra-toast,
+.bgm-fab,
+.wish-fab {
+  background: rgba(7, 20, 46, .95);
+  border-color: rgba(255, 255, 255, .16);
+}
+
+/* ---------- 12. GENERATOR KTM VIRTUAL CALON MABA UM (Foto 1:1 + Cropper + NIM Acak) ---------- */
 .ktm-teaser {
   border-radius: 18px;
   background: var(--ed-midnight);
@@ -1120,7 +1204,7 @@ body.intro-done .hero__backdrop img.hero__img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(520px circle at 88% 50%, rgba(255, 200, 61, .16), transparent 64%);
+  background: radial-gradient(520px circle at 88% 50%, rgba(255, 200, 61, .14), transparent 64%);
   pointer-events: none;
 }
 .ktm-teaser__inner {
@@ -1157,97 +1241,107 @@ body.intro-done .hero__backdrop img.hero__img {
   justify-content: center;
 }
 .ktm-mini-card {
-  width: min(300px, 100%);
+  width: min(306px, 100%);
   border-radius: 14px;
-  padding: 13px 14px;
-  background: linear-gradient(135deg, #0D2454 0%, #07142E 68%, #162E63 100%);
+  overflow: hidden;
+  background: linear-gradient(135deg, #07142E 0%, #0D2350 65%, #07142E 100%);
   border: 1px solid rgba(255, 255, 255, .20);
-  border-left: 4px solid #EC1F25;
   box-shadow: 0 16px 32px -10px rgba(2, 8, 24, .65);
-  transform: rotate(-1.5deg);
+  transform: rotate(-1.2deg);
   transition: transform .3s cubic-bezier(.22, 1, .36, 1), border-color .25s ease;
 }
 .ktm-teaser__mini:hover .ktm-mini-card {
   transform: rotate(0deg) translateY(-3px);
   border-color: rgba(255, 200, 61, .55);
 }
+.ktm-mini-card__body {
+  padding: 11px 12px 10px;
+  border-left: 4px solid #EC1F25;
+  display: grid;
+  gap: 8px;
+}
 .ktm-mini-card__top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.ktm-mini-card__logos {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border-radius: 99px;
-  background: rgba(250, 249, 246, .95);
-}
-.ktm-mini-card__tag {
-  font: 800 .6rem var(--font-head);
-  letter-spacing: .06em;
-  color: #FFD15C;
-  padding: 3px 8px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 200, 61, .55);
-  background: rgba(255, 200, 61, .12);
-}
-.ktm-mini-card__mid {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .ktm-mini-card__ava {
-  width: 60px;
-  height: 74px;
-  border-radius: 9px;
+  width: 56px;
+  height: 56px;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
   background: linear-gradient(135deg, #D9191F, #9E0E13);
+  border: 1.5px solid rgba(255, 255, 255, .72);
   display: grid;
   place-items: center;
-  padding: 4px;
+  padding: 3px;
   flex: none;
-  border: 1px solid rgba(255, 255, 255, .28);
 }
-.ktm-mini-card__ava img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.ktm-mini-card__ava img { width: 100%; height: 100%; object-fit: contain; }
+.ktm-mini-card__hdr {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.ktm-mini-card__emblem {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FAF9F6;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ktm-mini-card__hdr strong {
+  display: block;
+  font: 800 .62rem/1.15 var(--font-head);
+  color: #FFC83D;
+}
+.ktm-mini-card__hdr small {
+  display: block;
+  font: 700 .5rem/1.2 var(--font-head);
+  color: rgba(232, 240, 255, .82);
+  margin-top: 2px;
 }
 .ktm-mini-card__info {
-  min-width: 0;
   display: grid;
-  gap: 3px;
-}
-.ktm-mini-card__chip {
-  width: 24px;
-  height: 17px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #FFE494, #EAB308, #B45309);
-  margin-bottom: 3px;
+  gap: 1px;
 }
 .ktm-mini-card__info strong {
-  font: 800 .9rem var(--font-head);
+  font: 800 .78rem var(--font-head);
   color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.ktm-mini-card__info code {
+  font: 700 .68rem 'Courier New', monospace;
+  color: #FFD15C;
 }
 .ktm-mini-card__info span {
-  font: 600 .72rem var(--font-body);
-  color: rgba(232, 240, 255, .86);
+  font: 600 .66rem var(--font-body);
+  color: rgba(232, 240, 255, .88);
 }
 .ktm-mini-card__info em {
-  font: 700 .64rem var(--font-head);
+  font: 700 .56rem var(--font-head);
   font-style: normal;
   color: #FFFFFF;
   background: #EC1F25;
   padding: 2px 7px;
   border-radius: 99px;
   justify-self: start;
-  margin-top: 2px;
+  margin-top: 3px;
+}
+.ktm-mini-card__bar {
+  background: #FAF9F6;
+  border-top: 2px solid #FFC83D;
+  padding: 6px 14px;
+  display: grid;
+  place-items: center;
+}
+.ktm-mini-card__bar span {
+  display: block;
+  width: 78%;
+  height: 16px;
+  background: repeating-linear-gradient(90deg, #0B1936 0 2px, transparent 2px 4px, #0B1936 4px 7px, transparent 7px 9px);
 }
 
 @media (min-width: 820px) {
@@ -1261,8 +1355,8 @@ body.intro-done .hero__backdrop img.hero__img {
 
 /* Modal KTM Virtual */
 .ktm-dlg {
-  width: min(920px, calc(100vw - 24px));
-  max-height: min(92dvh, 840px);
+  width: min(940px, calc(100vw - 24px));
+  max-height: min(92dvh, 860px);
   padding: 0;
   border: 1px solid rgba(11, 25, 54, .18);
   border-radius: 20px;
@@ -1311,14 +1405,117 @@ body.intro-done .hero__backdrop img.hero__img {
   gap: 22px;
   align-items: start;
 }
-
-/* Live 3D-Tilt KTM Card Preview */
 .ktm-stage {
   display: grid;
   gap: 10px;
   justify-items: center;
   perspective: 1100px;
 }
+.ktm-preview-wrap {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.ktm-preview-wrap[hidden],
+.ktm-cropper[hidden] {
+  display: none !important;
+}
+
+/* Inline 1:1 Interactive Photo Cropper */
+.ktm-cropper {
+  width: 100%;
+  max-width: 440px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--ed-rule);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.ktm-cropper__head {
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.ktm-cropper__head strong {
+  font: 800 .98rem var(--font-head);
+  color: var(--ed-ink);
+}
+.ktm-cropper__head span {
+  font-size: .78rem;
+  color: var(--ed-ink-soft);
+}
+.ktm-cropper__box {
+  position: relative;
+  width: min(260px, 100%);
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--ed-ink);
+  background: #07142E;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.ktm-cropper__box:active { cursor: grabbing; }
+.ktm-cropper__box canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ktm-cropper__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ktm-cropper__grid i {
+  position: absolute;
+  background: rgba(255, 255, 255, .36);
+}
+.ktm-cropper__grid i:nth-child(1) { top: 33.33%; left: 0; right: 0; height: 1px; }
+.ktm-cropper__grid i:nth-child(2) { top: 66.66%; left: 0; right: 0; height: 1px; }
+.ktm-cropper__grid i:nth-child(3) { left: 33.33%; top: 0; bottom: 0; width: 1px; }
+.ktm-cropper__grid i:nth-child(4) { left: 66.66%; top: 0; bottom: 0; width: 1px; }
+.ktm-cropper__ctrl {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ktm-cropper__ctrl label {
+  font: 700 .78rem var(--font-head);
+  color: var(--ed-ink);
+  flex: none;
+}
+.ktm-cropper__ctrl input[type="range"] {
+  flex: 1;
+  accent-color: var(--ed-ink);
+}
+.ktm-mini-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ed-rule);
+  background: var(--ed-stone);
+  color: var(--ed-ink);
+  font: 700 .74rem var(--font-head);
+  cursor: pointer;
+}
+.ktm-cropper__actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 8px;
+}
+.ktm-cropper__actions .btn {
+  min-height: 42px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Live 3D-Tilt KTM Card Preview (Terinspirasi Tata Letak KTM UM, Foto 1:1, Aman & Senada Web) */
 .ktm-card {
   --kc1: #D9191F;
   --kc2: #9E0E13;
@@ -1330,128 +1527,87 @@ body.intro-done .hero__backdrop img.hero__img {
   --ksy: 50%;
   position: relative;
   width: 100%;
-  max-width: 472px;
-  aspect-ratio: 16 / 10;
+  max-width: 476px;
   border-radius: 18px;
   overflow: hidden;
-  background: linear-gradient(135deg, #081736 0%, #0D2454 58%, #061129 100%);
+  background: #07142E;
   color: #FFFFFF;
-  box-shadow: 0 22px 44px -16px rgba(4, 12, 32, .56), inset 0 0 0 1px rgba(255, 255, 255, .20);
+  box-shadow: 0 22px 44px -16px rgba(4, 12, 32, .52), 0 0 0 1px rgba(11, 25, 54, .18);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   transform: rotateX(var(--krx)) rotateY(var(--kry));
   transition: transform .18s ease-out;
   isolation: isolate;
 }
-.ktm-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  left: 0;
-  width: 7px;
-  background: linear-gradient(180deg, var(--kc1), var(--kc2));
-  z-index: 2;
-}
-.ktm-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(118deg, transparent 42%, var(--kc1) 42%, var(--kc2) 100%);
-  opacity: .20;
-  pointer-events: none;
-  z-index: 0;
-}
 .ktm-card__sheen {
   position: absolute;
   inset: 0;
-  background: radial-gradient(320px circle at var(--ksx) var(--ksy), rgba(255, 255, 255, .17), transparent 62%);
+  background: radial-gradient(300px circle at var(--ksx) var(--ksy), rgba(255, 255, 255, .14), transparent 60%);
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
+}
+.ktm-card__surface {
+  position: relative;
+  padding: 15px 15px 13px 18px;
+  background: linear-gradient(135deg, #07142E 0%, #0D2350 60%, #07142E 100%);
+  display: grid;
+  gap: 11px;
+  overflow: hidden;
+}
+.ktm-card__surface::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: linear-gradient(180deg, var(--kc1), var(--kc2));
+  z-index: 2;
+}
+.ktm-card__surface::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  right: -8%;
+  width: 56%;
+  height: 120%;
+  border-radius: 44% 0 0 56%;
+  background: linear-gradient(160deg, var(--kc1), var(--kc2));
+  opacity: .22;
+  pointer-events: none;
+  z-index: 0;
 }
 .ktm-card__wm {
   position: absolute;
   right: 12px;
-  bottom: 24px;
+  top: 44%;
+  transform: translateY(-50%);
   font: 800 5.4rem/.85 var(--font-head);
   color: rgba(255, 255, 255, .05);
   pointer-events: none;
   user-select: none;
   z-index: 0;
 }
-.ktm-card__head {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 13px 14px 10px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, .12);
-}
-.ktm-card__brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
-.ktm-card__logos {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 99px;
-  background: rgba(250, 249, 246, .96);
-  flex: none;
-}
-.ktm-card__logos img { width: 18px; height: 18px; object-fit: contain; }
-.ktm-card__logos img:last-child { width: 24px; }
-.ktm-card__logos i { width: 1px; height: 14px; background: rgba(11, 25, 54, .22); }
-.ktm-card__inst {
-  display: grid;
-  min-width: 0;
-}
-.ktm-card__inst strong {
-  font: 800 clamp(.58rem, 2.2vw, .72rem)/1.15 var(--font-head);
-  letter-spacing: .01em;
-  color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ktm-card__inst span {
-  font: 500 clamp(.48rem, 1.8vw, .58rem)/1.2 var(--font-body);
-  color: rgba(220, 232, 255, .78);
-}
-.ktm-card__pill {
-  flex: none;
-  font: 800 clamp(.52rem, 1.8vw, .64rem) var(--font-head);
-  letter-spacing: .05em;
-  color: #FFD15C;
-  padding: 4px 9px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 200, 61, .68);
-  background: rgba(255, 200, 61, .14);
-}
-.ktm-card__main {
+.ktm-card__top {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 27% 1fr;
-  gap: 14px;
-  padding: 12px 14px 10px 18px;
-  align-items: center;
-  flex: 1;
+  grid-template-columns: 102px 1fr;
+  gap: 13px;
+  align-items: start;
 }
 .ktm-card__photo {
-  aspect-ratio: 4 / 5;
+  width: 102px;
+  height: 102px;
+  aspect-ratio: 1 / 1;
   border-radius: 11px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--kc1), var(--kc2));
-  border: 1.5px solid rgba(255, 255, 255, .32);
+  border: 2px solid rgba(255, 255, 255, .74);
   display: grid;
   place-items: center;
-  padding: 6px;
+  padding: 5px;
+  flex: none;
 }
 .ktm-card__photo img {
   width: 100%;
@@ -1463,71 +1619,86 @@ body.intro-done .hero__backdrop img.hero__img {
 }
 .ktm-card__photo.is-custom img {
   object-fit: cover;
-  object-position: center 22%;
 }
-.ktm-card__meta {
+.ktm-card__hdr {
   min-width: 0;
   display: grid;
-  gap: 6px;
-  align-content: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
 }
-.ktm-card__chip-row {
+.ktm-card__hdr-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  min-width: 0;
 }
-.ktm-chip {
-  width: 30px;
-  height: 22px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #FFE494 0%, #EAB308 55%, #B45309 100%);
-  border: 1px solid rgba(11, 25, 54, .32);
-  position: relative;
+.ktm-card__emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #FAF9F6;
+  display: grid;
+  place-items: center;
   flex: none;
 }
-.ktm-chip i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(11, 25, 54, .32);
-}
-.ktm-chip i:first-child { left: 9px; }
-.ktm-chip i:last-child { right: 9px; }
-.ktm-nim {
+.ktm-card__emblem img { width: 28px; height: 28px; object-fit: contain; }
+.ktm-card__titles {
+  min-width: 0;
   display: grid;
-  line-height: 1.1;
+  gap: 2px;
 }
-.ktm-nim small {
-  font: 600 .5rem var(--font-body);
-  letter-spacing: .06em;
-  color: rgba(203, 218, 245, .72);
+.ktm-card__titles strong {
+  font: 800 clamp(.7rem, 2.5vw, .92rem)/1.12 var(--font-head);
+  color: #FFC83D;
+  letter-spacing: -.01em;
 }
-.ktm-nim code {
-  font: 700 clamp(.7rem, 2.6vw, .86rem) 'Courier New', monospace;
-  color: #FFD15C;
+.ktm-card__titles span {
+  font: 600 clamp(.52rem, 1.8vw, .64rem)/1.2 var(--font-body);
+  color: rgba(232, 240, 255, .86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ktm-card__pill {
+  justify-self: start;
+  font: 800 clamp(.52rem, 1.7vw, .62rem) var(--font-head);
   letter-spacing: .04em;
+  color: #FFD15C;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 200, 61, .68);
+  background: rgba(255, 200, 61, .14);
+}
+.ktm-card__bottom {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 104px;
+  gap: 10px;
+  align-items: end;
+}
+.ktm-card__ident {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
 }
 .ktm-name {
-  font: 800 clamp(1.02rem, 4.2vw, 1.42rem)/1.1 var(--font-head);
-  letter-spacing: -.025em;
+  font: 800 clamp(.92rem, 3.6vw, 1.18rem)/1.12 var(--font-head);
+  letter-spacing: -.02em;
   color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ktm-prodi-block {
-  display: grid;
-  gap: 1px;
+.ktm-nim-code {
+  font: 700 clamp(.78rem, 2.8vw, .94rem)/1.15 'Courier New', monospace;
+  color: #FFD15C;
+  letter-spacing: .03em;
 }
-.ktm-prodi-block small {
-  font: 600 .5rem var(--font-body);
-  letter-spacing: .06em;
-  color: rgba(203, 218, 245, .72);
-}
-.ktm-prodi-block strong {
-  font: 700 clamp(.74rem, 2.7vw, .94rem)/1.22 var(--font-head);
-  color: #F8FAFC;
+.ktm-prodi-txt {
+  font: 700 clamp(.72rem, 2.5vw, .86rem)/1.22 var(--font-head);
+  color: #F1F5F9;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1536,40 +1707,59 @@ body.intro-done .hero__backdrop img.hero__img {
 .ktm-fac-pill {
   justify-self: start;
   max-width: 100%;
+  margin-top: 3px;
   padding: 3px 10px;
   border-radius: 99px;
   background: var(--kpbg);
   color: var(--kptxt);
-  font: 800 clamp(.56rem, 2vw, .68rem) var(--font-head);
+  font: 800 clamp(.54rem, 1.9vw, .64rem) var(--font-head);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ktm-card__foot {
+.ktm-card__mascot-box {
+  padding: 7px 6px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.ktm-card__mascot-box img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.ktm-card__mascot-box strong {
+  font: 800 .56rem/1.15 var(--font-head);
+  color: #FFD15C;
+}
+.ktm-card__mascot-box span {
+  font: 600 .48rem/1.1 var(--font-body);
+  color: rgba(226, 236, 255, .78);
+}
+.ktm-card__bar {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 14px 9px 18px;
-  background: rgba(255, 255, 255, .06);
-  border-top: 1px solid rgba(255, 255, 255, .12);
+  background: #FAF9F6;
+  border-top: 3px solid #FFC83D;
+  padding: 9px 14px 8px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
 }
 .ktm-barcode {
-  width: 78px;
-  height: 16px;
-  flex: none;
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 2px, transparent 2px 4px, rgba(255,255,255,.85) 4px 7px, transparent 7px 9px);
-  opacity: .85;
+  width: 68%;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, #0B1936 0 2px, transparent 2px 4px, #0B1936 4px 8px, transparent 8px 10px, #0B1936 10px 12px, transparent 12px 15px);
 }
 .ktm-card__disc {
-  font: 500 clamp(.48rem, 1.7vw, .58rem) var(--font-body);
-  color: rgba(215, 226, 248, .78);
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font: 700 clamp(.48rem, 1.6vw, .58rem) var(--font-body);
+  color: #475569;
+  text-align: center;
+  letter-spacing: .01em;
 }
 .ktm-hint {
   margin: 0;
@@ -1582,16 +1772,36 @@ body.intro-done .hero__backdrop img.hero__img {
 /* Form Controls KTM */
 .ktm-form {
   display: grid;
-  gap: 13px;
+  gap: 12px;
 }
 .ktm-field {
   display: grid;
   gap: 5px;
 }
+.ktm-field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .ktm-field label,
 .ktm-lbl {
   font: 700 .8rem var(--font-head);
   color: var(--ed-ink);
+}
+.ktm-nim-reroll {
+  border: 1px solid var(--ed-rule);
+  background: #FFFFFF;
+  color: var(--ed-ink);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font: 700 .72rem var(--font-head);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease;
+}
+.ktm-nim-reroll:hover {
+  background: var(--ed-stone);
+  border-color: rgba(11, 25, 54, .32);
 }
 .ktm-form .input {
   width: 100%;
@@ -1637,19 +1847,20 @@ body.intro-done .hero__backdrop img.hero__img {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 4px;
 }
-.ktm-upload-row[hidden] {
+.ktm-upload-row[hidden],
+.ktm-upload-btn[hidden] {
   display: none !important;
 }
 .ktm-upload-btn {
   min-height: 38px;
-  padding: 6px 14px;
-  font-size: .8rem;
+  padding: 6px 13px;
+  font-size: .78rem;
 }
 .ktm-upload-note {
-  font-size: .76rem;
+  font-size: .75rem;
   color: var(--ed-ink-soft);
 }
 .ktm-actions {
@@ -1671,30 +1882,14 @@ body.intro-done .hero__backdrop img.hero__img {
 }
 
 @media (max-width: 520px) {
-  .ktm-card {
-    aspect-ratio: auto;
-  }
-  .ktm-card__head {
-    padding: 10px 10px 8px 14px;
-    gap: 6px;
-  }
-  .ktm-card__logos {
-    padding: 3px 6px;
-    gap: 4px;
-  }
-  .ktm-card__logos img { width: 15px; height: 15px; }
-  .ktm-card__logos img:last-child { width: 20px; }
-  .ktm-card__inst strong { font-size: .54rem; white-space: normal; }
-  .ktm-card__inst span { font-size: .46rem; }
-  .ktm-card__pill { padding: 3px 7px; font-size: .5rem; }
-  .ktm-card__main {
-    grid-template-columns: 28% 1fr;
-    gap: 10px;
-    padding: 10px 10px 10px 14px;
-  }
-  .ktm-card__meta { gap: 4px; }
-  .ktm-card__foot { padding: 7px 10px 8px 14px; }
-  .ktm-barcode { width: 58px; height: 14px; }
+  .ktm-card__surface { padding: 11px 11px 10px 14px; gap: 9px; }
+  .ktm-card__top { grid-template-columns: 78px 1fr; gap: 10px; }
+  .ktm-card__photo { width: 78px; height: 78px; border-radius: 9px; }
+  .ktm-card__emblem { width: 26px; height: 26px; }
+  .ktm-card__emblem img { width: 21px; height: 21px; }
+  .ktm-card__bottom { grid-template-columns: 1fr 84px; gap: 8px; }
+  .ktm-card__mascot-box img { width: 44px; height: 44px; }
+  .ktm-barcode { width: 76%; height: 19px; }
 }
 @media (hover: none) {
   .ktm-hint { display: none; }
@@ -1702,7 +1897,7 @@ body.intro-done .hero__backdrop img.hero__img {
 @media (min-width: 820px) {
   .ktm-dlg__body { padding: 24px 26px 26px; }
   .ktm-grid {
-    grid-template-columns: 1.12fr .88fr;
+    grid-template-columns: 1.14fr .86fr;
     gap: 28px;
     align-items: center;
   }

@@ -1,10 +1,9 @@
 /* ==========================================================
-   ktm.js — Generator KTM Virtual Calon Maba UM
-   Live preview interaktif (10 warna & maskot Cakra fakultas + opsi foto sendiri),
-   3D tilt halus, serta ekspor PNG resolusi tinggi:
-   - Kartu KTM (1600x1000, rasio 16:10)
-   - Poster IG Story (1080x1920, rasio 9:16) dengan QR & latar udara UM
-   Diproses 100% lokal di browser. Kartu simulasi penyemangat, bukan KTM resmi UM.
+   ktm.js — Generator KTM Virtual Calon Maba UM (Aman, Foto 1:1 + Cropper, NIM Acak)
+   Terinspirasi tata letak ikonik KTM UM (foto 1:1 kiri atas, judul UM kanan atas,
+   identitas tersusun kiri bawah, maskot Cakra kanan bawah tanpa tanda tangan pejabat,
+   dan strip barcode putih bawah) dengan tema warna Deep Midnight + Emas senada web ini.
+   Diproses 100% lokal di perangkat pengguna. Kartu simulasi penyemangat, bukan KTM resmi UM.
    ========================================================== */
 (function () {
   "use strict";
@@ -18,46 +17,57 @@
     fik: "06", fis: "07", fpsi: "08", fv: "09", fk: "10",
   };
 
-  /* Warna aksen optimal untuk kartu gelap (putih FIP diarahkan ke biru UM agar tetap kontras) */
   function facAccent(f) {
-    if (!f) return { c1: "#0B3C8C", c2: "#1D4ED8", ink: "#FFFFFF", pillBg: "rgba(255,255,255,.16)", pillText: "#FFFFFF" };
+    if (!f) return { c1: "#1D4ED8", c2: "#0B3C8C", pillBg: "rgba(255,255,255,.16)", pillText: "#FFFFFF" };
     const raw = String(f.color || "").toUpperCase();
     if (raw === "#FFFFFF") {
-      return { c1: "#1E4B9E", c2: "#3B82F6", ink: "#FFFFFF", pillBg: "rgba(255,255,255,.94)", pillText: "#0B2559" };
+      return { c1: "#2563EB", c2: "#1E40AF", pillBg: "#FAF9F6", pillText: "#0B1936" };
     }
     if (raw === "#FFF100") {
-      return { c1: "#EAB308", c2: "#FACC15", ink: "#10203F", pillBg: "#FACC15", pillText: "#10203F" };
+      return { c1: "#EAB308", c2: "#CA8A04", pillBg: "#FACC15", pillText: "#0B1936" };
     }
     return {
-      c1: (f.bg && f.bg[0]) || f.color || "#0B3C8C",
-      c2: (f.bg && f.bg[1]) || f.color || "#1E3A8A",
-      ink: f.onBg || "#FFFFFF",
-      pillBg: f.color || "#0B3C8C",
+      c1: (f.bg && f.bg[0]) || f.color || "#1D4ED8",
+      c2: (f.bg && f.bg[1]) || f.color || "#0B3C8C",
+      pillBg: f.color || "#1D4ED8",
       pillText: f.light ? "#0B1936" : "#FFFFFF",
     };
   }
 
-  /* NIM simulasi deterministik bergaya angkatan 2026 UM */
-  function makeSimNim(name, facId, prodiName) {
-    const seed = `${(name || "calonmaba").trim().toLowerCase()}|${facId || "ft"}|${prodiName || ""}`;
-    let h = 2166136261;
-    for (let i = 0; i < seed.length; i++) {
-      h ^= seed.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+  /* NIM simulasi acak unik 12 digit bergaya angkatan 2026 (26 + kode fakultas + 8 digit acak) */
+  function generateRandomNim(facId) {
+    const fc = FAC_CODE[facId] || "05";
+    let digits = "";
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(8);
+      window.crypto.getRandomValues(buf);
+      for (let i = 0; i < 8; i++) {
+        const d = i === 0 ? (1 + (buf[i] % 9)) : (buf[i] % 10);
+        digits += String(d);
+      }
+    } else {
+      for (let i = 0; i < 8; i++) {
+        const d = i === 0 ? (1 + Math.floor(Math.random() * 9)) : Math.floor(Math.random() * 10);
+        digits += String(d);
+      }
     }
-    const tail = String(Math.abs(h) % 900000 + 100000);
-    return `26${FAC_CODE[facId] || "05"}35${tail}`;
+    return `26${fc}${digits}`;
   }
 
   function loadImg(src) {
     return new Promise((resolve) => {
       if (!src) return resolve(null);
       const im = new Image();
-      if (/^https?:\/\//i.test(src)) im.crossOrigin = "anonymous";
+      if (/^https?:\/\//i.test(src) && !src.startsWith(location.origin)) im.crossOrigin = "anonymous";
       im.onload = () => resolve(im.naturalWidth > 0 ? im : null);
       im.onerror = () => resolve(null);
       im.src = src;
     });
+  }
+
+  function safeDrawImage(ctx, img, ...args) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    try { ctx.drawImage(img, ...args); } catch (e) {}
   }
 
   function rrect(ctx, x, y, w, h, r) {
@@ -72,6 +82,7 @@
   }
 
   function drawCover(ctx, img, x, y, w, h) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
     const ir = img.naturalWidth / img.naturalHeight;
     const br = w / h;
     let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
@@ -82,14 +93,15 @@
       sh = sw / br;
       sy = (img.naturalHeight - sh) * 0.25;
     }
-    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    safeDrawImage(ctx, img, sx, sy, sw, sh, x, y, w, h);
   }
 
   function drawContain(ctx, img, x, y, w, h, pad = 0) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
     const iw = w - pad * 2, ih = h - pad * 2;
     const sc = Math.min(iw / img.naturalWidth, ih / img.naturalHeight);
     const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
-    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    safeDrawImage(ctx, img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   }
 
   function wrapLines(ctx, text, maxW, maxLines) {
@@ -117,247 +129,277 @@
     return lines;
   }
 
-  /* Gambar Kartu KTM Virtual presisi pada posisi & ukuran bebas (dipakai untuk mode Kartu 16:10 & Story 9:16) */
+  function canvasToBlobSafe(canvas) {
+    return new Promise((resolve) => {
+      try {
+        if (typeof canvas.toBlob === "function") {
+          canvas.toBlob((b) => {
+            if (b) return resolve(b);
+            resolve(dataUrlToBlob(canvas));
+          }, "image/png");
+          return;
+        }
+      } catch (e) {}
+      resolve(dataUrlToBlob(canvas));
+    });
+  }
+
+  function dataUrlToBlob(canvas) {
+    try {
+      const parts = canvas.toDataURL("image/png").split(",");
+      if (parts.length < 2) return null;
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: "image/png" });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* Gambar Kartu KTM Virtual (rasio 16:10, koordinat basis 1000x625)
+     Terinspirasi struktur KTM UM (foto 1:1 kiri atas, header UM kanan atas, info tersusun kiri bawah,
+     maskot Cakra kanan bawah tanpa tanda tangan pejabat, strip barcode putih di dasar kartu) */
   function drawKtmCard(ctx, ox, oy, w, h, st, assets) {
-    const s = w / 1000; // skala koordinat virtual 1000x625
+    const s = w / 1000;
     const acc = facAccent(st.fac);
+    const barH = 122 * s;
+    const bodyH = h - barH;
+
     ctx.save();
     ctx.translate(ox, oy);
     rrect(ctx, 0, 0, w, h, 34 * s);
     ctx.clip();
 
-    /* 1. Latar deep UM navy + sapuan warna fakultas yang elegan */
-    const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#081736");
-    bg.addColorStop(0.58, "#0D2454");
-    bg.addColorStop(1, "#061129");
+    /* 1. Latar Deep UM Midnight + lengkungan aksen warna fakultas yang elegan */
+    const bg = ctx.createLinearGradient(0, 0, w, bodyH);
+    bg.addColorStop(0, "#07142E");
+    bg.addColorStop(0.58, "#0D2350");
+    bg.addColorStop(1, "#07142E");
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, w, bodyH);
 
-    /* Pita diagonal warna fakultas di sisi kanan atas */
+    /* Kurva gelombang halus warna fakultas (senada nuansa modern web, jelas beda dari cyan KTM asli) */
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(w * 0.62, 0);
+    ctx.moveTo(w * 0.56, 0);
+    ctx.bezierCurveTo(w * 0.72, bodyH * 0.28, w * 0.50, bodyH * 0.78, w * 0.64, bodyH);
+    ctx.lineTo(w, bodyH);
     ctx.lineTo(w, 0);
-    ctx.lineTo(w, h * 0.56);
-    ctx.lineTo(w * 0.44, h);
-    ctx.lineTo(w * 0.34, h);
     ctx.closePath();
-    const diag = ctx.createLinearGradient(w * 0.4, 0, w, h);
-    diag.addColorStop(0, acc.c1);
-    diag.addColorStop(1, acc.c2);
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = diag;
+    const waveG = ctx.createLinearGradient(w * 0.52, 0, w, bodyH);
+    waveG.addColorStop(0, acc.c1);
+    waveG.addColorStop(1, acc.c2);
+    ctx.globalAlpha = 0.24;
+    ctx.fillStyle = waveG;
     ctx.fill();
     ctx.restore();
 
-    /* Strip aksen warna fakultas tipis di tepi kiri */
-    const barG = ctx.createLinearGradient(0, 0, 0, h);
-    barG.addColorStop(0, acc.c1);
-    barG.addColorStop(1, acc.c2);
-    ctx.fillStyle = barG;
-    ctx.fillRect(0, 0, 14 * s, h);
-
-    /* Watermark singkatan fakultas halus */
+    /* Watermark UM besar sangat lembut di area kanan tengah */
     ctx.save();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
-    ctx.font = `800 ${210 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+    ctx.font = `800 ${196 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
     ctx.textAlign = "right";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(st.fac.short, w - 26 * s, h - 38 * s);
+    ctx.textBaseline = "middle";
+    ctx.fillText("UM", w - 34 * s, bodyH * 0.44);
     ctx.restore();
 
-    /* 2. Header kartu: Logo UM + Nama Institusi + Pill Calon Maba 2026 */
-    const hx = 44 * s, hy = 34 * s;
-    rrect(ctx, hx, hy, 142 * s, 56 * s, 28 * s);
-    ctx.fillStyle = "rgba(250, 249, 246, 0.96)";
-    ctx.fill();
-    if (assets.emblem) drawContain(ctx, assets.emblem, hx + 12 * s, hy + 8 * s, 40 * s, 40 * s, 0);
-    ctx.fillStyle = "rgba(11, 25, 54, 0.20)";
-    ctx.fillRect(hx + 62 * s, hy + 14 * s, 1.5 * s, 28 * s);
-    if (assets.tlu) drawContain(ctx, assets.tlu, hx + 72 * s, hy + 9 * s, 56 * s, 38 * s, 0);
+    /* Garis tepi aksen fakultas kiri atas */
+    ctx.fillStyle = acc.c1;
+    ctx.fillRect(0, 0, 12 * s, bodyH);
 
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `800 ${23 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText("UNIVERSITAS NEGERI MALANG", hx + 160 * s, hy + 7 * s);
-    ctx.fillStyle = "rgba(220, 232, 255, 0.78)";
-    ctx.font = `600 ${15.5 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("KARTU SIMULASI CALON MAHASISWA", hx + 160 * s, hy + 36 * s);
-
-    /* Badge kanan atas: CALON MABA 2026 */
-    const pw = 212 * s, ph = 42 * s, px = w - pw - 40 * s, py = hy + 7 * s;
-    rrect(ctx, px, py, pw, ph, 21 * s);
-    ctx.fillStyle = "rgba(255, 200, 61, 0.16)";
-    ctx.fill();
-    ctx.lineWidth = 1.8 * s;
-    ctx.strokeStyle = "rgba(255, 200, 61, 0.75)";
-    ctx.stroke();
-    ctx.fillStyle = "#FFD15C";
-    ctx.font = `800 ${16 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("CALON MABA 2026", px + pw / 2, py + ph / 2 + 1 * s);
-
-    /* Garis pembatas header tipis */
-    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-    ctx.fillRect(hx, hy + 76 * s, w - 84 * s, 1.5 * s);
-
-    /* 3. Area Portrait Kiri (Maskot Cakra Fakultas atau Foto Sendiri) */
-    const fx = hx, fy = 136 * s, fw = 248 * s, fh = 310 * s;
+    /* 2. KIRI ATAS: Foto strictly 1:1 (Persegi) */
+    const px = 42 * s, py = 36 * s, pSize = 236 * s;
     ctx.save();
-    rrect(ctx, fx, fy, fw, fh, 22 * s);
-    const pbg = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh);
+    rrect(ctx, px, py, pSize, pSize, 18 * s);
+    const pbg = ctx.createLinearGradient(px, py, px + pSize, py + pSize);
     pbg.addColorStop(0, acc.c1);
     pbg.addColorStop(1, acc.c2);
     ctx.fillStyle = pbg;
     ctx.fill();
     ctx.clip();
 
-    /* Latar halus di belakang maskot */
-    ctx.fillStyle = "rgba(7, 20, 46, 0.16)";
-    ctx.fillRect(fx, fy, fw, fh);
+    ctx.fillStyle = "rgba(7, 20, 46, 0.14)";
+    ctx.fillRect(px, py, pSize, pSize);
 
     if (st.photoMode === "custom" && assets.userPhoto) {
-      drawCover(ctx, assets.userPhoto, fx, fy, fw, fh);
+      drawCover(ctx, assets.userPhoto, px, py, pSize, pSize);
     } else if (assets.mascot) {
-      const glow = ctx.createRadialGradient(fx + fw / 2, fy + fh * 0.48, 12 * s, fx + fw / 2, fy + fh * 0.48, fw * 0.65);
-      glow.addColorStop(0, "rgba(255, 255, 255, 0.36)");
+      const glow = ctx.createRadialGradient(px + pSize / 2, py + pSize * 0.5, 10 * s, px + pSize / 2, py + pSize * 0.5, pSize * 0.65);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.34)");
       glow.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = glow;
-      ctx.fillRect(fx, fy, fw, fh);
-      drawContain(ctx, assets.mascot, fx, fy, fw, fh, 16 * s);
+      ctx.fillRect(px, py, pSize, pSize);
+      drawContain(ctx, assets.mascot, px, py, pSize, pSize, 14 * s);
     }
     ctx.restore();
 
-    /* Bingkai tipis portrait */
-    rrect(ctx, fx, fy, fw, fh, 22 * s);
-    ctx.lineWidth = 2.5 * s;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+    rrect(ctx, px, py, pSize, pSize, 18 * s);
+    ctx.lineWidth = 3 * s;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
     ctx.stroke();
 
-    /* 4. Info Identitas Sisi Kanan */
-    const tx = fx + fw + 38 * s;
-    const tw = w - tx - 42 * s;
-
-    /* Chip EMV emas realistis */
-    const cx = tx, cy = fy + 4 * s, cw = 64 * s, ch = 46 * s;
-    const cg = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
-    cg.addColorStop(0, "#FFE494");
-    cg.addColorStop(0.5, "#EAB308");
-    cg.addColorStop(1, "#B45309");
-    rrect(ctx, cx, cy, cw, ch, 9 * s);
-    ctx.fillStyle = cg;
-    ctx.fill();
-    ctx.strokeStyle = "rgba(11, 25, 54, 0.36)";
-    ctx.lineWidth = 1.4 * s;
-    ctx.stroke();
+    /* 3. KANAN ATAS: Lambang UM + Judul Emas UNIVERSITAS NEGERI MALANG + Label Simulasi Jujur */
+    const hx = px + pSize + 30 * s;
+    const hy = py + 4 * s;
+    const logoD = 76 * s;
+    ctx.save();
+    ctx.fillStyle = "#FAF9F6";
     ctx.beginPath();
-    ctx.moveTo(cx + 21 * s, cy); ctx.lineTo(cx + 21 * s, cy + ch);
-    ctx.moveTo(cx + 43 * s, cy); ctx.lineTo(cx + 43 * s, cy + ch);
-    ctx.moveTo(cx, cy + 16 * s); ctx.lineTo(cx + 21 * s, cy + 16 * s);
-    ctx.moveTo(cx, cy + 30 * s); ctx.lineTo(cx + 21 * s, cy + 30 * s);
-    ctx.moveTo(cx + 43 * s, cy + 16 * s); ctx.lineTo(cx + cw, cy + 16 * s);
-    ctx.moveTo(cx + 43 * s, cy + 30 * s); ctx.lineTo(cx + cw, cy + 30 * s);
-    ctx.stroke();
+    ctx.arc(hx + logoD / 2, hy + logoD / 2, logoD / 2, 0, Math.PI * 2);
+    ctx.fill();
+    if (assets.emblem) drawContain(ctx, assets.emblem, hx + 6 * s, hy + 6 * s, logoD - 12 * s, logoD - 12 * s, 0);
+    ctx.restore();
 
-    /* NIM Simulasi di samping chip */
+    const tx = hx + logoD + 18 * s;
+    const tw = w - tx - 34 * s;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillStyle = "rgba(203, 218, 245, 0.72)";
-    ctx.font = `600 ${13.5 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("NIM SIMULASI", cx + cw + 18 * s, cy + 2 * s);
-    ctx.fillStyle = "#FFD15C";
-    ctx.font = `700 ${24 * s}px 'Courier New', monospace`;
-    ctx.fillText(st.nim, cx + cw + 18 * s, cy + 20 * s);
+    ctx.fillStyle = "#FFC83D";
+    ctx.font = `800 ${32 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
+    ctx.fillText("UNIVERSITAS NEGERI MALANG", tx, hy + 2 * s, tw);
 
-    /* Nama Mahasiswa */
-    const displayName = (st.name || "").trim() || "Calon Maba UM";
-    let nameSize = 46 * s;
+    ctx.fillStyle = "rgba(232, 240, 255, 0.88)";
+    ctx.font = `600 ${17 * s}px 'DM Sans', system-ui, sans-serif`;
+    ctx.fillText("um-expo-campus.vercel.app · Panduan Calon Maba", tx, hy + 42 * s, tw);
+
+    /* Pill tegas SIMULASI CALON MABA 2026 (memastikan tidak disalahgunakan) */
+    const badgeY = hy + 78 * s;
+    const bTxt = "SIMULASI CALON MABA 2026";
+    ctx.font = `800 ${14.5 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
+    const bw = Math.min(tw, ctx.measureText(bTxt).width + 28 * s);
+    rrect(ctx, tx, badgeY, bw, 32 * s, 16 * s);
+    ctx.fillStyle = "rgba(255, 200, 61, 0.16)";
+    ctx.fill();
+    ctx.lineWidth = 1.5 * s;
+    ctx.strokeStyle = "rgba(255, 200, 61, 0.72)";
+    ctx.stroke();
+    ctx.fillStyle = "#FFD15C";
+    ctx.textBaseline = "middle";
+    ctx.fillText(bTxt, tx + 14 * s, badgeY + 16 * s);
+
+    /* Garis pembatas tipis di bawah header kanan */
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.fillRect(hx, py + 132 * s, w - hx - 34 * s, 1.5 * s);
+
+    /* 4. KIRI BAWAH (persis di bawah foto 1:1): Identitas Tersusun Rapi (Nama, NIM Acak, Prodi, Fakultas) */
+    const ix = px;
+    const iy = py + pSize + 22 * s;
+    const iw = 602 * s;
+
+    const displayName = ((st.name || "").trim() || "CALON MABA UM").toUpperCase();
+    let nameSize = 34 * s;
     ctx.font = `800 ${nameSize}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
-    while (ctx.measureText(displayName).width > tw && nameSize > 26 * s) {
-      nameSize -= 2 * s;
+    while (ctx.measureText(displayName).width > iw && nameSize > 21 * s) {
+      nameSize -= 1.5 * s;
       ctx.font = `800 ${nameSize}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
     }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText(displayName, tx, fy + 74 * s);
+    ctx.fillText(displayName, ix, iy);
 
-    /* Program Studi */
-    ctx.fillStyle = "rgba(203, 218, 245, 0.72)";
-    ctx.font = `600 ${14 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("PROGRAM STUDI INCARAN", tx, fy + 142 * s);
+    ctx.fillStyle = "#FFD15C";
+    ctx.font = `700 ${26 * s}px 'Courier New', monospace`;
+    ctx.fillText(st.nim, ix, iy + 43 * s);
 
-    ctx.fillStyle = "#F8FAFC";
-    ctx.font = `700 ${28 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
-    const pLines = wrapLines(ctx, st.prodiName, tw, 2);
-    pLines.forEach((ln, idx) => {
-      ctx.fillText(ln, tx, fy + (165 + idx * 34) * s);
-    });
+    ctx.fillStyle = "#F1F5F9";
+    ctx.font = `700 ${23 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
+    const pLines = wrapLines(ctx, st.prodiName, iw, 2);
+    pLines.forEach((ln, idx) => ctx.fillText(ln, ix, iy + (79 + idx * 28) * s));
 
-    /* Pill Fakultas */
-    const facY = fy + (pLines.length > 1 ? 248 : 226) * s;
+    /* Pill Singkatan + Nama Fakultas */
+    const facY = iy + (pLines.length > 1 ? 142 : 116) * s;
     const facTxt = `${st.fac.short} · ${st.fac.name}`;
-    ctx.font = `800 ${17.5 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
+    ctx.font = `800 ${16.5 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
     let fDisp = facTxt;
-    while (fDisp.length > 8 && ctx.measureText(fDisp).width > tw - 36 * s) fDisp = fDisp.slice(0, -2) + "…";
-    const fpw = Math.min(tw, ctx.measureText(fDisp).width + 34 * s);
-    rrect(ctx, tx, facY, fpw, 40 * s, 20 * s);
+    while (fDisp.length > 8 && ctx.measureText(fDisp).width > iw - 30 * s) fDisp = fDisp.slice(0, -2) + "…";
+    const fpw = Math.min(iw, ctx.measureText(fDisp).width + 28 * s);
+    rrect(ctx, ix, facY, fpw, 34 * s, 17 * s);
     ctx.fillStyle = acc.pillBg;
     ctx.fill();
     ctx.fillStyle = acc.pillText;
     ctx.textBaseline = "middle";
-    ctx.fillText(fDisp, tx + 17 * s, facY + 20 * s);
+    ctx.fillText(fDisp, ix + 14 * s, facY + 17 * s);
 
-    /* 5. Footer Strip + Barcode vektor + Disclaimer jujur */
-    const by = h - 102 * s;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
-    ctx.fillRect(14 * s, by, w - 14 * s, 102 * s);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-    ctx.fillRect(14 * s, by, w - 14 * s, 1.5 * s);
+    /* 5. KANAN BAWAH: Maskot Cakra Fakultas & Penanda Fun (BUKAN tanda tangan Wakil Rektor!) */
+    const rx = w - 266 * s, ry = py + 150 * s, rw = 232 * s, rh = bodyH - ry - 18 * s;
+    rrect(ctx, rx, ry, rw, rh, 20 * s);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.fill();
+    ctx.lineWidth = 1.4 * s;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.stroke();
 
-    /* Barcode vektor deterministik */
-    const bx = hx, bTop = by + 20 * s, bH = 44 * s;
-    let curX = bx;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
-    for (let i = 0; i < 36; i++) {
-      const code = st.nim.charCodeAt(i % st.nim.length) + i * 7;
-      const bw = ((code % 3) + 1.5) * 1.9 * s;
-      if (i % 2 === 0 || code % 3 === 0) ctx.fillRect(curX, bTop, bw, bH);
-      curX += bw + 3.2 * s;
-      if (curX > bx + 220 * s) break;
+    const mascotCheer = assets.mascot || assets.cakra;
+    if (mascotCheer) {
+      drawContain(ctx, mascotCheer, rx + 20 * s, ry + 12 * s, rw - 40 * s, rh - 70 * s, 0);
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#FFD15C";
+    ctx.font = `800 ${15.5 * s}px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif`;
+    ctx.fillText(`TIM ${st.fac.short} UM`, rx + rw / 2, ry + rh - 52 * s);
+    ctx.fillStyle = "rgba(226, 236, 255, 0.78)";
+    ctx.font = `600 ${13 * s}px 'DM Sans', system-ui, sans-serif`;
+    ctx.fillText("Dibuat oleh @zrfkyyy_", rx + rw / 2, ry + rh - 30 * s);
+
+    /* 6. STRIP BARCODE OFF-WHITE DI DASAR KARTU (Ikonik & Jelas Berlabel Simulasi) */
+    ctx.fillStyle = "#FAF9F6";
+    ctx.fillRect(0, bodyH, w, barH);
+    ctx.fillStyle = "#FFC83D";
+    ctx.fillRect(0, bodyH, w, 4 * s);
+
+    /* Barcode dekoratif tebal & rapi di tengah */
+    const bTotalW = 620 * s;
+    const bStartX = (w - bTotalW) / 2;
+    const bTop = bodyH + 16 * s;
+    const bHeight = 62 * s;
+    let cx = bStartX;
+    ctx.fillStyle = "#0B1936";
+    let step = 0;
+    while (cx < bStartX + bTotalW - 6 * s) {
+      const code = st.nim.charCodeAt(step % st.nim.length) + step * 11;
+      const bw2 = ((code % 4) + 1.4) * 2.5 * s;
+      const gap = ((code % 3) + 1.1) * 2.4 * s;
+      if (cx + bw2 <= bStartX + bTotalW) ctx.fillRect(cx, bTop, bw2, bHeight);
+      cx += bw2 + gap;
+      step += 1;
     }
 
-    ctx.textAlign = "right";
+    ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
-    ctx.font = `700 ${16.5 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("um-expo-campus.vercel.app · @zrfkyyy_", w - 40 * s, by + 24 * s);
-    ctx.fillStyle = "rgba(203, 218, 245, 0.72)";
-    ctx.font = `500 ${14.5 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("Kartu simulasi penyemangat · Bukan KTM resmi UM", w - 40 * s, by + 50 * s);
+    ctx.fillStyle = "#475569";
+    ctx.font = `700 ${14.5 * s}px 'DM Sans', system-ui, sans-serif`;
+    ctx.fillText("KARTU SIMULASI PENYEMANGAT · BUKAN KTM RESMI UNIVERSITAS NEGERI MALANG", w / 2, bodyH + 88 * s);
 
-    /* Border kilau halus luar kartu */
+    /* Border tipis luar kartu */
     rrect(ctx, 1 * s, 1 * s, w - 2 * s, h - 2 * s, 34 * s);
     ctx.lineWidth = 2 * s;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.strokeStyle = "rgba(11, 25, 54, 0.22)";
     ctx.stroke();
 
     ctx.restore();
   }
 
-  async function renderExportCanvas(st) {
-    const sa = (typeof SHARE_ASSETS !== "undefined" && SHARE_ASSETS) ? SHARE_ASSETS : {};
+  async function renderExportCanvas(st, safeFallbackOnly) {
+    const sa = window.STORY_ASSETS || {};
     const isHttp = location.protocol === "http:" || location.protocol === "https:";
-    const [emblem, tlu, mascot, qr, campus, userPhoto] = await Promise.all([
-      loadImg(sa.emblem || "assets/img/logo-um.png"),
-      loadImg(sa.tlu || "assets/img/logo-um-tlu.png"),
-      loadImg(st.fac && st.fac.mascot ? st.fac.mascot : "assets/img/cakra-welcome.webp"),
-      loadImg(sa.qr || "assets/img/qr-um-expo.png"),
-      isHttp ? loadImg("assets/img/kampus-udara.jpg") : Promise.resolve(null),
+    const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+    const allowLocalFiles = !safeFallbackOnly && isHttp;
+
+    const [emblem, tlu, mascot, cakra, qr, campus, userPhoto] = await Promise.all([
+      loadImg(sa.emblem || (allowLocalFiles ? "assets/img/logo-um.png" : "")),
+      loadImg(sa.brand || (allowLocalFiles ? "assets/img/logo-um-tlu.png" : "")),
+      loadImg(allowLocalFiles && st.fac && st.fac.mascot ? st.fac.mascot : (sa.cakra || "")),
+      loadImg(sa.cakra || (allowLocalFiles ? "assets/img/cakra-wave.webp" : "")),
+      loadImg(sa.qr || (allowLocalFiles ? "assets/img/qr-um-expo.png" : "")),
+      allowLocalFiles ? loadImg("assets/img/kampus-udara.jpg") : Promise.resolve(null),
       st.photoMode === "custom" && st.userPhotoUrl ? loadImg(st.userPhotoUrl) : Promise.resolve(null),
     ]);
-    const assets = { emblem, tlu, mascot, qr, campus, userPhoto };
+    await fontsReady;
+
+    const assets = { emblem, tlu, mascot: mascot || cakra, cakra, qr, campus, userPhoto };
     const acc = facAccent(st.fac);
 
     if (st.format === "card") {
@@ -369,7 +411,7 @@
       return c;
     }
 
-    /* Mode Poster Story 9:16 (1080x1920) */
+    /* Mode Poster Story 9:16 (1080x1920) — Seragam dengan tema web sekarang */
     const c = document.createElement("canvas");
     c.width = 1080;
     c.height = 1920;
@@ -380,12 +422,11 @@
 
     if (campus) {
       ctx.save();
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.26;
       drawCover(ctx, campus, 0, 0, 1080, 1920);
       ctx.restore();
     }
 
-    /* Scrim gelap + gradasi warna fakultas halus */
     const scrim = ctx.createLinearGradient(0, 0, 0, 1920);
     scrim.addColorStop(0, "rgba(6, 18, 44, 0.88)");
     scrim.addColorStop(0.42, "rgba(7, 20, 46, 0.78)");
@@ -393,117 +434,108 @@
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    const glow = ctx.createRadialGradient(540, 820, 40, 540, 820, 560);
-    glow.addColorStop(0, acc.c1);
-    glow.addColorStop(1, "rgba(7, 20, 46, 0)");
-    ctx.save();
-    ctx.globalAlpha = 0.26;
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 260, 1080, 1120);
-    ctx.restore();
-
-    /* Header atas Story */
-    rrect(ctx, 412, 112, 256, 76, 38);
-    ctx.fillStyle = "rgba(250, 249, 246, 0.96)";
+    /* Header atas Story (2 Logo UM bersih tanpa teks berlebih, senada Intro & Hero) */
+    rrect(ctx, 412, 108, 256, 74, 37);
+    ctx.fillStyle = "#FAF9F6";
     ctx.fill();
-    if (emblem) drawContain(ctx, emblem, 442, 124, 52, 52, 0);
+    if (emblem) drawContain(ctx, emblem, 442, 120, 50, 50, 0);
     ctx.fillStyle = "rgba(11, 25, 54, 0.2)";
-    ctx.fillRect(512, 130, 2, 40);
-    if (tlu) drawContain(ctx, tlu, 532, 125, 100, 50, 0);
+    ctx.fillRect(512, 126, 2, 38);
+    if (tlu) drawContain(ctx, tlu, 532, 121, 100, 48, 0);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillStyle = "#FFD15C";
-    ctx.font = "800 26px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("TARGET KULIAH 2026", 540, 224);
+    ctx.fillStyle = "#FFC83D";
+    ctx.font = "800 25px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("TARGET KULIAH 2026", 540, 218);
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "800 66px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("Calon Maba UM!", 540, 268);
+    ctx.fillText("Calon Maba UM!", 540, 260);
 
     ctx.fillStyle = "rgba(226, 236, 255, 0.86)";
-    ctx.font = "500 28px 'DM Sans', system-ui, sans-serif";
-    ctx.fillText("Bismillah masuk prodi impian di Kota Malang", 540, 354);
+    ctx.font = "500 27px 'DM Sans', system-ui, sans-serif";
+    ctx.fillText("Bismillah tembus prodi impian di Kota Malang", 540, 344);
 
-    /* Kartu KTM Utama di Tengah dengan Shadow Nyata */
-    const kw = 948, kh = Math.round(kw * 0.625); // 948x593
-    const kx = (1080 - kw) / 2, ky = 446;
+    /* Kartu KTM Utama di Tengah */
+    const kw = 948, kh = Math.round(kw * 0.625);
+    const kx = (1080 - kw) / 2, ky = 434;
     ctx.save();
     ctx.shadowColor = "rgba(2, 8, 24, 0.62)";
-    ctx.shadowBlur = 52;
-    ctx.shadowOffsetY = 26;
+    ctx.shadowBlur = 48;
+    ctx.shadowOffsetY = 24;
     rrect(ctx, kx, ky, kw, kh, 32);
-    ctx.fillStyle = "#081736";
+    ctx.fillStyle = "#07142E";
     ctx.fill();
     ctx.restore();
     drawKtmCard(ctx, kx, ky, kw, kh, st, assets);
 
     /* Kotak Penyemangat + Maskot Cakra di Bawah Kartu */
-    const my = ky + kh + 58;
-    rrect(ctx, 66, my, 948, 248, 28);
+    const my = ky + kh + 54;
+    rrect(ctx, 66, my, 948, 244, 26);
     ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.stroke();
 
-    if (mascot) drawContain(ctx, mascot, 94, my + 24, 188, 200, 4);
+    if (assets.mascot) drawContain(ctx, assets.mascot, 92, my + 22, 186, 198, 4);
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillStyle = "#FFD15C";
-    ctx.font = "800 24px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(`TIM ${st.fac.short} UNIVERSITAS NEGERI MALANG`, 304, my + 40);
+    ctx.fillStyle = "#FFC83D";
+    ctx.font = "800 23px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(`TIM ${st.fac.short} · ${st.fac.name.toUpperCase()}`, 300, my + 40, 680);
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 32px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    const quote = `Doain ya, semoga 2026 bisa resmi kuliah di ${st.prodiName} UM!`;
-    const qLines = wrapLines(ctx, quote, 676, 3);
-    qLines.forEach((ln, idx) => ctx.fillText(ln, 304, my + 82 + idx * 42));
+    ctx.font = "700 31px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    const quote = `Doain ya, semoga 2026 bisa kuliah di ${st.prodiName} Universitas Negeri Malang!`;
+    const qLines = wrapLines(ctx, quote, 680, 3);
+    qLines.forEach((ln, idx) => ctx.fillText(ln, 300, my + 82 + idx * 42));
 
-    /* Footer QR + Ajakan + Credit @zrfkyyy_ */
-    const qy = 1430;
-    rrect(ctx, 66, qy, 948, 344, 30);
-    ctx.fillStyle = "rgba(250, 249, 246, 0.96)";
+    /* Footer QR Off-White Bersih + @zrfkyyy_ */
+    const qy = 1418;
+    rrect(ctx, 66, qy, 948, 350, 28);
+    ctx.fillStyle = "#FAF9F6";
     ctx.fill();
 
     if (qr) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(qr, 108, qy + 42, 240, 240);
+      safeDrawImage(ctx, qr, 108, qy + 44, 240, 240);
       ctx.restore();
     }
     ctx.fillStyle = "#0B1936";
     ctx.font = "800 18px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("SCAN BUAT BIKIN KTM", 228, qy + 294);
+    ctx.fillText("SCAN BUAT BIKIN KTM", 228, qy + 298);
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#0B3C8C";
-    ctx.font = "800 22px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("PANDUAN MANDIRI CALON MABA UM", 386, qy + 48);
+    ctx.font = "800 21px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("PANDUAN MANDIRI CALON MABA UM", 386, qy + 50);
 
     ctx.fillStyle = "#0B1936";
     ctx.font = "800 40px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("Mau bikin KTM versi kamu?", 386, qy + 84);
+    ctx.fillText("Mau bikin KTM versi kamu?", 386, qy + 86);
 
     ctx.fillStyle = "#475569";
     ctx.font = "500 24px 'DM Sans', system-ui, sans-serif";
-    const subLines = wrapLines(ctx, "Cek 80 prodi, quiz minat jurusan, kalkulator UKT, dan bikin KTM Virtual Calon Maba UM di:", 590, 2);
-    subLines.forEach((ln, idx) => ctx.fillText(ln, 386, qy + 144 + idx * 34));
+    const subLines = wrapLines(ctx, "Cek 80 prodi, quiz minat jurusan, kalkulator UKT, dan bikin KTM Virtual di:", 590, 2);
+    subLines.forEach((ln, idx) => ctx.fillText(ln, 386, qy + 146 + idx * 34));
 
-    rrect(ctx, 386, qy + 228, 430, 56, 28);
-    ctx.fillStyle = "#0B1936";
+    rrect(ctx, 386, qy + 232, 434, 56, 28);
+    ctx.fillStyle = "#07142E";
     ctx.fill();
-    ctx.fillStyle = "#FFD15C";
+    ctx.fillStyle = "#FFC83D";
     ctx.font = "800 24px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("um-expo-campus.vercel.app", 386 + 215, qy + 256);
+    ctx.fillText("um-expo-campus.vercel.app", 386 + 217, qy + 260);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillStyle = "rgba(226, 236, 255, 0.72)";
-    ctx.font = "500 22px 'DM Sans', system-ui, sans-serif";
+    ctx.fillStyle = "rgba(226, 236, 255, 0.74)";
+    ctx.font = "500 21px 'DM Sans', system-ui, sans-serif";
     ctx.fillText("Kartu simulasi penyemangat oleh @zrfkyyy_ · Bukan KTM resmi Universitas Negeri Malang", 540, 1824);
 
     return c;
@@ -521,111 +553,147 @@
       name: "",
       fac: defaultFac,
       prodiName: (defaultFac.prodi[0] && defaultFac.prodi[0].n) || "S1 Teknik Informatika",
-      photoMode: "cakra", // "cakra" | "custom"
+      photoMode: "cakra",
+      rawPhotoImg: null,
+      rawPhotoName: "",
       userPhotoUrl: "",
-      format: "card", // "card" | "story"
-      nim: "",
+      format: "card",
+      nim: generateRandomNim(defaultFac.id),
       exporting: false,
+      cropping: false,
+      crop: { zoom: 1, x: 0, y: 0 },
     };
-    state.nim = makeSimNim(state.name, state.fac.id, state.prodiName);
 
-    /* 1. Render Teaser Banner Rapi di Bawah Section Quiz */
+    /* 1. Render Teaser Banner Rapi di Bawah Quiz */
     teaser.innerHTML = `
       <div class="ktm-teaser__inner">
         <div class="ktm-teaser__copy">
           <h3>Bikin KTM Virtual Calon Maba UM</h3>
-          <p>Isi nama dan prodi impianmu, pilih maskot Cakra fakultas atau fotomu sendiri, lalu unduh sebagai kartu atau poster IG Story buat penyemangat.</p>
+          <p>Isi nama dan prodi impianmu, pakai maskot Cakra fakultas atau crop foto 1:1 kamu sendiri, lalu unduh sebagai kartu atau poster IG Story.</p>
           <div class="ktm-teaser__actions">
             <button type="button" class="btn btn--accent" data-open-ktm>Buat KTM Virtual →</button>
           </div>
         </div>
         <div class="ktm-teaser__mini" aria-hidden="true" data-open-ktm>
           <div class="ktm-mini-card">
-            <div class="ktm-mini-card__top">
-              <span class="ktm-mini-card__logos">
-                <img src="assets/img/logo-um.png" alt="" width="18" height="18">
-                <img src="assets/img/logo-um-tlu.png" alt="" width="22" height="18">
-              </span>
-              <span class="ktm-mini-card__tag">CALON MABA 2026</span>
+            <div class="ktm-mini-card__body">
+              <div class="ktm-mini-card__top">
+                <div class="ktm-mini-card__ava">
+                  <img src="assets/img/mascot-ft.png" alt="" width="54" height="54" loading="lazy">
+                </div>
+                <div class="ktm-mini-card__hdr">
+                  <span class="ktm-mini-card__emblem"><img src="assets/img/logo-um.png" alt="" width="18" height="18"></span>
+                  <div>
+                    <strong>UNIVERSITAS NEGERI MALANG</strong>
+                    <small>SIMULASI CALON MABA 2026</small>
+                  </div>
+                </div>
+              </div>
+              <div class="ktm-mini-card__bot">
+                <div class="ktm-mini-card__info">
+                  <strong>NAMAMU DI SINI</strong>
+                  <code>260584910273</code>
+                  <span>S1 Teknik Informatika</span>
+                  <em>FT · Fakultas Teknik</em>
+                </div>
+              </div>
             </div>
-            <div class="ktm-mini-card__mid">
-              <div class="ktm-mini-card__ava">
-                <img src="assets/img/mascot-ft.png" alt="" width="48" height="58" loading="lazy">
-              </div>
-              <div class="ktm-mini-card__info">
-                <span class="ktm-mini-card__chip"></span>
-                <strong>Namamu di Sini</strong>
-                <span>S1 Teknik Informatika</span>
-                <em>FT · Fakultas Teknik</em>
-              </div>
+            <div class="ktm-mini-card__bar">
+              <span></span>
             </div>
           </div>
         </div>
       </div>
     `;
 
-    /* 2. Render Modal Shell KTM Virtual */
+    /* 2. Build Modal Dialog + Inline 1:1 Interactive Cropper */
     function buildDialog() {
       const facOpts = FACULTIES.map((f) => `<option value="${esc(f.id)}">${esc(f.short)} · ${esc(f.name)}</option>`).join("");
       dlg.innerHTML = `
         <div class="ktm-dlg__head">
           <div>
             <h3 id="ktm-dialog-title">KTM Virtual Calon Maba UM</h3>
-            <p class="ktm-dlg__sub">Kartu simulasi penyemangat buat IG Story &amp; status WA</p>
+            <p class="ktm-dlg__sub">Kartu simulasi penyemangat · Bukan KTM resmi UM</p>
           </div>
           <button type="button" class="dlg__close" data-ktm-close aria-label="Tutup generator KTM">✕</button>
         </div>
         <div class="ktm-dlg__body">
           <div class="ktm-grid">
             <div class="ktm-stage">
-              <div class="ktm-card" id="ktm-card">
-                <span class="ktm-card__sheen" aria-hidden="true"></span>
-                <span class="ktm-card__wm" id="ktm-wm" aria-hidden="true">FT</span>
-                <div class="ktm-card__head">
-                  <div class="ktm-card__brand">
-                    <span class="ktm-card__logos">
-                      <img src="assets/img/logo-um.png" alt="Logo UM" width="24" height="24">
-                      <i></i>
-                      <img src="assets/img/logo-um-tlu.png" alt="The Learning University" width="30" height="24">
-                    </span>
-                    <div class="ktm-card__inst">
-                      <strong>UNIVERSITAS NEGERI MALANG</strong>
-                      <span>Kartu Simulasi Calon Mahasiswa</span>
-                    </div>
-                  </div>
-                  <span class="ktm-card__pill">CALON MABA 2026</span>
+              <!-- Panel Cropper 1:1 Interaktif (muncul saat pengguna memasukkan foto sendiri) -->
+              <div class="ktm-cropper" id="ktm-cropper" hidden>
+                <div class="ktm-cropper__head">
+                  <strong>Sesuaikan Foto 1:1</strong>
+                  <span>Geser foto &amp; atur zoom biar wajah pas di tengah</span>
                 </div>
-                <div class="ktm-card__main">
-                  <div class="ktm-card__photo" id="ktm-photo-box">
-                    <img id="ktm-photo-img" src="assets/img/mascot-ft.png" alt="Avatar KTM Virtual">
-                  </div>
-                  <div class="ktm-card__meta">
-                    <div class="ktm-card__chip-row">
-                      <span class="ktm-chip" aria-hidden="true"><i></i><i></i></span>
-                      <div class="ktm-nim">
-                        <small>NIM SIMULASI</small>
-                        <code id="ktm-nim"></code>
-                      </div>
-                    </div>
-                    <div class="ktm-name" id="ktm-preview-name">Calon Maba UM</div>
-                    <div class="ktm-prodi-block">
-                      <small>PROGRAM STUDI INCARAN</small>
-                      <strong id="ktm-preview-prodi"></strong>
-                    </div>
-                    <span class="ktm-fac-pill" id="ktm-preview-fac"></span>
-                  </div>
+                <div class="ktm-cropper__box" id="ktm-crop-box">
+                  <canvas id="ktm-crop-canvas" width="480" height="480" aria-label="Area pemotongan foto 1 banding 1"></canvas>
+                  <div class="ktm-cropper__grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="ktm-card__foot">
-                  <span class="ktm-barcode" aria-hidden="true"></span>
-                  <span class="ktm-card__disc">Simulasi penyemangat · Bukan KTM resmi UM · @zrfkyyy_</span>
+                <div class="ktm-cropper__ctrl">
+                  <label for="ktm-crop-zoom">Zoom</label>
+                  <input type="range" id="ktm-crop-zoom" min="1" max="3" step="0.02" value="1">
+                  <button type="button" class="ktm-mini-btn" id="ktm-crop-reset">Reset</button>
+                </div>
+                <div class="ktm-cropper__actions">
+                  <button type="button" class="btn btn--accent" id="ktm-crop-apply">Pakai Foto Ini</button>
+                  <button type="button" class="btn btn--secondary" id="ktm-crop-cancel">Batal</button>
                 </div>
               </div>
-              <p class="ktm-hint">Arahkan kursor ke kartu untuk efek kilau 3D. Warna &amp; maskot otomatis ikut fakultas pilihanmu.</p>
+
+              <!-- Live Preview Kartu KTM (Rasio 16:10, Foto Strictly 1:1) -->
+              <div class="ktm-preview-wrap" id="ktm-preview-wrap">
+                <div class="ktm-card" id="ktm-card">
+                  <span class="ktm-card__sheen" aria-hidden="true"></span>
+                  <div class="ktm-card__surface">
+                    <span class="ktm-card__wm" aria-hidden="true">UM</span>
+                    <div class="ktm-card__top">
+                      <div class="ktm-card__photo" id="ktm-photo-box">
+                        <img id="ktm-photo-img" src="assets/img/mascot-ft.png" alt="Avatar 1:1 KTM Virtual">
+                      </div>
+                      <div class="ktm-card__hdr">
+                        <div class="ktm-card__hdr-row">
+                          <span class="ktm-card__emblem">
+                            <img src="assets/img/logo-um.png" alt="Lambang UM" width="28" height="28">
+                          </span>
+                          <div class="ktm-card__titles">
+                            <strong>UNIVERSITAS NEGERI MALANG</strong>
+                            <span>um-expo-campus.vercel.app · Panduan Calon Maba</span>
+                          </div>
+                        </div>
+                        <span class="ktm-card__pill">SIMULASI CALON MABA 2026</span>
+                      </div>
+                    </div>
+
+                    <div class="ktm-card__bottom">
+                      <div class="ktm-card__ident">
+                        <div class="ktm-name" id="ktm-preview-name">CALON MABA UM</div>
+                        <code class="ktm-nim-code" id="ktm-nim"></code>
+                        <strong class="ktm-prodi-txt" id="ktm-preview-prodi"></strong>
+                        <span class="ktm-fac-pill" id="ktm-preview-fac"></span>
+                      </div>
+                      <div class="ktm-card__mascot-box">
+                        <img id="ktm-cheer-img" src="assets/img/mascot-ft.png" alt="Maskot Cakra Fakultas">
+                        <strong id="ktm-cheer-tag">TIM FT UM</strong>
+                        <span>@zrfkyyy_</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ktm-card__bar">
+                    <span class="ktm-barcode" aria-hidden="true"></span>
+                    <span class="ktm-card__disc">Kartu simulasi penyemangat · Bukan KTM resmi UM</span>
+                  </div>
+                </div>
+                <p class="ktm-hint">Foto pada kartu selalu rapi 1:1. Warna, NIM acak, dan maskot Cakra otomatis menyesuaikan fakultasmu.</p>
+              </div>
             </div>
 
             <div class="ktm-form">
               <div class="ktm-field">
-                <label for="ktm-name">Nama di Kartu</label>
+                <div class="ktm-field__row">
+                  <label for="ktm-name">Nama di Kartu</label>
+                  <button type="button" class="ktm-nim-reroll" id="ktm-reroll-nim" title="Buat nomor NIM simulasi acak baru">Acak NIM ↻</button>
+                </div>
                 <input type="text" id="ktm-name" class="input" maxlength="28" autocomplete="name" placeholder="Contoh: Rifky Pratama">
               </div>
 
@@ -640,15 +708,16 @@
               </div>
 
               <div class="ktm-field">
-                <span class="ktm-lbl">Foto di Kartu</span>
+                <span class="ktm-lbl">Foto di Kartu (Rasio 1:1)</span>
                 <div class="ktm-seg" role="group" aria-label="Pilih sumber foto kartu">
                   <button type="button" class="ktm-seg__btn is-active" data-ktm-photo="cakra">Maskot Cakra</button>
                   <button type="button" class="ktm-seg__btn" data-ktm-photo="custom">Foto Sendiri</button>
                 </div>
                 <input type="file" id="ktm-file" accept="image/*" hidden>
                 <div class="ktm-upload-row" id="ktm-upload-row" hidden>
-                  <button type="button" class="btn btn--secondary ktm-upload-btn" id="ktm-pick-btn">Pilih Foto dari Perangkat</button>
-                  <span class="ktm-upload-note" id="ktm-upload-note">Diproses lokal di perangkatmu</span>
+                  <button type="button" class="btn btn--secondary ktm-upload-btn" id="ktm-pick-btn">Pilih Foto</button>
+                  <button type="button" class="btn btn--secondary ktm-upload-btn" id="ktm-recrop-btn" hidden>Atur Crop 1:1</button>
+                  <span class="ktm-upload-note" id="ktm-upload-note">Otomatis crop 1:1 lokal</span>
                 </div>
               </div>
 
@@ -664,7 +733,7 @@
                 <button type="button" class="btn btn--accent" id="ktm-download">Unduh PNG</button>
                 <button type="button" class="btn btn--secondary" id="ktm-share">Bagikan</button>
               </div>
-              <p class="ktm-privacy">Diproses 100% di browsermu (foto tidak diunggah ke server). Kartu ini hanya simulasi penyemangat, bukan KTM resmi UM.</p>
+              <p class="ktm-privacy">Foto di-crop &amp; diproses 100% di perangkatmu tanpa diunggah ke server. NIM dibuat acak sebagai simulasi penyemangat, bukan KTM resmi UM.</p>
             </div>
           </div>
         </div>
@@ -676,10 +745,150 @@
       const fileIn = $("#ktm-file", dlg);
       const uploadRow = $("#ktm-upload-row", dlg);
       const pickBtn = $("#ktm-pick-btn", dlg);
+      const recropBtn = $("#ktm-recrop-btn", dlg);
       const uploadNote = $("#ktm-upload-note", dlg);
       const cardEl = $("#ktm-card", dlg);
+      const previewWrap = $("#ktm-preview-wrap", dlg);
+      const cropperEl = $("#ktm-cropper", dlg);
+      const cropCanvas = $("#ktm-crop-canvas", dlg);
+      const cropZoom = $("#ktm-crop-zoom", dlg);
+      const cropReset = $("#ktm-crop-reset", dlg);
+      const cropApply = $("#ktm-crop-apply", dlg);
+      const cropCancel = $("#ktm-crop-cancel", dlg);
+      const rerollBtn = $("#ktm-reroll-nim", dlg);
       const dlBtn = $("#ktm-download", dlg);
       const shBtn = $("#ktm-share", dlg);
+
+      /* --- Logika Cropper 1:1 Presisi --- */
+      function clampCrop() {
+        const img = state.rawPhotoImg;
+        if (!img) return;
+        const size = 480;
+        const baseScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+        const sc = baseScale * state.crop.zoom;
+        const dw = img.naturalWidth * sc;
+        const dh = img.naturalHeight * sc;
+        const maxX = Math.max(0, (dw - size) / 2);
+        const maxY = Math.max(0, (dh - size) / 2);
+        state.crop.x = Math.max(-maxX, Math.min(maxX, state.crop.x));
+        state.crop.y = Math.max(-maxY, Math.min(maxY, state.crop.y));
+      }
+
+      function drawCropPreview() {
+        const img = state.rawPhotoImg;
+        if (!img || !cropCanvas) return;
+        clampCrop();
+        const size = 480;
+        const ctx = cropCanvas.getContext("2d");
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = "#07142E";
+        ctx.fillRect(0, 0, size, size);
+        const baseScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+        const sc = baseScale * state.crop.zoom;
+        const dw = img.naturalWidth * sc;
+        const dh = img.naturalHeight * sc;
+        const dx = (size - dw) / 2 + state.crop.x;
+        const dy = (size - dh) / 2 + state.crop.y;
+        safeDrawImage(ctx, img, dx, dy, dw, dh);
+      }
+
+      function openCropper(img, resetPos) {
+        state.rawPhotoImg = img;
+        state.cropping = true;
+        if (resetPos) {
+          state.crop = { zoom: 1, x: 0, y: 0 };
+          cropZoom.value = "1";
+        } else {
+          cropZoom.value = String(state.crop.zoom);
+        }
+        previewWrap.hidden = true;
+        cropperEl.hidden = false;
+        drawCropPreview();
+      }
+
+      function closeCropper() {
+        state.cropping = false;
+        cropperEl.hidden = true;
+        previewWrap.hidden = false;
+      }
+
+      function commitCrop() {
+        const img = state.rawPhotoImg;
+        if (!img) { closeCropper(); return; }
+        clampCrop();
+        const out = document.createElement("canvas");
+        const outSize = 600;
+        out.width = outSize;
+        out.height = outSize;
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = "#07142E";
+        ctx.fillRect(0, 0, outSize, outSize);
+        const ratio = outSize / 480;
+        const baseScale = Math.max(480 / img.naturalWidth, 480 / img.naturalHeight);
+        const sc = baseScale * state.crop.zoom * ratio;
+        const dw = img.naturalWidth * sc;
+        const dh = img.naturalHeight * sc;
+        const dx = (outSize - dw) / 2 + state.crop.x * ratio;
+        const dy = (outSize - dh) / 2 + state.crop.y * ratio;
+        safeDrawImage(ctx, img, dx, dy, dw, dh);
+        try {
+          state.userPhotoUrl = out.toDataURL("image/jpeg", 0.92);
+        } catch (e) {
+          state.userPhotoUrl = "";
+        }
+        state.photoMode = state.userPhotoUrl ? "custom" : "cakra";
+        pickBtn.textContent = "Ganti Foto";
+        recropBtn.hidden = !state.rawPhotoImg;
+        uploadNote.textContent = state.rawPhotoName
+          ? (state.rawPhotoName.length > 20 ? state.rawPhotoName.slice(0, 17) + "…" : state.rawPhotoName)
+          : "Crop 1:1 siap dipakai";
+        closeCropper();
+        syncCard();
+        if (window.UMSfx) window.UMSfx.star();
+      }
+
+      /* Pointer drag pada area cropper (mendukung mouse & sentuhan jari HP) */
+      let dragging = false, startPx = 0, startPy = 0, startCx = 0, startCy = 0;
+      cropCanvas.addEventListener("pointerdown", (e) => {
+        if (!state.rawPhotoImg) return;
+        dragging = true;
+        startPx = e.clientX;
+        startPy = e.clientY;
+        startCx = state.crop.x;
+        startCy = state.crop.y;
+        try { cropCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      cropCanvas.addEventListener("pointermove", (e) => {
+        if (!dragging || !state.rawPhotoImg) return;
+        const rect = cropCanvas.getBoundingClientRect();
+        const scale = 480 / Math.max(1, rect.width);
+        state.crop.x = startCx + (e.clientX - startPx) * scale;
+        state.crop.y = startCy + (e.clientY - startPy) * scale;
+        drawCropPreview();
+      });
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { cropCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      cropCanvas.addEventListener("pointerup", stopDrag);
+      cropCanvas.addEventListener("pointercancel", stopDrag);
+
+      cropZoom.addEventListener("input", () => {
+        state.crop.zoom = parseFloat(cropZoom.value) || 1;
+        drawCropPreview();
+      });
+      cropReset.addEventListener("click", () => {
+        state.crop = { zoom: 1, x: 0, y: 0 };
+        cropZoom.value = "1";
+        drawCropPreview();
+      });
+      cropApply.addEventListener("click", commitCrop);
+      cropCancel.addEventListener("click", () => {
+        closeCropper();
+        if (!state.userPhotoUrl) state.photoMode = "cakra";
+        syncCard();
+      });
 
       function fillProdi(keepName) {
         prodiSel.innerHTML = state.fac.prodi.map((p) => `<option value="${esc(p.n)}">${esc(p.n)}</option>`).join("");
@@ -690,27 +899,31 @@
 
       function syncCard() {
         const acc = facAccent(state.fac);
-        state.nim = makeSimNim(state.name, state.fac.id, state.prodiName);
         cardEl.style.setProperty("--kc1", acc.c1);
         cardEl.style.setProperty("--kc2", acc.c2);
         cardEl.style.setProperty("--kpbg", acc.pillBg);
         cardEl.style.setProperty("--kptxt", acc.pillText);
 
-        $("#ktm-wm", dlg).textContent = state.fac.short;
         $("#ktm-nim", dlg).textContent = state.nim;
-        $("#ktm-preview-name", dlg).textContent = (state.name || "").trim() || "Calon Maba UM";
+        $("#ktm-preview-name", dlg).textContent = ((state.name || "").trim() || "CALON MABA UM").toUpperCase();
         $("#ktm-preview-prodi", dlg).textContent = state.prodiName;
         $("#ktm-preview-fac", dlg).textContent = `${state.fac.short} · ${state.fac.name}`;
+
+        const mascotSrc = state.fac.mascot || "assets/img/cakra-welcome.webp";
+        const cheerImg = $("#ktm-cheer-img", dlg);
+        cheerImg.src = mascotSrc;
+        cheerImg.alt = `Maskot Cakra ${state.fac.name}`;
+        $("#ktm-cheer-tag", dlg).textContent = `TIM ${state.fac.short} UM`;
 
         const photoBox = $("#ktm-photo-box", dlg);
         const photoImg = $("#ktm-photo-img", dlg);
         if (state.photoMode === "custom" && state.userPhotoUrl) {
           photoBox.classList.add("is-custom");
           photoImg.src = state.userPhotoUrl;
-          photoImg.alt = "Foto pilihan pengguna";
+          photoImg.alt = "Foto 1:1 pilihan pengguna";
         } else {
           photoBox.classList.remove("is-custom");
-          photoImg.src = state.fac.mascot || "assets/img/cakra-welcome.webp";
+          photoImg.src = mascotSrc;
           photoImg.alt = `Maskot Cakra ${state.fac.name}`;
         }
 
@@ -718,6 +931,7 @@
           b.classList.toggle("is-active", b.dataset.ktmPhoto === state.photoMode);
         });
         uploadRow.hidden = state.photoMode !== "custom";
+        recropBtn.hidden = !(state.photoMode === "custom" && state.rawPhotoImg);
         dlg.querySelectorAll("[data-ktm-fmt]").forEach((b) => {
           b.classList.toggle("is-active", b.dataset.ktmFmt === state.format);
         });
@@ -727,10 +941,16 @@
         state.name = nameIn.value;
         syncCard();
       });
+      rerollBtn.addEventListener("click", () => {
+        state.nim = generateRandomNim(state.fac.id);
+        syncCard();
+        if (window.UMSfx) window.UMSfx.pop();
+      });
       facSel.addEventListener("change", () => {
         const next = facMap.get(facSel.value);
         if (!next) return;
         state.fac = next;
+        state.nim = generateRandomNim(next.id);
         fillProdi(null);
         syncCard();
         if (window.UMSfx) window.UMSfx.fac(next.id);
@@ -743,16 +963,18 @@
 
       dlg.addEventListener("click", (e) => {
         if (e.target.closest("[data-ktm-close]")) {
+          closeCropper();
           if (window.UMSfx) window.UMSfx.pop();
           dlg.close();
           return;
         }
         const phBtn = e.target.closest("[data-ktm-photo]");
         if (phBtn) {
-          state.photoMode = phBtn.dataset.ktmPhoto;
+          const mode = phBtn.dataset.ktmPhoto;
+          state.photoMode = mode;
+          if (mode === "cakra") closeCropper();
           if (window.UMSfx) window.UMSfx.pop();
           syncCard();
-          if (state.photoMode === "custom" && !state.userPhotoUrl) fileIn.click();
           return;
         }
         const fmtBtn = e.target.closest("[data-ktm-fmt]");
@@ -763,32 +985,46 @@
         }
       });
 
-      pickBtn.addEventListener("click", () => fileIn.click());
+      pickBtn.addEventListener("click", () => {
+        fileIn.value = "";
+        fileIn.click();
+      });
+      recropBtn.addEventListener("click", () => {
+        if (state.rawPhotoImg) openCropper(state.rawPhotoImg, false);
+      });
       fileIn.addEventListener("change", () => {
         const f = fileIn.files && fileIn.files[0];
         if (!f) return;
+        state.rawPhotoName = f.name || "foto";
         const reader = new FileReader();
         reader.onload = () => {
-          state.userPhotoUrl = String(reader.result || "");
-          state.photoMode = "custom";
-          pickBtn.textContent = "Ganti Foto";
-          uploadNote.textContent = f.name.length > 22 ? f.name.slice(0, 19) + "…" : f.name;
-          syncCard();
-          if (window.UMSfx) window.UMSfx.star();
+          const im = new Image();
+          im.onload = () => {
+            if (!im.naturalWidth || !im.naturalHeight) {
+              if (window.notifyCakra) window.notifyCakra("Format foto belum didukung, coba pakai JPG atau PNG ya!");
+              return;
+            }
+            openCropper(im, true);
+          };
+          im.onerror = () => {
+            if (window.notifyCakra) window.notifyCakra("Gagal membaca foto. Coba pilih foto JPG/PNG lain ya!");
+          };
+          im.src = String(reader.result || "");
+        };
+        reader.onerror = () => {
+          if (window.notifyCakra) window.notifyCakra("Gagal membuka file foto dari perangkat.");
         };
         reader.readAsDataURL(f);
       });
 
-      /* 3D Tilt & kilau foil lembut pada kartu preview di desktop */
+      /* 3D Tilt halus di desktop */
       if (!reducedMotion() && matchMedia("(hover: hover) and (pointer: fine)").matches) {
         cardEl.addEventListener("pointermove", (e) => {
           const r = cardEl.getBoundingClientRect();
           const px = (e.clientX - r.left) / Math.max(1, r.width);
           const py = (e.clientY - r.top) / Math.max(1, r.height);
-          const rx = (0.5 - py) * 9;
-          const ry = (px - 0.5) * 11;
-          cardEl.style.setProperty("--krx", rx.toFixed(2) + "deg");
-          cardEl.style.setProperty("--kry", ry.toFixed(2) + "deg");
+          cardEl.style.setProperty("--krx", ((0.5 - py) * 7).toFixed(2) + "deg");
+          cardEl.style.setProperty("--kry", ((px - 0.5) * 9).toFixed(2) + "deg");
           cardEl.style.setProperty("--ksx", (px * 100).toFixed(1) + "%");
           cardEl.style.setProperty("--ksy", (py * 100).toFixed(1) + "%");
         }, { passive: true });
@@ -802,6 +1038,7 @@
 
       async function exportPng(tryShare) {
         if (state.exporting) return;
+        if (state.cropping) commitCrop();
         state.exporting = true;
         const origDl = dlBtn.textContent;
         const origSh = shBtn.textContent;
@@ -809,9 +1046,15 @@
         shBtn.disabled = true;
         (tryShare ? shBtn : dlBtn).textContent = "Menyiapkan…";
         try {
-          const canvas = await renderExportCanvas(state);
-          const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-          if (!blob) throw new Error("Blob kosong");
+          let canvas = await renderExportCanvas(state, false);
+          let blob = await canvasToBlobSafe(canvas);
+          if (!blob) {
+            /* Fallback aman bila ada aset yang terkena kebijakan origin/file lokal */
+            canvas = await renderExportCanvas(state, true);
+            blob = await canvasToBlobSafe(canvas);
+          }
+          if (!blob) throw new Error("Canvas export gagal");
+
           const slug = ((state.name || "calon-maba").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) || "calon-maba";
           const fname = state.format === "story" ? `story-ktm-um-${slug}.png` : `ktm-calon-maba-um-${slug}.png`;
 
@@ -833,10 +1076,11 @@
           const a = document.createElement("a");
           a.href = url;
           a.download = fname;
+          a.style.display = "none";
           document.body.appendChild(a);
           a.click();
           a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setTimeout(() => URL.revokeObjectURL(url), 8000);
           if (window.UMSfx) window.UMSfx.star();
           if (window.notifyCakra) {
             window.notifyCakra(state.format === "story"
@@ -857,13 +1101,15 @@
 
       dlBtn.addEventListener("click", () => exportPng(false));
       shBtn.addEventListener("click", () => exportPng(true));
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("click", (e) => { if (e.target === dlg && !state.cropping) dlg.close(); });
 
       dlg._syncInit = (facId, prodiName) => {
         if (facId && facMap.has(facId)) state.fac = facMap.get(facId);
+        state.nim = generateRandomNim(state.fac.id);
         facSel.value = state.fac.id;
         fillProdi(prodiName);
         nameIn.value = state.name;
+        closeCropper();
         syncCard();
       };
     }
@@ -871,7 +1117,6 @@
     buildDialog();
 
     function openKtm(facId, prodiName) {
-      /* Jika belum dipilihkan prodi, cek prodi incaran pertama milik pengguna biar makin personal */
       let fid = facId, pname = prodiName;
       if (!fid && window.UMWishlist && typeof window.UMWishlist.list === "function") {
         const saved = window.UMWishlist.list();
