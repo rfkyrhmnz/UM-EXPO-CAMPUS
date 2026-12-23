@@ -12,11 +12,16 @@
       $5/bulan gratis ≈ 145 foto/bulan setelah verifikasi kartu di Vercel Dashboard)
    ============================================================================ */
 
-const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
-const GATEWAY_MODELS = [
+const GATEWAY_EDITS_URL = "https://ai-gateway.vercel.sh/v1/images/edits";
+const GATEWAY_CHAT_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
+const GATEWAY_EDIT_MODELS = [
+  "bfl/flux-2-pro",
+  "bfl/flux-2-klein-9b",
+  "bfl/flux-2-klein-4b",
+];
+const GATEWAY_CHAT_MODELS = [
   "google/gemini-3.1-flash-lite-image",
   "google/gemini-2.5-flash-image",
-  "google/gemini-3.1-flash-image",
 ];
 const GEMINI_DIRECT_MODELS = [
   "gemini-2.5-flash-image",
@@ -271,11 +276,14 @@ async function runGeminiDirect({ origin, userDataUrl, poseDesc, styleCfg }) {
   return { ok: false, status: lastStatus, detail: lastDetail };
 }
 
-/* Engine 3: Vercel AI Gateway (AI_GATEWAY_API_KEY atau VERCEL_OIDC_TOKEN) */
+/* Engine 3: Vercel AI Gateway (Free Tier FLUX.2 /v1/images/edits + fallback Gemini chat) */
 async function runVercelGateway({ origin, token, userDataUrl, poseDesc, styleCfg }) {
+  const userParsed = parseDataUrl(userDataUrl);
+  if (!userParsed) throw new Error("Format foto wajah tidak valid.");
+
   const [bgRef, almetRef, logoRef] = await Promise.all([
     fetchRefBinary(origin, "/assets/img/almet-grarek-bg.jpg", "image/jpeg"),
-    fetchRefBinary(origin, `/assets/img/${styleCfg.refFile}`, "image/webp"),
+    fetchRefBinary(origin, `/assets/img/${styleCfg.ref512File}`, "image/jpeg"),
     fetchRefBinary(origin, "/assets/img/logo-um.png", "image/png"),
   ]);
 
@@ -283,45 +291,94 @@ async function runVercelGateway({ origin, token, userDataUrl, poseDesc, styleCfg
   let lastStatus = 502;
   let lastDetail = "";
 
-  for (const model of GATEWAY_MODELS) {
-    const res = await fetch(GATEWAY_URL, {
+  /* 3a. Coba model FLUX.2 Multi-Reference (tersedia di Vercel AI Gateway Free Tier!) */
+  for (const model of GATEWAY_EDIT_MODELS) {
+    const form = new FormData();
+    form.append("model", model);
+    form.append("prompt", prompt);
+    form.append("size", "768x1024");
+    form.append("image[]", new Blob([userParsed.buf], { type: userParsed.mime }), "person.jpg");
+    form.append("image[]", new Blob([bgRef.buf], { type: bgRef.mime }), "grarek.jpg");
+    form.append("image[]", new Blob([almetRef.buf], { type: almetRef.mime }), "almet.jpg");
+    form.append("image[]", new Blob([logoRef.buf], { type: logoRef.mime }), "logo-um.png");
+
+    const res = await fetch(GATEWAY_EDITS_URL, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        modalities: ["text", "image"],
-        stream: false,
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: prompt },
-              { type: "image_url", image_url: { url: userDataUrl } },
-              { type: "image_url", image_url: { url: bgRef.dataUrl } },
-              { type: "image_url", image_url: { url: almetRef.dataUrl } },
-              { type: "image_url", image_url: { url: logoRef.dataUrl } },
-            ],
-          },
-        ],
-      }),
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
     });
 
     if (!res.ok) {
       lastStatus = res.status;
-      lastDetail = (await res.text().catch(() => "")).slice(0, 320);
-      if (res.status === 402 || res.status === 403) break;
+      lastDetail = (await res.text().catch(() => "")).slice(0, 360);
+      if (res.status === 402) break;
+      if (res.status === 403 && /customer_verification_required|credit card/i.test(lastDetail)) break;
       continue;
     }
 
     const data = await res.json().catch(() => null);
-    const outImage = extractImageFromGateway(data);
-    if (outImage) {
-      return { ok: true, image: outImage, model };
+    const first = data?.data?.[0];
+    if (first?.b64_json) {
+      const mime = sniffImageMime(first.b64_json);
+      return { ok: true, image: `data:${mime};base64,${first.b64_json}`, model };
     }
-    lastDetail = "Model tidak mengembalikan gambar.";
+    if (typeof first?.url === "string" && first.url.startsWith("data:image/")) {
+      return { ok: true, image: first.url, model };
+    }
+    if (typeof first?.url === "string" && first.url.startsWith("https://")) {
+      const imgRes = await fetch(first.url);
+      if (imgRes.ok) {
+        const mime = imgRes.headers.get("content-type")?.split(";")[0] || "image/jpeg";
+        const buf = Buffer.from(await imgRes.arrayBuffer());
+        return { ok: true, image: `data:${mime};base64,${buf.toString("base64")}`, model };
+      }
+    }
+    lastDetail = "Model FLUX.2 tidak mengembalikan gambar.";
+  }
+
+  /* 3b. Fallback ke Gemini Image chat/completions (jika akun punya paid credit) */
+  if (lastStatus !== 402 && !/customer_verification_required|credit card/i.test(lastDetail)) {
+    for (const model of GATEWAY_CHAT_MODELS) {
+      const res = await fetch(GATEWAY_CHAT_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          modalities: ["text", "image"],
+          stream: false,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: userDataUrl } },
+                { type: "image_url", image_url: { url: bgRef.dataUrl } },
+                { type: "image_url", image_url: { url: almetRef.dataUrl } },
+                { type: "image_url", image_url: { url: logoRef.dataUrl } },
+              ],
+            },
+          ],
+        }),
+      });
+
+      if (!res.ok) {
+        lastStatus = res.status;
+        lastDetail = (await res.text().catch(() => "")).slice(0, 360);
+        if (res.status === 402) break;
+        if (res.status === 403 && /customer_verification_required|credit card/i.test(lastDetail)) break;
+        continue;
+      }
+
+      const data = await res.json().catch(() => null);
+      const outImage = extractImageFromGateway(data);
+      if (outImage) {
+        return { ok: true, image: outImage, model };
+      }
+      lastDetail = "Model tidak mengembalikan gambar.";
+    }
   }
 
   return { ok: false, status: lastStatus, detail: lastDetail };
