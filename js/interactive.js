@@ -1332,12 +1332,6 @@ window.initInteractive = function () {
           title: a.title, desc: a.desc || "", credit: a.credit || "",
         }));
       }
-      if (name === "blueprint" && typeof CAMPUS !== "undefined" && CAMPUS.campuses && CAMPUS.campuses[0] && CAMPUS.campuses[0].plan) {
-        return CAMPUS.campuses[0].plan.spots.filter((s) => s.img).map((s) => ({
-          src: s.img, alt: s.name, tag: `Denah Kampus 1 · ${s.walk}`,
-          title: s.name, desc: s.desc || "", credit: "Universitas Negeri Malang",
-        }));
-      }
       return [];
     };
 

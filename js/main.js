@@ -128,16 +128,17 @@
         return;
       }
 
-      host.innerHTML = name
-        ? `<button type="button" class="visitor-chip is-set" data-v-edit aria-label="Ubah nama sapaan ${esc(first)}">
-            <span class="visitor-chip__dot" aria-hidden="true"></span>
-            <span>Hai, <strong>${esc(first)}</strong></span>
-            <small>Ubah</small>
-          </button>`
-        : `<button type="button" class="visitor-chip" data-v-edit aria-label="Atur nama panggilanmu di halaman ini">
-            <span class="visitor-chip__ic" aria-hidden="true">${icon("spark")}</span>
-            <span>Sapa dengan namamu</span>
-          </button>`;
+      if (!name) {
+        host.hidden = true;
+        host.innerHTML = "";
+        return;
+      }
+      host.hidden = false;
+      host.innerHTML = `<button type="button" class="visitor-chip is-set" data-v-edit aria-label="Ubah nama sapaan ${esc(first)}">
+        <span class="visitor-chip__dot" aria-hidden="true"></span>
+        <span>Hai, <strong>${esc(first)}</strong></span>
+        <small>Ubah</small>
+      </button>`;
     };
 
     host.addEventListener("click", (e) => {
@@ -1309,146 +1310,25 @@
         <div class="link-tiles link-tiles--2 mt-xs">${c.social.map((s) => `<a class="link-tile" href="${s.href}" target="_blank" rel="noopener"><span><strong>${esc(s.label)}</strong><small>${ph(s.text)}</small></span><span aria-hidden="true">↗</span></a>`).join("")}</div>`;
     }
 
-    /* Denah Interaktif & Google Maps Kampus 1, 2 & 3 UM */
+    /* Peta Interaktif Google Maps Kampus 1, 2 & 3 UM */
     const mapBox = $("#campus-maps");
     const list = c.campuses || [];
     if (mapBox && list.length) {
       let curIdx = 0;
-      let viewMode = "denah";
-      const spotByCampus = list.map(() => 0);
-
-      const routePath = (from, to) => {
-        if (!from || !to || from.id === to.id) return "";
-        const mx = Math.round((from.x + to.x) / 2);
-        const my = Math.round((from.y + to.y) / 2);
-        const cx = Math.abs(from.x - to.x) > Math.abs(from.y - to.y) ? mx : from.x;
-        const cy = Math.abs(from.x - to.x) > Math.abs(from.y - to.y) ? from.y : my;
-        return `M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
-      };
-
-      const renderBlueprint = (active, sIdx) => {
-        const plan = active.plan;
-        if (!plan || !plan.spots || !plan.spots.length) return "";
-        const spots = plan.spots;
-        const curSpot = spots[sIdx] || spots[0];
-        const gateSpot = spots[0];
-        const walkD = routePath(gateSpot, curSpot);
-        const prevIdx = (sIdx - 1 + spots.length) % spots.length;
-        const nextIdx = (sIdx + 1) % spots.length;
-
-        const svgMarkup = `
-          <svg class="cmap-svg" viewBox="0 0 720 420" role="img" aria-label="${esc(plan.tag)}">
-            <defs>
-              <pattern id="bp-grid-${esc(active.id)}" width="28" height="28" patternUnits="userSpaceOnUse">
-                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(180,210,255,0.08)" stroke-width="1"/>
-              </pattern>
-            </defs>
-            <rect width="720" height="420" fill="#081838"/>
-            <rect width="720" height="420" fill="url(#bp-grid-${esc(active.id)})"/>
-
-            <!-- Zona Bangunan & Taman -->
-            <g class="cmap-zones">
-              ${(plan.zones || []).map((z) => `
-                <rect class="cmap-zone cmap-zone--${esc(z.kind || "core")}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="${z.rx || 12}"/>
-                <text class="cmap-zone__lbl" x="${z.x + z.w / 2}" y="${z.y + z.h - 10}" text-anchor="middle">${esc(z.lbl || "")}</text>
-              `).join("")}
-            </g>
-
-            <!-- Jalan & Koridor Kampus -->
-            <g class="cmap-roads">
-              ${(plan.roads || []).map((r) => `
-                <path class="cmap-road${r.minor ? " is-minor" : ""}" d="${esc(r.d)}"/>
-                ${r.label ? `<text class="cmap-road__lbl" x="${r.lx}" y="${r.ly}">${esc(r.label)}</text>` : ""}
-              `).join("")}
-            </g>
-
-            <!-- Rute Jalan Kaki dari Gerbang Utama ke Spot Aktif -->
-            ${walkD ? `<path class="cmap-route" d="${walkD}"/>` : ""}
-          </svg>`;
-
-        const pinsMarkup = spots.map((sp, i) => {
-          const isOn = i === sIdx;
-          const left = ((sp.x / 720) * 100).toFixed(2);
-          const top = ((sp.y / 420) * 100).toFixed(2);
-          return `<button type="button" class="cmap-pin${isOn ? " is-active" : ""}${i === 0 ? " is-gate" : ""}" style="left:${left}%;top:${top}%" data-sidx="${i}" aria-pressed="${isOn}" aria-label="${esc(sp.num)} ${esc(sp.name)} (${esc(sp.walk)})">
-            <span class="cmap-pin__ring" aria-hidden="true"></span>
-            <span class="cmap-pin__num">${esc(sp.num)}</span>
-            <span class="cmap-pin__lbl">${esc(sp.short)}</span>
-          </button>`;
-        }).join("");
-
-        const spotMedia = curSpot.img
-          ? `<figure class="cmap-spot__photo" role="button" tabindex="0" data-lb-group="blueprint" data-lb-idx="${sIdx}" aria-label="Perbesar foto ${esc(curSpot.name)}">
-              <img src="${esc(curSpot.img)}" alt="${esc(curSpot.name)}" loading="lazy">
-              <span class="cmap-spot__zoom" aria-hidden="true">Perbesar ↗</span>
-            </figure>`
-          : `<div class="cmap-spot__arch" aria-hidden="true">
-              <span class="cmap-spot__arch-ic">${icon(curSpot.icon || "building")}</span>
-              <span class="cmap-spot__arch-code">${esc(active.short)} · ${esc(curSpot.num)}</span>
-              <small>${esc(curSpot.zone || active.city)}</small>
-            </div>`;
-
-        return `
-          <div class="cmap-bp-wrap">
-            <div class="cmap-bp-meta">
-              <span class="cmap-bp-tag">${esc(plan.tag)}</span>
-              <div class="cmap-bp-hud" aria-hidden="true">
-                <span class="cmap-bp-scale">${esc(plan.scale || "±100 m")}</span>
-                <span class="cmap-bp-compass">U ↑</span>
-              </div>
-            </div>
-            <div class="cmap-bp-canvas">
-              ${svgMarkup}
-              <div class="cmap-pins">${pinsMarkup}</div>
-            </div>
-            <div class="cmap-chips" role="tablist" aria-label="Daftar spot ${esc(active.name)}">
-              ${spots.map((sp, i) => `
-                <button type="button" class="cmap-chip${i === sIdx ? " is-active" : ""}" role="tab" aria-selected="${i === sIdx}" data-sidx="${i}">
-                  <span>${esc(sp.num)}</span>${esc(sp.short)}
-                </button>`).join("")}
-            </div>
-            <div class="cmap-spot" aria-live="polite">
-              ${spotMedia}
-              <div class="cmap-spot__body">
-                <div class="cmap-spot__top">
-                  <span class="cmap-spot__walk">${esc(curSpot.walk)}</span>
-                  <div class="cmap-spot__nav">
-                    <button type="button" class="cmap-step" data-sidx="${prevIdx}" aria-label="Spot sebelumnya">‹</button>
-                    <span>${sIdx + 1}/${spots.length}</span>
-                    <button type="button" class="cmap-step" data-sidx="${nextIdx}" aria-label="Spot berikutnya">›</button>
-                  </div>
-                </div>
-                <h4>${esc(curSpot.name)}</h4>
-                <p>${esc(curSpot.desc)}</p>
-                ${curSpot.chips && curSpot.chips.length ? `<div class="cmap-spot__tags">${curSpot.chips.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
-              </div>
-            </div>
-          </div>`;
-      };
-
       const drawMap = () => {
         const active = list[curIdx] || list[0];
-        const sIdx = spotByCampus[curIdx] || 0;
-        const hasPlan = !!(active.plan && active.plan.spots && active.plan.spots.length);
-        const mode = hasPlan ? viewMode : "gmaps";
-
         mapBox.innerHTML = `
           <div class="cmap-head">
             <div>
-              <h3>Denah &amp; Lokasi Kampus 1, 2 &amp; 3 UM</h3>
-              <p class="small">Pilih kampus lalu klik titik gedung pada denah untuk lihat jarak jalan kaki dan fasilitasnya, atau pindah ke Google Maps kapan saja.</p>
+              <h3>Lokasi Kampus 1, 2 &amp; 3 UM</h3>
             </div>
-            <div class="cmap-mode" role="tablist" aria-label="Mode tampilan peta">
-              <button type="button" class="cmap-mode__btn${mode === "denah" ? " is-active" : ""}" role="tab" aria-selected="${mode === "denah"}" data-cmode="denah">Denah Interaktif</button>
-              <button type="button" class="cmap-mode__btn${mode === "gmaps" ? " is-active" : ""}" role="tab" aria-selected="${mode === "gmaps"}" data-cmode="gmaps">Google Maps</button>
-            </div>
+            <p class="small">Pilih kampus untuk langsung melihat lokasi di Google Maps, detail kawasan, dan buka rute navigasi.</p>
           </div>
           <div class="cmap-layout">
             <div class="cmap-list" role="tablist" aria-label="Pilih lokasi kampus UM">
               ${list.map((k, idx) => {
                 const on = idx === curIdx;
                 const shortCity = (k.city || "").replace(/^Kota\s+/i, "");
-                const nSpots = k.plan && k.plan.spots ? k.plan.spots.length : 0;
                 return `<button type="button" class="cmap-item${on ? " is-active" : ""}" role="tab" aria-selected="${on}" data-cidx="${idx}">
                   <div class="cmap-item__top">
                     <span class="cmap-item__num">0${idx + 1}</span>
@@ -1459,21 +1339,18 @@
                   <span class="cmap-item__sub">${esc(shortCity)}</span>
                   <span class="cmap-item__addr">${esc(k.addr)}</span>
                   ${k.focus ? `<p class="cmap-item__focus">${esc(k.focus)}</p>` : ""}
-                  ${nSpots ? `<span class="cmap-item__spots">${nSpots} titik denah interaktif</span>` : ""}
                 </button>`;
               }).join("")}
             </div>
             <div class="cmap-stage">
-              ${mode === "denah"
-                ? renderBlueprint(active, sIdx)
-                : `<div class="cmap-frame">
-                    <iframe
-                      title="Peta Google Maps ${esc(active.name)}"
-                      src="${esc(active.embedUrl)}"
-                      loading="lazy"
-                      allowfullscreen
-                      referrerpolicy="no-referrer-when-downgrade"></iframe>
-                  </div>`}
+              <div class="cmap-frame">
+                <iframe
+                  title="Peta Google Maps ${esc(active.name)}"
+                  src="${esc(active.embedUrl)}"
+                  loading="lazy"
+                  allowfullscreen
+                  referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
               <div class="cmap-bar">
                 <div class="cmap-bar__info">
                   <div class="cmap-bar__head">
@@ -1481,6 +1358,7 @@
                     ${active.city ? `<span class="cmap-bar__city">${esc(active.city)}</span>` : ""}
                   </div>
                   <p class="cmap-bar__addr">${esc(active.addr)}</p>
+                  ${active.focus ? `<p class="cmap-bar__focus">${esc(active.focus)}</p>` : ""}
                   ${active.access ? `<p class="cmap-bar__acc">${esc(active.access)}</p>` : ""}
                   ${active.coords ? `<small>Koordinat: ${esc(active.coords)}</small>` : ""}
                 </div>
@@ -1492,31 +1370,7 @@
             </div>
           </div>`;
       };
-
       mapBox.addEventListener("click", (e) => {
-        const modeBtn = e.target.closest("[data-cmode]");
-        if (modeBtn) {
-          const nextMode = modeBtn.dataset.cmode;
-          if (nextMode && nextMode !== viewMode) {
-            viewMode = nextMode;
-            drawMap();
-            if (window.UMSfx) window.UMSfx.pop();
-            trackEvent("campus_map_mode", { mode: viewMode, campus: list[curIdx].id });
-          }
-          return;
-        }
-        const spotBtn = e.target.closest("[data-sidx]");
-        if (spotBtn) {
-          const idx = +spotBtn.dataset.sidx;
-          const active = list[curIdx];
-          if (active && active.plan && active.plan.spots && active.plan.spots[idx] && idx !== spotByCampus[curIdx]) {
-            spotByCampus[curIdx] = idx;
-            drawMap();
-            if (window.UMSfx) window.UMSfx.tap();
-            trackEvent("campus_spot_select", { campus: active.id, spot: active.plan.spots[idx].id });
-          }
-          return;
-        }
         const btn = e.target.closest("[data-cidx]");
         if (!btn) return;
         const idx = +btn.dataset.cidx;
