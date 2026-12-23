@@ -92,81 +92,7 @@
         : "Yuk Jadi Bagian dari Keluarga Besar UM 2027!";
     }
   }
-
-  function setupVisitorBar() {
-    const host = $("#visitor-bar");
-    if (!host) return;
-    let editing = false;
-
-    const draw = () => {
-      const name = window.UMVisitor.get();
-      const first = window.UMVisitor.first();
-      if (editing) {
-        host.innerHTML = `
-          <form class="visitor-form" id="visitor-form">
-            <label class="sr-only" for="visitor-input">Nama panggilanmu</label>
-            <input id="visitor-input" class="visitor-form__in" type="text" maxlength="24" autocomplete="given-name" placeholder="Nama panggilanmu" value="${esc(name)}">
-            <button type="submit" class="visitor-form__save">Simpan</button>
-            ${name ? `<button type="button" class="visitor-form__clr" data-v-clear aria-label="Hapus nama">Hapus</button>` : ""}
-            <button type="button" class="visitor-form__x" data-v-cancel aria-label="Batal">✕</button>
-          </form>`;
-        const inp = $("#visitor-input", host);
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-        const form = $("#visitor-form", host);
-        if (form) {
-          form.onsubmit = (e) => {
-            e.preventDefault();
-            const val = inp ? inp.value : "";
-            window.UMVisitor.set(val, "hero-bar");
-            editing = false;
-            draw();
-            const f = window.UMVisitor.first();
-            if (window.UMSfx) window.UMSfx.pop();
-            if (f && window.notifyCakra) window.notifyCakra(`Halo ${f}! Selamat datang di panduan UM 2027!`);
-          };
-        }
-        return;
-      }
-
-      if (!name) {
-        host.hidden = true;
-        host.innerHTML = "";
-        return;
-      }
-      host.hidden = false;
-      host.innerHTML = `<button type="button" class="visitor-chip is-set" data-v-edit aria-label="Ubah nama sapaan ${esc(first)}">
-        <span class="visitor-chip__dot" aria-hidden="true"></span>
-        <span>Hai, <strong>${esc(first)}</strong></span>
-        <small>Ubah</small>
-      </button>`;
-    };
-
-    host.addEventListener("click", (e) => {
-      if (e.target.closest("[data-v-edit]")) {
-        editing = true;
-        draw();
-        return;
-      }
-      if (e.target.closest("[data-v-cancel]")) {
-        editing = false;
-        draw();
-        return;
-      }
-      if (e.target.closest("[data-v-clear]")) {
-        window.UMVisitor.clear("hero-bar");
-        editing = false;
-        draw();
-        if (window.UMSfx) window.UMSfx.pop();
-      }
-    });
-
-    window.addEventListener("um:visitor-name", () => {
-      syncVisitorCopy();
-      if (!editing) draw();
-    });
-    syncVisitorCopy();
-    draw();
-  }
+  window.addEventListener("um:visitor-name", syncVisitorCopy);
 
   /* ---------- Hero & nav ---------- */
   function renderHero() {
@@ -185,7 +111,7 @@
     b.textContent = h.ctaSecondary.label; b.href = h.ctaSecondary.href;
     $("#accreditation").textContent = ACCREDITATION;
     $("#last-updated").textContent = "Terakhir diperbarui: " + SITE.lastUpdated;
-    setupVisitorBar();
+    syncVisitorCopy();
   }
   function renderNav() {
     $("#bottom-nav").innerHTML = `<span class="bnav__slider" id="bnav-slider" aria-hidden="true"></span>` +
