@@ -122,12 +122,16 @@ window.initQuiz = function () {
 
   function renderCover(lastRes) {
     const p1 = lastRes && lastRes.ranked && lastRes.ranked[0];
+    const fn = window.UMVisitor && window.UMVisitor.first();
+    const introH = fn
+      ? `Masih bingung pilih prodi apa di UM, ${esc(fn)}? Yuk cek cocoknya di sini!`
+      : "Masih bingung pilih prodi apa di UM? Yuk cek cocoknya di sini!";
     box.innerHTML = `
       <div class="quiz-cover">
         <div class="quiz-cover__meta">
           <span>${QUIZ.length} Pertanyaan</span><span>±2 Menit</span><span>80 Prodi · 10 Fakultas</span>
         </div>
-        <h3 class="quiz__intro">Masih bingung pilih prodi apa di UM? Yuk cek cocoknya di sini!</h3>
+        <h3 class="quiz__intro">${introH}</h3>
         ${p1 ? `
           <div class="quiz-done-bar">
             <div class="quiz-done-bar__txt">
@@ -605,10 +609,14 @@ window.initQuiz = function () {
     }
 
     /* Judul Display Tegas Senada Hero Web */
+    const vName = window.UMVisitor ? window.UMVisitor.get() : "";
+    const vFirst = window.UMVisitor ? window.UMVisitor.first() : "";
+    const topEyebrow = vName ? `HASIL QUIZ · UNTUK ${vName.toUpperCase()}` : "HASIL QUIZ MINAT PRODI";
+    const topSub = vFirst ? `3 prodi UM yang paling pas buat ${vFirst}` : "3 prodi UM yang paling pas sama minatku";
     x.save();
     x.shadowColor = "rgba(4, 12, 32, 0.56)"; x.shadowBlur = 14; x.shadowOffsetY = 4;
     x.fillStyle = "#FFC83D"; x.font = "800 19px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    x.fillText("HASIL QUIZ MINAT PRODI", 64, 198);
+    x.fillText(topEyebrow, 64, 198);
 
     x.fillStyle = "#FFFFFF"; x.font = "800 68px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
     x.fillText("Pilihan Jurusanku", 64, 276);
@@ -617,7 +625,7 @@ window.initQuiz = function () {
     x.restore();
 
     x.fillStyle = "rgba(240, 244, 255, 0.90)"; x.font = "500 22px 'DM Sans', system-ui, sans-serif";
-    x.fillText("3 prodi UM yang paling pas sama minatku", 64, 412);
+    x.fillText(topSub, 64, 412);
 
     /* 3. KARTU MASKOT CAKRA FAKULTAS #1 — BERSIH TANPA MIRING BERLEBIH */
     x.save();
@@ -1107,4 +1115,13 @@ window.initQuiz = function () {
     });
   }
   start();
+  window.addEventListener("um:visitor-name", () => {
+    const h = box && box.querySelector(".quiz__intro");
+    if (h) {
+      const fn = window.UMVisitor && window.UMVisitor.first();
+      h.textContent = fn
+        ? `Masih bingung pilih prodi apa di UM, ${fn}? Yuk cek cocoknya di sini!`
+        : "Masih bingung pilih prodi apa di UM? Yuk cek cocoknya di sini!";
+    }
+  });
 };

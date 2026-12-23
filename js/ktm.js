@@ -603,7 +603,7 @@
               </div>
               <div class="ktm-mini-card__bot">
                 <div class="ktm-mini-card__info">
-                  <strong>NAMAMU DI SINI</strong>
+                  <strong id="ktm-teaser-name">${esc(((window.UMVisitor && window.UMVisitor.get()) || "NAMAMU DI SINI").toUpperCase())}</strong>
                   <code>${esc(state.nim)}</code>
                   <span>S1 Teknik Informatika</span>
                   <em>FT · Fakultas Teknik</em>
@@ -946,6 +946,7 @@
 
       nameIn.addEventListener("input", () => {
         state.name = nameIn.value;
+        if (window.UMVisitor) window.UMVisitor.set(state.name, "ktm");
         syncCard();
       });
       facSel.addEventListener("change", () => {
@@ -1106,6 +1107,8 @@
       dlg._syncInit = (facId, prodiName) => {
         if (facId && facMap.has(facId)) state.fac = facMap.get(facId);
         state.nim = makeUserNim(state.fac.id);
+        const globalName = window.UMVisitor ? window.UMVisitor.get() : "";
+        if (globalName) state.name = globalName;
         facSel.value = state.fac.id;
         fillProdi(prodiName);
         nameIn.value = state.name;
@@ -1115,6 +1118,19 @@
     }
 
     buildDialog();
+
+    window.addEventListener("um:visitor-name", (e) => {
+      const next = (e && e.detail && e.detail.name) || "";
+      const miniEl = $("#ktm-teaser-name", teaser);
+      if (miniEl) miniEl.textContent = (next || "NAMAMU DI SINI").toUpperCase();
+      if (!e || !e.detail || e.detail.source !== "ktm") {
+        state.name = next;
+        const ni = $("#ktm-name", dlg);
+        if (ni) ni.value = next;
+        const pn = $("#ktm-preview-name", dlg);
+        if (pn) pn.textContent = (next || "CALON MABA UM").toUpperCase();
+      }
+    });
 
     function openKtm(facId, prodiName) {
       let fid = facId, pname = prodiName;

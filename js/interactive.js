@@ -1332,6 +1332,12 @@ window.initInteractive = function () {
           title: a.title, desc: a.desc || "", credit: a.credit || "",
         }));
       }
+      if (name === "blueprint" && typeof CAMPUS !== "undefined" && CAMPUS.campuses && CAMPUS.campuses[0] && CAMPUS.campuses[0].plan) {
+        return CAMPUS.campuses[0].plan.spots.filter((s) => s.img).map((s) => ({
+          src: s.img, alt: s.name, tag: `Denah Kampus 1 · ${s.walk}`,
+          title: s.name, desc: s.desc || "", credit: "Universitas Negeri Malang",
+        }));
+      }
       return [];
     };
 
@@ -1778,6 +1784,15 @@ window.initInteractive = function () {
 
     const render = (item) => {
       if (!item) return;
+      const fn = window.UMVisitor && window.UMVisitor.first();
+      const bodyMsg = /^[A-Z]{2,}\b/.test(item.msg)
+        ? item.msg
+        : (item.msg.charAt(0).toLowerCase() + item.msg.slice(1));
+      const personalizedMsg = fn
+        ? (item.sec === "lokasi" || item.sec === "quiz" || item.sec === "daftar"
+          ? `${fn}, ${bodyMsg}`
+          : item.msg)
+        : item.msg;
       el.classList.toggle("is-min", minimized);
       el.innerHTML = minimized
         ? `<button type="button" class="cakra-comp__mini" data-comp-expand aria-label="Tampilkan tips Cakra">
@@ -1790,7 +1805,7 @@ window.initInteractive = function () {
             </button>
             <div class="cakra-comp__body">
               <span class="cakra-comp__tag">${esc(item.tag)}</span>
-              <p>${esc(item.msg)}</p>
+              <p>${esc(personalizedMsg)}</p>
               ${item.cta ? `<button type="button" class="cakra-comp__cta" data-comp-go="${esc(item.action || item.href || "")}">${esc(item.cta)} →</button>` : ""}
             </div>
             <button type="button" class="cakra-comp__x" data-comp-min aria-label="Perkecil Cakra">✕</button>
@@ -1896,6 +1911,9 @@ window.initInteractive = function () {
       raf = requestAnimationFrame(() => { raf = 0; syncVisibility(); });
     }, { passive: true });
     window.addEventListener("um:intro-done", () => setTimeout(syncVisibility, 400));
+    window.addEventListener("um:visitor-name", () => {
+      if (visible && curSec) render(items.find((x) => x.sec === curSec) || items[0]);
+    });
     setTimeout(syncVisibility, 900);
   }
 

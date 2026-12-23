@@ -37,6 +37,8 @@
     stage: '<path d="M3 20h18M5 20V9l7-4 7 4v11M9 20v-5h6v5"/>',
     sport: '<circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 0 0 18M3 12h18"/>',
     dome:  '<path d="M4 20h16M6 20v-7a6 6 0 0 1 12 0v7M12 3v4M9 20v-4a3 3 0 0 1 6 0v4"/>',
+    gate:  '<path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6a3 3 0 0 1 6 0v6"/>',
+    park:  '<path d="M12 21v-6M7 15h10l-3-5h2l-4-6-4 6h2z"/>',
   };
   const icon = (n) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
   const $ = (s, r = document) => r.querySelector(s);
@@ -44,6 +46,126 @@
   /* tampilkan placeholder [ISI_...] dengan penanda kuning */
   const ph = (s) => esc(s).replace(/\[ISI_[A-Z_]+\]|\[TANGGAL\]/g, (m) => `<span class="ph-tag">${m}</span>`);
   window.UI = { $, esc, ph, icon };
+
+  /* ---------- Personalisasi Nama Pengunjung (opsional, tersimpan lokal) ---------- */
+  const VISITOR_KEY = "um_expo_visitor_name_v1";
+  const cleanVisitorName = (raw) => String(raw || "").replace(/[\u0000-\u001F\u007F<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
+  const toFirstWord = (name) => {
+    const first = (name || "").split(" ")[0] || "";
+    if (!first) return "";
+    return first.charAt(0).toUpperCase() + first.slice(1);
+  };
+  let visitorName = (() => {
+    try { return cleanVisitorName(localStorage.getItem(VISITOR_KEY) || ""); }
+    catch (e) { return ""; }
+  })();
+
+  window.UMVisitor = {
+    get: () => visitorName,
+    first: () => toFirstWord(visitorName),
+    set(raw, source = "ui") {
+      const next = cleanVisitorName(raw);
+      if (next === visitorName) return next;
+      visitorName = next;
+      try {
+        if (next) localStorage.setItem(VISITOR_KEY, next);
+        else localStorage.removeItem(VISITOR_KEY);
+      } catch (e) {}
+      window.dispatchEvent(new CustomEvent("um:visitor-name", { detail: { name: visitorName, first: toFirstWord(visitorName), source } }));
+      return visitorName;
+    },
+    clear(source = "ui") {
+      return this.set("", source);
+    },
+  };
+
+  function syncVisitorCopy() {
+    const first = window.UMVisitor.first();
+    const subEl = $("#hero-sub");
+    if (subEl && SITE && SITE.hero) {
+      subEl.textContent = first ? `Halo ${first}! ${SITE.hero.subtitle}` : SITE.hero.subtitle;
+    }
+    const invEl = $("#um-invite-title");
+    if (invEl) {
+      invEl.textContent = first
+        ? `Yuk Jadi Bagian dari Keluarga Besar UM 2027, ${first}!`
+        : "Yuk Jadi Bagian dari Keluarga Besar UM 2027!";
+    }
+  }
+
+  function setupVisitorBar() {
+    const host = $("#visitor-bar");
+    if (!host) return;
+    let editing = false;
+
+    const draw = () => {
+      const name = window.UMVisitor.get();
+      const first = window.UMVisitor.first();
+      if (editing) {
+        host.innerHTML = `
+          <form class="visitor-form" id="visitor-form">
+            <label class="sr-only" for="visitor-input">Nama panggilanmu</label>
+            <input id="visitor-input" class="visitor-form__in" type="text" maxlength="24" autocomplete="given-name" placeholder="Nama panggilanmu" value="${esc(name)}">
+            <button type="submit" class="visitor-form__save">Simpan</button>
+            ${name ? `<button type="button" class="visitor-form__clr" data-v-clear aria-label="Hapus nama">Hapus</button>` : ""}
+            <button type="button" class="visitor-form__x" data-v-cancel aria-label="Batal">✕</button>
+          </form>`;
+        const inp = $("#visitor-input", host);
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        const form = $("#visitor-form", host);
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const val = inp ? inp.value : "";
+            window.UMVisitor.set(val, "hero-bar");
+            editing = false;
+            draw();
+            const f = window.UMVisitor.first();
+            if (window.UMSfx) window.UMSfx.pop();
+            if (f && window.notifyCakra) window.notifyCakra(`Halo ${f}! Selamat datang di panduan UM 2027!`);
+          };
+        }
+        return;
+      }
+
+      host.innerHTML = name
+        ? `<button type="button" class="visitor-chip is-set" data-v-edit aria-label="Ubah nama sapaan ${esc(first)}">
+            <span class="visitor-chip__dot" aria-hidden="true"></span>
+            <span>Hai, <strong>${esc(first)}</strong></span>
+            <small>Ubah</small>
+          </button>`
+        : `<button type="button" class="visitor-chip" data-v-edit aria-label="Atur nama panggilanmu di halaman ini">
+            <span class="visitor-chip__ic" aria-hidden="true">${icon("spark")}</span>
+            <span>Sapa dengan namamu</span>
+          </button>`;
+    };
+
+    host.addEventListener("click", (e) => {
+      if (e.target.closest("[data-v-edit]")) {
+        editing = true;
+        draw();
+        return;
+      }
+      if (e.target.closest("[data-v-cancel]")) {
+        editing = false;
+        draw();
+        return;
+      }
+      if (e.target.closest("[data-v-clear]")) {
+        window.UMVisitor.clear("hero-bar");
+        editing = false;
+        draw();
+        if (window.UMSfx) window.UMSfx.pop();
+      }
+    });
+
+    window.addEventListener("um:visitor-name", () => {
+      syncVisitorCopy();
+      if (!editing) draw();
+    });
+    syncVisitorCopy();
+    draw();
+  }
 
   /* ---------- Hero & nav ---------- */
   function renderHero() {
@@ -62,6 +184,7 @@
     b.textContent = h.ctaSecondary.label; b.href = h.ctaSecondary.href;
     $("#accreditation").textContent = ACCREDITATION;
     $("#last-updated").textContent = "Terakhir diperbarui: " + SITE.lastUpdated;
+    setupVisitorBar();
   }
   function renderNav() {
     $("#bottom-nav").innerHTML = `<span class="bnav__slider" id="bnav-slider" aria-hidden="true"></span>` +
@@ -1186,25 +1309,146 @@
         <div class="link-tiles link-tiles--2 mt-xs">${c.social.map((s) => `<a class="link-tile" href="${s.href}" target="_blank" rel="noopener"><span><strong>${esc(s.label)}</strong><small>${ph(s.text)}</small></span><span aria-hidden="true">↗</span></a>`).join("")}</div>`;
     }
 
-    /* Peta Interaktif Google Maps Kampus 1, 2 & 3 UM */
+    /* Denah Interaktif & Google Maps Kampus 1, 2 & 3 UM */
     const mapBox = $("#campus-maps");
     const list = c.campuses || [];
     if (mapBox && list.length) {
       let curIdx = 0;
+      let viewMode = "denah";
+      const spotByCampus = list.map(() => 0);
+
+      const routePath = (from, to) => {
+        if (!from || !to || from.id === to.id) return "";
+        const mx = Math.round((from.x + to.x) / 2);
+        const my = Math.round((from.y + to.y) / 2);
+        const cx = Math.abs(from.x - to.x) > Math.abs(from.y - to.y) ? mx : from.x;
+        const cy = Math.abs(from.x - to.x) > Math.abs(from.y - to.y) ? from.y : my;
+        return `M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
+      };
+
+      const renderBlueprint = (active, sIdx) => {
+        const plan = active.plan;
+        if (!plan || !plan.spots || !plan.spots.length) return "";
+        const spots = plan.spots;
+        const curSpot = spots[sIdx] || spots[0];
+        const gateSpot = spots[0];
+        const walkD = routePath(gateSpot, curSpot);
+        const prevIdx = (sIdx - 1 + spots.length) % spots.length;
+        const nextIdx = (sIdx + 1) % spots.length;
+
+        const svgMarkup = `
+          <svg class="cmap-svg" viewBox="0 0 720 420" role="img" aria-label="${esc(plan.tag)}">
+            <defs>
+              <pattern id="bp-grid-${esc(active.id)}" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(180,210,255,0.08)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="720" height="420" fill="#081838"/>
+            <rect width="720" height="420" fill="url(#bp-grid-${esc(active.id)})"/>
+
+            <!-- Zona Bangunan & Taman -->
+            <g class="cmap-zones">
+              ${(plan.zones || []).map((z) => `
+                <rect class="cmap-zone cmap-zone--${esc(z.kind || "core")}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="${z.rx || 12}"/>
+                <text class="cmap-zone__lbl" x="${z.x + z.w / 2}" y="${z.y + z.h - 10}" text-anchor="middle">${esc(z.lbl || "")}</text>
+              `).join("")}
+            </g>
+
+            <!-- Jalan & Koridor Kampus -->
+            <g class="cmap-roads">
+              ${(plan.roads || []).map((r) => `
+                <path class="cmap-road${r.minor ? " is-minor" : ""}" d="${esc(r.d)}"/>
+                ${r.label ? `<text class="cmap-road__lbl" x="${r.lx}" y="${r.ly}">${esc(r.label)}</text>` : ""}
+              `).join("")}
+            </g>
+
+            <!-- Rute Jalan Kaki dari Gerbang Utama ke Spot Aktif -->
+            ${walkD ? `<path class="cmap-route" d="${walkD}"/>` : ""}
+          </svg>`;
+
+        const pinsMarkup = spots.map((sp, i) => {
+          const isOn = i === sIdx;
+          const left = ((sp.x / 720) * 100).toFixed(2);
+          const top = ((sp.y / 420) * 100).toFixed(2);
+          return `<button type="button" class="cmap-pin${isOn ? " is-active" : ""}${i === 0 ? " is-gate" : ""}" style="left:${left}%;top:${top}%" data-sidx="${i}" aria-pressed="${isOn}" aria-label="${esc(sp.num)} ${esc(sp.name)} (${esc(sp.walk)})">
+            <span class="cmap-pin__ring" aria-hidden="true"></span>
+            <span class="cmap-pin__num">${esc(sp.num)}</span>
+            <span class="cmap-pin__lbl">${esc(sp.short)}</span>
+          </button>`;
+        }).join("");
+
+        const spotMedia = curSpot.img
+          ? `<figure class="cmap-spot__photo" role="button" tabindex="0" data-lb-group="blueprint" data-lb-idx="${sIdx}" aria-label="Perbesar foto ${esc(curSpot.name)}">
+              <img src="${esc(curSpot.img)}" alt="${esc(curSpot.name)}" loading="lazy">
+              <span class="cmap-spot__zoom" aria-hidden="true">Perbesar ↗</span>
+            </figure>`
+          : `<div class="cmap-spot__arch" aria-hidden="true">
+              <span class="cmap-spot__arch-ic">${icon(curSpot.icon || "building")}</span>
+              <span class="cmap-spot__arch-code">${esc(active.short)} · ${esc(curSpot.num)}</span>
+              <small>${esc(curSpot.zone || active.city)}</small>
+            </div>`;
+
+        return `
+          <div class="cmap-bp-wrap">
+            <div class="cmap-bp-meta">
+              <span class="cmap-bp-tag">${esc(plan.tag)}</span>
+              <div class="cmap-bp-hud" aria-hidden="true">
+                <span class="cmap-bp-scale">${esc(plan.scale || "±100 m")}</span>
+                <span class="cmap-bp-compass">U ↑</span>
+              </div>
+            </div>
+            <div class="cmap-bp-canvas">
+              ${svgMarkup}
+              <div class="cmap-pins">${pinsMarkup}</div>
+            </div>
+            <div class="cmap-chips" role="tablist" aria-label="Daftar spot ${esc(active.name)}">
+              ${spots.map((sp, i) => `
+                <button type="button" class="cmap-chip${i === sIdx ? " is-active" : ""}" role="tab" aria-selected="${i === sIdx}" data-sidx="${i}">
+                  <span>${esc(sp.num)}</span>${esc(sp.short)}
+                </button>`).join("")}
+            </div>
+            <div class="cmap-spot" aria-live="polite">
+              ${spotMedia}
+              <div class="cmap-spot__body">
+                <div class="cmap-spot__top">
+                  <span class="cmap-spot__walk">${esc(curSpot.walk)}</span>
+                  <div class="cmap-spot__nav">
+                    <button type="button" class="cmap-step" data-sidx="${prevIdx}" aria-label="Spot sebelumnya">‹</button>
+                    <span>${sIdx + 1}/${spots.length}</span>
+                    <button type="button" class="cmap-step" data-sidx="${nextIdx}" aria-label="Spot berikutnya">›</button>
+                  </div>
+                </div>
+                <h4>${esc(curSpot.name)}</h4>
+                <p>${esc(curSpot.desc)}</p>
+                ${curSpot.chips && curSpot.chips.length ? `<div class="cmap-spot__tags">${curSpot.chips.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+              </div>
+            </div>
+          </div>`;
+      };
+
       const drawMap = () => {
         const active = list[curIdx] || list[0];
+        const sIdx = spotByCampus[curIdx] || 0;
+        const hasPlan = !!(active.plan && active.plan.spots && active.plan.spots.length);
+        const mode = hasPlan ? viewMode : "gmaps";
+
         mapBox.innerHTML = `
           <div class="cmap-head">
             <div>
-              <h3>Lokasi Kampus 1, 2 &amp; 3 UM</h3>
+              <h3>Denah &amp; Lokasi Kampus 1, 2 &amp; 3 UM</h3>
+              <p class="small">Pilih kampus lalu klik titik gedung pada denah untuk lihat jarak jalan kaki dan fasilitasnya, atau pindah ke Google Maps kapan saja.</p>
             </div>
-            <p class="small">Pilih kampus untuk langsung melihat lokasi di Google Maps, detail kawasan, dan buka rute navigasi.</p>
+            <div class="cmap-mode" role="tablist" aria-label="Mode tampilan peta">
+              <button type="button" class="cmap-mode__btn${mode === "denah" ? " is-active" : ""}" role="tab" aria-selected="${mode === "denah"}" data-cmode="denah">Denah Interaktif</button>
+              <button type="button" class="cmap-mode__btn${mode === "gmaps" ? " is-active" : ""}" role="tab" aria-selected="${mode === "gmaps"}" data-cmode="gmaps">Google Maps</button>
+            </div>
           </div>
           <div class="cmap-layout">
             <div class="cmap-list" role="tablist" aria-label="Pilih lokasi kampus UM">
               ${list.map((k, idx) => {
                 const on = idx === curIdx;
                 const shortCity = (k.city || "").replace(/^Kota\s+/i, "");
+                const nSpots = k.plan && k.plan.spots ? k.plan.spots.length : 0;
                 return `<button type="button" class="cmap-item${on ? " is-active" : ""}" role="tab" aria-selected="${on}" data-cidx="${idx}">
                   <div class="cmap-item__top">
                     <span class="cmap-item__num">0${idx + 1}</span>
@@ -1215,18 +1459,21 @@
                   <span class="cmap-item__sub">${esc(shortCity)}</span>
                   <span class="cmap-item__addr">${esc(k.addr)}</span>
                   ${k.focus ? `<p class="cmap-item__focus">${esc(k.focus)}</p>` : ""}
+                  ${nSpots ? `<span class="cmap-item__spots">${nSpots} titik denah interaktif</span>` : ""}
                 </button>`;
               }).join("")}
             </div>
             <div class="cmap-stage">
-              <div class="cmap-frame">
-                <iframe
-                  title="Peta Google Maps ${esc(active.name)}"
-                  src="${esc(active.embedUrl)}"
-                  loading="lazy"
-                  allowfullscreen
-                  referrerpolicy="no-referrer-when-downgrade"></iframe>
-              </div>
+              ${mode === "denah"
+                ? renderBlueprint(active, sIdx)
+                : `<div class="cmap-frame">
+                    <iframe
+                      title="Peta Google Maps ${esc(active.name)}"
+                      src="${esc(active.embedUrl)}"
+                      loading="lazy"
+                      allowfullscreen
+                      referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  </div>`}
               <div class="cmap-bar">
                 <div class="cmap-bar__info">
                   <div class="cmap-bar__head">
@@ -1234,7 +1481,6 @@
                     ${active.city ? `<span class="cmap-bar__city">${esc(active.city)}</span>` : ""}
                   </div>
                   <p class="cmap-bar__addr">${esc(active.addr)}</p>
-                  ${active.focus ? `<p class="cmap-bar__focus">${esc(active.focus)}</p>` : ""}
                   ${active.access ? `<p class="cmap-bar__acc">${esc(active.access)}</p>` : ""}
                   ${active.coords ? `<small>Koordinat: ${esc(active.coords)}</small>` : ""}
                 </div>
@@ -1246,19 +1492,46 @@
             </div>
           </div>`;
       };
+
       mapBox.addEventListener("click", (e) => {
+        const modeBtn = e.target.closest("[data-cmode]");
+        if (modeBtn) {
+          const nextMode = modeBtn.dataset.cmode;
+          if (nextMode && nextMode !== viewMode) {
+            viewMode = nextMode;
+            drawMap();
+            if (window.UMSfx) window.UMSfx.pop();
+            trackEvent("campus_map_mode", { mode: viewMode, campus: list[curIdx].id });
+          }
+          return;
+        }
+        const spotBtn = e.target.closest("[data-sidx]");
+        if (spotBtn) {
+          const idx = +spotBtn.dataset.sidx;
+          const active = list[curIdx];
+          if (active && active.plan && active.plan.spots && active.plan.spots[idx] && idx !== spotByCampus[curIdx]) {
+            spotByCampus[curIdx] = idx;
+            drawMap();
+            if (window.UMSfx) window.UMSfx.tap();
+            trackEvent("campus_spot_select", { campus: active.id, spot: active.plan.spots[idx].id });
+          }
+          return;
+        }
         const btn = e.target.closest("[data-cidx]");
         if (!btn) return;
         const idx = +btn.dataset.cidx;
         if (idx === curIdx || !list[idx]) return;
         curIdx = idx;
         drawMap();
+        if (window.UMSfx) window.UMSfx.pop();
         const camp = list[idx];
         if (window.notifyCakra && camp) {
+          const fn = window.UMVisitor && window.UMVisitor.first();
+          const pref = fn ? `Hai ${fn}, ini ` : "";
           const notes = [
-            "Kampus 1 Jl. Semarang · kampus utama dekat area kos & kuliner!",
-            "Kampus 2 Sawojajar · lokasi prodi PGSD & kawasan olahraga!",
-            "Kampus 3 Kota Blitar · sejuk dan nyaman buat mahasiswa PGSD!",
+            `${pref}Kampus 1 Jl. Semarang · kampus utama dekat area kos & kuliner!`,
+            `${pref}Kampus 2 Sawojajar · prodi PGSD & PGPAUD di Malang Timur!`,
+            `${pref}Kampus 3 Kota Blitar · suasana tenang buat mahasiswa PGSD!`,
           ];
           window.notifyCakra(notes[idx] || `Menampilkan lokasi ${camp.name}`);
         }
@@ -1389,6 +1662,7 @@
 
     let closed = false, ready = false, readyTimer = null, midTimer = null, tapIdx = 0;
     const goBtn = $("#intro-go");
+    const nameIn = $("#intro-name");
     const statusEl = $("#intro-status");
     const barFill = $("#intro-bar-fill");
     const bubbleEl = $("#intro-bubble");
@@ -1409,8 +1683,31 @@
       cakraImg.classList.add("is-hop");
     };
 
+    if (nameIn) {
+      const savedName = window.UMVisitor ? window.UMVisitor.get() : "";
+      if (savedName) {
+        nameIn.value = savedName;
+        setBubble(`Halo lagi, ${window.UMVisitor.first()}! 👋`);
+      }
+      nameIn.addEventListener("input", () => {
+        if (!window.UMVisitor) return;
+        window.UMVisitor.set(nameIn.value, "intro");
+        const f = window.UMVisitor.first();
+        setBubble(f ? `Hai ${f}! Siap kenalan sama UM? 👋` : "Yuk masuk, klik Lanjutkan!");
+      });
+      nameIn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && ready) {
+          e.preventDefault();
+          closeIntro(true);
+        }
+      });
+    }
+
     midTimer = setTimeout(() => {
-      if (!ready && !closed) setBubble("Siap kenalan sama UM?");
+      if (!ready && !closed) {
+        const f = window.UMVisitor && window.UMVisitor.first();
+        setBubble(f ? `Siap jelajah UM, ${f}?` : "Siap kenalan sama UM?");
+      }
     }, 1250);
 
     if (cakraBtn) {
@@ -1447,7 +1744,8 @@
       clearTimeout(midTimer);
       el.classList.add("is-ready");
       if (statusEl) statusEl.textContent = "Siap dijelajahi!";
-      setBubble("Yuk masuk, klik Lanjutkan!");
+      const f = window.UMVisitor && window.UMVisitor.first();
+      setBubble(f ? `Yuk masuk ${f}, klik Lanjutkan!` : "Yuk masuk, klik Lanjutkan!");
       hopCakra();
       if (goBtn) {
         goBtn.disabled = false;
@@ -1598,6 +1896,8 @@
     document.addEventListener("keydown", function onKey(e) {
       if (closed) { document.removeEventListener("keydown", onKey); return; }
       if (!ready) return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         document.removeEventListener("keydown", onKey);
@@ -1672,10 +1972,21 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let hi = 0, heroCycleTimer = null;
     if (heroBtn && heroSay && CAKRA.heroQuotes.length) {
-      heroSay.textContent = CAKRA.heroQuotes[0];
+      const formatHeroQuote = (idx) => {
+        const f = window.UMVisitor && window.UMVisitor.first();
+        const raw = CAKRA.heroQuotes[idx] || CAKRA.heroQuotes[0];
+        if (!f) return raw;
+        if (idx === 0) return `Halo ${f}! Aku Cakra, yuk kenalan sama UM!`;
+        if (idx === 1) return `${f}, tahu nggak? Ada 80 prodi S1 & D4 siap dipilih di UM!`;
+        return raw;
+      };
+      heroSay.textContent = formatHeroQuote(0);
+      window.addEventListener("um:visitor-name", () => {
+        popSay(heroSay, formatHeroQuote(hi));
+      });
       const nextQuote = () => {
         hi = (hi + 1) % CAKRA.heroQuotes.length;
-        popSay(heroSay, CAKRA.heroQuotes[hi]);
+        popSay(heroSay, formatHeroQuote(hi));
       };
       const startAutoCycle = () => {
         if (reduced || heroCycleTimer) return;
@@ -1739,9 +2050,10 @@
       const nextAlt = mode === "done"
         ? "Cakra melompat gembira merayakan hasil quiz"
         : (mode === "step" ? "Cakra sedang menebak minat prodi UM" : "Cakra siap menemani quiz minat prodi UM");
+      const f = window.UMVisitor && window.UMVisitor.first();
       const nextTxt = mode === "done"
-        ? CAKRA.quizDone
-        : (mode === "step" ? (lines[Math.min(stepIdx, lines.length - 1)] || CAKRA.quizStart) : CAKRA.quizStart);
+        ? (f ? `Yeay ${f}! Ini Top 3 prodi UM paling nyambung buat kamu!` : CAKRA.quizDone)
+        : (mode === "step" ? (lines[Math.min(stepIdx, lines.length - 1)] || CAKRA.quizStart) : (f ? `Jawab ${QUIZ.length} soal santai bareng Cakra yuk, ${f}!` : CAKRA.quizStart));
       if (quizImg && quizSay) {
         quizImg.src = nextSrc;
         quizImg.alt = nextAlt;

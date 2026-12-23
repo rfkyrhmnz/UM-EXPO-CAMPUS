@@ -63,6 +63,10 @@
           <span class="intro__status" id="intro-status" aria-live="polite">Menyiapkan panduan UM…</span>
           <div class="intro__bar" aria-hidden="true"><span id="intro-bar-fill"></span></div>
         </div>
+        <div class="intro__greet" id="intro-greet">
+          <label class="sr-only" for="intro-name">Nama panggilanmu (opsional)</label>
+          <input id="intro-name" class="intro__name" type="text" maxlength="24" autocomplete="given-name" placeholder="Nama panggilanmu (opsional)">
+        </div>
         <button type="button" class="intro__go" id="intro-go" disabled aria-hidden="true">
           <span>Lanjutkan</span>
           <span class="intro__arrow" aria-hidden="true">→</span>
@@ -104,6 +108,7 @@
               <span class="hero__brand-txt"><strong>Universitas Negeri Malang</strong><small>The Learning University</small></span>
             </div>
           </div>
+          <div class="hero__visitor" id="visitor-bar"></div>
         </div>
 
         <div class="hero__stage">
@@ -325,7 +330,7 @@
         <!-- Penutup Ajakan Bergabung ke UM -->
         <div class="um-invite mt">
           <div class="um-invite__copy">
-            <h3>Yuk Jadi Bagian dari Keluarga Besar UM 2027!</h3>
+            <h3 id="um-invite-title">Yuk Jadi Bagian dari Keluarga Besar UM 2027!</h3>
             <p>Akreditasi Unggul, 80 pilihan prodi lengkap, UKT ramah di kantong, plus hawa sejuk Kota Malang sudah nungguin kamu. Jadikan UM pilihan utamamu di 2027!</p>
           </div>
           <div class="um-invite__actions">
