@@ -53,9 +53,8 @@
     ctx.closePath();
   }
 
-  /* Kompres foto unggahan di browser (maks 1024px, JPEG 86%) agar upload cepat & hemat */
-  function compressToJpegDataUrl(imgEl) {
-    const maxDim = 1024;
+  /* Kompres foto unggahan di browser agar upload cepat & sesuai batas ukuran model AI */
+  function compressToJpegDataUrl(imgEl, maxDim = 1024) {
     const sw = imgEl.naturalWidth || imgEl.width || 640;
     const sh = imgEl.naturalHeight || imgEl.height || 640;
     const sc = Math.min(1, maxDim / Math.max(sw, sh));
@@ -420,7 +419,8 @@
     }
 
     function setPhotoFromElement(imgEl) {
-      state.userPhoto = compressToJpegDataUrl(imgEl);
+      state.userPhoto = compressToJpegDataUrl(imgEl, 1024);
+      state.userPhoto512 = compressToJpegDataUrl(imgEl, 512);
       state.resultImage = "";
       tipEl.classList.remove("is-err");
       tipEl.textContent = "Foto siap! Pilih pose favoritmu lalu klik Buat Foto Almet AI.";
@@ -501,6 +501,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             image: state.userPhoto,
+            image512: state.userPhoto512 || state.userPhoto,
             pose: state.pose,
             style: state.style,
           }),
