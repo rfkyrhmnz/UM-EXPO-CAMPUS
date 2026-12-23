@@ -467,7 +467,7 @@
 
     ctx.fillStyle = "rgba(226, 236, 255, 0.86)";
     ctx.font = "500 27px 'DM Sans', system-ui, sans-serif";
-    ctx.fillText("Bismillah tembus prodi impian di Kota Malang", 540, 344);
+    ctx.fillText("Bismillah keterima di Universitas Negeri Malang!", 540, 344);
 
     /* Kartu KTM Utama di Tengah */
     const kw = 948, kh = Math.round(kw * 0.625);
@@ -500,7 +500,7 @@
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "700 31px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-    const quote = `Doain ya, semoga 2027 bisa kuliah di ${st.prodiName} Universitas Negeri Malang!`;
+    const quote = `Doain ya, semoga 2027 lolos prodi ${st.prodiName} di Universitas Negeri Malang!`;
     const qLines = wrapLines(ctx, quote, 680, 3);
     qLines.forEach((ln, idx) => ctx.fillText(ln, 300, my + 82 + idx * 42));
 
@@ -532,7 +532,7 @@
 
     ctx.fillStyle = "#475569";
     ctx.font = "500 24px 'DM Sans', system-ui, sans-serif";
-    const subLines = wrapLines(ctx, "Intip 80 prodi UM, coba quiz jurusan, cek UKT, dan bikin KTM Calon Maba 2027 di:", 590, 2);
+    const subLines = wrapLines(ctx, "Yuk kenalan sama 80 prodi UM, coba quiz jurusan, cek UKT, sampai bikin KTM Calon Maba 2027 di:", 590, 2);
     subLines.forEach((ln, idx) => ctx.fillText(ln, 386, qy + 146 + idx * 34));
 
     rrect(ctx, 386, qy + 232, 434, 56, 28);
@@ -580,8 +580,8 @@
     teaser.innerHTML = `
       <div class="ktm-teaser__inner">
         <div class="ktm-teaser__copy">
-          <h3>Siap Jadi Maba UM 2027? Bikin KTM Virtualmu!</h3>
-          <p>Tulis namamu, pilih prodi incaran di UM, lalu pasang fotomu sendiri atau maskot Cakra fakultas. Tinggal unduh dan pamerin di Story!</p>
+          <h3>Yuk Bikin KTM Virtual Calon Maba UM 2027!</h3>
+          <p>Tulis namamu, pilih jurusan yang kamu incar di UM, lalu pasang fotomu atau maskot Cakra fakultas. Pas banget buat penyemangat masuk UM dan dibagikan ke Story!</p>
           <div class="ktm-teaser__actions">
             <button type="button" class="btn btn--accent" data-open-ktm>Bikin KTM Sekarang →</button>
           </div>
@@ -625,7 +625,7 @@
         <div class="ktm-dlg__head">
           <div>
             <h3 id="ktm-dialog-title">KTM Virtual Calon Maba UM</h3>
-            <p class="ktm-dlg__sub">Buat kartu virtual calon mahasiswa baru UM angkatan 2027</p>
+            <p class="ktm-dlg__sub">Coba bikin kartu calon maba UM 2027 versimu sendiri</p>
           </div>
           <button type="button" class="dlg__close" data-ktm-close aria-label="Tutup generator KTM">✕</button>
         </div>
@@ -1060,18 +1060,16 @@
           const slug = ((state.name || "calon-maba").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) || "calon-maba";
           const fname = state.format === "story" ? `story-ktm-um-${slug}.png` : `ktm-calon-maba-um-${slug}.png`;
 
-          if (tryShare && navigator.canShare) {
-            const file = new File([blob], fname, { type: "image/png" });
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                title: "KTM Virtual Calon Maba UM",
-                text: `Target kuliah 2027 di ${state.prodiName} Universitas Negeri Malang! Bikin versi kamu di https://um-expo-campus.vercel.app`,
-              });
-              if (window.UMSfx) window.UMSfx.star();
-              if (window.notifyCakra) window.notifyCakra("KTM Virtual siap dibagikan ke temanmu!");
-              return;
-            }
+          if (tryShare && window.openShareSheet) {
+            const caption = `Bismillah 2027 keterima prodi ${state.prodiName} di Universitas Negeri Malang! Yuk ikut kenalan sama 80 prodi UM dan bikin KTM Calon Maba 2027 versimu di:\nhttps://um-expo-campus.vercel.app`;
+            window.openShareSheet({
+              title: state.format === "story" ? "Bagikan Poster Story KTM UM" : "Bagikan KTM Virtual UM",
+              filename: fname,
+              blob,
+              caption,
+              url: "https://um-expo-campus.vercel.app",
+            });
+            return;
           }
 
           const url = URL.createObjectURL(blob);

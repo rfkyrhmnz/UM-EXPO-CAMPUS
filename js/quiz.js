@@ -127,7 +127,7 @@ window.initQuiz = function () {
         <div class="quiz-cover__meta">
           <span>${QUIZ.length} Pertanyaan</span><span>±2 Menit</span><span>80 Prodi · 10 Fakultas</span>
         </div>
-        <h3 class="quiz__intro">Siap tahu prodi UM yang paling nyambung sama minatmu?</h3>
+        <h3 class="quiz__intro">Masih bingung pilih prodi apa di UM? Yuk cek cocoknya di sini!</h3>
         ${p1 ? `
           <div class="quiz-done-bar">
             <div class="quiz-done-bar__txt">
@@ -276,7 +276,7 @@ window.initQuiz = function () {
       const domPhrase = domLabels[r.bestDomKey] || "";
       const trkHint = r.trk === "voc" ? "jalur praktik Vokasi D4" : (r.trk === "edu" ? "jalur kependidikan" : "jalur S1 non-kependidikan");
       r.reason = domPhrase
-        ? `Pas dengan minatmu di ${domPhrase} (${trkHint}) dan karaktermu yang ${ds.join(" serta ")}.`
+        ? `Cocok sama minatmu di bidang ${domPhrase} (${trkHint}) dan karaktermu yang ${ds.join(" dan ")}.`
         : `Cocok karena kamu cenderung ${ds.join(" dan ")}, dan prodi ini banyak memakai sisi itu.`;
     });
 
@@ -617,7 +617,7 @@ window.initQuiz = function () {
     x.restore();
 
     x.fillStyle = "rgba(240, 244, 255, 0.90)"; x.font = "500 22px 'DM Sans', system-ui, sans-serif";
-    x.fillText("3 prodi yang paling nyambung sama minatku", 64, 412);
+    x.fillText("3 prodi UM yang paling pas sama minatku", 64, 412);
 
     /* 3. KARTU MASKOT CAKRA FAKULTAS #1 — BERSIH TANPA MIRING BERLEBIH */
     x.save();
@@ -939,10 +939,10 @@ window.initQuiz = function () {
     const pmbUrl   = (typeof OFFICIAL !== "undefined" && OFFICIAL.pmb)  ? OFFICIAL.pmb.replace(/^https?:\/\//, "")  : "seleksi.um.ac.id";
 
     const rx = qx + qw + 30, rw = fw - (rx - fx) - 30;
-    x.fillStyle = "#FFD452"; x.font = "800 32px 'Plus Jakarta Sans', sans-serif";
-    x.fillText("Yuk kuliah bareng di UM!", rx, qy + 34);
-    x.fillStyle = "#E6F0FF"; x.font = "500 20px Inter, sans-serif";
-    wrapCount(x, "Coba quiz versimu, cek 80 prodi, daya tampung, sampai tarif UKT di web UM Expo ini:", rx, qy + 68, rw - 6, 27, 2);
+    x.fillStyle = "#FFD452"; x.font = "800 32px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+    x.fillText("Yuk gabung kuliah di UM!", rx, qy + 34);
+    x.fillStyle = "#E6F0FF"; x.font = "500 20px 'DM Sans', system-ui, sans-serif";
+    wrapCount(x, "Coba quiz minat versimu, cek 80 prodi, daya tampung, sampai tarif UKT UM di sini:", rx, qy + 68, rw - 6, 27, 2);
 
     /* Kotak tautan web UM Expo ini (jujur, terpisah dari portal resmi UM) */
     const r1y = qy + 114, r1h = 64;
@@ -1085,15 +1085,23 @@ window.initQuiz = function () {
   }
   function share() {
     exportCard((b) => {
-      const file = new File([b], "prodi-cocok-um.png", { type: "image/png" });
+      const res = window.__quizResult;
+      const p1 = res && res.ranked && res.ranked[0];
+      const prodiTxt = p1 ? `${p1.lvl} ${p1.n}` : "prodi impianku";
+      const pctTxt = p1 ? ` (${p1.pct}% cocok)` : "";
+      const caption = `Barusan coba quiz jurusan UM, ternyata aku paling cocok masuk prodi ${prodiTxt}${pctTxt}! Yuk cek jurusan yang pas buat kamu di Universitas Negeri Malang:\nhttps://um-expo-campus.vercel.app`;
       const msg = $("#q-msg");
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: "Prodi cocok buat aku di UM" })
-          .then(() => { if (msg) msg.textContent = "Poster siap dibagikan!"; })
-          .catch(() => { if (msg) msg.textContent = ""; });
+      if (window.openShareSheet) {
+        window.openShareSheet({
+          title: "Bagikan Poster Hasil Quiz",
+          filename: "prodi-cocok-um.png",
+          blob: b,
+          caption,
+          url: "https://um-expo-campus.vercel.app",
+        });
+        if (msg) msg.textContent = "";
       } else {
         download(b);
-        if (msg) msg.textContent = "Gambar diunduh. Unggah ke Instagram Story ya!";
       }
       trackEvent("quiz_share");
     });

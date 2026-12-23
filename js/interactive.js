@@ -181,7 +181,7 @@ window.initInteractive = function () {
           </div>
           <button type="button" class="btn btn--secondary duel-rand" id="duel-rand">Acak ↻</button>
         </div>
-        <p class="duel-lead">Galau milih antara dua prodi UM? Bandingin langsung daya tampung 2026, keketatan 2025, perkiraan rapor &amp; UTBK, sampai tarif UKT-nya di sini.</p>
+        <p class="duel-lead">Galau milih antara dua prodi di UM? Bandingin langsung daya tampung 2026, keketatan 2025, perkiraan rapor &amp; UTBK, sampai tarif UKT-nya biar makin mantap pilih UM!</p>
       </div>
       ${presets.length ? `<div class="duel-presets" aria-label="Contoh perbandingan cepat">${presets.map((pr, idx) => `
         <button type="button" class="duel-preset" data-da="${esc(pr.a)}" data-db="${esc(pr.b)}"${idx === 0 ? ' aria-pressed="true"' : ""}>${esc(pr.label)}</button>`).join("")}</div>` : ""}
@@ -520,8 +520,8 @@ window.initInteractive = function () {
     teaser.innerHTML = `
       <div class="finder-teaser__copy">
         <span class="finder-teaser__pill">Cek Peluang · 80 Prodi UM</span>
-        <h3>Nilai Rapor atau Skor UTBK-mu Masuk Prodi UM Mana?</h3>
-        <p>Masukkan rata-rata rapor SNBP atau target skor UTBK-mu biar langsung kelihatan prodi UM mana saja yang peluangnya aman, ketat, atau menantang.</p>
+        <h3>Nilai Rapor atau Skor UTBK-mu Paling Pas ke Prodi Mana di UM?</h3>
+        <p>Masukkan rata-rata rapor SNBP atau target skor UTBK-mu buat lihat prodi UM mana yang peluangnya aman sampai ketat, biar strategimu masuk UM makin matang!</p>
       </div>
       <div class="finder-teaser__acts">
         <button type="button" class="btn btn--accent" data-open-finder="snbp">Cek Peluang Sekarang →</button>
@@ -636,7 +636,7 @@ window.initInteractive = function () {
         <div class="finder-dlg__head">
           <div>
             <span class="finder-dlg__pill">Cek Peluang Cepat · 80 Prodi UM</span>
-            <h3 id="finder-dialog-title">Rapor atau Skor UTBK-ku Cocok di Mana?</h3>
+            <h3 id="finder-dialog-title">Cek Peluang Masuk Prodi UM</h3>
           </div>
           <div class="finder-dlg__head-r">
             <div class="finder-modes" role="tablist" aria-label="Pilih mode skor">
@@ -1076,7 +1076,7 @@ window.initInteractive = function () {
         x.fillStyle = "#FFFFFF"; x.font = "800 54px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         x.fillText("Prodi Incaranku di UM", 60, 220);
         x.fillStyle = "rgba(232,240,255,0.88)"; x.font = "500 21px 'DM Sans', system-ui, sans-serif";
-        x.fillText("Daftar prodi UM incaranku buat persiapan seleksi angkatan 2027", 60, 264);
+        x.fillText("Daftar prodi incaranku di UM buat persiapan masuk kuliah 2027", 60, 264);
 
         /* Daftar Kartu Prodi Incaran (Bersih Hairline + Maskot Cakra Tiap Fakultas) */
         let cy = headerH + 28;
@@ -1149,9 +1149,9 @@ window.initInteractive = function () {
         }
         const rx = fx + 228;
         x.fillStyle = "#FFC83D"; x.font = "800 30px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
-        x.fillText("Siap melangkah ke UM!", rx, fy + 64);
+        x.fillText("Yuk kuliah di UM bareng!", rx, fy + 64);
         x.fillStyle = "rgba(232,240,255,0.88)"; x.font = "500 19px 'DM Sans', system-ui, sans-serif";
-        x.fillText("Scan QR atau buka web ini untuk cek UKT, jalur masuk & quiz:", rx, fy + 98, fw - 375);
+        x.fillText("Scan QR atau buka web ini buat cek 80 prodi, UKT, jalur masuk & quiz:", rx, fy + 98, fw - 375);
         x.fillStyle = "#FFB703"; rr(x, rx, fy + 118, 380, 52, 26); x.fill();
         x.fillStyle = "#0B1936"; x.font = "800 22px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
         x.fillText("um-expo-campus.vercel.app", rx + 22, fy + 151);
@@ -1983,9 +1983,9 @@ window.initInteractive = function () {
   window.createCakraEasterTracker = function () {
     let streak = 0, timer = 0;
     const secrets = [
-      "Mode Rahasia Cakra Terbuka! Semoga 2027 langsung lolos prodi impianmu di UM ya!",
-      "Hoki Calon Maba UM aktif! Jangan lupa cek peluang & bikin KTM Virtualmu di bawah!",
-      "Cakra doain skor UTBK & rapormu tembus pilihan pertama di UM tahun ini!",
+      "Ketemu deh rahasia Cakra! Semoga 2027 keterima prodi incaranmu di UM ya!",
+      "Semangat pejuang UM 2027! Jangan lupa cek peluang dan bikin KTM versimu di bawah!",
+      "Cakra doain rapor dan skor UTBK-mu tembus pilihan pertama di UM tahun 2027!",
     ];
     let si = 0;
     return function registerTap(onFeedback) {
@@ -2056,8 +2056,192 @@ window.initInteractive = function () {
     });
   }
 
+  /* ==========================================================
+     15. SHARE SHEET INTERAKTIF (Pilih Tujuan Bagikan + Edit Kalimat Ajakan UM)
+     ========================================================== */
+  function setupShareSheet() {
+    const dlg = $("#share-dialog");
+    if (!dlg) return;
+    let curUrl = "", curBlob = null, curName = "um-expo.png", curShareUrl = "https://um-expo-campus.vercel.app";
+
+    const revoke = () => {
+      if (curUrl) { URL.revokeObjectURL(curUrl); curUrl = ""; }
+    };
+    dlg.addEventListener("close", revoke);
+
+    const canNativeFiles = (blob, name) => {
+      if (!blob || !navigator.canShare || typeof File === "undefined") return false;
+      try { return navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] }); }
+      catch (e) { return false; }
+    };
+
+    const canCopyImage = () => !!(navigator.clipboard && typeof navigator.clipboard.write === "function" && typeof window.ClipboardItem === "function");
+
+    window.openShareSheet = function (opts = {}) {
+      revoke();
+      curBlob = opts.blob || null;
+      curName = opts.filename || "um-expo.png";
+      curShareUrl = opts.url || "https://um-expo-campus.vercel.app";
+      curUrl = curBlob ? URL.createObjectURL(curBlob) : "";
+      const nativeOk = canNativeFiles(curBlob, curName);
+      const copyImgOk = canCopyImage();
+
+      dlg.innerHTML = `
+        <div class="share-dlg__head">
+          <div>
+            <h3 id="share-dialog-title">${esc(opts.title || "Bagikan ke Temanmu")}</h3>
+            <p class="share-dlg__sub">Atur kalimat ajakanmu, lalu pilih mau dibagikan ke mana</p>
+          </div>
+          <button type="button" class="dlg__close" data-share-close aria-label="Tutup jendela bagikan">✕</button>
+        </div>
+        <div class="share-dlg__body">
+          <div class="share-preview-row">
+            ${curUrl ? `<figure class="share-thumb"><img src="${curUrl}" alt="Pratinjau gambar siap dibagikan"></figure>` : ""}
+            <div class="share-cap-box">
+              <div class="share-cap-head">
+                <label for="share-caption">Kalimat / Caption</label>
+                <button type="button" class="share-mini-copy" id="share-copy-txt">Salin Teks</button>
+              </div>
+              <textarea id="share-caption" class="share-textarea" rows="4">${esc(opts.caption || "")}</textarea>
+            </div>
+          </div>
+
+          <div class="share-sec">
+            <span class="share-sec__lbl">Bagikan ke Aplikasi</span>
+            <div class="share-grid">
+              ${nativeOk ? `<button type="button" class="share-app share-app--native" data-share-act="native">
+                <span class="share-app__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
+                <strong>IG Story / Aplikasi HP</strong>
+                <small>Kirim gambar + caption</small>
+              </button>` : ""}
+              <button type="button" class="share-app share-app--wa" data-share-act="wa">
+                <span class="share-app__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.97 1.38-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/></svg></span>
+                <strong>WhatsApp</strong>
+                <small>Kirim ke chat / grup</small>
+              </button>
+              <button type="button" class="share-app share-app--tg" data-share-act="tg">
+                <span class="share-app__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.9 4.2c.2-.8-.5-1.4-1.2-1.1L2.6 10.2c-.8.3-.8 1.5.1 1.8l4.5 1.4 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.5 4.8 3.5c.6.4 1.5.1 1.7-.7L21.9 4.2zM8.4 13.1l9.2-5.8-7.4 7.1-.3 2.9-1.5-4.2z"/></svg></span>
+                <strong>Telegram</strong>
+                <small>Bagikan ke teman</small>
+              </button>
+              <button type="button" class="share-app share-app--x" data-share-act="x">
+                <span class="share-app__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+                <strong>X / Twitter</strong>
+                <small>Posting caption</small>
+              </button>
+              ${copyImgOk && curBlob ? `<button type="button" class="share-app" data-share-act="copy-img">
+                <span class="share-app__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+                <strong>Salin Gambar</strong>
+                <small>Tempel ke WA / IG Web</small>
+              </button>` : ""}
+              ${curBlob ? `<button type="button" class="share-app share-app--dl${copyImgOk ? " share-app--wide" : ""}" data-share-act="download">
+                <span class="share-app__ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+                <strong>Simpan PNG</strong>
+                <small>Simpan ke galeri untuk IG Story / Status WA</small>
+              </button>` : ""}
+            </div>
+          </div>
+          <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+        </div>
+      `;
+
+      const capEl = $("#share-caption", dlg);
+      const statusEl = $("#share-status", dlg);
+      const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+      const getCaption = () => (capEl ? capEl.value.trim() : "") || (opts.caption || "");
+
+      const copyText = async () => {
+        const txt = getCaption();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+          } else {
+            capEl.select();
+            document.execCommand("copy");
+          }
+          setStatus("Caption berhasil disalin!");
+          if (window.UMSfx) window.UMSfx.star();
+          if (window.notifyCakra) window.notifyCakra("Caption berhasil disalin, tinggal tempel!");
+        } catch (e) {
+          setStatus("Pilih teks di kotak atas lalu salin manual ya.");
+        }
+      };
+
+      const copyBtn = $("#share-copy-txt", dlg);
+      if (copyBtn) copyBtn.onclick = copyText;
+
+      dlg.onclick = async (e) => {
+        if (e.target === dlg || e.target.closest("[data-share-close]")) {
+          if (window.UMSfx) window.UMSfx.pop();
+          dlg.close();
+          return;
+        }
+        const btn = e.target.closest("[data-share-act]");
+        if (!btn) return;
+        const act = btn.dataset.shareAct;
+        const txt = getCaption();
+        if (window.UMSfx) window.UMSfx.pop();
+
+        if (act === "native" && curBlob) {
+          try {
+            const file = new File([curBlob], curName, { type: "image/png" });
+            await navigator.share({ files: [file], title: opts.title || "UM Expo 2027", text: txt });
+            setStatus("Berhasil dibagikan!");
+            if (window.UMSfx) window.UMSfx.star();
+          } catch (err) {
+            if (err && err.name !== "AbortError") setStatus("Gagal membuka menu bagikan perangkat.");
+          }
+          return;
+        }
+        if (act === "wa") {
+          window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+          setStatus("Membuka WhatsApp dengan kalimat ajakanmu…");
+          return;
+        }
+        if (act === "tg") {
+          window.open("https://t.me/share/url?url=" + encodeURIComponent(curShareUrl) + "&text=" + encodeURIComponent(txt.replace(curShareUrl, "").trim()), "_blank", "noopener");
+          setStatus("Membuka Telegram…");
+          return;
+        }
+        if (act === "x") {
+          window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt), "_blank", "noopener");
+          setStatus("Membuka X / Twitter…");
+          return;
+        }
+        if (act === "copy-img" && curBlob) {
+          try {
+            await navigator.clipboard.write([new window.ClipboardItem({ "image/png": curBlob })]);
+            setStatus("Gambar berhasil disalin! Tinggal Ctrl+V di WhatsApp Web, Telegram, atau Discord.");
+            if (window.UMSfx) window.UMSfx.star();
+            if (window.notifyCakra) window.notifyCakra("Gambar disalin ke clipboard!");
+          } catch (err) {
+            setStatus("Browser membatasi salin gambar otomatis. Pakai tombol Simpan PNG di sebelah ya!");
+          }
+          return;
+        }
+        if (act === "download" && curBlob) {
+          const dlUrl = URL.createObjectURL(curBlob);
+          const a = document.createElement("a");
+          a.href = dlUrl;
+          a.download = curName;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 8000);
+          setStatus("Gambar disimpan! Tinggal unggah ke Instagram Story atau WhatsApp.");
+          if (window.UMSfx) window.UMSfx.star();
+        }
+      };
+
+      if (window.UMSfx) window.UMSfx.pop();
+      if (!dlg.open) dlg.showModal();
+    };
+  }
+
   setupFacultyAtmosphere();
   setupMagneticButtons();
+  setupShareSheet();
   setupCakraCompanion();
   setupSpotlightHover();
   setupParallax();
