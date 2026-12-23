@@ -651,8 +651,7 @@
         if (!res.ok || !data || !data.image) {
           throw new Error((data && data.error) || "Gagal memproses foto AI. Coba lagi sebentar ya.");
         }
-        tipEl.textContent = "Mengunci wajah aslimu agar tetap sama persis…";
-        state.resultImage = await restoreOriginalFace(state.userPhoto, data.image);
+        state.resultImage = data.image;
         tipEl.classList.remove("is-err");
         tipEl.textContent = "Jadi! Kamu bisa langsung simpan, bagikan, atau pilih pose lain di samping.";
         if (window.UMSfx) window.UMSfx.star();
