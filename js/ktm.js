@@ -342,7 +342,7 @@
     ctx.fillText(`TIM ${st.fac.short} UM`, rx + rw / 2, ry + rh - 52 * s);
     ctx.fillStyle = "rgba(226, 236, 255, 0.78)";
     ctx.font = `600 ${13 * s}px 'DM Sans', system-ui, sans-serif`;
-    ctx.fillText("Dibuat oleh @zrfkyyy_", rx + rw / 2, ry + rh - 30 * s);
+    ctx.fillText("Calon Maba 2026", rx + rw / 2, ry + rh - 30 * s);
 
     /* 6. STRIP BARCODE OFF-WHITE DI DASAR KARTU (Ikonik & Jelas Berlabel Simulasi) */
     ctx.fillStyle = "#FAF9F6";
@@ -492,7 +492,7 @@
     const qLines = wrapLines(ctx, quote, 680, 3);
     qLines.forEach((ln, idx) => ctx.fillText(ln, 300, my + 82 + idx * 42));
 
-    /* Footer QR Off-White Bersih + @zrfkyyy_ */
+    /* Footer QR Off-White Bersih */
     const qy = 1418;
     rrect(ctx, 66, qy, 948, 350, 28);
     ctx.fillStyle = "#FAF9F6";
@@ -536,7 +536,7 @@
     ctx.textBaseline = "top";
     ctx.fillStyle = "rgba(226, 236, 255, 0.74)";
     ctx.font = "500 21px 'DM Sans', system-ui, sans-serif";
-    ctx.fillText("Kartu simulasi penyemangat oleh @zrfkyyy_ · Bukan KTM resmi Universitas Negeri Malang", 540, 1824);
+    ctx.fillText("Kartu simulasi penyemangat · Bukan KTM resmi Universitas Negeri Malang", 540, 1824);
 
     return c;
   }
@@ -675,7 +675,7 @@
                       <div class="ktm-card__mascot-box">
                         <img id="ktm-cheer-img" src="assets/img/mascot-ft.png" alt="Maskot Cakra Fakultas">
                         <strong id="ktm-cheer-tag">TIM FT UM</strong>
-                        <span>@zrfkyyy_</span>
+                        <span>Calon Maba 2026</span>
                       </div>
                     </div>
                   </div>

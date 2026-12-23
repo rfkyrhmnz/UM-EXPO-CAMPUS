@@ -974,7 +974,7 @@ window.initQuiz = function () {
     /* Catatan kaki jujur & seragam dengan footer web */
     x.fillStyle = "#475569"; x.font = "600 18px 'DM Sans', system-ui, sans-serif";
     x.textAlign = "center";
-    x.fillText("Panduan mandiri oleh @zrfkyyy_ · Bukan situs resmi UM maupun tes psikologi resmi", 540, 1882);
+    x.fillText("Panduan awal berdasarkan minat · Bukan situs resmi UM maupun tes psikologi resmi", 540, 1882);
     x.textAlign = "left";
     return c;
   }

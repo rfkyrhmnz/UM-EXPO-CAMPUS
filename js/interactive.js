@@ -1093,7 +1093,7 @@ window.initInteractive = function () {
         }
 
         x.fillStyle = "#475569"; x.font = "600 17px 'DM Sans', system-ui, sans-serif"; x.textAlign = "center";
-        x.fillText("Panduan mandiri oleh @zrfkyyy_ · Bukan situs resmi penerimaan UM", W / 2, fy + fh + 38);
+        x.fillText("Catatan diskusi calon maba · Bukan situs resmi penerimaan Universitas Negeri Malang", W / 2, fy + fh + 38);
         x.textAlign = "left";
 
         const finishDl = (blob) => {
