@@ -2147,10 +2147,12 @@ body.intro-done .hero__backdrop img.hero__img {
 }
 .share-status {
   margin: 0;
-  min-height: 1.2em;
   font: 600 .8rem var(--font-body);
   color: var(--c-primary);
   text-align: center;
+}
+.share-status:empty {
+  display: none;
 }
 @media (max-width: 460px) {
   .share-dlg__head { padding: 14px 16px; }

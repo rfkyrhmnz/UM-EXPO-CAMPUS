@@ -2090,7 +2090,7 @@ window.initInteractive = function () {
         <div class="share-dlg__head">
           <div>
             <h3 id="share-dialog-title">${esc(opts.title || "Bagikan ke Temanmu")}</h3>
-            <p class="share-dlg__sub">Atur kalimat ajakanmu, lalu pilih mau dibagikan ke mana</p>
+            <p class="share-dlg__sub">Edit caption dan pilih tujuan bagikan</p>
           </div>
           <button type="button" class="dlg__close" data-share-close aria-label="Tutup jendela bagikan">✕</button>
         </div>
@@ -2099,7 +2099,7 @@ window.initInteractive = function () {
             ${curUrl ? `<figure class="share-thumb"><img src="${curUrl}" alt="Pratinjau gambar siap dibagikan"></figure>` : ""}
             <div class="share-cap-box">
               <div class="share-cap-head">
-                <label for="share-caption">Kalimat / Caption</label>
+                <label for="share-caption">Caption</label>
                 <button type="button" class="share-mini-copy" id="share-copy-txt">Salin Teks</button>
               </div>
               <textarea id="share-caption" class="share-textarea" rows="4">${esc(opts.caption || "")}</textarea>
@@ -2147,7 +2147,15 @@ window.initInteractive = function () {
 
       const capEl = $("#share-caption", dlg);
       const statusEl = $("#share-status", dlg);
-      const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+      let statusTimer = 0;
+      const setStatus = (t, autoClear = true) => {
+        if (!statusEl) return;
+        clearTimeout(statusTimer);
+        statusEl.textContent = t;
+        if (t && autoClear) {
+          statusTimer = setTimeout(() => { statusEl.textContent = ""; }, 2800);
+        }
+      };
       const getCaption = () => (capEl ? capEl.value.trim() : "") || (opts.caption || "");
 
       const copyText = async () => {
@@ -2159,11 +2167,10 @@ window.initInteractive = function () {
             capEl.select();
             document.execCommand("copy");
           }
-          setStatus("Caption berhasil disalin!");
+          setStatus("Caption tersalin.");
           if (window.UMSfx) window.UMSfx.star();
-          if (window.notifyCakra) window.notifyCakra("Caption berhasil disalin, tinggal tempel!");
         } catch (e) {
-          setStatus("Pilih teks di kotak atas lalu salin manual ya.");
+          setStatus("Silakan salin teks secara manual.", false);
         }
       };
 
@@ -2186,36 +2193,35 @@ window.initInteractive = function () {
           try {
             const file = new File([curBlob], curName, { type: "image/png" });
             await navigator.share({ files: [file], title: opts.title || "UM Expo 2027", text: txt });
-            setStatus("Berhasil dibagikan!");
+            setStatus("Berhasil dibagikan.");
             if (window.UMSfx) window.UMSfx.star();
           } catch (err) {
-            if (err && err.name !== "AbortError") setStatus("Gagal membuka menu bagikan perangkat.");
+            if (err && err.name !== "AbortError") setStatus("Gagal membuka menu bagikan perangkat.", false);
           }
           return;
         }
         if (act === "wa") {
+          setStatus("");
           window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
-          setStatus("Membuka WhatsApp dengan kalimat ajakanmu…");
           return;
         }
         if (act === "tg") {
+          setStatus("");
           window.open("https://t.me/share/url?url=" + encodeURIComponent(curShareUrl) + "&text=" + encodeURIComponent(txt.replace(curShareUrl, "").trim()), "_blank", "noopener");
-          setStatus("Membuka Telegram…");
           return;
         }
         if (act === "x") {
+          setStatus("");
           window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt), "_blank", "noopener");
-          setStatus("Membuka X / Twitter…");
           return;
         }
         if (act === "copy-img" && curBlob) {
           try {
             await navigator.clipboard.write([new window.ClipboardItem({ "image/png": curBlob })]);
-            setStatus("Gambar berhasil disalin! Tinggal Ctrl+V di WhatsApp Web, Telegram, atau Discord.");
+            setStatus("Gambar tersalin ke clipboard.");
             if (window.UMSfx) window.UMSfx.star();
-            if (window.notifyCakra) window.notifyCakra("Gambar disalin ke clipboard!");
           } catch (err) {
-            setStatus("Browser membatasi salin gambar otomatis. Pakai tombol Simpan PNG di sebelah ya!");
+            setStatus("Salin gambar tidak didukung browser ini. Gunakan Simpan PNG.", false);
           }
           return;
         }
@@ -2229,7 +2235,7 @@ window.initInteractive = function () {
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(dlUrl), 8000);
-          setStatus("Gambar disimpan! Tinggal unggah ke Instagram Story atau WhatsApp.");
+          setStatus("Gambar berhasil disimpan.");
           if (window.UMSfx) window.UMSfx.star();
         }
       };
