@@ -1163,9 +1163,11 @@ body.intro-done .hero__backdrop img.hero__img {
   background: var(--ed-paper);
 }
 .quiz-res-tab.is-active,
-.finder-mode.is-active {
+.finder-mode.is-active,
+.duel-preset[aria-pressed="true"] {
   background: var(--ed-ink);
   color: #FFFFFF;
+  border-color: var(--ed-ink);
   box-shadow: none;
 }
 .cakra-card,
@@ -1872,10 +1874,93 @@ body.intro-done .hero__backdrop img.hero__img {
   }
 }
 
+/* ---------- 13. ANGKA MENGGULUNG HIDUP + TOMBOL MAGNETIK & PANTULAN ELASTIS ---------- */
+.ukt-num,
+[data-roll] {
+  font-variant-numeric: tabular-nums;
+  transition: color .22s ease, text-shadow .26s ease;
+}
+.is-rolling {
+  color: var(--c-primary);
+}
+.calc__side .is-rolling {
+  color: #FFC83D;
+}
+.is-roll-done {
+  animation: numLandPop .34s cubic-bezier(.22, 1.4, .36, 1);
+}
+@keyframes numLandPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+/* Smooth glide untuk meter UKT & range bar Bandingkan 2 Prodi */
+.ukt-meter span {
+  transition: width .62s cubic-bezier(.22, 1, .36, 1);
+}
+.duel-track span {
+  transition: width .62s cubic-bezier(.22, 1, .36, 1);
+}
+.duel-range span {
+  transition: left .62s cubic-bezier(.22, 1, .36, 1), width .62s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Tombol Magnetik Halus (Desktop) + Efek Tekan Elastis (Desktop & Mobile) */
+.btn,
+.intro__go,
+.wish-inline,
+.duel-preset,
+.footer__top {
+  transition:
+    transform .42s cubic-bezier(.22, 1.45, .36, 1),
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .24s ease,
+    color .2s ease;
+  will-change: transform;
+}
+.btn.is-mag-hover,
+.intro__go.is-mag-hover,
+.wish-inline.is-mag-hover,
+.duel-preset.is-mag-hover,
+.footer__top.is-mag-hover {
+  transition:
+    transform .12s cubic-bezier(.2, .8, .2, 1),
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .24s ease,
+    color .2s ease;
+  transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 2px), 0);
+}
+.btn:active,
+.intro.is-ready .intro__go:active,
+.wish-inline:active,
+.duel-preset:active,
+.footer__top:active,
+.ktm-seg__btn:active {
+  transition-duration: .09s;
+  transform: scale(.955) !important;
+}
+.path-tab,
+.ug-tab,
+.schol-tab {
+  transition: transform .36s cubic-bezier(.22, 1.4, .36, 1), box-shadow .22s ease, border-color .22s ease;
+}
+.path-tab:active,
+.ug-tab:active,
+.schol-tab:active {
+  transition-duration: .09s;
+  transform: scale(.975);
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.intro-done .hero__backdrop img.hero__img,
   .intro__photo, .intro__sun, .intro__aura, .intro__cakra,
   .intro__shadow, .intro__bubble, .intro__star, .intro__arrow,
-  .cakra-star-rain__p { animation: none !important; }
-  .ktm-card { transform: none !important; }
+  .cakra-star-rain__p, .is-roll-done { animation: none !important; }
+  .ktm-card, .btn.is-mag-hover, .intro__go.is-mag-hover,
+  .wish-inline.is-mag-hover, .duel-preset.is-mag-hover,
+  .footer__top.is-mag-hover { transform: none !important; }
+  .ukt-meter span, .duel-track span, .duel-range span { transition: none !important; }
 }

@@ -7,9 +7,9 @@ window.initInteractive = function () {
     ? "Rp" + (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jt"
     : "Rp" + Math.round(n / 1000).toLocaleString("id-ID") + " rb";
 
-  /* Helper B.6: Smooth Number Rolling (cubic-out) agar perubahan angka mengalir halus */
+  /* Helper B.6: Smooth Number & Range Rolling (quartic-out + tabular-nums + kilau halus saat mendarat) */
   const rollRafMap = new WeakMap();
-  window.animateNumber = function (el, from, to, fmt, dur = 540) {
+  window.animateNumber = function (el, from, to, fmt, dur = 620) {
     if (!el) return;
     const prevRaf = rollRafMap.get(el);
     if (prevRaf) cancelAnimationFrame(prevRaf);
@@ -17,13 +17,46 @@ window.initInteractive = function () {
       el.textContent = fmt(to);
       return;
     }
+    el.classList.add("is-rolling");
     const t0 = performance.now();
     const tick = (now) => {
       const p = Math.min(1, (now - t0) / dur);
-      const ease = 1 - Math.pow(1 - p, 3);
+      const ease = 1 - Math.pow(1 - p, 4);
       el.textContent = fmt(from + (to - from) * ease);
-      if (p < 1) rollRafMap.set(el, requestAnimationFrame(tick));
-      else rollRafMap.delete(el);
+      if (p < 1) {
+        rollRafMap.set(el, requestAnimationFrame(tick));
+      } else {
+        rollRafMap.delete(el);
+        el.classList.remove("is-rolling");
+        el.classList.add("is-roll-done");
+        setTimeout(() => el.classList.remove("is-roll-done"), 360);
+      }
+    };
+    rollRafMap.set(el, requestAnimationFrame(tick));
+  };
+
+  window.animateRange = function (el, fromLo, fromHi, toLo, toHi, fmt, dur = 620) {
+    if (!el) return;
+    const prevRaf = rollRafMap.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    if (reducedMotion() || !isFinite(fromLo) || !isFinite(fromHi) || (Math.abs(toLo - fromLo) < 0.001 && Math.abs(toHi - fromHi) < 0.001)) {
+      el.textContent = fmt(toLo, toHi);
+      return;
+    }
+    el.classList.add("is-rolling");
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmt(fromLo + (toLo - fromLo) * ease, fromHi + (toHi - fromHi) * ease);
+      if (p < 1) {
+        rollRafMap.set(el, requestAnimationFrame(tick));
+      } else {
+        rollRafMap.delete(el);
+        el.classList.remove("is-rolling");
+        el.classList.add("is-roll-done");
+        setTimeout(() => el.classList.remove("is-roll-done"), 360);
+      }
     };
     rollRafMap.set(el, requestAnimationFrame(tick));
   };
@@ -230,9 +263,9 @@ window.initInteractive = function () {
           <h4>${esc(item.p.lvl)} ${esc(item.p.n)}</h4>
           <p class="duel-fac-name">${esc(item.f.name)}</p>
           <div class="duel-mini-q">
-            <div><span>SNBP</span><strong>${item.p.cap.snbpBaru}</strong></div>
-            <div><span>SNBT</span><strong>${item.p.cap.snbtBaru}</strong></div>
-            <div><span>Mdr</span><strong>${item.p.cap.mandiriBaru}</strong></div>
+            <div><span>SNBP</span><strong data-roll="qSnbp${side}">${pm ? (side === "A" ? pm.qSnbpA : pm.qSnbpB) : item.p.cap.snbpBaru}</strong></div>
+            <div><span>SNBT</span><strong data-roll="qSnbt${side}">${pm ? (side === "A" ? pm.qSnbtA : pm.qSnbtB) : item.p.cap.snbtBaru}</strong></div>
+            <div><span>Mdr</span><strong data-roll="qMdr${side}">${pm ? (side === "A" ? pm.qMdrA : pm.qMdrB) : item.p.cap.mandiriBaru}</strong></div>
           </div>
           <div class="duel-acts">
             <button type="button" class="duel-ukt-btn" data-calc-prodi="${esc(item.p.id)}">Cek UKT &amp; IPI →</button>
@@ -254,11 +287,11 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="dtA">${A.p.cap.dt} kursi</strong></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="dtA">${pm ? pm.dtA : A.p.cap.dt} kursi</strong></div>
                 <div class="duel-track"><span data-bar="dtA" style="width:${pm ? pm.dtPctA : dtPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="dtB">${B.p.cap.dt} kursi</strong></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="dtB">${pm ? pm.dtB : B.p.cap.dt} kursi</strong></div>
                 <div class="duel-track"><span data-bar="dtB" style="width:${pm ? pm.dtPctB : dtPctB}%"></span></div>
               </div>
             </div>
@@ -271,11 +304,11 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="kA">${esc(oddsText(A.p.ketat))}</strong></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="kA">${esc(oddsText(pm ? pm.kA : A.p.ketat))}</strong></div>
                 <div class="duel-track"><span data-bar="kA" style="width:${pm ? pm.kPctA : kPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="kB">${esc(oddsText(B.p.ketat))}</strong></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="kB">${esc(oddsText(pm ? pm.kB : B.p.ketat))}</strong></div>
                 <div class="duel-track"><span data-bar="kB" style="width:${pm ? pm.kPctB : kPctB}%"></span></div>
               </div>
             </div>
@@ -288,12 +321,12 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${fmtDec(sA[0])} – ${fmtDec(sA[1])}</strong></div>
-                <div class="duel-range"><span style="${rangeStyle(sA[0], sA[1], 75, 100)}"></span></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="sA">${fmtDec(pm ? pm.sA[0] : sA[0])} – ${fmtDec(pm ? pm.sA[1] : sA[1])}</strong></div>
+                <div class="duel-range"><span data-rbar="sA" style="${rangeStyle(pm ? pm.sA[0] : sA[0], pm ? pm.sA[1] : sA[1], 75, 100)}"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${fmtDec(sB[0])} – ${fmtDec(sB[1])}</strong></div>
-                <div class="duel-range"><span style="${rangeStyle(sB[0], sB[1], 75, 100)}"></span></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="sB">${fmtDec(pm ? pm.sB[0] : sB[0])} – ${fmtDec(pm ? pm.sB[1] : sB[1])}</strong></div>
+                <div class="duel-range"><span data-rbar="sB" style="${rangeStyle(pm ? pm.sB[0] : sB[0], pm ? pm.sB[1] : sB[1], 75, 100)}"></span></div>
               </div>
             </div>
           </div>
@@ -305,12 +338,12 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong>${uA[0]} – ${uA[1]}</strong></div>
-                <div class="duel-range"><span style="${rangeStyle(uA[0], uA[1], 450, 800)}"></span></div>
+                <div class="duel-bar-lbl"><span>A · ${esc(A.p.n)}</span><strong data-roll="utA">${pm ? pm.uA[0] : uA[0]} – ${pm ? pm.uA[1] : uA[1]}</strong></div>
+                <div class="duel-range"><span data-rbar="utA" style="${rangeStyle(pm ? pm.uA[0] : uA[0], pm ? pm.uA[1] : uA[1], 450, 800)}"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong>${uB[0]} – ${uB[1]}</strong></div>
-                <div class="duel-range"><span style="${rangeStyle(uB[0], uB[1], 450, 800)}"></span></div>
+                <div class="duel-bar-lbl"><span>B · ${esc(B.p.n)}</span><strong data-roll="utB">${pm ? pm.uB[0] : uB[0]} – ${pm ? pm.uB[1] : uB[1]}</strong></div>
+                <div class="duel-range"><span data-rbar="utB" style="${rangeStyle(pm ? pm.uB[0] : uB[0], pm ? pm.uB[1] : uB[1], 450, 800)}"></span></div>
               </div>
             </div>
           </div>
@@ -322,11 +355,11 @@ window.initInteractive = function () {
             </div>
             <div class="duel-bars">
               <div class="duel-bar-item" style="--dc:${colA}">
-                <div class="duel-bar-lbl"><span data-roll="uA">A · UKT s.d. ${rpShort(uktMaxA)}</span><strong>IPI ${rpShort(A.p.ipi[0])} / ${rpShort(A.p.ipi[1])}</strong></div>
+                <div class="duel-bar-lbl"><span data-roll="uA">A · UKT s.d. ${rpShort(pm ? pm.uAVal : uktMaxA)}</span><strong data-roll="ipiA">IPI ${rpShort(pm ? pm.ipiA[0] : A.p.ipi[0])} / ${rpShort(pm ? pm.ipiA[1] : A.p.ipi[1])}</strong></div>
                 <div class="duel-track"><span data-bar="uA" style="width:${pm ? pm.uPctA : uPctA}%"></span></div>
               </div>
               <div class="duel-bar-item" style="--dc:${colB}">
-                <div class="duel-bar-lbl"><span data-roll="uB">B · UKT s.d. ${rpShort(uktMaxB)}</span><strong>IPI ${rpShort(B.p.ipi[0])} / ${rpShort(B.p.ipi[1])}</strong></div>
+                <div class="duel-bar-lbl"><span data-roll="uB">B · UKT s.d. ${rpShort(pm ? pm.uBVal : uktMaxB)}</span><strong data-roll="ipiB">IPI ${rpShort(pm ? pm.ipiB[0] : B.p.ipi[0])} / ${rpShort(pm ? pm.ipiB[1] : B.p.ipi[1])}</strong></div>
                 <div class="duel-track"><span data-bar="uB" style="width:${pm ? pm.uPctB : uPctB}%"></span></div>
               </div>
             </div>
@@ -357,25 +390,63 @@ window.initInteractive = function () {
         <p class="small mt-xs"><strong>Catatan:</strong> ${typeof EST_DISCLAIMER !== "undefined" ? esc(EST_DISCLAIMER) : ""} Cek status SK akreditasi terbaru di <a href="${typeof AKR_SOURCE_URL !== "undefined" ? AKR_SOURCE_URL : "https://bpm.um.ac.id/akreditasi/"}" target="_blank" rel="noopener">bpm.um.ac.id/akreditasi ↗</a>.</p>`;
 
       if (pm) {
+        /* Force reflow lalu geser semua bar & range pill dengan mulus */
+        void board.offsetWidth;
         requestAnimationFrame(() => {
           const targets = { dtA: dtPctA, dtB: dtPctB, kA: kPctA, kB: kPctB, uA: uPctA, uB: uPctB };
           Object.entries(targets).forEach(([k, pct]) => {
             const sp = board.querySelector(`[data-bar="${k}"]`);
             if (sp) sp.style.width = pct + "%";
           });
+          const ranges = {
+            sA: rangeStyle(sA[0], sA[1], 75, 100),
+            sB: rangeStyle(sB[0], sB[1], 75, 100),
+            utA: rangeStyle(uA[0], uA[1], 450, 800),
+            utB: rangeStyle(uB[0], uB[1], 450, 800),
+          };
+          Object.entries(ranges).forEach(([k, st]) => {
+            const sp = board.querySelector(`[data-rbar="${k}"]`);
+            if (sp) sp.setAttribute("style", st);
+          });
         });
-        window.animateNumber(board.querySelector('[data-roll="dtA"]'), pm.dtA, A.p.cap.dt, (v) => `${Math.round(v)} kursi`, 520);
-        window.animateNumber(board.querySelector('[data-roll="dtB"]'), pm.dtB, B.p.cap.dt, (v) => `${Math.round(v)} kursi`, 520);
-        window.animateNumber(board.querySelector('[data-roll="kA"]'), pm.kA, A.p.ketat, (v) => oddsText(Math.max(0.1, v)), 560);
-        window.animateNumber(board.querySelector('[data-roll="kB"]'), pm.kB, B.p.ketat, (v) => oddsText(Math.max(0.1, v)), 560);
-        window.animateNumber(board.querySelector('[data-roll="uA"]'), pm.uA, uktMaxA, (v) => `A · UKT s.d. ${rpShort(v)}`, 560);
-        window.animateNumber(board.querySelector('[data-roll="uB"]'), pm.uB, uktMaxB, (v) => `B · UKT s.d. ${rpShort(v)}`, 560);
+        window.animateNumber(board.querySelector('[data-roll="qSnbpA"]'), pm.qSnbpA, A.p.cap.snbpBaru, (v) => String(Math.round(v)), 520);
+        window.animateNumber(board.querySelector('[data-roll="qSnbtA"]'), pm.qSnbtA, A.p.cap.snbtBaru, (v) => String(Math.round(v)), 540);
+        window.animateNumber(board.querySelector('[data-roll="qMdrA"]'), pm.qMdrA, A.p.cap.mandiriBaru, (v) => String(Math.round(v)), 560);
+        window.animateNumber(board.querySelector('[data-roll="qSnbpB"]'), pm.qSnbpB, B.p.cap.snbpBaru, (v) => String(Math.round(v)), 520);
+        window.animateNumber(board.querySelector('[data-roll="qSnbtB"]'), pm.qSnbtB, B.p.cap.snbtBaru, (v) => String(Math.round(v)), 540);
+        window.animateNumber(board.querySelector('[data-roll="qMdrB"]'), pm.qMdrB, B.p.cap.mandiriBaru, (v) => String(Math.round(v)), 560);
+
+        window.animateNumber(board.querySelector('[data-roll="dtA"]'), pm.dtA, A.p.cap.dt, (v) => `${Math.round(v)} kursi`, 600);
+        window.animateNumber(board.querySelector('[data-roll="dtB"]'), pm.dtB, B.p.cap.dt, (v) => `${Math.round(v)} kursi`, 600);
+        window.animateNumber(board.querySelector('[data-roll="kA"]'), pm.kA, A.p.ketat, (v) => oddsText(Math.max(0.1, v)), 640);
+        window.animateNumber(board.querySelector('[data-roll="kB"]'), pm.kB, B.p.ketat, (v) => oddsText(Math.max(0.1, v)), 640);
+        window.animateRange(board.querySelector('[data-roll="sA"]'), pm.sA[0], pm.sA[1], sA[0], sA[1], (lo, hi) => `${fmtDec(lo)} – ${fmtDec(hi)}`, 620);
+        window.animateRange(board.querySelector('[data-roll="sB"]'), pm.sB[0], pm.sB[1], sB[0], sB[1], (lo, hi) => `${fmtDec(lo)} – ${fmtDec(hi)}`, 620);
+        window.animateRange(board.querySelector('[data-roll="utA"]'), pm.uA[0], pm.uA[1], uA[0], uA[1], (lo, hi) => `${Math.round(lo)} – ${Math.round(hi)}`, 640);
+        window.animateRange(board.querySelector('[data-roll="utB"]'), pm.uB[0], pm.uB[1], uB[0], uB[1], (lo, hi) => `${Math.round(lo)} – ${Math.round(hi)}`, 640);
+        window.animateNumber(board.querySelector('[data-roll="uA"]'), pm.uAVal, uktMaxA, (v) => `A · UKT s.d. ${rpShort(v)}`, 650);
+        window.animateNumber(board.querySelector('[data-roll="uB"]'), pm.uBVal, uktMaxB, (v) => `B · UKT s.d. ${rpShort(v)}`, 650);
+        window.animateRange(board.querySelector('[data-roll="ipiA"]'), pm.ipiA[0], pm.ipiA[1], A.p.ipi[0], A.p.ipi[1], (a, b) => `IPI ${rpShort(a)} / ${rpShort(b)}`, 660);
+        window.animateRange(board.querySelector('[data-roll="ipiB"]'), pm.ipiB[0], pm.ipiB[1], B.p.ipi[0], B.p.ipi[1], (a, b) => `IPI ${rpShort(a)} / ${rpShort(b)}`, 660);
       }
-      prevMetrics = { dtA: A.p.cap.dt, dtB: B.p.cap.dt, kA: A.p.ketat, kB: B.p.ketat, uA: uktMaxA, uB: uktMaxB, dtPctA, dtPctB, kPctA, kPctB, uPctA, uPctB };
+      prevMetrics = {
+        dtA: A.p.cap.dt, dtB: B.p.cap.dt,
+        kA: A.p.ketat, kB: B.p.ketat,
+        uAVal: uktMaxA, uBVal: uktMaxB,
+        sA: sA.slice(), sB: sB.slice(),
+        uA: uA.slice(), uB: uB.slice(),
+        ipiA: A.p.ipi.slice(), ipiB: B.p.ipi.slice(),
+        qSnbpA: A.p.cap.snbpBaru, qSnbtA: A.p.cap.snbtBaru, qMdrA: A.p.cap.mandiriBaru,
+        qSnbpB: B.p.cap.snbpBaru, qSnbtB: B.p.cap.snbtBaru, qMdrB: B.p.cap.mandiriBaru,
+        dtPctA, dtPctB, kPctA, kPctB, uPctA, uPctB,
+      };
 
       syncPresetState();
       if (window.UMWishlist) window.UMWishlist.syncButtons(board);
-      if (isUserAction) trackEvent("prodi_compare", { a: A.p.n, b: B.p.n });
+      if (isUserAction) {
+        if (window.UMSfx) window.UMSfx.pop();
+        trackEvent("prodi_compare", { a: A.p.n, b: B.p.n });
+      }
     }
 
     selA.addEventListener("change", () => renderBoard(true));
@@ -1944,7 +2015,49 @@ window.initInteractive = function () {
     };
   };
 
+  /* ==========================================================
+     14. TOMBOL MAGNETIK HALUS (Desktop Fine Pointer) + PANTULAN ELASTIS
+     ========================================================== */
+  function setupMagneticButtons() {
+    if (reducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const SEL = ".btn--accent, .btn--primary, .btn--glass, .intro__go, .wish-inline, .duel-preset, .footer__top";
+    let activeEl = null;
+
+    const reset = (el) => {
+      if (!el) return;
+      el.classList.remove("is-mag-hover");
+      el.style.removeProperty("--mx");
+      el.style.removeProperty("--my");
+    };
+
+    document.addEventListener("pointermove", (e) => {
+      const hit = e.target && e.target.closest ? e.target.closest(SEL) : null;
+      if (activeEl && activeEl !== hit) {
+        reset(activeEl);
+        activeEl = null;
+      }
+      if (!hit || hit.disabled) return;
+      activeEl = hit;
+      const r = hit.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      hit.classList.add("is-mag-hover");
+      hit.style.setProperty("--mx", (nx * 4.5).toFixed(2) + "px");
+      hit.style.setProperty("--my", (ny * 3.5).toFixed(2) + "px");
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", () => {
+      if (activeEl) { reset(activeEl); activeEl = null; }
+    }, { passive: true });
+
+    window.addEventListener("blur", () => {
+      if (activeEl) { reset(activeEl); activeEl = null; }
+    });
+  }
+
   setupFacultyAtmosphere();
+  setupMagneticButtons();
   setupCakraCompanion();
   setupSpotlightHover();
   setupParallax();

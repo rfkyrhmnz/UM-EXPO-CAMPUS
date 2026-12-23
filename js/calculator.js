@@ -38,11 +38,15 @@ window.initCalculator = function () {
     }).join("");
 
     if (metaBox) {
+      const startDt = canRoll ? prevSnap.dt : p.cap.dt;
+      const startKt = canRoll ? prevSnap.ketat : p.ketat;
+      const startIpi0 = canRoll ? prevSnap.ipi[0] : p.ipi[0];
+      const startIpi1 = canRoll ? prevSnap.ipi[1] : p.ipi[1];
       metaBox.innerHTML = `
         <div class="calc-meta">
           <div class="calc-meta__stats">
-            <div><span>Daya Tampung 2026</span><strong class="ukt-num" data-cm="dt">${p.cap.dt} kursi</strong></div>
-            <div><span>Keketatan 2025</span><strong class="ukt-num" data-cm="ketat">${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></div>
+            <div><span>Daya Tampung 2026</span><strong class="ukt-num" data-cm="dt">${startDt} kursi</strong></div>
+            <div><span>Keketatan 2025</span><strong class="ukt-num" data-cm="ketat">${startKt.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</strong></div>
           </div>
           <div class="ipi-dark">
             <div class="ipi-dark__head">
@@ -50,8 +54,8 @@ window.initCalculator = function () {
               <span class="ipi-free">SNBP &amp; SNBT: Bebas IPI</span>
             </div>
             <div class="ipi-dark__grid">
-              <div><small>IPI 1</small><strong class="ukt-num" data-cm="ipi0">${rp(p.ipi[0])}</strong></div>
-              <div><small>IPI 2</small><strong class="ukt-num" data-cm="ipi1">${rp(p.ipi[1])}</strong></div>
+              <div><small>IPI 1</small><strong class="ukt-num" data-cm="ipi0">${rp(startIpi0)}</strong></div>
+              <div><small>IPI 2</small><strong class="ukt-num" data-cm="ipi1">${rp(startIpi1)}</strong></div>
             </div>
           </div>
         </div>`;
@@ -74,23 +78,29 @@ window.initCalculator = function () {
       <p class="small mt-xs">${esc(UKT.note)}</p>`;
 
     if (canRoll) {
+      /* Force reflow agar animasi bar UKT selalu meluncur halus berirama */
+      void outBox.offsetWidth;
       requestAnimationFrame(() => {
         pcts.forEach((pct, idx) => {
           const b = outBox.querySelector(`[data-ukt-bar="${idx}"]`);
-          if (b) b.style.width = pct + "%";
+          if (b) {
+            b.style.transitionDelay = (idx * 24) + "ms";
+            b.style.width = pct + "%";
+          }
         });
       });
       p.ukt.forEach((v, idx) => {
         const td = outBox.querySelector(`[data-ukt-val="${idx}"]`);
         const from = prevSnap.ukt[idx] != null ? prevSnap.ukt[idx] : v;
-        window.animateNumber(td, from, v, (val) => rp(Math.round(val / 1000) * 1000), 540);
+        window.animateNumber(td, from, v, (val) => rp(Math.round(val / 1000) * 1000), 560 + idx * 32);
       });
       if (metaBox) {
-        window.animateNumber(metaBox.querySelector('[data-cm="dt"]'), prevSnap.dt, p.cap.dt, (v) => `${Math.round(v)} kursi`, 500);
-        window.animateNumber(metaBox.querySelector('[data-cm="ketat"]'), prevSnap.ketat, p.ketat, (v) => `${v.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, 520);
-        window.animateNumber(metaBox.querySelector('[data-cm="ipi0"]'), prevSnap.ipi[0], p.ipi[0], (v) => rp(Math.round(v / 10000) * 10000), 560);
-        window.animateNumber(metaBox.querySelector('[data-cm="ipi1"]'), prevSnap.ipi[1], p.ipi[1], (v) => rp(Math.round(v / 10000) * 10000), 560);
+        window.animateNumber(metaBox.querySelector('[data-cm="dt"]'), prevSnap.dt, p.cap.dt, (v) => `${Math.round(v)} kursi`, 560);
+        window.animateNumber(metaBox.querySelector('[data-cm="ketat"]'), prevSnap.ketat, p.ketat, (v) => `${v.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, 600);
+        window.animateNumber(metaBox.querySelector('[data-cm="ipi0"]'), prevSnap.ipi[0], p.ipi[0], (v) => rp(Math.round(v / 10000) * 10000), 640);
+        window.animateNumber(metaBox.querySelector('[data-cm="ipi1"]'), prevSnap.ipi[1], p.ipi[1], (v) => rp(Math.round(v / 10000) * 10000), 660);
       }
+      if (window.UMSfx) window.UMSfx.pop();
     }
     prevSnap = { dt: p.cap.dt, ketat: p.ketat, ipi: p.ipi.slice(), ukt: p.ukt.slice(), pcts };
 
