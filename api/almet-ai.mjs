@@ -15,10 +15,9 @@
 const GATEWAY_EDITS_URL = "https://ai-gateway.vercel.sh/v1/images/edits";
 const GATEWAY_CHAT_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const GATEWAY_EDIT_MODELS = [
-  "bfl/flux-kontext-pro",
+  "bfl/flux-2-max",
   "bfl/flux-2-pro",
   "bfl/flux-2-klein-9b",
-  "bfl/flux-2-klein-4b",
 ];
 const GATEWAY_CHAT_MODELS = [
   "google/gemini-3.1-flash-lite-image",
@@ -30,11 +29,11 @@ const GEMINI_DIRECT_MODELS = [
 ];
 
 const POSES = {
-  santai: "standing relaxed and confident facing the camera with a warm natural smile, shoulders relaxed and arms hanging naturally at the sides (or one hand casually tucked near the trouser pocket), natural candid university student portrait posture",
-  tunjuk: "standing facing the camera with a joyful proud smile, one hand raised naturally pointing toward the circular Universitas Negeri Malang (UM) emblem patch on the left chest of the dark-navy almamater blazer (inspired by a proud student showing off their university emblem)",
-  buku: "standing facing the camera with a friendly confident smile, holding a neat stack of two university textbooks/notebooks casually against one side/hip with one arm while the other arm hangs naturally",
-  semangat: "standing facing the camera with a bright cheerful smile, giving a natural friendly thumbs-up gesture with one hand at chest height, enthusiastic incoming university student energy",
-  formal: "standing upright and poised facing the camera with a polite warm smile, hands neatly clasped relaxed in front of the waist, clean polished official university student profile portrait",
+  santai: "standing relaxed facing the camera with relaxed shoulders and arms resting comfortably at the sides (or one hand casually near the pocket), keeping the exact same natural facial expression as the person in image 1",
+  tunjuk: "standing facing the camera with one hand raised naturally pointing a finger toward the circular Universitas Negeri Malang (UM) emblem patch on the left chest of the navy blazer, keeping the exact same natural facial expression as the person in image 1",
+  buku: "standing facing the camera holding two neat university textbooks casually against one hip with one arm while the other arm hangs naturally, keeping the exact same natural facial expression as the person in image 1",
+  semangat: "standing facing the camera giving a relaxed thumbs-up gesture with one hand near chest level, keeping the exact same natural facial expression as the person in image 1",
+  formal: "standing upright and poised facing the camera with both hands neatly clasped in front of the waist in a clean student portrait posture, keeping the exact same natural facial expression as the person in image 1",
 };
 
 const STYLES = {
@@ -138,26 +137,18 @@ function detectActiveProvider() {
   return "vercel-ai-gateway";
 }
 
-function buildGeminiPrompt(poseDesc, styleCfg) {
+function buildFlux2MaxPrompt(poseDesc, styleCfg) {
   return [
-    "Create ONE photorealistic 3:4 vertical smartphone-camera portrait photograph combining the 4 reference images below.",
-    "CRITICAL: do NOT redraw, beautify, slim, smooth, age or restyle the face. The face, head shape, jawline, eyes, nose, lips, skin tone, hair/hijab and glasses must look like an untouched copy of Image 1.",
-    "Image 1 is the PERSON (subject): strictly preserve their EXACT facial identity, face shape, eyes, nose, smile, skin tone, age, gender, hairstyle or hijab (if wearing hijab, keep their exact hijab style naturally draped with the blazer), and glasses (if wearing glasses).",
-    "Image 2 is the EXACT BACKGROUND location: Graha Rektorat Universitas Negeri Malang. Keep 100% of this exact real building, exact giant blue-and-white 3D 'GRAHA REKTORAT' letters, white round pillars, colorful bougainvillea flowers, concrete stairs, and overcast Malang daylight.",
-    `Image 3 is the EXACT GARMENT: the matte deep dark-navy (#182436) Universitas Negeri Malang almamater blazer (single-breasted, notched lapels, two dark buttons). Dress the person from Image 1 in this exact blazer, ${styleCfg.desc}, wearing neat dark trousers/skirt.`,
-    "Image 4 is the EXACT LEFT-CHEST EMBLEM: stitch ONLY this exact circular Universitas Negeri Malang emblem patch neatly on the wearer's left chest (right side of the photo). Do NOT include any 'The Learning University' text or extra logos.",
-    `POSE & FRAMING: Medium waist-up / three-quarter portrait of the person standing naturally in the center foreground right in front of the central white pillar, ${poseDesc}. Make sure the entire 'GRAHA REKTORAT' sign remains clearly visible and unobstructed above the person's head!`,
-    "REALISM: Natural soft bright overcast outdoor Malang lighting matching Image 2, realistic fabric folds, natural shadows and skin texture, authentic candid student photo taken on a modern smartphone camera. No watermarks, no borders, no added text.",
-  ].join("\n");
+    "A candid outdoor smartphone photograph of the exact person from image 1, preserving 100% of their exact facial identity, head shape, jawline, eye shape, nose, mouth, natural skin tone and texture, facial hair, exact natural expression, glasses if worn, and exact hairstyle or hijab from image 1 with complete photographic fidelity.",
+    `The person from image 1 is wearing the exact matte deep dark-navy (#182436) single-breasted university almamater blazer from image 3, ${styleCfg.desc}, paired with neat dark trousers or skirt, with only the exact circular Universitas Negeri Malang emblem patch from image 4 stitched crisply and flatly onto the wearer's left chest (right side of the photo).`,
+    "Place the person standing naturally in the lower-center foreground in front of the central white pillar of the exact real building in image 2 (Graha Rektorat Universitas Negeri Malang), preserving the exact low-angle architecture of image 2, white round pillars, colorful bougainvillea flowers, and concrete steps, leaving generous headroom so the entire giant blue-and-white 3D 'GRAHA REKTORAT' letters on the canopy stay completely unobstructed well above the person's head.",
+    `Medium three-quarter portrait framing with realistic natural human head-to-shoulder proportions, ${poseDesc}.`,
+    "Soft overcast Malang outdoor daylight matching image 2, authentic smartphone lens perspective, realistic fabric folds, natural shadows, and natural skin texture.",
+  ].join(" ");
 }
 
-function buildKontextPrompt(poseDesc, styleCfg) {
-  return [
-    "Edit this photo of the person. Keep the face, head shape, hairstyle or hijab, glasses, skin tone and expression EXACTLY identical to the original, do not alter the identity in any way.",
-    `Change only the clothing: dress the person in a deep dark-navy university almamater blazer (single-breasted, notched lapels, dark buttons), ${styleCfg.desc}, with one small round green-and-gold university emblem patch on the left chest and no other logos or text.`,
-    "Change the background to the front entrance of a modern white university building: a wide white canopy supported by large round white pillars, giant blue-and-white 3D letters spelling GRAHA REKTORAT on the canopy, bougainvillea flowers and concrete steps, soft overcast daylight.",
-    `Pose: ${poseDesc}. Natural realistic smartphone photo, matching lighting, no watermark.`,
-  ].join(" ");
+function buildGeminiPrompt(poseDesc, styleCfg) {
+  return buildFlux2MaxPrompt(poseDesc, styleCfg);
 }
 
 function buildFluxPrompt(poseDesc, styleCfg) {
@@ -307,17 +298,12 @@ async function runVercelGateway({ origin, token, userDataUrl, poseDesc, styleCfg
   for (const model of GATEWAY_EDIT_MODELS) {
     const form = new FormData();
     form.append("model", model);
-    const isKontext = model.includes("kontext");
-    form.append("prompt", isKontext ? buildKontextPrompt(poseDesc, styleCfg) : prompt);
-    if (isKontext) {
-      form.append("image", new Blob([userParsed.buf], { type: userParsed.mime }), "person.jpg");
-    } else {
+    form.append("prompt", prompt);
     form.append("size", "768x1024");
     form.append("image[]", new Blob([userParsed.buf], { type: userParsed.mime }), "person.jpg");
     form.append("image[]", new Blob([bgRef.buf], { type: bgRef.mime }), "grarek.jpg");
     form.append("image[]", new Blob([almetRef.buf], { type: almetRef.mime }), "almet.jpg");
     form.append("image[]", new Blob([logoRef.buf], { type: logoRef.mime }), "logo-um.png");
-    }
 
     const res = await fetch(GATEWAY_EDITS_URL, {
       method: "POST",
