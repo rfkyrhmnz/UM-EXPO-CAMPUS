@@ -3,11 +3,6 @@
   "cleanUrls": true,
   "buildCommand": "",
   "outputDirectory": ".",
-  "functions": {
-    "api/almet-ai.mjs": {
-      "maxDuration": 60
-    }
-  },
   "headers": [
     {
       "source": "/assets/(.*)",

@@ -69,7 +69,7 @@
       mvMounted: false,
     };
 
-    /* 1. Render Teaser Card (senada dengan KTM Virtual & Foto Almet AI) */
+    /* 1. Render Teaser Card (senada dengan KTM Virtual) */
     function renderTeaser() {
       const nm = getVisitorName();
       const headline = nm

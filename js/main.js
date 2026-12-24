@@ -1894,7 +1894,8 @@
       dlg.addEventListener("close", syncLock);
     });
     const inScrollable = (target) => {
-      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body, .almet-dlg__body, .share-dlg__body") : null;
+      if (target && target.closest && target.closest("model-viewer")) return true;
+      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body, .ar-dlg__body, .share-dlg__body") : null;
       return !!(box && box.scrollHeight > box.clientHeight + 1);
     };
     document.addEventListener("wheel", (e) => {
