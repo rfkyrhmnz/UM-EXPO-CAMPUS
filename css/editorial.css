@@ -1034,14 +1034,43 @@ body.intro-done .hero__backdrop img.hero__img {
 
 /* Penutup Ajakan Bergabung ke UM — Editorial Dark Banner */
 .um-invite {
+  position: relative;
+  overflow: hidden;
   border-radius: 18px;
   background: var(--ed-midnight);
   border: 1px solid rgba(255, 209, 92, .32);
   box-shadow: 0 24px 48px -20px rgba(7, 20, 46, .45);
 }
+.um-invite__copy,
+.um-invite__actions {
+  position: relative;
+  z-index: 2;
+}
 .um-invite__copy h3 {
   font-family: var(--font-head);
   letter-spacing: -.03em;
+}
+
+/* ---------- WebGL Fluid Energy Ripple Canvas (Hero & Penutup) ---------- */
+.fluid-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .85s ease;
+}
+.fluid-canvas.is-fluid-ready {
+  opacity: 1;
+}
+.fluid-canvas--hero {
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+.fluid-canvas--invite {
+  z-index: 0;
+  border-radius: inherit;
 }
 
 /* ---------- 8. FOOTER EDITORIAL ---------- */
