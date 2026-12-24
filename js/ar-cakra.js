@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const MODEL_URL = "assets/models/cakra-3d.glb";
+  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261224d";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
   const SITE_AR_URL = "https://um-expo-campus.vercel.app/#ar-cakra";
@@ -167,7 +167,7 @@
             <div class="ar-field">
               <span class="ar-lbl">Kontrol 3D Cepat</span>
               <div class="ar-toggles">
-                <button type="button" class="ar-chip is-active" id="ar-anim-btn" aria-pressed="true">Animasi Melambai</button>
+                <button type="button" class="ar-chip is-active" id="ar-anim-btn" aria-pressed="true">Animasi Ceria</button>
                 <button type="button" class="ar-chip is-active" id="ar-rot-btn" aria-pressed="true">Putar 360°</button>
                 <button type="button" class="ar-chip" id="ar-reset-btn">Reset Sudut</button>
               </div>
