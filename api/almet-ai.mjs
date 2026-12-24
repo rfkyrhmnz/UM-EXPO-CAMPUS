@@ -31,7 +31,7 @@ const GEMINI_DIRECT_MODELS = [
 const POSES = {
   santai: "standing relaxed facing the camera with relaxed shoulders and arms resting comfortably at the sides (or one hand casually near the pocket), keeping the exact same natural facial expression as the person in image 1",
   tunjuk: "standing facing the camera with one hand raised naturally pointing a finger toward the circular Universitas Negeri Malang (UM) emblem patch on the left chest of the navy blazer, keeping the exact same natural facial expression as the person in image 1",
-  buku: "standing facing the camera holding two neat university textbooks casually against one hip with one arm while the other arm hangs naturally, keeping the exact same natural facial expression as the person in image 1",
+  buku: "standing facing the camera holding two plain minimal solid-colored hardcover university notebooks with clean blank covers casually against one hip with one arm while the other arm hangs naturally, keeping the exact same natural facial expression as the person in image 1",
   semangat: "standing facing the camera giving a relaxed thumbs-up gesture with one hand near chest level, keeping the exact same natural facial expression as the person in image 1",
   formal: "standing upright and poised facing the camera with both hands neatly clasped in front of the waist in a clean student portrait posture, keeping the exact same natural facial expression as the person in image 1",
 };

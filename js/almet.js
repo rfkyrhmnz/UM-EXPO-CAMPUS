@@ -297,7 +297,7 @@
               <div class="almet-busy" id="almet-busy" hidden>
                 <span class="almet-spin" aria-hidden="true"></span>
                 <strong id="almet-busy-title">AI sedang menyiapkan fotomu…</strong>
-                <small id="almet-busy-sub">Memakaikan jas almet UM &amp; menyamakan cahaya Graha Rektorat (±10 detik)</small>
+                <small id="almet-busy-sub">Memakaikan jas almet UM &amp; menyamakan cahaya Graha Rektorat (±20–30 detik)</small>
               </div>
             </div>
 
