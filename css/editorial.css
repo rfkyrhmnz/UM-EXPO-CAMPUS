@@ -1046,6 +1046,9 @@ body.intro-done .hero__backdrop img.hero__img {
   position: relative;
   z-index: 2;
 }
+.um-invite__copy {
+  text-shadow: 0 2px 16px rgba(4, 12, 32, .82);
+}
 .um-invite__copy h3 {
   font-family: var(--font-head);
   letter-spacing: -.03em;

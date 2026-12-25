@@ -28,6 +28,7 @@
     varying vec2 vUv;
     uniform sampler2D uState;
     uniform vec2 uTexel;
+    uniform float uAspect;
     uniform vec2 uDropPos;
     uniform vec2 uDropPrev;
     uniform float uDropRadius;
@@ -75,12 +76,11 @@
       float edgeFade = smoothstep(0.0, 0.04, min(edge.x, edge.y));
       hNext *= mix(0.86, 1.0, edgeFade);
 
-      /* Inject interactive pointer / tap energy ripple */
+      /* Inject interactive pointer / tap energy ripple (aspect-exact perfect circles!) */
       if (uDropStrength > 0.001) {
-        float aspect = uTexel.y / max(uTexel.x, 1e-5);
-        vec2 pA = vec2(vUv.x * aspect, vUv.y);
-        vec2 dA = vec2(uDropPos.x * aspect, uDropPos.y);
-        vec2 dP = vec2(uDropPrev.x * aspect, uDropPrev.y);
+        vec2 pA = vec2(vUv.x * uAspect, vUv.y);
+        vec2 dA = vec2(uDropPos.x * uAspect, uDropPos.y);
+        vec2 dP = vec2(uDropPrev.x * uAspect, uDropPrev.y);
         float dist = segDist(pA, dP, dA);
         float drop = exp(-(dist * dist) / max(uDropRadius * uDropRadius, 1e-5));
         hNext += drop * uDropStrength;
@@ -150,69 +150,73 @@
       float aspect = uResolution.x / max(uResolution.y, 1.0);
 
       /* Sample smooth 3D wave surface normal from live 16-bit heightfield */
-      float hL = getH(vUv - vec2(uTexel.x * 1.4, 0.0));
-      float hR = getH(vUv + vec2(uTexel.x * 1.4, 0.0));
-      float hD = getH(vUv - vec2(0.0, uTexel.y * 1.4));
-      float hU = getH(vUv + vec2(0.0, uTexel.y * 1.4));
+      float hL = getH(vUv - vec2(uTexel.x * 1.25, 0.0));
+      float hR = getH(vUv + vec2(uTexel.x * 1.25, 0.0));
+      float hD = getH(vUv - vec2(0.0, uTexel.y * 1.25));
+      float hU = getH(vUv + vec2(0.0, uTexel.y * 1.25));
       float hC = getH(vUv);
 
-      vec2 grad = vec2(hL - hR, hD - hU) * 4.2;
-      float waveEnergy = clamp(length(grad) * 1.45 + abs(hC) * 0.95, 0.0, 2.0);
+      vec2 grad = vec2(hL - hR, hD - hU) * 2.55;
+      float waveEnergy = clamp(length(grad) * 1.15 + abs(hC) * 0.55, 0.0, 1.35);
 
       /* Flowing domain-warped liquid energy silk field */
-      vec2 p = vec2((vUv.x - 0.5) * aspect, vUv.y - 0.5) * 2.15;
-      vec2 refractP = p + grad * 0.30;
-      float t = uTime * 0.19;
+      vec2 p = vec2((vUv.x - 0.5) * aspect, vUv.y - 0.5) * (uMode < 0.5 ? 2.1 : 1.45);
+      vec2 refractP = p + grad * 0.22;
+      float t = uTime * 0.16;
 
       vec2 q = vec2(
-        fbm(refractP + vec2(t * 0.7, -t * 0.4)),
-        fbm(refractP + vec2(-t * 0.5 + 3.2, t * 0.6 + 1.4))
+        fbm(refractP + vec2(t * 0.65, -t * 0.35)),
+        fbm(refractP + vec2(-t * 0.45 + 3.2, t * 0.55 + 1.4))
       );
-      float f = fbm(refractP + 1.55 * q + vec2(t * 0.35, -t * 0.25));
+      float f = fbm(refractP + 1.45 * q + vec2(t * 0.30, -t * 0.20));
 
-      /* Sharp shimmering caustic ridges */
-      float ridge = pow(clamp(1.0 - abs(f * 2.0 - 1.0), 0.0, 1.0), 3.0);
-      float goldVeins = pow(clamp(1.0 - abs(q.x * 2.0 - 1.0), 0.0, 1.0), 3.8) * smoothstep(0.30, 0.84, f);
+      /* Delicate shimmering silk caustics (rich sapphire + warm satin gold, zero white washout) */
+      float ridge = pow(clamp(1.0 - abs(f * 2.0 - 1.0), 0.0, 1.0), 3.4);
+      float goldVeins = pow(clamp(1.0 - abs(q.x * 2.0 - 1.0), 0.0, 1.0), 4.4) * smoothstep(0.36, 0.86, f);
 
-      /* 3D Lighting on wave surface (dual key lights: Royal Sapphire + Molten UM Gold) */
-      vec3 N = normalize(vec3(grad.x * 1.8, grad.y * 1.8, 1.0));
+      /* Refined 3D Lighting on wave surface (dual key lights: Royal Sapphire + Warm UM Gold) */
+      vec3 N = normalize(vec3(grad.x * 1.45, grad.y * 1.45, 1.0));
       vec3 V = vec3(0.0, 0.0, 1.0);
-      vec3 L1 = normalize(vec3(0.55, 0.65, 0.85));   /* Warm gold top-right light */
-      vec3 L2 = normalize(vec3(-0.65, -0.35, 0.80)); /* Cool cobalt rim light */
+      vec3 L1 = normalize(vec3(0.55, 0.65, 0.88));   /* Warm gold top-right light */
+      vec3 L2 = normalize(vec3(-0.65, -0.35, 0.82)); /* Cool cobalt rim light */
 
-      float specGold = pow(max(dot(N, normalize(L1 + V)), 0.0), 24.0);
-      float specBlue = pow(max(dot(N, normalize(L2 + V)), 0.0), 16.0);
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+      float specGold = pow(max(dot(N, normalize(L1 + V)), 0.0), 34.0);
+      float specBlue = pow(max(dot(N, normalize(L2 + V)), 0.0), 22.0);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.35);
 
-      /* UM Signature Palette: Midnight Navy, Electric Sapphire, Satin Gold, Warm Champagne */
-      vec3 cDeepNavy = vec3(0.025, 0.090, 0.250);
-      vec3 cSapphire = vec3(0.115, 0.385, 0.880);
-      vec3 cCyanGlow = vec3(0.240, 0.690, 1.000);
-      vec3 cMoltenGold = vec3(1.000, 0.775, 0.215);
-      vec3 cBrightGold = vec3(1.000, 0.935, 0.660);
+      /* UM Signature Palette: Deep Midnight, Royal Sapphire, Luminous Cyan, Satin UM Gold */
+      vec3 cDeepNavy = vec3(0.020, 0.068, 0.195);
+      vec3 cSapphire = vec3(0.095, 0.335, 0.820);
+      vec3 cCyanGlow = vec3(0.180, 0.600, 0.960);
+      vec3 cMoltenGold = vec3(0.980, 0.715, 0.145);
+      vec3 cSatinGold = vec3(1.000, 0.840, 0.420);
 
       /* Combine flowing liquid aurora + physical wave refraction */
-      vec3 flowCol = mix(cDeepNavy, cSapphire, smoothstep(0.24, 0.78, f));
-      flowCol += cCyanGlow * ridge * 0.38;
-      flowCol += cMoltenGold * goldVeins * 0.62;
+      vec3 flowCol = mix(cDeepNavy, cSapphire, smoothstep(0.28, 0.80, f));
+      flowCol += cCyanGlow * ridge * 0.28;
+      flowCol += cMoltenGold * goldVeins * 0.42;
 
-      /* Interactive wave highlights — liquid mercury blue-gold shimmer! */
+      /* Interactive wave highlights — sleek liquid sapphire-gold rings (no harsh white glare!) */
       vec3 rippleCol = vec3(0.0);
-      rippleCol += cCyanGlow * (specBlue * 0.85 + fresnel * 0.45) * clamp(waveEnergy, 0.0, 1.5);
-      rippleCol += cMoltenGold * (fresnel * 1.15 + specGold * 1.45) * clamp(waveEnergy * 1.15, 0.0, 1.6);
-      rippleCol += cBrightGold * pow(specGold, 2.0) * clamp(waveEnergy * 1.7, 0.0, 1.6);
+      rippleCol += cSapphire * waveEnergy * 0.24;
+      rippleCol += cCyanGlow * (specBlue * 0.58 + fresnel * 0.38) * clamp(waveEnergy, 0.0, 1.15);
+      rippleCol += cMoltenGold * (fresnel * 0.78 + specGold * 0.88) * clamp(waveEnergy, 0.0, 1.2);
+      rippleCol += cSatinGold * pow(specGold, 2.5) * clamp(waveEnergy * 0.55, 0.0, 0.65);
 
       if (uMode < 0.5) {
         /* HERO MODE (screen blend over campus aerial photo):
-           Keep left-center typography crisp while letting liquid gold-blue glow richly on ripples & right/top! */
-        float textGuard = mix(0.42, 1.0, clamp(smoothstep(0.10, 0.66, vUv.x) + smoothstep(0.66, 0.96, vUv.y) * 0.35, 0.0, 1.0));
-        vec3 col = clamp(flowCol * 0.44 * textGuard + rippleCol * 1.15, 0.0, 1.0);
-        float alpha = clamp((0.30 + ridge * 0.24 + goldVeins * 0.30) * textGuard + waveEnergy * 0.78, 0.0, 0.94);
+           Keep left Hero text razor-sharp while letting sleek blue-gold ripples glow over the campus! */
+        float openStage = clamp(smoothstep(0.16, 0.66, vUv.x) + smoothstep(0.72, 0.98, vUv.y) * 0.28, 0.0, 1.0);
+        float textGuard = mix(0.24, 0.88, openStage);
+        vec3 col = clamp((flowCol * 0.34 + rippleCol * 0.86) * textGuard, 0.0, 0.86);
+        float alpha = clamp((0.24 + ridge * 0.18 + goldVeins * 0.22 + waveEnergy * 0.58) * textGuard, 0.0, 0.84);
         gl_FragColor = vec4(col, alpha);
       } else {
-        /* CLOSING BANNER MODE (rich dark midnight liquid ocean inside .um-invite) */
-        vec3 base = mix(vec3(0.022, 0.068, 0.175), flowCol * 0.76, 0.74);
-        vec3 col = clamp(base + rippleCol * 1.15, 0.0, 1.0);
+        /* CLOSING BANNER MODE (deep midnight sapphire silk ocean inside .um-invite):
+           Attenuate highlights behind left white copy so typography stays WCAG-crisp! */
+        float bannerGuard = mix(0.36, 0.86, smoothstep(0.22, 0.72, vUv.x));
+        vec3 base = mix(vec3(0.022, 0.062, 0.165), flowCol * 0.62, 0.66);
+        vec3 col = clamp(base + rippleCol * 0.78 * bannerGuard, 0.0, 0.88);
         gl_FragColor = vec4(col, 0.98);
       }
     }
@@ -293,16 +297,37 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-    const isMobile = window.innerWidth < 768;
-    const simW = isMobile ? 144 : 208;
-    const simH = mode === 0 ? (isMobile ? 112 : 132) : (isMobile ? 72 : 96);
+    /* Match simulation grid aspect ratio to the actual rendered box so waves propagate as perfect circles! */
+    function calcSimSize(wPx, hPx) {
+      const asp = wPx && hPx ? wPx / hPx : (mode === 0 ? 1.65 : 5.5);
+      const mob = window.innerWidth < 768;
+      if (mode === 0) {
+        const targetCells = mob ? 16000 : 28000;
+        const sh = Math.max(96, Math.min(180, Math.round(Math.sqrt(targetCells / Math.max(asp, 0.4)))));
+        const sw = Math.max(96, Math.min(280, Math.round(sh * asp)));
+        return { sw, sh };
+      }
+      const targetCells = mob ? 11000 : 19000;
+      const sh = Math.max(48, Math.min(120, Math.round(Math.sqrt(targetCells / Math.max(asp, 0.5)))));
+      const sw = Math.max(112, Math.min(360, Math.round(sh * asp)));
+      return { sw, sh };
+    }
+    const initRect = canvasEl.getBoundingClientRect();
+    let { sw: simW, sh: simH } = calcSimSize(initRect.width, initRect.height);
     let fboA = createFBO(gl, simW, simH);
     let fboB = createFBO(gl, simW, simH);
+
+    /* Keep drop radius physically consistent (~24px on screen) regardless of Hero vs wide Banner height */
+    function pxRadius(px) {
+      const h = canvasEl.getBoundingClientRect().height || (mode === 0 ? 700 : 160);
+      return Math.max(0.018, Math.min(0.24, px / h));
+    }
 
     const simLoc = {
       aPos: gl.getAttribLocation(simProg, "aPos"),
       uState: gl.getUniformLocation(simProg, "uState"),
       uTexel: gl.getUniformLocation(simProg, "uTexel"),
+      uAspect: gl.getUniformLocation(simProg, "uAspect"),
       uDropPos: gl.getUniformLocation(simProg, "uDropPos"),
       uDropPrev: gl.getUniformLocation(simProg, "uDropPrev"),
       uDropRadius: gl.getUniformLocation(simProg, "uDropRadius"),
@@ -333,12 +358,24 @@
 
     function resize() {
       const rect = canvasEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(2, Math.round(rect.width * dpr));
       const h = Math.max(2, Math.round(rect.height * dpr));
       if (canvasEl.width !== w || canvasEl.height !== h) {
         canvasEl.width = w;
         canvasEl.height = h;
+      }
+      /* Rebuild FBOs if viewport aspect changed noticeably (e.g. orientation change) */
+      const newAsp = rect.width / rect.height;
+      const curAsp = simW / simH;
+      if (Math.abs(newAsp - curAsp) / Math.max(curAsp, 0.1) > 0.22) {
+        const next = calcSimSize(rect.width, rect.height);
+        gl.deleteTexture(fboA.tex); gl.deleteFramebuffer(fboA.fb);
+        gl.deleteTexture(fboB.tex); gl.deleteFramebuffer(fboB.fb);
+        simW = next.sw; simH = next.sh;
+        fboA = createFBO(gl, simW, simH);
+        fboB = createFBO(gl, simW, simH);
       }
     }
     resize();
@@ -368,8 +405,8 @@
       st.px = uv.x;
       st.py = uv.y;
       const speed = Math.hypot(st.px - st.prevX, st.py - st.prevY);
-      st.dropStr = Math.min(0.62, Math.max(st.dropStr, 0.22 + speed * 4.2));
-      st.dropRad = e.pointerType === "touch" ? 0.058 : 0.042;
+      st.dropStr = Math.min(0.36, Math.max(st.dropStr, 0.14 + speed * 2.4));
+      st.dropRad = pxRadius(e.pointerType === "touch" ? 28 : 20);
     }, { passive: true });
 
     hostEl.addEventListener("pointerleave", () => {
@@ -384,8 +421,8 @@
       st.px = uv.x;
       st.py = uv.y;
       st.hasPointer = true;
-      /* Dramatic golden energy pulse on click/tap */
-      st.burstQueue.push({ x: uv.x, y: uv.y, r: 0.068, s: 0.85 });
+      /* Sleek golden-sapphire energy ripple on click/tap */
+      st.burstQueue.push({ x: uv.x, y: uv.y, r: pxRadius(28), s: 0.48 });
     }, { passive: true });
 
     function stepAndDraw(now) {
@@ -396,11 +433,11 @@
       st.raf = requestAnimationFrame(stepAndDraw);
 
       /* Gentle ambient drops so liquid surface stays softly alive even without mouse movement */
-      if (now - st.lastAmbient > (mode === 0 ? 2200 : 2800)) {
+      if (now - st.lastAmbient > (mode === 0 ? 2400 : 2900)) {
         st.lastAmbient = now;
-        const ax = mode === 0 ? 0.42 + Math.random() * 0.50 : 0.14 + Math.random() * 0.72;
-        const ay = 0.22 + Math.random() * 0.56;
-        st.burstQueue.push({ x: ax, y: ay, r: 0.055, s: 0.36 });
+        const ax = mode === 0 ? 0.48 + Math.random() * 0.44 : 0.20 + Math.random() * 0.68;
+        const ay = 0.24 + Math.random() * 0.54;
+        st.burstQueue.push({ x: ax, y: ay, r: pxRadius(24), s: 0.26 });
       }
 
       let dropX = st.px, dropY = st.py, prevX = st.prevX, prevY = st.prevY;
@@ -425,11 +462,12 @@
       gl.bindTexture(gl.TEXTURE_2D, fboA.tex);
       gl.uniform1i(simLoc.uState, 0);
       gl.uniform2f(simLoc.uTexel, 1.0 / simW, 1.0 / simH);
+      gl.uniform1f(simLoc.uAspect, canvasEl.width / Math.max(canvasEl.height, 1));
       gl.uniform2f(simLoc.uDropPos, dropX, dropY);
       gl.uniform2f(simLoc.uDropPrev, prevX, prevY);
       gl.uniform1f(simLoc.uDropRadius, dRad);
       gl.uniform1f(simLoc.uDropStrength, dStr);
-      gl.uniform1f(simLoc.uDamping, 0.978);
+      gl.uniform1f(simLoc.uDamping, 0.976);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       /* Swap ping-pong buffers & decay pointer energy */
@@ -471,7 +509,7 @@
       const io = new IntersectionObserver((entries) => {
         st.visible = entries.some((e) => e.isIntersecting);
         if (st.visible) {
-          st.burstQueue.push({ x: 0.68, y: 0.52, r: 0.075, s: 0.58 });
+          st.burstQueue.push({ x: 0.70, y: 0.52, r: pxRadius(28), s: 0.36 });
           kick();
         }
       }, { rootMargin: "120px" });
@@ -496,9 +534,9 @@
       const introObs = new MutationObserver(() => {
         if (!document.body.classList.contains("is-intro")) {
           introObs.disconnect();
-          st.burstQueue.push({ x: 0.72, y: 0.50, r: 0.082, s: 0.72 });
+          st.burstQueue.push({ x: 0.72, y: 0.52, r: pxRadius(30), s: 0.44 });
           setTimeout(() => {
-            st.burstQueue.push({ x: 0.56, y: 0.38, r: 0.068, s: 0.52 });
+            st.burstQueue.push({ x: 0.60, y: 0.36, r: pxRadius(24), s: 0.32 });
             kick();
           }, 320);
           kick();
