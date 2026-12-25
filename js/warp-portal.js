@@ -129,12 +129,16 @@
       /* Deep space midnight UM navy base */
       vec3 col = vec3(0.014, 0.036, 0.098);
 
-      /* Volumetric swirling energy tunnel walls */
+      /* Volumetric swirling energy tunnel walls — 100% seamless 360° periodic coordinates (zero ±π seam!) */
       float invR = 1.0 / max(r, 0.08);
+      vec2 dir = p / max(r, 0.001);
       float twist = ang * 3.0 + invR * 0.55 - uTravel * 0.65;
-      float n1 = noise(vec2(ang * 3.5 + uTravel * 0.18, invR * 1.15 - uTravel * 1.35));
-      float n2 = noise(vec2(ang * 6.0 - uTravel * 0.25, invR * 2.10 - uTravel * 2.15));
-      float ribbon = pow(clamp(n1 * 0.65 + n2 * 0.55, 0.0, 1.0), 2.3);
+      float ct = cos(uTravel * 0.22);
+      float st = sin(uTravel * 0.22);
+      vec2 rotDir = vec2(dir.x * ct - dir.y * st, dir.x * st + dir.y * ct);
+      float n1 = noise(rotDir * 2.4 + vec2(invR * 0.9 - uTravel * 1.15, -invR * 0.7 + uTravel * 0.85));
+      float n2 = noise(rotDir * 4.6 - vec2(invR * 1.4 - uTravel * 1.85, invR * 1.1 - uTravel * 1.55));
+      float ribbon = pow(clamp(n1 * 0.62 + n2 * 0.56, 0.0, 1.0), 2.25);
       float swirl = 0.5 + 0.5 * sin(twist);
 
       vec3 cDeepBlue = vec3(0.04, 0.18, 0.52);
