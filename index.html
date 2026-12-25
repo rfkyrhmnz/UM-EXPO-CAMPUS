@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/editorial.css?v=20261225c">
+  <link rel="stylesheet" href="css/editorial.css?v=20261225f">
 </head>
 <body class="is-intro">
   <div class="scroll-bar" id="scroll-bar" aria-hidden="true"></div>
@@ -189,6 +189,7 @@
           </div>
           <p class="lead">UM punya 10 fakultas dengan 80 pilihan prodi S1 &amp; D4 yang lengkap banget, nggak cuma kependidikan. Klik fakultas incaranmu buat cek prospek kerja, daya tampung 2026, keketatan 2025, sampai UKT-nya!</p>
         </div>
+        <div class="prodi-omni" id="prodi-omni"></div>
         <div class="fac-grid" id="fac-grid"></div>
         <div class="fac-foot mt-xs">
           <p class="small">Sumber: tabel resmi seleksi.um.ac.id (Total Daya Tampung 2026: 13.101 kursi). Keketatan 2025 = rasio daya tampung dibanding peminat (semakin kecil persennya, semakin ketat persaingannya).</p>
@@ -213,9 +214,10 @@
         <div class="quiz-split__info">
           <h2 id="quiz-title">Kamu Cocok Jurusan Apa?</h2>
           <p class="lead">Bingung milih satu dari 80 prodi di UM? Jawab 12 pertanyaan santai ini biar ketemu 3 prodi UM yang paling pas buat kamu, lengkap sama poster hasilnya!</p>
-          <div class="riasec-pills" aria-hidden="true">
-            <span>Realistic</span><span>Investigative</span><span>Artistic</span><span>Social</span><span>Enterprising</span><span>Conventional</span>
+          <div class="riasec-pills" id="riasec-pills" role="group" aria-label="6 dimensi minat RIASEC">
+            <button type="button" data-rdim="R">Realistic</button><button type="button" data-rdim="I">Investigative</button><button type="button" data-rdim="A">Artistic</button><button type="button" data-rdim="S">Social</button><button type="button" data-rdim="E">Enterprising</button><button type="button" data-rdim="C">Conventional</button>
           </div>
+          <p class="riasec-tip" id="riasec-tip" aria-live="polite">Ketuk dimensi RIASEC di atas untuk lihat artinya.</p>
           <div class="cakra-card" id="cakra-quiz-card">
             <button type="button" class="cakra-avatar" data-cakra="quiz" aria-label="Sapa Cakra teman quiz">
               <img id="cakra-quiz-img" src="assets/img/cakra-quiz.webp" alt="Cakra siap menemani quiz minat prodi UM" width="92" height="109" loading="lazy" decoding="async">
@@ -458,13 +460,13 @@
   </button>
   <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi bawah"></nav>
 
-  <script src="data/data.js"></script>
+  <script src="data/data.js?v=20261225f"></script>
   <script src="data/story-assets.js" defer></script>
-  <script src="js/main.js?v=20261225a"></script>
-  <script src="js/quiz.js"></script>
+  <script src="js/main.js?v=20261225f"></script>
+  <script src="js/quiz.js?v=20261225f"></script>
   <script src="js/calculator.js"></script>
-  <script src="js/interactive.js"></script>
-  <script src="js/ktm.js"></script>
+  <script src="js/interactive.js?v=20261225f"></script>
+  <script src="js/ktm.js?v=20261225f"></script>
   <script src="js/ar-cakra.js?v=20261224d"></script>
   <script src="js/fluid-ripple.js?v=20261225c" defer></script>
   <script>

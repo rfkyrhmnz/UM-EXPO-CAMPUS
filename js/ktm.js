@@ -560,11 +560,13 @@
 
     const facMap = new Map(FACULTIES.map((f) => [f.id, f]));
     const defaultFac = facMap.get("ft") || FACULTIES[0];
+    const defaultProdi = defaultFac.prodi.find((p) => p.id === "s1-teknik-informatika") || defaultFac.prodi[0];
+    const fmtProdiLbl = (p) => (p ? `${p.lvl} ${p.n}` : "S1 Teknik Informatika");
 
     const state = {
       name: "",
       fac: defaultFac,
-      prodiName: (defaultFac.prodi[0] && defaultFac.prodi[0].n) || "S1 Teknik Informatika",
+      prodiName: fmtProdiLbl(defaultProdi),
       photoMode: "cakra",
       rawPhotoImg: null,
       rawPhotoName: "",
@@ -898,9 +900,18 @@
       });
 
       function fillProdi(keepName) {
-        prodiSel.innerHTML = state.fac.prodi.map((p) => `<option value="${esc(p.n)}">${esc(p.n)}</option>`).join("");
-        const match = keepName && state.fac.prodi.find((p) => p.n === keepName);
-        state.prodiName = match ? match.n : (state.fac.prodi[0] ? state.fac.prodi[0].n : "");
+        prodiSel.innerHTML = state.fac.prodi.map((p) => {
+          const full = fmtProdiLbl(p);
+          return `<option value="${esc(full)}">${esc(full)}</option>`;
+        }).join("");
+        const normKeep = String(keepName || "").trim().toLowerCase();
+        const match = normKeep && state.fac.prodi.find((p) =>
+          p.id === normKeep ||
+          p.n.toLowerCase() === normKeep ||
+          fmtProdiLbl(p).toLowerCase() === normKeep
+        );
+        const pick = match || (state.fac.id === "ft" ? state.fac.prodi.find((p) => p.id === "s1-teknik-informatika") : null) || state.fac.prodi[0];
+        state.prodiName = pick ? fmtProdiLbl(pick) : "";
         prodiSel.value = state.prodiName;
       }
 
@@ -1134,11 +1145,17 @@
 
     function openKtm(facId, prodiName) {
       let fid = facId, pname = prodiName;
-      if (!fid && window.UMWishlist && typeof window.UMWishlist.list === "function") {
-        const saved = window.UMWishlist.list();
-        if (saved && saved.length) {
-          fid = saved[0].fid;
-          pname = saved[0].name;
+      if (!fid && window.UMWishlist && typeof window.UMWishlist.get === "function") {
+        const savedIds = window.UMWishlist.get();
+        if (savedIds && savedIds.length) {
+          for (const f of FACULTIES) {
+            const hit = f.prodi.find((p) => p.id === savedIds[0]);
+            if (hit) {
+              fid = f.id;
+              pname = fmtProdiLbl(hit);
+              break;
+            }
+          }
         }
       }
       if (dlg._syncInit) dlg._syncInit(fid, pname);

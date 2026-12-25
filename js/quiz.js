@@ -289,6 +289,7 @@ window.initQuiz = function () {
       top,
       trackKey: prof.chosenTrack,
       trackLabel: trkLabels[prof.chosenTrack] || "Fleksibel (S1 / D4)",
+      topDomKey: prof.topDom || "",
       topDomLabel: domLabels[prof.topDom] || "",
     };
   }
@@ -328,6 +329,24 @@ window.initQuiz = function () {
     }
 
     const traitPills = (res.top || []).map((t) => `<span class="quiz-prof__pill">${esc(RIASEC[t[0]] || t[0])}</span>`).join("");
+    const p2 = res.ranked && res.ranked[1];
+
+    /* Pemetaan Rekomendasi UKM UM berdasarkan domain minat & RIASEC pemenang */
+    function pickQuizUkm() {
+      if (typeof UKM === "undefined" || !UKM.length) return null;
+      const domToCat = {
+        it: "Penalaran", sains: "Penalaran", eng: "Minat Khusus",
+        arch_des: "Kesenian", lang: "Kesenian", cul_fash: "Kesenian",
+        sport: "Olahraga", health: "Sosial", psych: "Sosial",
+        comm_tour: "Penalaran", law_soc: "Penalaran", biz: "Minat Khusus",
+      };
+      const riasecToCat = { R: "Olahraga", I: "Penalaran", A: "Kesenian", S: "Sosial", E: "Minat Khusus", C: "Penalaran" };
+      const topR = res.top && res.top[0] ? res.top[0][0] : "I";
+      const targetCat = domToCat[res.topDomKey] || riasecToCat[topR] || "Penalaran";
+      const hit = UKM.find((u) => u.cat === targetCat) || UKM[0];
+      return { cat: hit.cat, color: hit.color, items: (hit.items || []).slice(0, 3) };
+    }
+    const ukmPick = pickQuizUkm();
 
     host.innerHTML = `
       <div class="quiz-res-views" id="quiz-res-views" data-tab="poster">
@@ -338,6 +357,10 @@ window.initQuiz = function () {
           <button type="button" class="quiz-poster-switch" data-goto-details>
             Lihat detail poin, estimasi rapor/UTBK &amp; cek UKT →
           </button>
+          ${p1 ? `<div class="quiz-next-bar">
+            ${p2 && p1.id && p2.id ? `<button type="button" class="quiz-next-btn" data-q-duel="${esc(p1.id)}" data-q-duel-b="${esc(p2.id)}">Bandingkan #1 vs #2 →</button>` : ""}
+            ${p1.fac ? `<button type="button" class="quiz-next-btn quiz-next-btn--gold" data-q-ktm-fac="${esc(p1.fac.id)}" data-q-ktm-prodi="${esc(p1.lvl + " " + p1.n)}">Bikin KTM ${esc(p1.lvl)} ${esc(p1.n)} →</button>` : ""}
+          </div>` : ""}
         </div>
 
         <div class="quiz-res-details">
@@ -351,6 +374,11 @@ window.initQuiz = function () {
             </div>
             ${res.topDomLabel ? `<p class="quiz-prof__dom">Minat paling kuat: <strong>${esc(res.topDomLabel)}</strong></p>` : ""}
           </div>
+
+          ${p1 ? `<div class="quiz-next-bar quiz-next-bar--det">
+            ${p2 && p1.id && p2.id ? `<button type="button" class="quiz-next-btn" data-q-duel="${esc(p1.id)}" data-q-duel-b="${esc(p2.id)}">Bandingkan #1 vs #2 →</button>` : ""}
+            ${p1.fac ? `<button type="button" class="quiz-next-btn quiz-next-btn--gold" data-q-ktm-fac="${esc(p1.fac.id)}" data-q-ktm-prodi="${esc(p1.lvl + " " + p1.n)}">Bikin KTM Prodi #1 →</button>` : ""}
+          </div>` : ""}
 
           <ol class="results-list">${res.ranked.map((r, i) => `
             <li class="res-card" style="--fc:${r.fac ? (r.fac.ink || r.fac.color) : "#0B3C8C"};--fc-bar:${r.fac ? (r.fac.color === "#FFFFFF" ? "#0B3C8C" : r.fac.color) : "#0B3C8C"}">
@@ -378,9 +406,21 @@ window.initQuiz = function () {
               ${r.career ? `<p class="res-career"><b>Prospek karier:</b> ${esc(r.career)}</p>` : ""}
               ${r.id ? `<div class="prodi__acts">
                 <button type="button" class="prodi__calc" data-calc-prodi="${esc(r.id)}">Cek UKT &amp; IPI →</button>
+                ${r.fac ? `<button type="button" class="prodi__mini-act" data-q-ktm-fac="${esc(r.fac.id)}" data-q-ktm-prodi="${esc(r.lvl + " " + r.n)}">KTM 2027</button>` : ""}
                 <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(r.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
               </div>` : ""}
             </li>`).join("")}</ol>
+
+          ${ukmPick ? `<div class="quiz-ukm" style="--uc:${esc(ukmPick.color)}">
+            <div class="quiz-ukm__head">
+              <div>
+                <span class="quiz-ukm__tag">Rekomendasi UKM UM buat Kamu</span>
+                <strong>Bidang ${esc(ukmPick.cat)}</strong>
+              </div>
+              <button type="button" class="quiz-ukm__go" data-q-ukm="${esc(ukmPick.cat)}">Jelajahi UKM →</button>
+            </div>
+            <div class="quiz-ukm__chips">${ukmPick.items.map((u) => `<span><strong>${esc(u.name)}</strong><small>${esc(u.focus)}</small></span>`).join("")}</div>
+          </div>` : ""}
         </div>
       </div>`;
 
@@ -421,6 +461,33 @@ window.initQuiz = function () {
     });
     const gotoDet = $("[data-goto-details]", host);
     if (gotoDet) gotoDet.onclick = () => setTab("details");
+
+    /* Aksi ekosistem langsung dari hasil Quiz (Bandingkan #1 vs #2, Bikin KTM Prodi #1, & UKM UM) */
+    host.onclick = (ev) => {
+      const duelBtn = ev.target.closest("[data-q-duel]");
+      if (duelBtn) {
+        if (dlg && dlg.open) dlg.close();
+        setTimeout(() => {
+          if (window.compareProdiPair) window.compareProdiPair(duelBtn.dataset.qDuel, duelBtn.dataset.qDuelB);
+        }, 90);
+        return;
+      }
+      const ktmBtn = ev.target.closest("[data-q-ktm-fac]");
+      if (ktmBtn) {
+        if (dlg && dlg.open) dlg.close();
+        setTimeout(() => {
+          if (window.openKtmBuilder) window.openKtmBuilder(ktmBtn.dataset.qKtmFac, ktmBtn.dataset.qKtmProdi || "");
+        }, 90);
+        return;
+      }
+      const ukmBtn = ev.target.closest("[data-q-ukm]");
+      if (ukmBtn) {
+        if (dlg && dlg.open) dlg.close();
+        setTimeout(() => {
+          if (window.openUkmCategory) window.openUkmCategory(ukmBtn.dataset.qUkm);
+        }, 90);
+      }
+    };
 
     /* Render poster penuh tajam langsung begitu hasil quiz muncul (sekaligus cache instan untuk tombol Unduh) */
     const posterWrap = $("#q-poster-wrap", host), posterImg = $("#q-poster-img", host);
@@ -1114,6 +1181,36 @@ window.initQuiz = function () {
       trackEvent("quiz_share");
     });
   }
+  /* Hidupkan 6 tombol dimensi RIASEC di info quiz */
+  const riasecWrap = $("#riasec-pills");
+  const riasecTip = $("#riasec-tip");
+  if (riasecWrap && riasecTip && typeof RIASEC !== "undefined") {
+    const RIASEC_DESC = {
+      R: "Realistic (Praktis & teknis): suka praktik langsung, alat, bengkel, lab, atau lapangan.",
+      I: "Investigative (Analitis & penasaran): suka riset, eksperimen, data, logika, dan memecahkan masalah.",
+      A: "Artistic (Kreatif & ekspresif): suka desain, seni, bahasa, musik, menulis, atau karya visual.",
+      S: "Social (Peduli & suka membantu): suka mengajar, membimbing, konseling, atau dunia kesehatan.",
+      E: "Enterprising (Pemimpin & penggerak): suka bisnis, komunikasi, organisasi, negosiasi, dan manajemen.",
+      C: "Conventional (Teliti & terstruktur): suka sistem rapi, angka, keuangan, hukum, atau administrasi.",
+    };
+    const showDim = (btn) => {
+      const dim = btn.dataset.rdim;
+      riasecWrap.querySelectorAll("[data-rdim]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      riasecTip.textContent = RIASEC_DESC[dim] || RIASEC[dim] || "";
+      riasecTip.classList.add("is-lit");
+    };
+    riasecWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-rdim]");
+      if (!btn) return;
+      if (window.UMSfx) window.UMSfx.tap();
+      showDim(btn);
+    });
+    riasecWrap.addEventListener("pointerenter", (e) => {
+      const btn = e.target.closest("[data-rdim]");
+      if (btn) showDim(btn);
+    }, true);
+  }
+
   start();
   window.addEventListener("um:visitor-name", () => {
     const h = box && box.querySelector(".quiz__intro");

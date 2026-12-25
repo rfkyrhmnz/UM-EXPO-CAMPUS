@@ -479,6 +479,16 @@ window.initInteractive = function () {
       if (window.notifyCakra) window.notifyCakra("Siap! Yuk bandingkan langsung 2 prodi incaranmu!", hitA.f);
     };
 
+    window.compareProdiWith = (idA) => {
+      const hitA = byId(idA);
+      let pickB = selB.value && selB.value !== hitA.p.id ? byId(selB.value) : null;
+      if (!pickB || pickB.p.id === hitA.p.id) {
+        const sameTag = all.find((x) => x.p.id !== hitA.p.id && (x.p.tags || []).some((t) => (hitA.p.tags || []).includes(t)));
+        pickB = sameTag || all.find((x) => x.p.id !== hitA.p.id) || hitA;
+      }
+      window.compareProdiPair(hitA.p.id, pickB.p.id);
+    };
+
     renderBoard(false);
 
     /* Animasi #3: Bar perbandingan mulai memanjang saat Bandingkan 2 Prodi masuk layar */
@@ -777,7 +787,7 @@ window.initInteractive = function () {
     if (reducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let activeAch = null;
     document.addEventListener("pointermove", (e) => {
-      const card = e.target.closest(".spot, .schol__card, .duel-card");
+      const card = e.target.closest(".spot, .schol-tab, .duel-card");
       if (card) {
         const r = card.getBoundingClientRect();
         card.style.setProperty("--sx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
@@ -793,10 +803,11 @@ window.initInteractive = function () {
         const r = ach.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width;
         const py = (e.clientY - r.top) / r.height;
+        const tilt = r.width > 720 ? 1.6 : 4.2;
         ach.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
         ach.style.setProperty("--my", (py * 100).toFixed(1) + "%");
-        ach.style.setProperty("--rx", ((0.5 - py) * 5.2).toFixed(2) + "deg");
-        ach.style.setProperty("--ry", ((px - 0.5) * 5.2).toFixed(2) + "deg");
+        ach.style.setProperty("--rx", ((0.5 - py) * tilt).toFixed(2) + "deg");
+        ach.style.setProperty("--ry", ((px - 0.5) * tilt).toFixed(2) + "deg");
       }
     }, { passive: true });
     document.addEventListener("pointerleave", () => {
@@ -1759,6 +1770,19 @@ window.initInteractive = function () {
     UMSfx.fac(sc.dataset.cakraScene);
     const r = sc.getBoundingClientRect();
     if (window.spawnGoldSparks) window.spawnGoldSparks(r.left + r.width * 0.5, r.top + r.height * 0.38);
+    /* Hidupkan pergantian fakta fakultas di gelembung bicara Cakra */
+    const dlg = sc.closest("#fac-dialog");
+    if (dlg && Array.isArray(dlg._cakraFacts) && dlg._cakraFacts.length) {
+      dlg._cakraIdx = ((dlg._cakraIdx || 0) + 1) % dlg._cakraFacts.length;
+      const sayEl = dlg.querySelector("#fac-cakra-say");
+      const bubEl = dlg.querySelector("#fac-cakra-bubble");
+      if (sayEl) sayEl.textContent = dlg._cakraFacts[dlg._cakraIdx];
+      if (bubEl) {
+        bubEl.classList.remove("is-pop");
+        void bubEl.offsetWidth;
+        bubEl.classList.add("is-pop");
+      }
+    }
   });
 
   /* ==========================================================

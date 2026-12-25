@@ -619,21 +619,29 @@ const CAMPUS = {
 
 const FAQ = [
   { q: "Kuliah di UM harus jadi guru?",
-    a: "Tidak harus. UM memang dikenal sebagai kampus pendidikan, tapi punya banyak prodi non-kependidikan seperti Manajemen, Akuntansi, Teknik Informatika, Hukum, Ilmu Komunikasi, Psikologi, Kedokteran, Sains Aktuaria, DKV, dan 11 prodi Vokasi (D4). Cek seluruh 80 prodi di bagian Jurusan." },
+    a: "Tidak harus. UM memang dikenal sebagai kampus pendidikan, tapi punya 43 prodi non-kependidikan seperti Manajemen, Akuntansi, Teknik Informatika, Hukum, Ilmu Komunikasi, Psikologi, Kedokteran, Sains Aktuaria, DKV, dan 11 prodi Vokasi (D4).",
+    cta: { label: "Lihat 43 Prodi Non-Kependidikan →", type: "filter", value: "nonedu" } },
   { q: "Anak SMK bisa daftar?",
-    a: "Bisa. Lulusan SMA/MA/SMK/MAK dapat mendaftar lewat SNBP (jika sekolahmu eligible), SNBT, maupun Seleksi Mandiri. Syarat rincinya mengikuti panduan penerimaan tahun berjalan di seleksi.um.ac.id." },
+    a: "Bisa. Lulusan SMA/MA/SMK/MAK dapat mendaftar lewat SNBP (jika sekolahmu eligible), SNBT, maupun Seleksi Mandiri. Syarat rincinya mengikuti panduan penerimaan tahun berjalan di seleksi.um.ac.id.",
+    cta: { label: "Cek 3 Jalur Masuk UM →", type: "path", value: "snbp" } },
   { q: "Apakah jalur SNBP dan SNBT di UM pakai uang pangkal (IPI)?",
-    a: "Tidak. Mahasiswa yang diterima melalui jalur SNBP dan SNBT di UM bebas IPI (uang pangkal) dan hanya membayar UKT per semester sesuai golongan. IPI hanya berlaku bagi jalur Seleksi Mandiri dan dibayarkan satu kali saat registrasi awal." },
+    a: "Tidak. Mahasiswa yang diterima melalui jalur SNBP dan SNBT di UM bebas IPI (uang pangkal) dan hanya membayar UKT per semester sesuai golongan. IPI hanya berlaku bagi jalur Seleksi Mandiri dan dibayarkan satu kali saat registrasi awal.",
+    cta: { label: "Cek Tarif UKT & IPI Prodi →", type: "scroll", value: "biaya" } },
   { q: "Berapa biaya hidup di Malang?",
-    a: "Kota Malang terkenal ramah di kantong mahasiswa karena pilihan kos dan makan di sekitar kampus sangat beragam, jadi gampang disesuaikan dengan anggaran. Kalau butuh dukungan biaya, di UM juga ada KIP Kuliah dan banyak pilihan beasiswa lain." },
+    a: "Kota Malang terkenal ramah di kantong mahasiswa karena pilihan kos dan makan di sekitar kampus sangat beragam, jadi gampang disesuaikan dengan anggaran. Kalau butuh dukungan biaya, di UM juga ada KIP Kuliah dan banyak pilihan beasiswa lain.",
+    cta: { label: "Lihat 6 Beasiswa & KIP Kuliah →", type: "scroll", value: "schol" } },
   { q: "Bagaimana kalau UKT terlalu berat?",
-    a: "UKT dibagi 7 golongan sesuai kemampuan ekonomi keluarga: Golongan 1 Rp500.000 dan Golongan 2 Rp1.000.000 per semester berlaku di seluruh 80 prodi S1 & D4. Kamu juga bisa mendaftar KIP Kuliah. Informasi resmi: seleksi.um.ac.id." },
+    a: "UKT dibagi 7 golongan sesuai kemampuan ekonomi keluarga: Golongan 1 Rp500.000 dan Golongan 2 Rp1.000.000 per semester berlaku di seluruh 80 prodi S1 & D4. Kamu juga bisa mengajukan peninjauan/banding UKT atau mendaftar KIP Kuliah.",
+    cta: { label: "Cek Panduan Golongan & Banding UKT →", type: "scroll", value: "ukt-guide" } },
   { q: "Apakah jurusan di kuliah harus sama dengan jurusan di sekolah?",
-    a: "Untuk Seleksi Mandiri, prodi pilihan tidak harus sebidang dengan jurusan sekolah asal. Untuk SNBP/SNBT, ikuti ketentuan pada panduan SNPMB tahun berjalan." },
+    a: "Untuk Seleksi Mandiri, prodi pilihan tidak harus sebidang dengan jurusan sekolah asal. Untuk SNBP/SNBT, ikuti ketentuan pada panduan SNPMB tahun berjalan.",
+    cta: { label: "Coba Quiz Kecocokan Prodi →", type: "quiz" } },
   { q: "Punya sertifikat lomba, Tahfidz, atau pengurus OSIS bisa daftar UM?",
-    a: "Bisa. UM membuka Seleksi Mandiri Jalur Prestasi (untuk juara olimpiade sains/LKTI, olahraga, seni, MTQ/Tahfidz & keagamaan lintas iman, hingga sertifikat IELTS/TOEFL/Duolingo) serta Seleksi Mandiri Jalur Leadership khusus Ketua, Wakil, Sekretaris, atau Bendahara OSIS, MPK, Pramuka, dan PMR. Rincian syaratnya cek di seleksi.um.ac.id." },
+    a: "Bisa. UM membuka Seleksi Mandiri Jalur Prestasi (untuk juara olimpiade sains/LKTI, olahraga, seni, MTQ/Tahfidz & keagamaan lintas iman, hingga sertifikat IELTS/TOEFL/Duolingo) serta Seleksi Mandiri Jalur Leadership khusus Ketua, Wakil, Sekretaris, atau Bendahara OSIS, MPK, Pramuka, dan PMR.",
+    cta: { label: "Buka Jalur Mandiri Prestasi & Leadership →", type: "path", value: "mandiri" } },
   { q: "Apakah di UM ada kelas internasional dan opsi tugas akhir selain skripsi?",
-    a: "Ada. UM membuka Seleksi Mandiri Kelas Internasional (IUP) dengan akses student exchange, double/joint degree, hingga KKN Internasional lewat OIA UM. Selain itu, mahasiswa UM bisa mengikuti Asistensi Mengajar atau Magang Industri berbobot hingga 20 SKS, dan di banyak prodi luaran artikel jurnal ilmiah maupun proyek karya dapat direkognisi sebagai tugas akhir sesuai pedoman departemen." },
+    a: "Ada. UM membuka Seleksi Mandiri Kelas Internasional (IUP) dengan akses student exchange, double/joint degree, hingga KKN Internasional lewat OIA UM. Selain itu, mahasiswa UM bisa mengikuti Asistensi Mengajar atau Magang Industri berbobot hingga 20 SKS, dan di banyak prodi luaran artikel jurnal ilmiah maupun proyek karya dapat direkognisi sebagai tugas akhir sesuai pedoman departemen.",
+    cta: { label: "Lihat Peluang Global & MBKM →", type: "scroll", value: "campus-exp" } },
 ];
 
 /* ==========================================================
@@ -978,6 +986,9 @@ const ACHIEVEMENTS = {
     {
       cat: "Otomotif · Internasional",
       badge: "Juara 1 Qatar & 8× KMHE",
+      kpi: "1.108,8 km/l",
+      kpiSub: "Rekor Prototype ICE · 8× Juara KMHE",
+      jump: { type: "fac", value: "ft", label: "Kenali FT UM →" },
       color: "#0B3C8C",
       img: "assets/img/ach-semeru.jpg",
       alt: "Foto asli Semeru Team Universitas Negeri Malang bersama dua mobil hemat energi di pit Shell Eco-marathon Qatar",
@@ -991,6 +1002,9 @@ const ACHIEVEMENTS = {
     {
       cat: "Riset & Ilmiah · Nasional",
       badge: "6 Besar Nasional",
+      kpi: "10 Penghargaan",
+      kpiSub: "18 Tim Finalis PIMNAS ke-39",
+      jump: { type: "ukm", value: "Penalaran", label: "Cek UKM Penalaran →" },
       color: "#1D4ED8",
       img: "assets/img/ach-pimnas.jpg",
       alt: "Foto asli kontingen mahasiswa Universitas Negeri Malang saat penutupan dan penganugerahan PIMNAS ke-39 di UNDIP Semarang",
@@ -1002,6 +1016,9 @@ const ACHIEVEMENTS = {
     {
       cat: "Mobil Listrik & Drone · Nasional",
       badge: "Juara Umum KMLI",
+      kpi: "Juara Umum",
+      kpiSub: "KMLI Polban & Kontingen KRTI IKN",
+      jump: { type: "fac", value: "ft", label: "Prodi Teknik & Elektro →" },
       color: "#0F766E",
       img: "assets/img/ach-kmli.webp",
       alt: "Foto asli tim mahasiswa Universitas Negeri Malang merayakan gelar Juara Umum KMLI 2026 sambil membawa piala dan bendera UM",
@@ -1013,6 +1030,9 @@ const ACHIEVEMENTS = {
     {
       cat: "Olahraga · Regional & Nasional",
       badge: "97 Medali POMPROV",
+      kpi: "97 Medali",
+      kpiSub: "29 Emas · 35 Perak · 33 Perunggu",
+      jump: { type: "fac", value: "fik", label: "Kenali FIK UM →" },
       color: "#15803D",
       img: "assets/img/ach-pomprov.jpg",
       alt: "Foto asli atlet mahasiswa Universitas Negeri Malang di podium pertama membawa bendera UM pada POMPROV Jawa Timur",
@@ -1024,6 +1044,9 @@ const ACHIEVEMENTS = {
     {
       cat: "Seni & Budaya · Internasional",
       badge: "4 Trofi Internasional",
+      kpi: "4 Trofi Dunia",
+      kpiSub: "Gold Medal & Konduktor Terbaik",
+      jump: { type: "ukm", value: "Kesenian", label: "Cek UKM Kesenian →" },
       color: "#B45309",
       img: "assets/img/ach-psm.jpg",
       alt: "Foto asli penampilan panggung Paduan Suara Mahasiswa Swara Satata Cakti Universitas Negeri Malang",
@@ -1035,6 +1058,9 @@ const ACHIEVEMENTS = {
     {
       cat: "Reputasi Kampus · Dunia",
       badge: "#155 UI GreenMetric",
+      kpi: "#155 Dunia",
+      kpiSub: "Top 3 LPTK · Akreditasi Unggul",
+      jump: { type: "filter", value: "unggul", label: "Lihat 57 Prodi Unggul/A →" },
       color: "#7E22CE",
       img: "assets/img/kampus-udara.jpg",
       alt: "Foto udara Kampus 1 dan Graha Rektorat Universitas Negeri Malang",
@@ -1049,11 +1075,13 @@ const ACHIEVEMENTS = {
       tag: "TIK & Animasi",
       title: "GEMASTIK XIX 2026 · 4 Besar Nasional",
       text: "UM menembus 4 besar nasional bidang teknologi informasi dan komunikasi sekaligus mencetak sejarah Medali Emas pertama di divisi Animasi.",
+      jump: { type: "fac", value: "fv", label: "Lihat Vokasi & D4 Animasi →" },
     },
     {
       tag: "Kerohanian & Ilmiah",
       title: "MTQMN XVIII · Karya Tulis Al-Qur'an",
       text: "Kafilah mahasiswa lintas fakultas UM meraih penghargaan Juara Harapan III cabang Musabaqah Karya Tulis Ilmiah Al-Qur'an (MKTIQ) tingkat nasional.",
+      jump: { type: "ukm", value: "Kerohanian", label: "Cek UKM Kerohanian (ASC) →" },
     },
   ],
   ctaText: "Masih banyak lagi prestasi keren mahasiswa UM di tingkat nasional sampai dunia. Yuk jadi bagian dari mahasiswa berprestasi UM berikutnya!",
@@ -1694,9 +1722,13 @@ const UKT_GUIDE = [
   },
 ];
 
-/* Pasangkan otomatis akreditasi resmi, prospek karier, syarat portofolio, mapel SNBP, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
+/* Pasangkan otomatis akreditasi resmi, jalur (edu/pure/voc), prospek karier, syarat portofolio, mapel SNBP, & estimasi rentang rapor SNBP + skor UTBK ke seluruh 80 prodi */
+const _profileTrackMap = new Map(
+  (typeof PRODI_PROFILES !== "undefined" ? PRODI_PROFILES : []).map((pr) => [`${pr.lvl} ${pr.n}`.toLowerCase(), pr.trk])
+);
 FACULTIES.forEach((f) => {
   f.prodi.forEach((p) => {
+    p.trk = _profileTrackMap.get(`${p.lvl} ${p.n}`.toLowerCase()) || (p.lvl === "D4" ? "voc" : "pure");
     p.akr = PRODI_AKR[p.id] || "Unggul";
     p.career = PRODI_CAREERS[p.id] || "";
     p.portfolio = PRODI_PORTFOLIO[p.id] || "";
