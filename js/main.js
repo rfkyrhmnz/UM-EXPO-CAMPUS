@@ -1784,7 +1784,7 @@
         return;
       }
 
-      /* Animasi fade gelap sinematik (velvet blackout -> reveal Hero Liquid Glass dengan mulus) */
+      /* 1. OUT: Intro fade gelap halus ke velvet dark, lalu 2. IN: disambut Cakra melayang di tengah -> mendarat ke Hero */
       const darkVeil = document.createElement("div");
       darkVeil.className = "intro-fade-veil";
       darkVeil.setAttribute("aria-hidden", "true");
@@ -1798,20 +1798,18 @@
       setTimeout(() => {
         el.hidden = true;
         document.body.classList.remove("is-intro");
-        document.body.classList.add("intro-done", "is-cakra-landed");
         goTop();
         window.dispatchEvent(new Event("scroll"));
-      }, 480);
-
-      setTimeout(() => {
-        darkVeil.classList.remove("is-black");
-        darkVeil.classList.add("is-reveal");
-        markIntroReady();
-      }, 620);
+        launchCakraFlight();
+        requestAnimationFrame(() => {
+          darkVeil.classList.remove("is-black");
+          darkVeil.classList.add("is-reveal");
+        });
+      }, 460);
 
       setTimeout(() => {
         darkVeil.remove();
-      }, 1450);
+      }, 1260);
     }
 
     if (barFill) {
