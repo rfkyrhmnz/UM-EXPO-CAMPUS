@@ -63,6 +63,10 @@ h1, h2, h3 {
 .sec-head .lead {
   color: var(--lg-muted);
 }
+.section--video .sec-head .lead,
+.section--showcase .sec-head .lead {
+  color: rgba(232, 240, 255, .88);
+}
 
 /* ---------- 2. INTRO SCREEN — LIQUID GLASS CAPSULES ---------- */
 .intro__brand {
@@ -1351,14 +1355,30 @@ input.input {
   }
 
   /* Galeri Kampus WebGL (#carousel.lgal) & UKM (#kampus) */
+  .lgal__stage {
+    aspect-ratio: 6 / 5;
+  }
+  .lgal__scrim {
+    background: linear-gradient(180deg, rgba(4, 12, 32, .48) 0%, rgba(4, 12, 32, .02) 26%, rgba(4, 12, 32, .26) 50%, rgba(4, 12, 32, .94) 100%);
+  }
   .lgal__arrow {
-    top: 38%;
-    width: 42px;
-    height: 42px;
+    top: 33%;
+    width: 40px;
+    height: 40px;
   }
   .lgal__zoom {
     width: 40px;
     height: 40px;
+  }
+  .lgal__cap {
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    gap: 3px;
+  }
+  .lgal__cap strong {
+    font-size: 1rem;
+    line-height: 1.22;
   }
   .lgal__strip {
     scrollbar-width: none;
