@@ -354,9 +354,9 @@ h1, h2, h3 {
     0 22px 52px -24px rgba(11, 25, 54, .18),
     0 1px 3px rgba(11, 25, 54, .05);
 }
-.path-tab,
-.ug-tab,
-.schol-tab,
+.path-tab:not(.is-active),
+.ug-tab:not(.is-active),
+.schol-tab:not(.is-active),
 .cakra-card,
 .link-tile,
 .duel-row {
@@ -371,9 +371,9 @@ h1, h2, h3 {
     0 1px 2px rgba(11, 25, 54, .05);
   transition: transform .26s var(--lg-spring), background .22s ease, box-shadow .26s var(--lg-ease), border-color .22s ease;
 }
-.path-tab:hover,
-.ug-tab:hover,
-.schol-tab:hover,
+.path-tab:not(.is-active):hover,
+.ug-tab:not(.is-active):hover,
+.schol-tab:not(.is-active):hover,
 .link-tile:hover {
   background: rgba(255, 255, 255, .86);
   transform: translateY(-2px);
@@ -381,6 +381,36 @@ h1, h2, h3 {
     inset 0 1px 0 #FFFFFF,
     0 18px 36px -18px rgba(11, 25, 54, .22),
     0 2px 6px rgba(11, 25, 54, .06);
+}
+.path-tab.is-active,
+.path-tab.is-active:hover {
+  border-radius: 20px;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: linear-gradient(140deg, var(--fc, #0B3C8C) 0%, color-mix(in srgb, var(--fc, #0B3C8C) 64%, #061433) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    0 18px 36px -14px color-mix(in srgb, var(--fc, #0B3C8C) 62%, transparent);
+}
+.ug-tab.is-active,
+.ug-tab.is-active:hover {
+  border-radius: 20px;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: linear-gradient(140deg, #061433 0%, #0B3C8C 70%, #243090 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    0 18px 36px -14px rgba(6, 20, 51, .52);
+}
+.schol-tab.is-active,
+.schol-tab.is-active:hover {
+  border-radius: 20px;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: linear-gradient(140deg, var(--sc, #0B3C8C) 0%, color-mix(in srgb, var(--sc, #0B3C8C) 58%, #061433) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    0 18px 36px -14px color-mix(in srgb, var(--sc, #0B3C8C) 58%, transparent);
 }
 .faq__item.is-open {
   background: rgba(255, 255, 255, .68) !important;
@@ -1038,9 +1068,9 @@ input.input {
   .path-panel,
   .ukm-shell,
   .quiz,
-  .path-tab,
-  .ug-tab,
-  .schol-tab,
+  .path-tab:not(.is-active),
+  .ug-tab:not(.is-active),
+  .schol-tab:not(.is-active),
   .cakra-card,
   .link-tile,
   .duel-row,
@@ -1052,7 +1082,7 @@ input.input {
   .ukm-row,
   .faq__item.is-open,
   .notice,
-  .cmap-item {
+  .cmap-item:not(.is-active) {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background-color: rgba(255, 255, 255, .94);
