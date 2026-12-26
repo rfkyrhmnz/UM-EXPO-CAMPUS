@@ -1794,7 +1794,8 @@ window.initInteractive = function () {
     const items = (typeof CAKRA !== "undefined" && Array.isArray(CAKRA.companion)) ? CAKRA.companion : [];
     if (!el || !items.length) return;
 
-    let curSec = "", minimized = false, visible = false, tuckTimer = 0;
+    const isMobileView = () => window.innerWidth < 960;
+    let curSec = "", minimized = isMobileView(), userDismissed = false, visible = false, tuckTimer = 0;
     const avatarSrc = (typeof CAKRA !== "undefined" && CAKRA.poses && CAKRA.poses.wave) ? CAKRA.poses.wave : "assets/img/cakra-wave.webp";
 
     const clearTuck = () => {
@@ -1831,11 +1832,10 @@ window.initInteractive = function () {
           </div>`;
     };
 
-    /* Di layar HP, setelah pesan sesi tampil ~5.5 detik, otomatis melipat manis ke ikon agar baca tetap lega
-       lalu langsung terbuka otomatis lagi saat masuk sesi berikutnya */
+    /* Di layar HP, jika user mengetuk Cakra untuk membuka tips, lipat otomatis lagi setelah ~5.5 detik agar baca lega */
     const scheduleTuck = () => {
       clearTuck();
-      if (window.innerWidth >= 960) return;
+      if (!isMobileView()) return;
       tuckTimer = setTimeout(() => {
         if (minimized || !visible) return;
         minimized = true;
@@ -1848,12 +1848,18 @@ window.initInteractive = function () {
       if (!item) return;
       if (secId !== curSec) {
         curSec = secId;
-        minimized = false;
-        render(item);
+        /* Di HP mulai tetap ringkas (ikon Cakra) dan jika user sudah klik tutup, jangan buka paksa lagi */
+        if (isMobileView() || userDismissed) {
+          minimized = true;
+          render(item);
+        } else {
+          minimized = false;
+          render(item);
+          scheduleTuck();
+        }
         el.classList.remove("is-bump");
         void el.offsetWidth;
         el.classList.add("is-bump");
-        scheduleTuck();
       }
     };
 
@@ -1887,12 +1893,14 @@ window.initInteractive = function () {
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-comp-min]")) {
         clearTuck();
+        userDismissed = true;
         minimized = true;
         UMSfx.pop();
         render(items.find((x) => x.sec === curSec) || items[0]);
         return;
       }
       if (e.target.closest("[data-comp-expand]")) {
+        userDismissed = false;
         minimized = false;
         UMSfx.pop();
         render(items.find((x) => x.sec === curSec) || items[0]);

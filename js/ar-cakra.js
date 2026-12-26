@@ -81,7 +81,7 @@
             <h3>${headline}</h3>
             <p>Putar figurin 3D Cakra 360°, munculkan langsung di atas meja atau kamarmu lewat AR iPhone &amp; Android, atau foto bareng lewat kamera live!</p>
             <div class="ar-teaser__actions">
-              <button type="button" class="btn btn--primary" data-open-ar>Buka Cakra 3D &amp; AR →</button>
+              <button type="button" class="btn btn--accent" data-open-ar>Buka Cakra 3D &amp; AR →</button>
             </div>
           </div>
           <div class="ar-teaser__mini" aria-hidden="true" data-open-ar>
@@ -128,8 +128,8 @@
                 Halo calon Maba UM 2027! Putar aku 360° atau hadirkan di mejamu pakai AR ya!
               </div>
               <div class="ar-stage-bar" id="ar-cam-bar" hidden>
-                <button type="button" class="btn btn--accent" id="ar-snap-btn">Jepret Foto</button>
-                <button type="button" class="btn btn--glass" id="ar-flip-btn">Balik Kamera</button>
+                <button type="button" class="btn btn--accent" id="ar-snap-btn">Jepret</button>
+                <button type="button" class="btn btn--glass" id="ar-flip-btn">Balik</button>
                 <button type="button" class="btn btn--glass" id="ar-cam-stop">Tutup</button>
               </div>
             </div>

@@ -881,6 +881,10 @@ body.intro-done .hero__backdrop img.hero__img {
 .ach-more__item strong { color: #FFFFFF !important; }
 .ach-more__item p { color: rgba(226, 236, 255, .86) !important; }
 .ach-more__tag {
+  justify-self: start;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
   background: rgba(255, 209, 92, .18) !important;
   color: #FFD15C !important;
 }

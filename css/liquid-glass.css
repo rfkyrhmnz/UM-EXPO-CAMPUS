@@ -175,9 +175,13 @@ h1, h2, h3 {
   }
 }
 
-/* Mobile Floating Liquid Glass Dock */
+/* Mobile Floating iOS 26 Liquid Glass Dock (Smooth Draggable / Scrubbable) */
 .bottom-nav {
-  background: rgba(12, 24, 52, .60) !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  gap: 2px;
+  height: 64px;
+  background: rgba(10, 22, 50, .64) !important;
   backdrop-filter: var(--lg-blur-heavy) !important;
   -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
   border: 1px solid rgba(255, 255, 255, .24) !important;
@@ -185,6 +189,60 @@ h1, h2, h3 {
     inset 0 1px 0 rgba(255, 255, 255, .36),
     inset 0 -1px 0 rgba(255, 255, 255, .06),
     0 18px 42px -12px rgba(2, 8, 24, .68) !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.bottom-nav.is-scrubbing {
+  cursor: grabbing;
+}
+.bottom-nav a {
+  border-radius: 999px;
+  min-height: 54px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  transition: color .2s ease, transform .28s var(--lg-spring);
+}
+.bottom-nav a[aria-current="true"] {
+  color: #091533;
+  font-weight: 800;
+}
+.bottom-nav.is-scrubbing a[aria-current="true"]:not(.is-scrub-hover) {
+  color: rgba(255, 255, 255, .74);
+  font-weight: 600;
+  transform: none;
+}
+.bottom-nav.is-scrubbing a.is-scrub-hover {
+  color: #091533;
+  font-weight: 800;
+  transform: scale(1.06);
+}
+.bnav__slider {
+  top: 5px;
+  bottom: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFD24C 0%, #FFB703 58%, #EE9F00 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .82),
+    inset 0 -1px 0 rgba(162, 92, 0, .26),
+    0 8px 22px -4px rgba(255, 183, 3, .54);
+  transition:
+    transform .54s cubic-bezier(.22, 1.24, .36, 1),
+    width .48s cubic-bezier(.22, 1.2, .36, 1),
+    box-shadow .26s ease,
+    opacity .28s ease;
+  transform-origin: center center;
+}
+.bottom-nav.is-scrubbing .bnav__slider {
+  transition: box-shadow .2s ease !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .94),
+    0 0 0 2px rgba(255, 232, 148, .42),
+    0 14px 30px -4px rgba(255, 183, 3, .76);
 }
 
 /* ---------- 4. HERO GLASS CAPSULES & FLOATING LIQUID GLASS BENTO STATS DOCK ---------- */
@@ -361,6 +419,27 @@ h1, h2, h3 {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .24),
     0 20px 44px -22px rgba(2, 8, 24, .58) !important;
+}
+.ukm-cat {
+  color: #FFFFFF;
+}
+.ukm-cat .ukm-cat__name {
+  color: #FFFFFF;
+}
+.ukm-cat .ukm-cat__num {
+  background: rgba(255, 255, 255, .14);
+  color: #FFD15C;
+}
+.ukm-cat .ukm-cat__cnt {
+  background: rgba(255, 255, 255, .10);
+  border-color: rgba(255, 255, 255, .20);
+  color: rgba(235, 242, 255, .88);
+}
+.ukm-cat .ukm-cat__foot {
+  color: rgba(215, 228, 255, .80);
+}
+.ukm-cat .ukm-cat__state {
+  color: #FFD15C;
 }
 .ukm-cat:hover,
 .ukm-cat.is-active {
@@ -579,6 +658,7 @@ dialog#share-dialog {
 
 /* Video Profil (#video-profil): Stage, Glass Tabs, Frosted Play Orb, Chips */
 .vid-showcase {
+  padding: 14px;
   border-radius: 24px;
   background: rgba(14, 28, 62, .48);
   backdrop-filter: var(--lg-blur);
@@ -587,6 +667,9 @@ dialog#share-dialog {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .22),
     0 26px 56px -22px rgba(2, 8, 24, .65);
+}
+@media (min-width: 768px) {
+  .vid-showcase { padding: 20px; }
 }
 .vid-tab {
   border-radius: 16px;
@@ -639,9 +722,9 @@ dialog#share-dialog {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 14px 30px -14px rgba(7, 20, 46, .48);
 }
 .cmap-frame {
-  border-radius: 20px;
+  border-radius: 0;
   overflow: hidden;
-  border: 1px solid rgba(11, 25, 54, .10);
+  border: 0;
 }
 
 /* Prestasi (#prestasi) & Carousel Arrows: Frosted Glass Orbs & Badges */
@@ -666,25 +749,25 @@ dialog#share-dialog {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32);
 }
 
-/* Form Inputs & Selects Global: Apple Frosted Daylight & Smoked Dark Fields */
+/* Form Inputs & Selects Global: Apple Frosted Daylight & Smoked Dark Fields (tetap jaga chevron select!) */
 .input,
 select.input,
 input.input {
   border-radius: 14px;
-  background: rgba(255, 255, 255, .82);
+  background-color: rgba(255, 255, 255, .84);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(11, 25, 54, .14);
   box-shadow: inset 0 1px 2px rgba(11, 25, 54, .04), 0 1px 0 rgba(255, 255, 255, .9);
-  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 .input:focus {
-  background: #FFFFFF;
+  background-color: #FFFFFF;
   border-color: #1D4ED8;
   box-shadow: 0 0 0 3.5px rgba(29, 78, 216, .16);
 }
 .input--dark {
-  background: rgba(255, 255, 255, .10) !important;
+  background-color: rgba(255, 255, 255, .10) !important;
   border-color: rgba(255, 255, 255, .22) !important;
   color: #FFFFFF !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important;
@@ -753,20 +836,25 @@ input.input {
   background: linear-gradient(180deg, #172B59 0%, #091533 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 8px 18px -8px rgba(7, 20, 46, .48);
 }
-.q-opt {
+.quiz-dlg__body .opt {
   border-radius: 18px !important;
-  background: rgba(255, 255, 255, .78) !important;
+  background: rgba(255, 255, 255, .82) !important;
   backdrop-filter: blur(16px) saturate(1.6);
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  border: 1px solid rgba(11, 25, 54, .10) !important;
+  border: 1px solid rgba(11, 25, 54, .11) !important;
   box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 18px -14px rgba(11, 25, 54, .18) !important;
   transition: transform .2s var(--lg-spring), background .18s ease, border-color .18s ease, box-shadow .2s ease !important;
 }
-.q-opt:hover {
+.quiz-dlg__body .opt:hover {
   background: #FFFFFF !important;
   border-color: rgba(29, 78, 216, .42) !important;
   transform: translateY(-2px);
   box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 28px -14px rgba(11, 25, 54, .22) !important;
+}
+.quiz-dlg__body .opt.sel {
+  background: rgba(235, 243, 255, .96) !important;
+  border-color: #1D4ED8 !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 2px rgba(29, 78, 216, .18) !important;
 }
 .quiz-prof,
 .res-card {
@@ -849,8 +937,8 @@ input.input {
     0 24px 52px -20px rgba(3, 10, 28, .55);
 }
 .ar-bubble {
-  border-radius: 999px;
-  background: rgba(9, 20, 46, .66);
+  border-radius: 16px;
+  background: rgba(9, 20, 46, .68);
   backdrop-filter: blur(22px) saturate(1.9);
   -webkit-backdrop-filter: blur(22px) saturate(1.9);
   border: 1px solid rgba(255, 209, 92, .48);
@@ -881,11 +969,8 @@ input.input {
   box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 32px -18px rgba(11, 25, 54, .16);
 }
 .calc__side {
-  border-radius: 22px 0 0 22px;
+  border-radius: 0;
   background: linear-gradient(155deg, rgba(8, 20, 48, .92) 0%, rgba(13, 33, 76, .90) 100%);
-}
-@media (max-width: 899px) {
-  .calc__side { border-radius: 22px 22px 0 0; }
 }
 
 /* UKM Rows & Join Steps (#kampus) */
@@ -897,6 +982,7 @@ input.input {
   border: 1px solid rgba(255, 255, 255, .90);
 }
 .ukm-join {
+  padding: 22px 16px 18px;
   border-radius: 22px;
   background: rgba(16, 32, 68, .48) !important;
   backdrop-filter: var(--lg-blur);
@@ -904,23 +990,402 @@ input.input {
   border: 1px solid rgba(255, 255, 255, .18) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
 }
+@media (min-width: 768px) {
+  .ukm-join { padding: 26px 24px 20px; }
+}
 
 /* Full-Screen Lightbox (#lightbox-dialog): Frosted Liquid Glass Controls */
 .lb-top,
 .lb-cap {
-  background: rgba(8, 18, 42, .62);
+  background: rgba(8, 18, 42, .66);
   backdrop-filter: blur(24px) saturate(1.85);
   -webkit-backdrop-filter: blur(24px) saturate(1.85);
   border: 1px solid rgba(255, 255, 255, .18);
-  border-radius: 20px;
+  border-radius: 16px;
+  margin: 8px 10px;
 }
 .lb-nav,
 .lb-close {
+  min-width: 44px;
+  min-height: 44px;
   background: rgba(12, 24, 52, .62) !important;
   backdrop-filter: blur(20px) saturate(1.8);
   -webkit-backdrop-filter: blur(20px) saturate(1.8);
   border: 1px solid rgba(255, 255, 255, .28) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36);
+}
+
+/* ---------- 11. MOBILE-FIRST UX POLISH (Intro -> Hero -> Quiz -> KTM -> AR -> Kampus -> Footer) ---------- */
+@media (max-width: 959px) {
+  html {
+    scroll-padding-top: 16px;
+  }
+  .cakra-comp {
+    right: 12px;
+    bottom: calc(134px + env(safe-area-inset-bottom));
+  }
+  .cakra-comp__mini {
+    width: 46px;
+    height: 46px;
+    background: rgba(10, 22, 50, .68) !important;
+    backdrop-filter: var(--lg-blur) !important;
+    -webkit-backdrop-filter: var(--lg-blur) !important;
+    border: 1.5px solid rgba(255, 209, 92, .64) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .34),
+      0 14px 30px -10px rgba(2, 8, 24, .65) !important;
+  }
+  .cakra-comp__x {
+    width: 34px;
+    height: 34px;
+    font-size: .84rem;
+  }
+  .footer {
+    padding-bottom: calc(168px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 639px) {
+  /* Ritme section lebih pas di layar HP */
+  .section { padding: 54px 16px; }
+  .section--video,
+  .section--showcase { padding: 58px 16px; }
+  .sec-head { margin-bottom: 24px; }
+
+  /* Intro Splash: bebas kepotong di layar pendek / saat keyboard muncul */
+  .intro {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    align-items: safe center;
+  }
+  .intro__stage { gap: 12px; }
+  .intro__portal { width: 196px; height: 184px; }
+  .intro__cakra { width: 146px; height: 142px; }
+  .intro__bubble {
+    top: -12px;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: max-content;
+    max-width: calc(100vw - 48px);
+    white-space: normal;
+    text-align: center;
+    border-radius: 14px;
+  }
+  .intro.is-ready .intro__greet {
+    max-height: 64px;
+    padding: 4px 2px;
+  }
+  .intro__name {
+    min-height: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  /* Hero Mobile: Cakra + bubble lega + caption bar full-width (tidak lagi kejepit!) */
+  .hero {
+    padding: calc(14px + env(safe-area-inset-top)) 16px 34px;
+  }
+  .hero__cta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+  .hero__cta .btn {
+    min-height: 48px;
+    padding: 10px 12px;
+    font-size: .88rem;
+    justify-content: center;
+    text-align: center;
+  }
+  .hero__aside {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 14px;
+  }
+  .hero__aside .cakra-hero {
+    position: static;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+  }
+  .hero__aside .cakra-hero img {
+    width: 82px;
+    height: 88px;
+  }
+  .hero__aside .cakra-bubble {
+    flex: 1;
+    max-width: none;
+    text-align: left;
+    border-radius: 16px 16px 16px 4px;
+    padding: 9px 13px;
+    font-size: .78rem;
+  }
+  .hero__caption-bar {
+    width: 100%;
+    text-align: left;
+    gap: 4px;
+  }
+
+  /* Stats Bento Dock Mobile: lega di bawah Hero tanpa menumpuk konten */
+  .stats {
+    margin-top: 14px;
+    margin-bottom: 10px;
+    padding: 0 14px;
+  }
+  .stats .stat {
+    padding: 18px 14px;
+    gap: 3px;
+  }
+  .stat__cue {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  /* Floating Audio Orb & Wishlist Pill: ringkas tidak menutupi konten */
+  .bgm-fab {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+  .bgm-fab .bgm-label {
+    display: none;
+  }
+  .wish-fab {
+    left: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: .78rem;
+  }
+
+  /* Video Profil & Global Experience */
+  .vid-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .vid-actions .btn {
+    padding: 10px 10px;
+    font-size: .8rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .exp-card__links a {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Prestasi & Fasilitas Carousel Arrows di dalam layar */
+  .ach-stage .carousel__arrow,
+  .spots-wrap .carousel__arrow {
+    width: 42px;
+    height: 42px;
+  }
+  .ach-stage .carousel__arrow--prev,
+  .spots-wrap .carousel__arrow--prev { left: 6px; }
+  .ach-stage .carousel__arrow--next,
+  .spots-wrap .carousel__arrow--next { right: 6px; }
+  .ach-card__jump {
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+
+  /* Modal Fakultas (#fac-dialog): Header ringkas agar daftar prodi sangat lega di HP */
+  dialog#fac-dialog,
+  dialog#wish-dialog,
+  dialog#quiz-dialog,
+  dialog#finder-dialog,
+  dialog#ktm-dialog,
+  dialog#ar-dialog,
+  dialog#share-dialog {
+    width: calc(100vw - 16px);
+    max-height: min(92dvh, 92vh);
+    border-radius: 24px;
+  }
+  #fac-dialog .dlg__head {
+    padding: 13px 14px 12px;
+    gap: 10px;
+  }
+  #fac-dialog .dlg__head--mascot .dlg__info {
+    padding-bottom: 10px;
+  }
+  #fac-dialog .dlg__head h3 {
+    font-size: 1.08rem;
+  }
+  #fac-dialog .dlg__sub {
+    font-size: .78rem;
+  }
+  #fac-dialog .cakra-scene--dlg {
+    width: 78px;
+    height: 78px;
+  }
+  #fac-dialog .dlg__cakra-bubble {
+    margin-top: 7px;
+    padding: 8px 10px;
+  }
+  #fac-dialog .dlg__cakra-bubble p {
+    font-size: .78rem;
+    line-height: 1.38;
+  }
+  #fac-dialog .dlg__cakra-bubble small {
+    display: none;
+  }
+  #fac-dialog .dlg__body {
+    padding: 14px 14px 20px;
+  }
+  .prodi__acts .wish-btn,
+  .prodi__acts .prodi__calc,
+  .prodi__acts .prodi__mini-act {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: .78rem;
+  }
+
+  /* Modal Cek Peluang (#finder-dialog): Header rapi + ruang daftar luas */
+  .finder-dlg__head {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .finder-dlg__head-r {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .finder-dlg__top {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .finder-ctrl {
+    padding: 9px 11px;
+  }
+  .finder-chip {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Bandingkan 2 Prodi (#prodi-duel): Harga UKT tidak terpotong & kartu lega */
+  .duel-bar-lbl {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .duel-bar-lbl strong {
+    white-space: normal;
+    font-size: .78rem;
+  }
+
+  /* Quiz (#quiz & #quiz-dialog): Poster proporsional + tombol pas 1 baris */
+  .riasec-pills button {
+    min-height: 38px;
+    padding: 6px 13px;
+  }
+  .quiz-res-tab {
+    min-height: 42px;
+  }
+  .quiz-poster-full {
+    max-height: min(50dvh, 420px);
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  .quiz-dlg__foot {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .quiz-dlg__acts {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .quiz-dlg__acts .btn {
+    min-height: 42px;
+    padding: 8px 11px;
+    font-size: .8rem;
+  }
+
+  /* KTM & Share Sheet: Input 16px anti-zoom iOS Safari + tombol 42px+ */
+  .ktm-form .input,
+  .share-textarea {
+    font-size: 1rem;
+  }
+  .ktm-seg__btn,
+  .ktm-upload-btn {
+    min-height: 42px;
+    font-size: .78rem;
+  }
+
+  /* AR Cakra (#ar-dialog): Panggung 1:1 proporsional agar tombol AR langsung terlihat */
+  .ar-dlg__head {
+    padding: 13px 14px;
+  }
+  .ar-dlg__body {
+    padding: 14px 14px 20px;
+  }
+  .ar-stage {
+    aspect-ratio: 1 / 1;
+    max-height: 44dvh;
+  }
+  .ar-bubble {
+    font-size: .75rem;
+    padding: 7px 11px;
+  }
+  .ar-stage-bar .btn {
+    min-height: 44px;
+    padding: 8px 8px;
+    font-size: .78rem;
+  }
+  .ar-chip,
+  .ar-seg__btn {
+    min-height: 42px;
+  }
+
+  /* Galeri Kampus WebGL (#carousel.lgal) & UKM (#kampus) */
+  .lgal__arrow {
+    top: 38%;
+    width: 42px;
+    height: 42px;
+  }
+  .lgal__zoom {
+    width: 40px;
+    height: 40px;
+  }
+  .lgal__strip {
+    scrollbar-width: none;
+  }
+  .lgal__strip::-webkit-scrollbar {
+    display: none;
+  }
+  .ukm-row__body {
+    padding: 11px 14px 14px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .duel-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .duel-acts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .duel-acts > * {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -930,7 +1395,11 @@ input.input {
   .ug-tab:hover,
   .schol-tab:hover,
   .link-tile:hover,
-  .q-opt:hover {
+  .quiz-dlg__body .opt:hover {
     transform: none !important;
+  }
+  .bottom-nav a,
+  .bnav__slider {
+    transition: none !important;
   }
 }

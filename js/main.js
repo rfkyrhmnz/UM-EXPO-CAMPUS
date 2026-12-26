@@ -126,6 +126,8 @@
     const bnav = $("#bottom-nav");
     const bSlider = $("#bnav-slider");
     let curId = "";
+    let spyLockUntil = 0;
+    let isScrubbing = false;
 
     const moveSliders = () => {
       if (topNav && topSlider) {
@@ -137,7 +139,7 @@
           topSlider.classList.add("is-ready");
         }
       }
-      if (bnav && bSlider) {
+      if (bnav && bSlider && !isScrubbing) {
         const act = bnav.querySelector('a[aria-current="true"]');
         if (act && act.offsetWidth > 0) {
           bSlider.style.transform = `translate3d(${act.offsetLeft.toFixed(1)}px, 0, 0)`;
@@ -159,12 +161,176 @@
       }
       moveSliders();
     };
+
+    const navigateTo = (id) => {
+      if (!id) return;
+      spyLockUntil = performance.now() + 920;
+      set(id);
+      const sec = document.getElementById(id);
+      if (sec) {
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    /* Klik link navbar desktop/mobile: kunci scroll-spy sesaat agar pil meluncur mulus 1 gerakan tanpa loncat balik */
+    links.forEach((a) => {
+      a.addEventListener("click", (e) => {
+        if (a.closest("#bottom-nav") && bnav && bnav.dataset.suppressClick === "1") {
+          e.preventDefault();
+          return;
+        }
+        const id = a.dataset.nav;
+        const sec = id && document.getElementById(id);
+        if (!sec) return;
+        e.preventDefault();
+        if (window.UMSfx && window.UMSfx.pop) window.UMSfx.pop();
+        navigateTo(id);
+      });
+    });
+
+    /* iOS 26 Liquid Glass Smooth Draggable / Scrubbable Bottom Navbar (Sentuh & Geser Kanan-Kiri) */
+    if (bnav && bSlider) {
+      let ptrId = null;
+      let downX = 0;
+      let downLink = null;
+      let hoverLink = null;
+      let bLinks = [];
+      let bRect = null;
+      let minX = 5;
+      let maxX = 5;
+      let curX = 5;
+      let curW = 64;
+      let targetX = 5;
+      let targetW = 64;
+      let scrubRaf = 0;
+
+      const pickLinkAt = (relX) => {
+        let best = bLinks[0] || null;
+        let bestDist = Infinity;
+        for (const a of bLinks) {
+          const cx = a.offsetLeft + a.offsetWidth * 0.5;
+          const d = Math.abs(relX - cx);
+          if (d < bestDist) { bestDist = d; best = a; }
+        }
+        return best;
+      };
+
+      const setHover = (next) => {
+        if (next === hoverLink) return;
+        hoverLink = next;
+        bLinks.forEach((a) => a.classList.toggle("is-scrub-hover", a === hoverLink));
+        if (hoverLink && navigator.vibrate) {
+          try { navigator.vibrate(7); } catch (_) {}
+        }
+      };
+
+      const stepScrub = () => {
+        if (!isScrubbing) { scrubRaf = 0; return; }
+        const prevX = curX;
+        curX += (targetX - curX) * 0.34;
+        curW += (targetW - curW) * 0.30;
+        const vel = curX - prevX;
+        const stretch = Math.min(0.11, Math.abs(vel) * 0.0085);
+        const sx = 1 + stretch;
+        const sy = 1.04 - stretch * 0.42;
+        bSlider.style.width = `${curW.toFixed(1)}px`;
+        bSlider.style.transform = `translate3d(${curX.toFixed(1)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+        scrubRaf = requestAnimationFrame(stepScrub);
+      };
+
+      const updateScrubTarget = (clientX) => {
+        if (!bRect || !bLinks.length) return;
+        const relX = clientX - bRect.left;
+        const picked = pickLinkAt(relX);
+        if (!picked) return;
+        setHover(picked);
+        targetW = picked.offsetWidth;
+        const rawX = Math.max(minX, Math.min(maxX - targetW, relX - targetW * 0.5));
+        /* Blend 80% ikut jari presisi + 20% tarikan magnet halus ke tengah tab agar terasa elastis ala iOS 26 */
+        targetX = rawX * 0.80 + picked.offsetLeft * 0.20;
+        const pct = Math.max(0, Math.min(100, (relX / Math.max(1, bRect.width)) * 100));
+        bnav.style.setProperty("--lgx", `${pct.toFixed(1)}%`);
+        bnav.style.setProperty("--lgy", "50%");
+        bnav.style.setProperty("--lg-on", "1");
+      };
+
+      const finishScrub = (cancelled) => {
+        if (ptrId === null) return;
+        const hadScrub = isScrubbing;
+        const dest = hoverLink || downLink;
+        if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
+        try { if (bnav.hasPointerCapture && bnav.hasPointerCapture(ptrId)) bnav.releasePointerCapture(ptrId); } catch (_) {}
+        ptrId = null;
+        isScrubbing = false;
+        bnav.classList.remove("is-scrubbing");
+        bnav.style.setProperty("--lg-on", "0");
+        bLinks.forEach((a) => a.classList.remove("is-scrub-hover"));
+        hoverLink = null;
+        if (hadScrub) {
+          bnav.dataset.suppressClick = "1";
+          setTimeout(() => { delete bnav.dataset.suppressClick; }, 320);
+          if (!cancelled && dest && dest.dataset.nav) {
+            if (window.UMSfx && window.UMSfx.pop) window.UMSfx.pop();
+            navigateTo(dest.dataset.nav);
+          } else {
+            moveSliders();
+          }
+        }
+      };
+
+      bnav.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        bLinks = Array.from(bnav.querySelectorAll("a[data-nav]"));
+        if (!bLinks.length) return;
+        bRect = bnav.getBoundingClientRect();
+        const first = bLinks[0];
+        const last = bLinks[bLinks.length - 1];
+        minX = first.offsetLeft;
+        maxX = last.offsetLeft + last.offsetWidth;
+        const act = bnav.querySelector('a[aria-current="true"]') || first;
+        curX = act.offsetLeft;
+        curW = act.offsetWidth;
+        targetX = curX;
+        targetW = curW;
+        ptrId = e.pointerId;
+        downX = e.clientX;
+        downLink = e.target.closest("a[data-nav]") || pickLinkAt(e.clientX - bRect.left);
+        hoverLink = act;
+      });
+
+      bnav.addEventListener("pointermove", (e) => {
+        if (ptrId === null || e.pointerId !== ptrId) return;
+        if (!isScrubbing && Math.abs(e.clientX - downX) < 5) return;
+        if (!isScrubbing) {
+          isScrubbing = true;
+          try { bnav.setPointerCapture(ptrId); } catch (_) {}
+          bnav.classList.add("is-scrubbing");
+          bSlider.classList.add("is-ready");
+          if (!scrubRaf) scrubRaf = requestAnimationFrame(stepScrub);
+        }
+        updateScrubTarget(e.clientX);
+      });
+
+      const onPtrEnd = (e) => {
+        if (ptrId !== null && e.pointerId === ptrId) finishScrub(e.type === "pointercancel");
+      };
+      bnav.addEventListener("pointerup", onPtrEnd);
+      bnav.addEventListener("pointercancel", onPtrEnd);
+      window.addEventListener("pointerup", onPtrEnd);
+      window.addEventListener("pointercancel", onPtrEnd);
+      bnav.addEventListener("lostpointercapture", () => {
+        if (ptrId !== null) finishScrub(false);
+      });
+      bnav.addEventListener("dragstart", (e) => e.preventDefault());
+    }
+
     const secs = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
     if (!secs.length) return;
     /* Urutkan berdasarkan posisi aktual di halaman agar scroll-spy selalu akurat */
     const ordered = () => secs.slice().sort((a, b) => a.offsetTop - b.offsetTop);
     const sync = () => {
       syncChrome();
+      if (isScrubbing || performance.now() < spyLockUntil) return;
       const list = ordered();
       const docH = document.documentElement.scrollHeight;
       if (window.scrollY + window.innerHeight >= docH - 90) { set(list[list.length - 1].id); return; }
@@ -2025,9 +2191,19 @@
       dlg.addEventListener("close", syncLock);
     });
     const inScrollable = (target) => {
-      if (target && target.closest && target.closest("model-viewer")) return true;
-      const box = target && target.closest ? target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body, .ar-dlg__body, .share-dlg__body") : null;
-      return !!(box && box.scrollHeight > box.clientHeight + 1);
+      if (!target || !target.closest) return false;
+      if (target.closest('model-viewer, input[type="range"], .ktm-cropper__box, .finder-chips')) return true;
+      const box = target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body, .ar-dlg__body, .share-dlg__body");
+      if (box && box.scrollHeight > box.clientHeight + 1) return true;
+      let el = target.nodeType === 1 ? target : target.parentElement;
+      while (el && el !== document.body) {
+        if (el.scrollWidth > el.clientWidth + 2) {
+          const ox = getComputedStyle(el).overflowX;
+          if (ox === "auto" || ox === "scroll") return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
     };
     document.addEventListener("wheel", (e) => {
       if (!document.documentElement.classList.contains("is-modal-open")) return;
