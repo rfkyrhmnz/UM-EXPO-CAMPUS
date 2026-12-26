@@ -1,0 +1,526 @@
+/* ============================================================================
+   liquid-glass.css — Apple.com + iOS 26 / macOS Tahoe Liquid Glass UI System
+   Dirancang khusus di atas editorial.css untuk memberi kedalaman optik kaca cair:
+   - Kanvas Apple Alabaster bercahaya halus agar backdrop-filter merefraksi warna nyata
+   - Adaptive Liquid Glass Topbar (otomatis transisi Smoked Dark <-> Frosted Daylight)
+   - Floating Liquid Glass Bento Stats Dock, Kartu Frosted Crystal & Smoked Obsidian
+   - Tombol & Kapsul Kontrol iOS 26 Liquid Glass dengan pantulan tepi spekular
+   - Sheet Modal kaca buram modern dengan kontras teks tajam (WCAG AA/AAA)
+   ============================================================================ */
+
+:root {
+  --lg-paper: #F5F5F7;
+  --lg-stone: #ECEFF5;
+  --lg-ink: #1D1D1F;
+  --lg-ink-navy: #0B1936;
+  --lg-muted: #5B6476;
+  --c-muted: #5B6476;
+  --ed-ink-soft: #525E75;
+
+  /* True optical glass fills */
+  --lg-frost: rgba(255, 255, 255, .68);
+  --lg-frost-strong: rgba(255, 255, 255, .82);
+  --lg-frost-border: rgba(255, 255, 255, .86);
+  --lg-frost-edge: rgba(11, 25, 54, .09);
+  --lg-smoke: rgba(11, 24, 54, .54);
+  --lg-smoke-strong: rgba(9, 20, 46, .72);
+  --lg-smoke-border: rgba(255, 255, 255, .20);
+
+  --lg-blur: blur(26px) saturate(1.9);
+  --lg-blur-heavy: blur(34px) saturate(2.1);
+  --lg-ease: cubic-bezier(.22, 1, .36, 1);
+  --lg-spring: cubic-bezier(.22, 1.28, .36, 1);
+}
+
+/* ---------- 1. APPLE LUMINOUS AMBIENT CANVAS (Agar Kaca Cair Merefraksi Cahaya Nyata) ---------- */
+body,
+main {
+  background: var(--lg-paper);
+  color: var(--lg-ink-navy);
+}
+#lokasi,
+#quiz,
+#faq {
+  background:
+    radial-gradient(880px circle at 12% 14%, rgba(56, 138, 255, .09), transparent 56%),
+    radial-gradient(760px circle at 88% 82%, rgba(255, 196, 54, .10), transparent 58%),
+    var(--lg-paper);
+}
+#jurusan,
+#daftar,
+#kontak {
+  background:
+    radial-gradient(920px circle at 84% 12%, rgba(37, 99, 235, .085), transparent 56%),
+    radial-gradient(740px circle at 14% 88%, rgba(255, 183, 3, .085), transparent 58%),
+    var(--lg-stone);
+  border-top: 1px solid rgba(11, 25, 54, .06);
+}
+
+/* Tipografi display ala Apple.com (bersih, rapat, berwibawa) */
+h1, h2, h3 {
+  letter-spacing: -.034em;
+}
+.sec-head .lead {
+  color: var(--lg-muted);
+}
+
+/* ---------- 2. INTRO SCREEN — LIQUID GLASS CAPSULES ---------- */
+.intro__brand {
+  background: rgba(255, 255, 255, .74);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, .88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 16px 36px -12px rgba(3, 10, 28, .42);
+}
+.intro__bubble {
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(18px) saturate(1.8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 12px 28px -10px rgba(3, 10, 28, .45);
+}
+.intro__name {
+  background: rgba(255, 255, 255, .14) !important;
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    0 12px 26px -12px rgba(2, 8, 24, .45);
+  color: #FFFFFF !important;
+}
+.intro__name:focus {
+  background: rgba(255, 255, 255, .20) !important;
+  border-color: rgba(255, 212, 92, .75) !important;
+}
+
+/* ---------- 3. ADAPTIVE LIQUID GLASS TOPBAR (Desktop) & FLOATING GLASS DOCK (Mobile) ---------- */
+@media (min-width: 960px) {
+  .topbar {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .58);
+    backdrop-filter: var(--lg-blur-heavy);
+    -webkit-backdrop-filter: var(--lg-blur-heavy);
+    border: 1px solid rgba(255, 255, 255, .78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .96),
+      inset 0 -1px 0 rgba(11, 25, 54, .06),
+      0 20px 44px -18px rgba(7, 20, 46, .24);
+    transition: background .36s var(--lg-ease), border-color .36s var(--lg-ease), box-shadow .36s var(--lg-ease), color .3s ease;
+  }
+  .topbar.is-scrolled {
+    background: rgba(255, 255, 255, .68);
+    border-color: rgba(255, 255, 255, .86);
+  }
+  .topbar__slider {
+    background: linear-gradient(180deg, #172B59 0%, #091533 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .28),
+      0 8px 18px -6px rgba(7, 20, 46, .48);
+  }
+
+  /* Smoked Obsidian Liquid Glass otomatis saat melewati Hero & section gelap! */
+  .topbar.is-on-dark {
+    background: rgba(12, 24, 52, .46) !important;
+    border-color: rgba(255, 255, 255, .22) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .34),
+      inset 0 -1px 0 rgba(255, 255, 255, .06),
+      0 22px 48px -18px rgba(2, 8, 24, .58) !important;
+  }
+  .topbar.is-on-dark .topbar__brand {
+    color: #FFFFFF;
+  }
+  .topbar.is-on-dark .topbar__brand img.brand-logo {
+    background: rgba(255, 255, 255, .92);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .topbar.is-on-dark .brand-sep {
+    background: rgba(255, 255, 255, .24);
+  }
+  .topbar.is-on-dark .topbar__title strong {
+    color: #FFFFFF;
+  }
+  .topbar.is-on-dark .topbar__title small {
+    color: rgba(226, 238, 255, .78);
+  }
+  .topbar.is-on-dark a.nav-link {
+    color: rgba(235, 244, 255, .88);
+  }
+  .topbar.is-on-dark a.nav-link:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, .10);
+  }
+  .topbar.is-on-dark a.nav-link[aria-current="true"] {
+    color: #091533;
+    background: rgba(255, 255, 255, .92);
+  }
+  .topbar.is-on-dark nav:has(.topbar__slider.is-ready) a.nav-link[aria-current="true"] {
+    background: transparent;
+  }
+  .topbar.is-on-dark .topbar__slider {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .95) 0%, rgba(235, 244, 255, .86) 100%);
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 8px 20px -6px rgba(0, 0, 0, .42);
+  }
+}
+
+/* Mobile Floating Liquid Glass Dock */
+.bottom-nav {
+  background: rgba(12, 24, 52, .60) !important;
+  backdrop-filter: var(--lg-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  border: 1px solid rgba(255, 255, 255, .24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .36),
+    inset 0 -1px 0 rgba(255, 255, 255, .06),
+    0 18px 42px -12px rgba(2, 8, 24, .68) !important;
+}
+
+/* ---------- 4. HERO GLASS CAPSULES & FLOATING LIQUID GLASS BENTO STATS DOCK ---------- */
+.hero {
+  padding-bottom: 64px;
+}
+@media (min-width: 960px) {
+  .hero {
+    padding-bottom: 72px;
+  }
+}
+.hero__brand {
+  background: rgba(255, 255, 255, .72);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, .88);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 14px 32px -10px rgba(3, 10, 28, .38);
+}
+.hero__aside .cakra-bubble {
+  background: rgba(255, 255, 255, .80);
+  backdrop-filter: blur(22px) saturate(1.9);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  border: 1px solid rgba(255, 255, 255, .90);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 14px 32px -12px rgba(3, 10, 28, .45);
+}
+.hero__caption-bar {
+  padding: 12px 15px !important;
+  border-radius: 18px;
+  background: rgba(10, 22, 48, .44);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .20) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    0 16px 34px -14px rgba(2, 8, 24, .55);
+}
+
+/* Floating Liquid Glass Bento Stats Strip (mengambang tipis memotong tepi bawah Hero!) */
+.stats {
+  background: transparent;
+  border-bottom: 0;
+  padding: 0 16px;
+  margin-top: -34px;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 5;
+}
+.stats__dock {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .74);
+  backdrop-filter: var(--lg-blur-heavy);
+  -webkit-backdrop-filter: var(--lg-blur-heavy);
+  border: 1px solid rgba(255, 255, 255, .90);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 rgba(11, 25, 54, .06),
+    0 26px 60px -22px rgba(7, 20, 46, .24),
+    0 2px 6px rgba(7, 20, 46, .06);
+}
+.stats .stat {
+  border-color: rgba(11, 25, 54, .08);
+  transition: background .24s var(--lg-ease);
+}
+.stats .stat:hover {
+  background: rgba(255, 255, 255, .52);
+}
+@media (min-width: 960px) {
+  .stats {
+    padding: 0 32px;
+    margin-top: -40px;
+    margin-bottom: 18px;
+  }
+  .stats__dock {
+    border-radius: 28px;
+  }
+}
+
+/* ---------- 5. FROSTED DAYLIGHT LIQUID GLASS CARDS (Light Sections) ---------- */
+.section:not(.section--video):not(.section--showcase) .card,
+.campus-map-shell,
+.duel-shell,
+.calc-shell,
+.path-panel,
+.ukm-shell,
+.quiz {
+  background: var(--lg-frost);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border-radius: 24px;
+  border: 1px solid var(--lg-frost-border);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 var(--lg-frost-edge),
+    0 22px 52px -24px rgba(11, 25, 54, .18),
+    0 1px 3px rgba(11, 25, 54, .05);
+}
+.path-tab,
+.ug-tab,
+.schol-tab,
+.cakra-card,
+.link-tile,
+.duel-row {
+  background: rgba(255, 255, 255, .66);
+  backdrop-filter: blur(20px) saturate(1.75);
+  -webkit-backdrop-filter: blur(20px) saturate(1.75);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, .86);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 12px 28px -18px rgba(11, 25, 54, .18),
+    0 1px 2px rgba(11, 25, 54, .05);
+  transition: transform .26s var(--lg-spring), background .22s ease, box-shadow .26s var(--lg-ease), border-color .22s ease;
+}
+.path-tab:hover,
+.ug-tab:hover,
+.schol-tab:hover,
+.link-tile:hover {
+  background: rgba(255, 255, 255, .86);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 18px 36px -18px rgba(11, 25, 54, .22),
+    0 2px 6px rgba(11, 25, 54, .06);
+}
+.faq__item.is-open {
+  background: rgba(255, 255, 255, .68) !important;
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border-radius: 16px !important;
+  box-shadow:
+    inset 3px 0 0 #FFB703,
+    inset 0 1px 0 #FFFFFF,
+    0 12px 28px -18px rgba(11, 25, 54, .16) !important;
+}
+.notice {
+  background: rgba(255, 251, 236, .76);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 200, 61, .45);
+  border-left: 3.5px solid #FFB703;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+/* Fakultas 10 Kartu — Apple Continuous Corners + Crystal Bevel */
+.fac {
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .48),
+    0 16px 34px -18px rgba(7, 20, 46, .26);
+}
+.fac__pill,
+.fac__chips span {
+  backdrop-filter: blur(12px) saturate(1.6);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+}
+
+/* ---------- 6. SMOKED OBSIDIAN LIQUID GLASS (Dark Sections & Teaser Cards) ---------- */
+.exp-card,
+.ach-more__item,
+.ukm-cat {
+  border-radius: 22px !important;
+  background: rgba(18, 34, 72, .44) !important;
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    0 20px 44px -22px rgba(2, 8, 24, .58) !important;
+}
+.ukm-cat:hover,
+.ukm-cat.is-active {
+  background: rgba(24, 46, 94, .62) !important;
+  border-color: rgba(255, 209, 92, .48) !important;
+}
+.finder-teaser,
+.ktm-teaser,
+.ar-teaser,
+.wizard,
+.um-invite,
+.footer__card {
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, .20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -1px 0 rgba(255, 255, 255, .05),
+    0 28px 64px -24px rgba(3, 10, 28, .52);
+}
+.footer__card {
+  background: rgba(8, 20, 48, .72);
+  backdrop-filter: var(--lg-blur-heavy);
+  -webkit-backdrop-filter: var(--lg-blur-heavy);
+}
+.section--showcase .ach-card,
+.section--showcase .spot {
+  background: rgba(255, 255, 255, .90);
+  backdrop-filter: blur(22px) saturate(1.7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 24px 48px -20px rgba(2, 8, 24, .58);
+}
+
+/* ---------- 7. APPLE TACTILE LIQUID GLASS BUTTONS & FLOATING CONTROL CAPSULES ---------- */
+.btn {
+  border-radius: 999px;
+  transition: transform .22s var(--lg-spring), background .22s ease, box-shadow .24s ease, border-color .22s ease;
+}
+.btn:active {
+  transform: scale(.965) !important;
+}
+.btn--accent {
+  background: linear-gradient(180deg, #FFC938 0%, #F5A700 100%);
+  border: 1px solid rgba(255, 232, 150, .75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .68),
+    0 12px 28px -10px rgba(245, 167, 0, .58);
+}
+.btn--accent:hover {
+  background: linear-gradient(180deg, #FFD354 0%, #FFB703 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .78),
+    0 16px 34px -10px rgba(245, 167, 0, .68);
+}
+.btn--primary {
+  background: linear-gradient(180deg, #172D5E 0%, #091533 100%);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 14px 28px -12px rgba(7, 20, 46, .52);
+}
+.btn--primary:hover {
+  background: linear-gradient(180deg, #1E3A78 0%, #0E214D 100%);
+}
+.btn--glass {
+  background: rgba(255, 255, 255, .16) !important;
+  backdrop-filter: blur(22px) saturate(1.9);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  border: 1px solid rgba(255, 255, 255, .36) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .52),
+    0 12px 26px -12px rgba(2, 8, 24, .42);
+}
+.btn--glass:hover {
+  background: rgba(255, 255, 255, .25) !important;
+  border-color: rgba(255, 255, 255, .56) !important;
+}
+.btn--secondary {
+  background: rgba(255, 255, 255, .76);
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(11, 25, 54, .14);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 6px 16px -8px rgba(11, 25, 54, .14);
+}
+.btn--secondary:hover {
+  background: rgba(255, 255, 255, .94);
+  border-color: rgba(11, 25, 54, .28);
+}
+
+/* iOS 26 Control Center Liquid Glass Floating Pills */
+.bgm-fab,
+.wish-fab,
+.cakra-comp__card,
+.cakra-toast {
+  background: rgba(10, 22, 50, .62) !important;
+  backdrop-filter: var(--lg-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  border: 1px solid rgba(255, 255, 255, .24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .36),
+    inset 0 -1px 0 rgba(255, 255, 255, .05),
+    0 18px 38px -12px rgba(2, 8, 24, .62) !important;
+}
+.cakra-comp__card {
+  border-radius: 22px !important;
+}
+
+/* ---------- 8. APPLE LIQUID GLASS SHEETS & MODALS (dialog) ---------- */
+dialog::backdrop {
+  background: rgba(6, 14, 34, .44);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+dialog#fac-dialog,
+dialog#wish-dialog,
+dialog#quiz-dialog,
+dialog#finder-dialog,
+dialog#ktm-dialog,
+dialog#ar-dialog,
+dialog#share-dialog {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, .42);
+  box-shadow:
+    0 40px 96px -22px rgba(3, 10, 28, .62),
+    inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.dlg__body,
+.quiz-dlg__body,
+.ktm-dlg__body,
+.ar-dlg__body,
+.finder-dlg__body,
+.wish-dlg__body {
+  background: rgba(246, 247, 251, .94);
+}
+.dlg__close {
+  backdrop-filter: blur(14px) saturate(1.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+/* Preserve top-left/bottom crystal bevel clarity on .lg-surface */
+.stats__dock.lg-surface {
+  border-radius: 26px;
+}
+@media (min-width: 960px) {
+  .stats__dock.lg-surface { border-radius: 28px; }
+}
+.bgm-fab.lg-surface,
+.wish-fab.lg-surface {
+  position: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active,
+  .path-tab:hover,
+  .ug-tab:hover,
+  .schol-tab:hover,
+  .link-tile:hover {
+    transform: none !important;
+  }
+}

@@ -542,9 +542,11 @@
      ========================================================================== */
   function initLiquidGlass() {
     const selectors = [
-      ".topbar", ".bottom-nav", ".fac",
+      ".topbar", ".bottom-nav", ".stats__dock", ".fac",
+      ".campus-map-shell", ".duel-shell", ".calc-shell",
       ".finder-teaser", ".ktm-teaser", ".ar-teaser",
-      ".wizard", ".calc__side", ".exp-card", ".ach-more__item", ".quiz", ".lgal__stage",
+      ".wizard", ".calc__side", ".exp-card", ".ach-more__item",
+      ".quiz", ".lgal__stage", ".um-invite",
     ];
     const tagSurfaces = () => {
       document.querySelectorAll(selectors.join(",")).forEach((el) => {
@@ -658,12 +660,44 @@
     }, { passive: true });
   }
 
+  /* ==========================================================================
+     ADAPTIVE APPLE LIQUID GLASS TOPBAR (Smoked Dark <-> Frosted Daylight)
+     ========================================================================== */
+  function initAdaptiveTopbar() {
+    const bar = document.querySelector(".topbar");
+    if (!bar) return;
+    const darkSecs = [...document.querySelectorAll(".hero, .section--video, .section--showcase, .footer")];
+    if (!darkSecs.length) return;
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const probeY = 48;
+      let onDark = false;
+      for (let i = 0; i < darkSecs.length; i++) {
+        const r = darkSecs[i].getBoundingClientRect();
+        if (r.top <= probeY && r.bottom >= probeY) {
+          onDark = true;
+          break;
+        }
+      }
+      bar.classList.toggle("is-on-dark", onDark);
+    };
+    window.addEventListener("scroll", () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+    }, { passive: true });
+    sync();
+  }
+
   function bootAll() {
     /* Wait 1 frame so main.js renderCampus/renderStats finishes mounting DOM */
     requestAnimationFrame(() => {
       initLiquidGallery();
       initLiquidGlass();
       initVolumetricStage();
+      initAdaptiveTopbar();
     });
   }
 
