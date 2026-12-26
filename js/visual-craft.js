@@ -601,27 +601,10 @@
         }
       }, { passive: true });
     } else {
-      /* Mobile: gentle Gyroscope tilt (Android) + smooth scroll specular sweep (iOS/All) */
-      let gx = 50, gy = 30, ticking = false;
-      const applyMobileSheen = () => {
-        ticking = false;
-        document.documentElement.style.setProperty("--lgx", gx.toFixed(1) + "%");
-        document.documentElement.style.setProperty("--lgy", gy.toFixed(1) + "%");
-      };
-      window.addEventListener("scroll", () => {
-        const sy = window.scrollY || 0;
-        gx = 50 + Math.sin(sy * 0.0045) * 38;
-        gy = 35 + Math.cos(sy * 0.0032) * 28;
-        if (!ticking) { ticking = true; requestAnimationFrame(applyMobileSheen); }
-      }, { passive: true });
-      if ("DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
-        window.addEventListener("deviceorientation", (e) => {
-          if (e.gamma == null || e.beta == null) return;
-          gx = Math.max(5, Math.min(95, 50 + e.gamma * 1.4));
-          gy = Math.max(5, Math.min(95, 50 + (e.beta - 45) * 1.1));
-          if (!ticking) { ticking = true; requestAnimationFrame(applyMobileSheen); }
-        }, { passive: true });
-      }
+      /* Mobile: kilau spekular diagonal tetap & ringan tanpa mutasi CSS variable di root <html> saat scroll
+         (menghindari style recalc & white-flash tile compositor pada iOS Safari saat smooth scroll) */
+      document.documentElement.style.setProperty("--lgx", "26%");
+      document.documentElement.style.setProperty("--lgy", "16%");
     }
   }
 

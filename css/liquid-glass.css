@@ -185,9 +185,9 @@ h1, h2, h3 {
   padding: 5px !important;
   gap: 2px;
   height: 64px;
-  background: rgba(10, 22, 50, .64) !important;
-  backdrop-filter: var(--lg-blur-heavy) !important;
-  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  background: rgba(10, 22, 50, .72) !important;
+  backdrop-filter: blur(20px) saturate(1.75) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.75) !important;
   border: 1px solid rgba(255, 255, 255, .24) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .36),
@@ -197,6 +197,7 @@ h1, h2, h3 {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: grab;
 }
 .bottom-nav.is-scrubbing {
@@ -208,8 +209,10 @@ h1, h2, h3 {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-user-drag: none;
-  transition: color .2s ease, transform .28s var(--lg-spring);
+  -webkit-tap-highlight-color: transparent;
+  transition: color .14s ease, transform .22s var(--lg-spring);
 }
 .bottom-nav a[aria-current="true"] {
   color: #091533;
@@ -235,18 +238,19 @@ h1, h2, h3 {
     inset 0 -1px 0 rgba(162, 92, 0, .26),
     0 8px 22px -4px rgba(255, 183, 3, .54);
   transition:
-    transform .54s cubic-bezier(.22, 1.24, .36, 1),
-    width .48s cubic-bezier(.22, 1.2, .36, 1),
-    box-shadow .26s ease,
-    opacity .28s ease;
+    transform .44s cubic-bezier(.22, 1.28, .36, 1),
+    width .38s cubic-bezier(.22, 1.2, .36, 1),
+    box-shadow .22s ease,
+    opacity .24s ease;
   transform-origin: center center;
+  will-change: transform;
 }
 .bottom-nav.is-scrubbing .bnav__slider {
-  transition: box-shadow .2s ease !important;
+  transition: none !important;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, .94),
-    0 0 0 2px rgba(255, 232, 148, .42),
-    0 14px 30px -4px rgba(255, 183, 3, .76);
+    inset 0 1.5px 0 rgba(255, 255, 255, .95),
+    0 0 0 2.5px rgba(255, 232, 148, .45),
+    0 14px 32px -4px rgba(255, 183, 3, .82);
 }
 
 /* ---------- 4. HERO GLASS CAPSULES & FLOATING LIQUID GLASS BENTO STATS DOCK ---------- */
@@ -1023,6 +1027,49 @@ input.input {
 @media (max-width: 959px) {
   html {
     scroll-padding-top: 16px;
+  }
+  /* Optimasi GPU iOS Safari: hilangkan backdrop-filter berlapis pada puluhan kartu terang di <main>
+     agar scroll cepat & lompat navbar 100% mulus 60/120fps tanpa kedipan putih WebKit!
+     (Kaca cair asli tetap aktif di Hero, Bottom Navbar, Floating Orbs, Modal & Showcase!) */
+  .section:not(.section--video):not(.section--showcase) .card,
+  .campus-map-shell,
+  .duel-shell,
+  .calc-shell,
+  .path-panel,
+  .ukm-shell,
+  .quiz,
+  .path-tab,
+  .ug-tab,
+  .schol-tab,
+  .cakra-card,
+  .link-tile,
+  .duel-row,
+  .duel-card,
+  .duel-career,
+  .path-sub,
+  .ug-panel,
+  .schol-panel,
+  .ukm-row,
+  .faq__item.is-open,
+  .notice,
+  .cmap-item {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: rgba(255, 255, 255, .94);
+  }
+  .cmap-item.is-active {
+    background-color: #0B1936;
+  }
+  .notice {
+    background-color: #FFFBF0;
+  }
+  .bgm-fab,
+  .wish-fab,
+  .cakra-comp__card,
+  .cakra-comp__mini,
+  .cakra-toast {
+    backdrop-filter: blur(18px) saturate(1.7) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.7) !important;
   }
   .cakra-comp {
     right: 12px;

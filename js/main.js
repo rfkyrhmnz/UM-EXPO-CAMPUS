@@ -115,7 +115,7 @@
   }
   function renderNav() {
     $("#bottom-nav").innerHTML = `<span class="bnav__slider" id="bnav-slider" aria-hidden="true"></span>` +
-      NAV.map((n) => `<a href="#${n.id}" data-nav="${n.id}">${icon(n.icon)}<span>${n.label}</span></a>`).join("");
+      NAV.map((n) => `<a href="#${n.id}" data-nav="${n.id}" draggable="false">${icon(n.icon)}<span>${n.label}</span></a>`).join("");
     $("#topbar-list").innerHTML = NAV.map((n) => `<li><a class="nav-link" href="#${n.id}" data-nav="${n.id}">${n.label}</a></li>`).join("");
   }
   function setupActiveNav() {
@@ -162,20 +162,39 @@
       moveSliders();
     };
 
+    const revealSectionNow = (sec) => {
+      if (!sec) return;
+      sec.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+      sec.querySelectorAll("[data-count]").forEach(animateCount);
+      if (sec.previousElementSibling) {
+        sec.previousElementSibling.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+      }
+      if (sec.nextElementSibling) {
+        sec.nextElementSibling.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+      }
+    };
+
     const navigateTo = (id) => {
       if (!id) return;
+      const wasSame = id === curId;
       spyLockUntil = performance.now() + 920;
       set(id);
       const sec = document.getElementById(id);
-      if (sec) {
-        sec.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      if (!sec) return;
+      revealSectionNow(sec);
+      /* Jika jari dilepas di tab yang sama dan layar sudah tepat di section itu, cukup snap pil tanpa loncatan scroll */
+      if (wasSame && Math.abs(sec.getBoundingClientRect().top) < 120) return;
+      const offset = window.innerWidth >= 960 ? 92 : 12;
+      const top = Math.max(0, sec.getBoundingClientRect().top + window.scrollY - offset);
+      window.scrollTo({ top, behavior: "smooth" });
     };
+
+    let suppressClickUntil = 0;
 
     /* Klik link navbar desktop/mobile: kunci scroll-spy sesaat agar pil meluncur mulus 1 gerakan tanpa loncat balik */
     links.forEach((a) => {
       a.addEventListener("click", (e) => {
-        if (a.closest("#bottom-nav") && bnav && bnav.dataset.suppressClick === "1") {
+        if (a.closest("#bottom-nav") && performance.now() < suppressClickUntil) {
           e.preventDefault();
           return;
         }
@@ -188,20 +207,25 @@
       });
     });
 
-    /* iOS 26 Liquid Glass Smooth Draggable / Scrubbable Bottom Navbar (Sentuh & Geser Kanan-Kiri) */
+    /* iOS 26 Liquid Glass Smooth Draggable / Scrubbable Bottom Navbar
+       Memakai Touch Events native (passive:false) khusus iOS Safari/Android + Mouse Events di desktop,
+       murni GPU transform-only 60/120fps tanpa layout thrash & tanpa dicuri gestur Safari! */
     if (bnav && bSlider) {
-      let ptrId = null;
+      let activeKind = null; /* "touch" | "mouse" */
+      let activeTouchId = null;
       let downX = 0;
+      let downY = 0;
       let downLink = null;
       let hoverLink = null;
       let bLinks = [];
       let bRect = null;
       let minX = 5;
       let maxX = 5;
+      let pillW = 64;
       let curX = 5;
-      let curW = 64;
       let targetX = 5;
-      let targetW = 64;
+      let grabOffset = 0;
+      let velSmooth = 0;
       let scrubRaf = 0;
 
       const pickLinkAt = (relX) => {
@@ -227,59 +251,32 @@
       const stepScrub = () => {
         if (!isScrubbing) { scrubRaf = 0; return; }
         const prevX = curX;
-        curX += (targetX - curX) * 0.34;
-        curW += (targetW - curW) * 0.30;
+        curX += (targetX - curX) * 0.58;
         const vel = curX - prevX;
-        const stretch = Math.min(0.11, Math.abs(vel) * 0.0085);
-        const sx = 1 + stretch;
-        const sy = 1.04 - stretch * 0.42;
-        bSlider.style.width = `${curW.toFixed(1)}px`;
-        bSlider.style.transform = `translate3d(${curX.toFixed(1)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+        velSmooth += (vel - velSmooth) * 0.45;
+        const stretch = Math.min(0.14, Math.abs(velSmooth) * 0.011);
+        const sx = 1.04 + stretch;
+        const sy = 1.10 - stretch * 0.40;
+        bSlider.style.transform = `translate3d(${curX.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
         scrubRaf = requestAnimationFrame(stepScrub);
       };
 
       const updateScrubTarget = (clientX) => {
         if (!bRect || !bLinks.length) return;
-        const relX = clientX - bRect.left;
-        const picked = pickLinkAt(relX);
-        if (!picked) return;
-        setHover(picked);
-        targetW = picked.offsetWidth;
-        const rawX = Math.max(minX, Math.min(maxX - targetW, relX - targetW * 0.5));
-        /* Blend 80% ikut jari presisi + 20% tarikan magnet halus ke tengah tab agar terasa elastis ala iOS 26 */
-        targetX = rawX * 0.80 + picked.offsetLeft * 0.20;
-        const pct = Math.max(0, Math.min(100, (relX / Math.max(1, bRect.width)) * 100));
-        bnav.style.setProperty("--lgx", `${pct.toFixed(1)}%`);
-        bnav.style.setProperty("--lgy", "50%");
-        bnav.style.setProperty("--lg-on", "1");
+        grabOffset *= 0.86;
+        const relX = clientX - bRect.left - grabOffset;
+        const rawX = relX - pillW * 0.5;
+        const hiX = maxX - pillW;
+        /* 1:1 langsung ikut jari + efek rubber-band halus di ujung kiri/kanan ala iOS */
+        if (rawX < minX) targetX = minX + (rawX - minX) * 0.22;
+        else if (rawX > hiX) targetX = hiX + (rawX - hiX) * 0.22;
+        else targetX = rawX;
+        const clampedCenter = Math.max(minX, Math.min(maxX, targetX + pillW * 0.5));
+        const picked = pickLinkAt(clampedCenter);
+        if (picked) setHover(picked);
       };
 
-      const finishScrub = (cancelled) => {
-        if (ptrId === null) return;
-        const hadScrub = isScrubbing;
-        const dest = hoverLink || downLink;
-        if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
-        try { if (bnav.hasPointerCapture && bnav.hasPointerCapture(ptrId)) bnav.releasePointerCapture(ptrId); } catch (_) {}
-        ptrId = null;
-        isScrubbing = false;
-        bnav.classList.remove("is-scrubbing");
-        bnav.style.setProperty("--lg-on", "0");
-        bLinks.forEach((a) => a.classList.remove("is-scrub-hover"));
-        hoverLink = null;
-        if (hadScrub) {
-          bnav.dataset.suppressClick = "1";
-          setTimeout(() => { delete bnav.dataset.suppressClick; }, 320);
-          if (!cancelled && dest && dest.dataset.nav) {
-            if (window.UMSfx && window.UMSfx.pop) window.UMSfx.pop();
-            navigateTo(dest.dataset.nav);
-          } else {
-            moveSliders();
-          }
-        }
-      };
-
-      bnav.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
+      const startTrack = (clientX, clientY, target, kind, touchId) => {
         bLinks = Array.from(bnav.querySelectorAll("a[data-nav]"));
         if (!bLinks.length) return;
         bRect = bnav.getBoundingClientRect();
@@ -289,39 +286,103 @@
         maxX = last.offsetLeft + last.offsetWidth;
         const act = bnav.querySelector('a[aria-current="true"]') || first;
         curX = act.offsetLeft;
-        curW = act.offsetWidth;
+        pillW = act.offsetWidth;
         targetX = curX;
-        targetW = curW;
-        ptrId = e.pointerId;
-        downX = e.clientX;
-        downLink = e.target.closest("a[data-nav]") || pickLinkAt(e.clientX - bRect.left);
+        velSmooth = 0;
+        const relX = clientX - bRect.left;
+        /* Jika jari menyentuh di dalam pil aktif, pertahankan titik pegangan agar tidak lompat */
+        grabOffset = (relX >= curX && relX <= curX + pillW) ? (relX - (curX + pillW * 0.5)) : 0;
+        activeKind = kind;
+        activeTouchId = touchId;
+        downX = clientX;
+        downY = clientY;
+        downLink = (target && target.closest ? target.closest("a[data-nav]") : null) || pickLinkAt(relX);
         hoverLink = act;
-      });
+      };
 
-      bnav.addEventListener("pointermove", (e) => {
-        if (ptrId === null || e.pointerId !== ptrId) return;
-        if (!isScrubbing && Math.abs(e.clientX - downX) < 5) return;
+      const moveTrack = (clientX, clientY, ev) => {
+        if (!activeKind) return;
+        const dx = clientX - downX;
+        const dy = clientY - downY;
         if (!isScrubbing) {
+          if (Math.abs(dx) < 4) return;
+          if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(dx) < 10) return;
           isScrubbing = true;
-          try { bnav.setPointerCapture(ptrId); } catch (_) {}
+          bSlider.style.width = `${pillW.toFixed(1)}px`;
           bnav.classList.add("is-scrubbing");
           bSlider.classList.add("is-ready");
           if (!scrubRaf) scrubRaf = requestAnimationFrame(stepScrub);
         }
-        updateScrubTarget(e.clientX);
-      });
-
-      const onPtrEnd = (e) => {
-        if (ptrId !== null && e.pointerId === ptrId) finishScrub(e.type === "pointercancel");
+        if (ev && ev.cancelable) ev.preventDefault();
+        updateScrubTarget(clientX);
       };
-      bnav.addEventListener("pointerup", onPtrEnd);
-      bnav.addEventListener("pointercancel", onPtrEnd);
-      window.addEventListener("pointerup", onPtrEnd);
-      window.addEventListener("pointercancel", onPtrEnd);
-      bnav.addEventListener("lostpointercapture", () => {
-        if (ptrId !== null) finishScrub(false);
+
+      const finishScrub = () => {
+        if (!activeKind) return;
+        const hadScrub = isScrubbing;
+        const dest = hoverLink || downLink;
+        if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
+        activeKind = null;
+        activeTouchId = null;
+        isScrubbing = false;
+        velSmooth = 0;
+        bnav.classList.remove("is-scrubbing");
+        bLinks.forEach((a) => a.classList.remove("is-scrub-hover"));
+        hoverLink = null;
+        if (hadScrub) {
+          suppressClickUntil = performance.now() + 420;
+          if (dest && dest.dataset.nav) {
+            if (window.UMSfx && window.UMSfx.pop) window.UMSfx.pop();
+            navigateTo(dest.dataset.nav);
+          } else {
+            moveSliders();
+          }
+        }
+      };
+
+      /* Touch Events Native (iOS Safari & Android Chrome) */
+      bnav.addEventListener("touchstart", (e) => {
+        if (activeKind || !e.changedTouches.length) return;
+        const t = e.changedTouches[0];
+        startTrack(t.clientX, t.clientY, e.target, "touch", t.identifier);
+      }, { passive: true });
+
+      bnav.addEventListener("touchmove", (e) => {
+        if (activeKind !== "touch") return;
+        let t = null;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) { t = e.changedTouches[i]; break; }
+        }
+        if (!t) return;
+        /* Kunci Safari sejak awal sentuhan di navbar agar tidak geser halaman / muncul link drag */
+        if (e.cancelable) e.preventDefault();
+        moveTrack(t.clientX, t.clientY, e);
+      }, { passive: false });
+
+      const onTouchEnd = (e) => {
+        if (activeKind !== "touch") return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) { finishScrub(); break; }
+        }
+      };
+      bnav.addEventListener("touchend", onTouchEnd, { passive: true });
+      bnav.addEventListener("touchcancel", onTouchEnd, { passive: true });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+      /* Mouse Events Fallback (Desktop / DevTools / Trackpad) */
+      bnav.addEventListener("mousedown", (e) => {
+        if (activeKind || e.button !== 0) return;
+        startTrack(e.clientX, e.clientY, e.target, "mouse", null);
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (activeKind === "mouse") moveTrack(e.clientX, e.clientY, e);
+      });
+      window.addEventListener("mouseup", () => {
+        if (activeKind === "mouse") finishScrub();
       });
       bnav.addEventListener("dragstart", (e) => e.preventDefault());
+      bnav.addEventListener("contextmenu", (e) => { if (isScrubbing) e.preventDefault(); });
     }
 
     const secs = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
