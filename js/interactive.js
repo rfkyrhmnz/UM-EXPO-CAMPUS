@@ -1379,6 +1379,7 @@ window.initInteractive = function () {
       if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
       trackEvent("lightbox_open", { group: groupName, index: idx });
     };
+    window.openGalleryLightbox = (i) => open("gallery", i);
 
     const step = (delta) => {
       if (!items.length) return;

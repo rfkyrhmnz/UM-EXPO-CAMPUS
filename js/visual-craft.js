@@ -143,7 +143,19 @@
 
   function initLiquidGallery() {
     const host = document.getElementById("carousel");
-    if (!host || typeof IMAGES === "undefined" || !IMAGES.gallery || !IMAGES.gallery.length) return;
+    if (!host || host.dataset.lgalInit === "1" || typeof IMAGES === "undefined" || !IMAGES.gallery || !IMAGES.gallery.length) return;
+    /* Wait until main.js setupCampus() finishes populating #carousel so it never overwrites our WebGL stage */
+    if (!host.querySelector(".carousel__stage")) {
+      const mo = new MutationObserver(() => {
+        if (host.querySelector(".carousel__stage")) {
+          mo.disconnect();
+          initLiquidGallery();
+        }
+      });
+      mo.observe(host, { childList: true });
+      return;
+    }
+    host.dataset.lgalInit = "1";
     const slides = IMAGES.gallery;
 
     host.classList.add("lgal");
@@ -537,6 +549,12 @@
     const tagSurfaces = () => {
       document.querySelectorAll(selectors.join(",")).forEach((el) => {
         el.classList.add("lg-surface");
+        if (el.classList.contains("fac") && !el.querySelector(":scope > .lg-rim")) {
+          const rim = document.createElement("span");
+          rim.className = "lg-rim";
+          rim.setAttribute("aria-hidden", "true");
+          el.appendChild(rim);
+        }
       });
     };
     tagSurfaces();
