@@ -506,97 +506,597 @@ window.initInteractive = function () {
   }
 
   /* ==========================================================
-     4B. FILTER PINTAR: CEK PELUANG CEPAT RAPOR SNBP & SKOR UTBK (Pop-up Modal)
+     4B. CEK PELUANG CERDAS: INPUT NILAI PER MAPEL (SNBP) & 7 SUBTES (UTBK)
      ========================================================== */
   function setupScoreFinder() {
     const teaser = $("#score-finder");
     const dlg = $("#finder-dialog");
     if (!teaser || !dlg || typeof FACULTIES === "undefined") return;
 
+    const STORAGE_KEY = "um_expo_scores_v2";
     const all = [];
     FACULTIES.forEach((f) => f.prodi.forEach((p) => all.push({ f, p })));
     const interests = typeof INTERESTS !== "undefined" ? INTERESTS : [];
     const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const akrCls = (a) => /^(Unggul|A)$/i.test(a) ? "badge--akr-top" : /Baik Sekali/i.test(a) ? "badge--akr-high" : /^(Baik|B|Terakreditasi)$/i.test(a) ? "badge--akr-mid" : "badge--akr-new";
 
+    /* Daftar Mata Pelajaran Rapor SNBP (Umum & Pilihan Kurikulum Merdeka / K13 / SMK) */
+    const SNBP_SUBJECTS = [
+      { id: "bind",     label: "Bahasa Indonesia",       short: "B. Indonesia", group: "core", ph: "88" },
+      { id: "bing",     label: "Bahasa Inggris",         short: "B. Inggris",   group: "core", ph: "87" },
+      { id: "mat",      label: "Matematika (Wajib)",     short: "Matematika",   group: "core", ph: "86" },
+      { id: "ppkn",     label: "Pendidikan Pancasila",   short: "PPKn",         group: "core", ph: "89" },
+      { id: "sej",      label: "Sejarah",                short: "Sejarah",      group: "core", ph: "86" },
+      { id: "seni",     label: "Seni Budaya",            short: "Seni Budaya",  group: "core", ph: "88" },
+      { id: "pjok",     label: "PJOK",                   short: "PJOK",         group: "core", ph: "89" },
+      { id: "prakarya", label: "Prakarya / Kejuruan",    short: "Prakarya",     group: "core", ph: "88" },
+
+      { id: "mat_lanj", label: "Matematika Lanjut",      short: "Mat. Lanjut",  group: "elective", ph: "85" },
+      { id: "fis",      label: "Fisika",                 short: "Fisika",       group: "elective", ph: "85" },
+      { id: "kim",      label: "Kimia",                  short: "Kimia",        group: "elective", ph: "86" },
+      { id: "bio",      label: "Biologi",                short: "Biologi",      group: "elective", ph: "88" },
+      { id: "inf",      label: "Informatika",            short: "Informatika",  group: "elective", ph: "89" },
+      { id: "eko",      label: "Ekonomi",                short: "Ekonomi",      group: "elective", ph: "87" },
+      { id: "sos",      label: "Sosiologi",              short: "Sosiologi",    group: "elective", ph: "88" },
+      { id: "geo",      label: "Geografi",               short: "Geografi",     group: "elective", ph: "87" },
+      { id: "b_asing",  label: "B. Asing (Arab/Jerman/Mandarin)", short: "B. Asing", group: "elective", ph: "86" },
+    ];
+    const SUBJ_MAP = new Map(SNBP_SUBJECTS.map((s) => [s.id, s]));
+
+    /* 7 Subtes Resmi UTBK-SNBT (SNPMB) */
+    const UTBK_SUBTESTS = [
+      { id: "pu",  code: "PU",  label: "Penalaran Umum",                 group: "tps", ph: "620" },
+      { id: "ppu", code: "PPU", label: "Pengetahuan & Pemahaman Umum",   group: "tps", ph: "605" },
+      { id: "pbm", code: "PBM", label: "Pemahaman Bacaan & Menulis",     group: "tps", ph: "610" },
+      { id: "pk",  code: "PK",  label: "Pengetahuan Kuantitatif",        group: "tps", ph: "615" },
+      { id: "lbi", code: "LBI", label: "Literasi Bahasa Indonesia",      group: "lit", ph: "635" },
+      { id: "lbe", code: "LBE", label: "Literasi Bahasa Inggris",        group: "lit", ph: "610" },
+      { id: "pm",  code: "PM",  label: "Penalaran Matematika",           group: "lit", ph: "625" },
+    ];
+    const UTBK_MAP = new Map(UTBK_SUBTESTS.map((s) => [s.id, s]));
+
+    /* Preset Contoh Cepat agar pengunjung bisa langsung mencoba atau mengedit */
+    const SNBP_PRESETS = {
+      ipa: { bind: 88, bing: 87, mat: 89, ppkn: 88, sej: 85, seni: 86, pjok: 88, prakarya: 87, mat_lanj: 88, fis: 87, kim: 89, bio: 91, inf: 88 },
+      ips: { bind: 90, bing: 89, mat: 86, ppkn: 90, sej: 89, seni: 87, pjok: 88, prakarya: 87, eko: 91, sos: 92, geo: 88 },
+      bahasa: { bind: 92, bing: 93, mat: 84, ppkn: 89, sej: 88, seni: 92, pjok: 87, prakarya: 88, sos: 89, b_asing: 90 },
+      vokasi: { bind: 87, bing: 86, mat: 87, ppkn: 88, sej: 85, seni: 89, pjok: 88, prakarya: 92, inf: 90, fis: 87 },
+    };
+    const UTBK_PRESETS = {
+      saintek: { pu: 635, ppu: 595, pbm: 600, pk: 665, lbi: 625, lbe: 615, pm: 675 },
+      soshum:  { pu: 640, ppu: 645, pbm: 655, pk: 585, lbi: 670, lbe: 660, pm: 590 },
+      seimbang:{ pu: 620, ppu: 615, pbm: 620, pk: 615, lbi: 630, lbe: 620, pm: 615 },
+    };
+
+    /* Parser resmi teks Mapel Pendukung (Kepmendikbudristek 345/M/2022) -> slot AND/OR */
+    const mapTokenToId = (raw) => {
+      const t = String(raw || "").trim().toLowerCase();
+      if (!t) return null;
+      if (t.includes("matematika tingkat lanjut")) return "mat_lanj";
+      if (t.includes("matematika")) return "mat";
+      if (t.includes("bahasa indonesia")) return "bind";
+      if (t.includes("bahasa inggris")) return "bing";
+      if (t.includes("pancasila") || t.includes("ppkn")) return "ppkn";
+      if (t.includes("sejarah")) return "sej";
+      if (t.includes("seni")) return "seni";
+      if (t.includes("pjok")) return "pjok";
+      if (t.includes("prakarya")) return "prakarya";
+      if (t.includes("fisika")) return "fis";
+      if (t.includes("kimia")) return "kim";
+      if (t.includes("biologi")) return "bio";
+      if (t.includes("informatika")) return "inf";
+      if (t.includes("ekonomi")) return "eko";
+      if (t.includes("sosiologi")) return "sos";
+      if (t.includes("geografi")) return "geo";
+      if (t.includes("arab") || t.includes("jerman") || t.includes("mandarin")) return "b_asing";
+      return null;
+    };
+
+    const parseMapelSlots = (str) => {
+      if (!str) return [];
+      return String(str).split("&").map((part) => {
+        const alts = part
+          .replace(/,\s*atau\s+/gi, "/")
+          .replace(/\s+atau\s+/gi, "/")
+          .replace(/,\s*/g, "/")
+          .split("/")
+          .map(mapTokenToId)
+          .filter(Boolean);
+        return [...new Set(alts)];
+      }).filter((arr) => arr.length > 0);
+    };
+
+    /* Pemetaan 2 Subtes Kunci UTBK yang paling berpengaruh sesuai karakter prodi */
+    const getUtbkKeySubtests = (f, p) => {
+      const id = p.id || "";
+      const tags = p.tags || [];
+      if (/inggris|jerman|mandarin|pariwisata/.test(id)) return ["lbe", "ppu"];
+      if (/bahasa|sastra|perpustakaan-digital|perpustakaan/.test(id) && !/digital/.test(id)) return ["lbi", "pbm"];
+      if (/kedokteran|keperawatan|kebidanan|gizi|kesehatan-masyarakat/.test(id) || tags.includes("kesehatan")) return ["pu", "pm"];
+      if (/psikologi|bimbingan-dan-konseling/.test(id)) return ["pu", "lbi"];
+      if (/hukum|komunikasi|sosiologi|sejarah|pancasila|ips/.test(id)) return ["lbi", "pu"];
+      if (/aktuaria|matematika|informatika|fisika|kimia|bioteknologi|teknik|rekayasa|arsitektur/.test(id) || tags.includes("teknologi") || tags.includes("sains")) return ["pm", "pk"];
+      if (tags.includes("bisnis")) return ["pk", "pu"];
+      if (tags.includes("seni") || tags.includes("olahraga")) return ["pu", "ppu"];
+      return ["lbi", "pu"];
+    };
+
+    all.forEach((item) => {
+      item.slots = parseMapelSlots(item.p.snbpMapel);
+      item.utbkKeys = getUtbkKeySubtests(item.f, item.p);
+    });
+
+    /* State utama + persistensi localStorage agar tidak perlu input ulang */
+    const loadSaved = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && typeof raw === "object") return raw;
+      } catch (_) {}
+      return null;
+    };
+    const saved = loadSaved();
     let mode = "snbp";
-    let snbpVal = 87.5;
-    let utbkVal = 605;
+    let stepView = "input"; /* "input" | "results" */
+    let inputKind = "detail"; /* "detail" (1-1 per mapel/subtes) | "quick" (slider cepat) */
+    let snbpScores = (saved && saved.snbpScores && typeof saved.snbpScores === "object") ? { ...saved.snbpScores } : {};
+    let utbkScores = (saved && saved.utbkScores && typeof saved.utbkScores === "object") ? { ...saved.utbkScores } : {};
+    let snbpQuick = (saved && typeof saved.snbpQuick === "number") ? saved.snbpQuick : 87.5;
+    let utbkQuick = (saved && typeof saved.utbkQuick === "number") ? saved.utbkQuick : 615;
+    let onlyMatchedMapel = true;
     let tag = "all";
     let zone = "aman";
     let mounted = false;
 
-    /* Kartu ringkas di halaman Jurusan agar tetap bersih dan rapi */
-    teaser.innerHTML = `
-      <div class="finder-teaser__copy">
-        <span class="finder-teaser__pill">Cek Peluang · 80 Prodi UM</span>
-        <h3>Nilai Rapor atau Skor UTBK-mu Paling Pas ke Prodi Mana di UM?</h3>
-        <p>Masukkan rata-rata rapor SNBP atau target skor UTBK-mu buat lihat prodi UM mana yang peluangnya aman sampai ketat, biar strategimu masuk UM makin matang!</p>
-      </div>
-      <div class="finder-teaser__acts">
-        <button type="button" class="btn btn--accent" data-open-finder="snbp">Cek Peluang Sekarang →</button>
-      </div>`;
-
-    let rangeEl, valEl, lblEl, subEl, ticksEl, listEl, bodyEl;
-
-    const syncSliderMeta = () => {
-      if (!rangeEl) return;
-      if (mode === "snbp") {
-        rangeEl.min = "78"; rangeEl.max = "96"; rangeEl.step = "0.5"; rangeEl.value = String(snbpVal);
-        lblEl.textContent = "Rata-rata Nilai Rapor (Semester 1–5)";
-        subEl.textContent = "Skala 78,0 – 96,0";
-        ticksEl.innerHTML = "<span>78</span><span>84</span><span>90</span><span>96</span>";
-        valEl.textContent = fmtDec(snbpVal);
-      } else {
-        rangeEl.min = "480"; rangeEl.max = "740"; rangeEl.step = "5"; rangeEl.value = String(utbkVal);
-        lblEl.textContent = "Target Skor UTBK–SNBT";
-        subEl.textContent = "Skala 480 – 740";
-        ticksEl.innerHTML = "<span>480</span><span>565</span><span>650</span><span>740</span>";
-        valEl.textContent = String(utbkVal);
-      }
-      const pct = ((Number(rangeEl.value) - Number(rangeEl.min)) / (Number(rangeEl.max) - Number(rangeEl.min))) * 100;
-      rangeEl.style.setProperty("--fpct", pct.toFixed(1) + "%");
+    const persist = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ snbpScores, utbkScores, snbpQuick, utbkQuick }));
+      } catch (_) {}
     };
 
-    const classify = (item, val) => {
+    /* Kartu ringkas di halaman Jurusan */
+    teaser.innerHTML = `
+      <div class="finder-teaser__copy">
+        <span class="finder-teaser__pill">Analisis Nilai · 80 Prodi UM</span>
+        <h3>Cek Jurusan UM dari Nilai Rapor per Mapel &amp; 7 Subtes UTBK</h3>
+        <p>Isi nilai rapormu satu per satu untuk menghitung rata-rata otomatis sekaligus mencocokkan mapel pendukung tiap prodi, atau masukkan 7 skor subtes UTBK-SNBT!</p>
+      </div>
+      <div class="finder-teaser__acts">
+        <button type="button" class="btn btn--accent" data-open-finder="snbp">Hitung &amp; Cek Peluang →</button>
+      </div>`;
+
+    /* Helper numerik & ringkasan profil user (abaikan angka 1 digit saat user masih mengetik) */
+    const getFilledEntries = (obj, list, minVal, maxVal) =>
+      list.map((meta) => {
+        const v = Number(obj[meta.id]);
+        return (obj[meta.id] !== "" && obj[meta.id] != null && Number.isFinite(v) && v >= minVal && v <= maxVal) ? { ...meta, val: v } : null;
+      }).filter(Boolean);
+
+    const summarizeSnbp = () => {
+      if (inputKind === "quick") {
+        return { ready: true, avg: snbpQuick, count: 0, electivesCount: 0, top3: [], isQuick: true };
+      }
+      const filled = getFilledEntries(snbpScores, SNBP_SUBJECTS, 40, 100);
+      const electives = filled.filter((x) => x.group === "elective");
+      if (!filled.length) return { ready: false, avg: 0, count: 0, electivesCount: 0, top3: [], isQuick: false };
+      const avg = filled.reduce((s, x) => s + x.val, 0) / filled.length;
+      const top3 = filled.slice().sort((a, b) => b.val - a.val).slice(0, 3);
+      return { ready: filled.length >= 3, avg, count: filled.length, electivesCount: electives.length, top3, isQuick: false };
+    };
+
+    const summarizeUtbk = () => {
+      if (inputKind === "quick") {
+        return { ready: true, avg: utbkQuick, count: 0, top2: [], strengthNote: "", isQuick: true };
+      }
+      const filled = getFilledEntries(utbkScores, UTBK_SUBTESTS, 100, 1000);
+      if (!filled.length) return { ready: false, avg: 0, count: 0, top2: [], strengthNote: "", isQuick: false };
+      const avg = filled.reduce((s, x) => s + x.val, 0) / filled.length;
+      const top2 = filled.slice().sort((a, b) => b.val - a.val).slice(0, 2);
+      const quantArr = [utbkScores.pk, utbkScores.pm].map(Number).filter((v) => Number.isFinite(v) && v >= 100 && v <= 1000);
+      const litArr = [utbkScores.lbi, utbkScores.lbe, utbkScores.pbm, utbkScores.ppu].map(Number).filter((v) => Number.isFinite(v) && v >= 100 && v <= 1000);
+      let strengthNote = "Profil skor seimbang di semua bidang.";
+      if (quantArr.length && litArr.length) {
+        const qAvg = quantArr.reduce((a, b) => a + b, 0) / quantArr.length;
+        const lAvg = litArr.reduce((a, b) => a + b, 0) / litArr.length;
+        if (qAvg - lAvg >= 22) strengthNote = "Kuat di Kuantitatif & Matematika (unggul untuk Teknik, MIPA, Bisnis).";
+        else if (lAvg - qAvg >= 22) strengthNote = "Kuat di Literasi & Verbal (unggul untuk Bahasa, Hukum, Sosial, Pendidikan).";
+      }
+      return { ready: filled.length >= 3, avg, count: filled.length, top2, strengthNote, isQuick: false };
+    };
+
+    /* Evaluasi 1 prodi terhadap nilai detail user */
+    const evaluateProdi = (item, summary) => {
       const est = mode === "snbp" ? (item.p.snbpEst || [82, 87]) : (item.p.utbkEst || [540, 595]);
       const [lo, hi] = est;
       const safeLine = lo + (hi - lo) * 0.62;
       const margin = mode === "snbp" ? 1.5 : 22;
-      if (val >= safeLine) return { z: "aman", est, dist: Math.abs(val - hi) };
-      if (val >= lo - margin) return { z: "kompetitif", est, dist: Math.abs(val - (lo + hi) / 2) };
-      return { z: "tantangan", est, dist: lo - val };
+
+      if (mode === "snbp") {
+        if (summary.isQuick) {
+          const score = summary.avg;
+          const z = score >= safeLine ? "aman" : score >= lo - margin ? "kompetitif" : "tantangan";
+          return { z, est, score, matchLevel: "quick", slotDetails: [], supportAvg: null, missingLabels: [], dist: Math.abs(score - hi) };
+        }
+        const slots = item.slots || [];
+        let matched = 0;
+        let softFallback = 0;
+        const slotDetails = [];
+        const missingLabels = [];
+        const slotVals = [];
+
+        slots.forEach((alts) => {
+          let bestId = null;
+          let bestVal = -1;
+          alts.forEach((sid) => {
+            const v = Number(snbpScores[sid]);
+            if (snbpScores[sid] !== "" && snbpScores[sid] != null && Number.isFinite(v) && v >= 40 && v <= 100 && v > bestVal) {
+              bestVal = v;
+              bestId = sid;
+            }
+          });
+          if (bestId) {
+            matched++;
+            slotVals.push(bestVal);
+            const meta = SUBJ_MAP.get(bestId);
+            slotDetails.push({ label: meta ? meta.short : bestId, val: bestVal, ok: true });
+          } else if (alts.includes("mat_lanj") && Number(snbpScores.mat) >= 40) {
+            /* Siswa belum isi Mat. Lanjut tapi ada Mat. Wajib -> jadikan estimasi lunak agar tetap informatif */
+            softFallback++;
+            const mv = Number(snbpScores.mat);
+            slotVals.push(Math.max(60, mv - 3.0));
+            slotDetails.push({ label: "Mat. Lanjut (belum diisi)", val: null, ok: false });
+            missingLabels.push("Mat. Lanjut");
+          } else {
+            const names = alts.map((sid) => (SUBJ_MAP.get(sid) ? SUBJ_MAP.get(sid).short : sid)).join("/");
+            slotDetails.push({ label: names, val: null, ok: false });
+            missingLabels.push(names);
+          }
+        });
+
+        const totalSlots = slots.length || 1;
+        const matchLevel = matched === totalSlots ? "full" : (matched > 0 || softFallback > 0) ? "partial" : "none";
+        const filledSlotScores = slotDetails.filter((d) => d.ok).map((d) => d.val);
+        const supportAvg = filledSlotScores.length ? (filledSlotScores.reduce((a, b) => a + b, 0) / filledSlotScores.length) : null;
+
+        /* Rumus SNBP: 55% rata-rata seluruh rapor + 45% rata-rata mapel pendukung (atau penalti jika mapel pendukung belum diambil) */
+        let effSupport;
+        if (matchLevel === "full") {
+          effSupport = slotVals.reduce((a, b) => a + b, 0) / slotVals.length;
+        } else if (matchLevel === "partial") {
+          const penaltyVal = Math.max(60, summary.avg - 4.5);
+          const allVals = slotVals.slice();
+          while (allVals.length < totalSlots) allVals.push(penaltyVal);
+          effSupport = allVals.reduce((a, b) => a + b, 0) / allVals.length;
+        } else {
+          effSupport = Math.max(60, summary.avg - 6.0);
+        }
+
+        const score = summary.avg * 0.55 + effSupport * 0.45;
+        const z = score >= safeLine ? "aman" : score >= lo - margin ? "kompetitif" : "tantangan";
+        return {
+          z, est, score, matchLevel, slotDetails, supportAvg, missingLabels,
+          rankScore: (matchLevel === "full" ? 200 : matchLevel === "partial" ? 100 : 0) + (score - lo) * 3 - item.p.ketat * 0.12,
+          dist: Math.abs(score - (lo + hi) / 2),
+        };
+      } else {
+        /* Mode UTBK */
+        if (summary.isQuick) {
+          const score = summary.avg;
+          const z = score >= safeLine ? "aman" : score >= lo - margin ? "kompetitif" : "tantangan";
+          return { z, est, score, delta: 0, keyDetails: [], matchLevel: "quick", rankScore: score - lo, dist: Math.abs(score - (lo + hi) / 2) };
+        }
+        const keyDetails = (item.utbkKeys || []).map((kid) => {
+          const meta = UTBK_MAP.get(kid);
+          const v = Number(utbkScores[kid]);
+          const ok = utbkScores[kid] !== "" && utbkScores[kid] != null && Number.isFinite(v) && v >= 100 && v <= 1000;
+          return { code: meta ? meta.code : kid.toUpperCase(), label: meta ? meta.label : kid, val: ok ? v : null, ok };
+        });
+        const filledKeys = keyDetails.filter((k) => k.ok).map((k) => k.val);
+        const keyAvg = filledKeys.length ? filledKeys.reduce((a, b) => a + b, 0) / filledKeys.length : summary.avg;
+        const score = Math.round(summary.avg * 0.72 + keyAvg * 0.28);
+        const delta = Math.round(score - summary.avg);
+        const z = score >= safeLine ? "aman" : score >= lo - margin ? "kompetitif" : "tantangan";
+        return {
+          z, est, score, delta, keyDetails, matchLevel: "full",
+          rankScore: (score - lo) + delta * 0.6,
+          dist: Math.abs(score - (lo + hi) / 2),
+        };
+      }
     };
 
-    const render = () => {
-      if (!listEl) return;
-      const val = mode === "snbp" ? snbpVal : utbkVal;
-      const filtered = tag === "all" ? all : all.filter((x) => x.p.tags && x.p.tags.includes(tag));
+    const computeBuckets = () => {
+      const summary = mode === "snbp" ? summarizeSnbp() : summarizeUtbk();
       const buckets = { aman: [], kompetitif: [], tantangan: [] };
-      filtered.forEach((item) => {
-        const info = classify(item, val);
-        buckets[info.z].push({ ...item, ...info });
-      });
-      buckets.aman.sort((a, b) => a.p.ketat - b.p.ketat);
-      buckets.kompetitif.sort((a, b) => a.dist - b.dist);
+      if (!summary.ready) return { summary, buckets, totalMatched: 0, totalAll: all.length };
+
+      let base = tag === "all" ? all : all.filter((x) => x.p.tags && x.p.tags.includes(tag));
+      const evaluated = base.map((item) => ({ ...item, ...evaluateProdi(item, summary) }));
+      const matchedCount = evaluated.filter((x) => x.matchLevel === "full").length;
+
+      let displayList = evaluated;
+      if (mode === "snbp" && !summary.isQuick && onlyMatchedMapel && matchedCount > 0) {
+        displayList = evaluated.filter((x) => x.matchLevel === "full");
+      }
+
+      displayList.forEach((x) => buckets[x.z].push(x));
+
+      const sortBest = (a, b) => {
+        if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+        return a.p.ketat - b.p.ketat;
+      };
+      buckets.aman.sort(sortBest);
+      buckets.kompetitif.sort(sortBest);
       buckets.tantangan.sort((a, b) => a.dist - b.dist);
 
-      $("#fz-cnt-aman", dlg).textContent = String(buckets.aman.length);
-      $("#fz-cnt-kompetitif", dlg).textContent = String(buckets.kompetitif.length);
-      $("#fz-cnt-tantangan", dlg).textContent = String(buckets.tantangan.length);
+      return { summary, buckets, totalMatched: matchedCount, totalAll: evaluated.length };
+    };
+
+    let bodyEl, footEl;
+
+    const syncHeaderControls = () => {
+      dlg.querySelectorAll("[data-fmode]").forEach((b) => {
+        const on = b.dataset.fmode === mode;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      dlg.querySelectorAll("[data-fstep]").forEach((b) => {
+        const on = b.dataset.fstep === stepView;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+    };
+
+    /* Update live ringkasan & tombol CTA tanpa merusak fokus input yang sedang diketik */
+    const updateLiveSummary = () => {
+      const { summary, buckets, totalMatched } = computeBuckets();
+      const avgOut = $("#f-live-avg", dlg);
+      const subOut = $("#f-live-sub", dlg);
+      const topOut = $("#f-live-top", dlg);
+      const goBtn = $("#f-go-results", dlg);
+      const resBadge = $("#f-res-tab-cnt", dlg);
+
+      if (resBadge) {
+        resBadge.textContent = summary.ready ? String(buckets.aman.length + buckets.kompetitif.length) : "–";
+      }
+
+      if (avgOut) {
+        if (!summary.count && !summary.isQuick) avgOut.textContent = "—";
+        else avgOut.textContent = mode === "snbp" ? fmtDec(summary.avg) : String(Math.round(summary.avg));
+      }
+
+      if (subOut) {
+        if (summary.isQuick) {
+          subOut.textContent = mode === "snbp" ? "Mode rata-rata cepat (skala 78–96)" : "Mode rata-rata cepat (skala 480–740)";
+        } else if (!summary.count) {
+          subOut.textContent = mode === "snbp"
+            ? "Isi min. 3 nilai mapel (atau pakai contoh cepat di bawah)"
+            : "Isi min. 3 skor subtes UTBK (skala 200–1000)";
+        } else if (!summary.ready) {
+          subOut.textContent = `Baru ${summary.count} terisi · isi ${3 - summary.count} lagi agar akurat`;
+        } else if (mode === "snbp") {
+          subOut.textContent = `Rata-rata dari ${summary.count} mapel · ${totalMatched} prodi cocok mapelmu`;
+        } else {
+          subOut.textContent = `Rata-rata dari ${summary.count}/7 subtes · ${summary.strengthNote}`;
+        }
+      }
+
+      if (topOut) {
+        if (mode === "snbp" && summary.top3 && summary.top3.length) {
+          topOut.hidden = false;
+          topOut.innerHTML = `<span class="f-sum__top-lbl">Terkuat:</span>` +
+            summary.top3.map((x) => `<span class="f-sum__pill">${esc(x.short)} <b>${fmtDec(x.val)}</b></span>`).join("");
+        } else if (mode === "utbk" && summary.top2 && summary.top2.length) {
+          topOut.hidden = false;
+          topOut.innerHTML = `<span class="f-sum__top-lbl">Subtes Terkuat:</span>` +
+            summary.top2.map((x) => `<span class="f-sum__pill">${esc(x.code)} <b>${Math.round(x.val)}</b></span>`).join("");
+        } else {
+          topOut.hidden = true;
+          topOut.innerHTML = "";
+        }
+      }
+
+      if (goBtn) {
+        goBtn.disabled = !summary.ready;
+        if (!summary.ready) {
+          goBtn.textContent = mode === "snbp" ? "Isi Min. 3 Mapel untuk Cek Rekomendasi" : "Isi Min. 3 Subtes untuk Cek Rekomendasi";
+        } else {
+          const amanN = buckets.aman.length;
+          const kompN = buckets.kompetitif.length;
+          goBtn.textContent = amanN > 0
+            ? `Lihat Rekomendasi Prodi (${amanN} Aman · ${kompN} Kompetitif) →`
+            : `Lihat Rekomendasi Prodi (${kompN} Kompetitif) →`;
+        }
+      }
+    };
+
+    const renderInputView = () => {
+      const isSnbp = mode === "snbp";
+      const renderScoreInput = (s, valObj, isUtbk) => {
+        const raw = valObj[s.id];
+        const valStr = raw !== undefined && raw !== null && raw !== "" ? String(raw) : "";
+        return `
+          <label class="f-inp-card ${valStr ? "is-filled" : ""}" for="fi-${s.id}">
+            <span class="f-inp-card__lbl">
+              ${isUtbk ? `<em class="f-inp-card__code">${esc(s.code)}</em>` : ""}
+              <span>${esc(s.label)}</span>
+            </span>
+            <input
+              id="fi-${s.id}"
+              class="f-inp-card__num"
+              type="number"
+              inputmode="${isUtbk ? "numeric" : "decimal"}"
+              min="${isUtbk ? 200 : 50}"
+              max="${isUtbk ? 1000 : 100}"
+              step="${isUtbk ? 1 : 0.1}"
+              placeholder="${s.ph}"
+              value="${esc(valStr)}"
+              data-score-id="${s.id}"
+              autocomplete="off"
+            >
+          </label>`;
+      };
+
+      const quickBlock = () => {
+        const min = isSnbp ? 78 : 480;
+        const max = isSnbp ? 96 : 740;
+        const step = isSnbp ? 0.5 : 5;
+        const cur = isSnbp ? snbpQuick : utbkQuick;
+        const pct = ((cur - min) / (max - min)) * 100;
+        return `
+          <div class="finder-ctrl">
+            <div class="finder-slider-row">
+              <div class="finder-slider-lbl">
+                <label for="finder-range">${isSnbp ? "Rata-rata Rapor Cepat (Semester 1–5)" : "Perkiraan Rata-rata Skor UTBK"}</label>
+                <small>${isSnbp ? "Skala 78,0 – 96,0 (tanpa analisis mapel pendukung)" : "Skala 480 – 740 (tanpa bobot per subtes)"}</small>
+              </div>
+              <output class="finder-val" id="finder-quick-val">${isSnbp ? fmtDec(cur) : String(cur)}</output>
+            </div>
+            <input type="range" class="finder-range" id="finder-range" min="${min}" max="${max}" step="${step}" value="${cur}" style="--fpct:${pct.toFixed(1)}%">
+            <div class="finder-ticks" aria-hidden="true">
+              ${isSnbp ? "<span>78</span><span>84</span><span>90</span><span>96</span>" : "<span>480</span><span>565</span><span>650</span><span>740</span>"}
+            </div>
+          </div>`;
+      };
+
+      const detailBlock = isSnbp ? `
+        <div class="f-presets" role="group" aria-label="Contoh isi cepat nilai rapor">
+          <span class="f-presets__lbl">Isi contoh cepat:</span>
+          <button type="button" class="f-preset" data-preset="ipa">Profil IPA</button>
+          <button type="button" class="f-preset" data-preset="ips">Profil IPS</button>
+          <button type="button" class="f-preset" data-preset="bahasa">Bahasa/Seni</button>
+          <button type="button" class="f-preset" data-preset="vokasi">SMK/Vokasi</button>
+          <button type="button" class="f-preset f-preset--clear" data-preset="clear">Kosongkan</button>
+        </div>
+        <div class="f-group">
+          <div class="f-group__head">
+            <h4>Mapel Umum (Rapor Sem. 1–5)</h4>
+            <small>Skala 50–100 · kosongkan bila tidak ada</small>
+          </div>
+          <div class="f-inp-grid">
+            ${SNBP_SUBJECTS.filter((s) => s.group === "core").map((s) => renderScoreInput(s, snbpScores, false)).join("")}
+          </div>
+        </div>
+        <div class="f-group">
+          <div class="f-group__head">
+            <h4>Mapel Pilihan / Peminatanmu</h4>
+            <small>Isi mapel yang kamu ambil saja untuk cek kecocokan prodi</small>
+          </div>
+          <div class="f-inp-grid">
+            ${SNBP_SUBJECTS.filter((s) => s.group === "elective").map((s) => renderScoreInput(s, snbpScores, false)).join("")}
+          </div>
+        </div>` : `
+        <div class="f-presets" role="group" aria-label="Contoh isi cepat skor 7 subtes UTBK">
+          <span class="f-presets__lbl">Isi contoh cepat:</span>
+          <button type="button" class="f-preset" data-preset="saintek">Kuat Kuantitatif</button>
+          <button type="button" class="f-preset" data-preset="soshum">Kuat Literasi</button>
+          <button type="button" class="f-preset" data-preset="seimbang">Seimbang</button>
+          <button type="button" class="f-preset f-preset--clear" data-preset="clear">Kosongkan</button>
+        </div>
+        <div class="f-group">
+          <div class="f-group__head">
+            <h4>Tes Potensi Skolastik (TPS · 4 Subtes)</h4>
+            <small>Skala 200–1000 sesuai sertifikat / tryout UTBK</small>
+          </div>
+          <div class="f-inp-grid f-inp-grid--utbk">
+            ${UTBK_SUBTESTS.filter((s) => s.group === "tps").map((s) => renderScoreInput(s, utbkScores, true)).join("")}
+          </div>
+        </div>
+        <div class="f-group">
+          <div class="f-group__head">
+            <h4>Literasi &amp; Penalaran Matematika (3 Subtes)</h4>
+            <small>Subtes kunci menentukan bobot kecocokan bidang prodi</small>
+          </div>
+          <div class="f-inp-grid f-inp-grid--utbk">
+            ${UTBK_SUBTESTS.filter((s) => s.group === "lit").map((s) => renderScoreInput(s, utbkScores, true)).join("")}
+          </div>
+        </div>`;
+
+      bodyEl.innerHTML = `
+        <div class="f-summary">
+          <div class="f-summary__main">
+            <div>
+              <span class="f-summary__kicker">${isSnbp ? "Rata-rata Rapor Otomatis" : "Rata-rata 7 Subtes UTBK"}</span>
+              <p class="f-summary__sub" id="f-live-sub"></p>
+            </div>
+            <output class="finder-val f-summary__val" id="f-live-avg">—</output>
+          </div>
+          <div class="f-summary__top" id="f-live-top" hidden></div>
+        </div>
+        <div class="f-kind-row">
+          <div class="f-kind-seg" role="tablist" aria-label="Cara memasukkan nilai">
+            <button type="button" class="f-kind-btn ${inputKind === "detail" ? "is-active" : ""}" data-fkind="detail">${isSnbp ? "Isi per Mapel (Akurat)" : "Isi 7 Subtes (Akurat)"}</button>
+            <button type="button" class="f-kind-btn ${inputKind === "quick" ? "is-active" : ""}" data-fkind="quick">Geser Rata-rata Cepat</button>
+          </div>
+        </div>
+        ${inputKind === "detail" ? detailBlock : quickBlock()}
+        <p class="small finder-note"><strong>Tips:</strong> Nilai tersimpan otomatis di perangkatmu saja (tidak dikirim ke server mana pun). Rumus SNBP memadukan <strong>55% rata-rata rapor + 45% mapel pendukung resmi</strong> prodi.</p>`;
+
+      footEl.hidden = false;
+      footEl.innerHTML = `<button type="button" class="btn btn--accent f-go-btn" id="f-go-results"></button>`;
+
+      /* Wire input listeners */
+      if (inputKind === "detail") {
+        bodyEl.querySelectorAll("[data-score-id]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const sid = inp.dataset.scoreId;
+            const raw = inp.value.trim();
+            const card = inp.closest(".f-inp-card");
+            if (raw === "") {
+              if (isSnbp) delete snbpScores[sid]; else delete utbkScores[sid];
+              if (card) card.classList.remove("is-filled");
+            } else {
+              let num = Number(raw.replace(",", "."));
+              if (Number.isFinite(num)) {
+                const hi = isSnbp ? 100 : 1000;
+                if (num > hi) { num = hi; inp.value = String(hi); }
+                if (isSnbp) snbpScores[sid] = num; else utbkScores[sid] = num;
+                if (card) card.classList.add("is-filled");
+              }
+            }
+            persist();
+            updateLiveSummary();
+          });
+        });
+      } else {
+        const range = $("#finder-range", bodyEl);
+        const qVal = $("#finder-quick-val", bodyEl);
+        if (range) {
+          range.addEventListener("input", () => {
+            const v = Number(range.value);
+            if (isSnbp) snbpQuick = v; else utbkQuick = v;
+            const pct = ((v - Number(range.min)) / (Number(range.max) - Number(range.min))) * 100;
+            range.style.setProperty("--fpct", pct.toFixed(1) + "%");
+            if (qVal) qVal.textContent = isSnbp ? fmtDec(v) : String(v);
+            persist();
+            updateLiveSummary();
+          });
+        }
+      }
+
+      updateLiveSummary();
+    };
+
+    const renderResultsView = () => {
+      const isSnbp = mode === "snbp";
+      const { summary, buckets, totalMatched } = computeBuckets();
+      const resBadge = $("#f-res-tab-cnt", dlg);
+      if (resBadge) resBadge.textContent = summary.ready ? String(buckets.aman.length + buckets.kompetitif.length) : "–";
+
+      if (!summary.ready) {
+        bodyEl.innerHTML = `
+          <div class="f-empty-box">
+            <h4>Belum cukup nilai untuk dianalisis</h4>
+            <p>${isSnbp ? "Isi minimal 3 nilai mata pelajaran rapormu dulu agar sistem bisa menghitung rata-rata dan mencocokkan mapel pendukung tiap prodi UM." : "Isi minimal 3 skor subtes UTBK-mu dulu agar sistem bisa menghitung rata-rata dan rekomendasi prodi UM."}</p>
+            <button type="button" class="btn btn--accent" data-fstep="input">← Isi Nilai Sekarang</button>
+          </div>`;
+        footEl.hidden = true;
+        footEl.innerHTML = "";
+        return;
+      }
 
       let curList = buckets[zone] || [];
       if (!curList.length) {
         const fallback = ["aman", "kompetitif", "tantangan"].find((k) => buckets[k].length);
-        if (fallback && fallback !== zone) {
-          zone = fallback;
-          dlg.querySelectorAll("[data-fzone]").forEach((b) => {
-            const on = b.dataset.fzone === zone;
-            b.classList.toggle("is-active", on);
-            b.setAttribute("aria-selected", String(on));
-          });
-          curList = buckets[zone];
-        }
+        if (fallback) { zone = fallback; curList = buckets[zone]; }
       }
 
       const zMeta = {
@@ -605,38 +1105,115 @@ window.initInteractive = function () {
         tantangan: { lbl: "Tantangan", cls: "finder-tag--tant" },
       }[zone];
 
-      if (!curList.length) {
-        listEl.innerHTML = `<p class="finder-empty">Belum ada prodi di kategori ini. Coba geser skor atau pilih "Semua Bidang".</p>`;
-      } else {
-        listEl.innerHTML = curList.map(({ f, p, est }) => {
-          const col = f.ink || (f.color === "#FFFFFF" ? "#0B3C8C" : f.color);
-          const estTxt = mode === "snbp" ? `Rapor ${fmtDec(est[0])}–${fmtDec(est[1])}` : `UTBK ${est[0]}–${est[1]}`;
-          return `
-            <article class="finder-item" style="--fc:${col}">
-              <div class="finder-item__top">
-                <span class="finder-item__fac"><i style="background:${f.color}" aria-hidden="true"></i>${esc(f.short)}</span>
-                <div class="finder-item__badges">
-                  ${p.akr ? `<span class="badge ${akrCls(p.akr)}">${esc(p.akr)}</span>` : ""}
-                  ${p.portfolio ? `<span class="badge badge--port">Portofolio</span>` : ""}
-                  <span class="finder-tag ${zMeta.cls}">${zMeta.lbl}</span>
-                </div>
-              </div>
-              <h4>${esc(p.lvl)} ${esc(p.n)}</h4>
-              <div class="finder-item__meta">
-                <span>Est. <b>${estTxt}</b></span>
-                <span>DT 2026: <b>${p.cap.dt}</b></span>
-                <span>Keketatan: <b>${fmtDec(p.ketat)}%</b></span>
-                ${p.snbpMapel ? `<span>Mapel SNBP: <b>${esc(p.snbpMapel)}</b></span>` : ""}
-              </div>
-              <div class="finder-item__acts">
-                <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Cek UKT &amp; IPI →</button>
-                <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(p.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
-              </div>
-            </article>`;
-        }).join("");
-      }
+      const topSummaryTxt = isSnbp
+        ? (summary.isQuick
+          ? `Rata-rata Cepat: <b>${fmtDec(summary.avg)}</b>`
+          : `Rata-rata Rapor: <b>${fmtDec(summary.avg)}</b> (${summary.count} mapel) · Terkuat: ${summary.top3.map((x) => `<b>${esc(x.short)}</b>`).join(", ")}`)
+        : (summary.isQuick
+          ? `Skor UTBK Cepat: <b>${Math.round(summary.avg)}</b>`
+          : `Rata-rata UTBK: <b>${Math.round(summary.avg)}</b> (${summary.count}/7 subtes) · Terkuat: ${summary.top2.map((x) => `<b>${esc(x.code)} ${Math.round(x.val)}</b>`).join(", ")}`);
 
-      if (window.UMWishlist) window.UMWishlist.syncButtons(listEl);
+      const cardsHtml = curList.length ? curList.map((item) => {
+        const { f, p, est, score, matchLevel, slotDetails, supportAvg, keyDetails, delta } = item;
+        const col = f.ink || (f.color === "#FFFFFF" ? "#0B3C8C" : f.color);
+        const estTxt = isSnbp ? `Est. ${fmtDec(est[0])}–${fmtDec(est[1])}` : `Est. ${est[0]}–${est[1]}`;
+
+        let matchBox = "";
+        if (isSnbp && !summary.isQuick) {
+          const pills = slotDetails.map((d) =>
+            d.ok
+              ? `<span class="f-mpill is-ok">✓ ${esc(d.label)} <b>${fmtDec(d.val)}</b></span>`
+              : `<span class="f-mpill is-miss">! ${esc(d.label)}</span>`
+          ).join("");
+          const effBadge = `<span class="f-eff-score">Skor Gabungan: <b>${fmtDec(score)}</b></span>`;
+          matchBox = `
+            <div class="f-match-box is-${matchLevel}">
+              <div class="f-match-box__top">
+                <span>${matchLevel === "full" ? "✓ Mapel Pendukung Cocok" : matchLevel === "partial" ? "Sebagian Mapel Terisi" : "Mapel Pendukung Belum Diisi"}</span>
+                ${effBadge}
+              </div>
+              <div class="f-match-pills">${pills}</div>
+            </div>`;
+        } else if (!isSnbp && !summary.isQuick && keyDetails && keyDetails.length) {
+          const pills = keyDetails.map((k) =>
+            k.ok
+              ? `<span class="f-mpill is-ok">${esc(k.code)} <b>${Math.round(k.val)}</b></span>`
+              : `<span class="f-mpill is-miss">${esc(k.code)} kosong</span>`
+          ).join("");
+          const deltaTxt = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "±0";
+          matchBox = `
+            <div class="f-match-box is-full">
+              <div class="f-match-box__top">
+                <span>Subtes Kunci Prodi</span>
+                <span class="f-eff-score">Skor Efektif: <b>${Math.round(score)}</b> <em>(${deltaTxt})</em></span>
+              </div>
+              <div class="f-match-pills">${pills}</div>
+            </div>`;
+        }
+
+        return `
+          <article class="finder-item" style="--fc:${col}">
+            <div class="finder-item__top">
+              <span class="finder-item__fac"><i style="background:${f.color}" aria-hidden="true"></i>${esc(f.short)}</span>
+              <div class="finder-item__badges">
+                ${p.akr ? `<span class="badge ${akrCls(p.akr)}">${esc(p.akr)}</span>` : ""}
+                ${p.portfolio ? `<span class="badge badge--port">Portofolio</span>` : ""}
+                <span class="finder-tag ${zMeta.cls}">${zMeta.lbl}</span>
+              </div>
+            </div>
+            <h4>${esc(p.lvl)} ${esc(p.n)}</h4>
+            ${matchBox}
+            <div class="finder-item__meta">
+              <span><b>${estTxt}</b></span>
+              <span>DT 2026: <b>${p.cap.dt}</b></span>
+              <span>Keketatan: <b>${fmtDec(p.ketat)}%</b></span>
+              ${(isSnbp && summary.isQuick && p.snbpMapel) ? `<span>Mapel SNBP: <b>${esc(p.snbpMapel)}</b></span>` : ""}
+            </div>
+            <div class="finder-item__acts">
+              <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Cek UKT &amp; IPI →</button>
+              <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(p.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
+            </div>
+          </article>`;
+      }).join("") : `<p class="finder-empty">Belum ada prodi di kategori ini. Coba ubah bidang minat, matikan filter mapel, atau ubah nilaimu.</p>`;
+
+      bodyEl.innerHTML = `
+        <div class="f-res-bar">
+          <div class="f-res-bar__txt">${topSummaryTxt}</div>
+          <button type="button" class="f-edit-btn" data-fstep="input">Ubah Nilai ✎</button>
+        </div>
+        ${(isSnbp && !summary.isQuick && totalMatched > 0) ? `
+          <div class="f-match-toggle-row">
+            <button type="button" class="f-match-toggle ${onlyMatchedMapel ? "is-on" : ""}" data-toggle-match aria-pressed="${onlyMatchedMapel}">
+              <span>${onlyMatchedMapel ? "✓" : "○"} Fokus Prodi yang Cocok Mapelku (${totalMatched})</span>
+            </button>
+          </div>` : ""}
+        <div class="finder-chips" id="finder-chips" aria-label="Saring berdasarkan bidang minat">
+          <button type="button" class="finder-chip ${tag === "all" ? "is-active" : ""}" data-ftag="all" aria-pressed="${tag === "all"}">Semua Bidang</button>
+          ${interests.map((t) => `<button type="button" class="finder-chip ${tag === t.id ? "is-active" : ""}" data-ftag="${esc(t.id)}" aria-pressed="${tag === t.id}">${esc(t.label)}</button>`).join("")}
+        </div>
+        <div class="finder-zones" role="tablist" aria-label="Zona peluang prodi">
+          <button type="button" class="finder-zone finder-zone--aman ${zone === "aman" ? "is-active" : ""}" role="tab" aria-selected="${zone === "aman"}" data-fzone="aman">
+            <span class="finder-zone__dot" aria-hidden="true"></span><span>Aman</span><strong>${buckets.aman.length}</strong>
+          </button>
+          <button type="button" class="finder-zone finder-zone--komp ${zone === "kompetitif" ? "is-active" : ""}" role="tab" aria-selected="${zone === "kompetitif"}" data-fzone="kompetitif">
+            <span class="finder-zone__dot" aria-hidden="true"></span><span>Kompetitif</span><strong>${buckets.kompetitif.length}</strong>
+          </button>
+          <button type="button" class="finder-zone finder-zone--tant ${zone === "tantangan" ? "is-active" : ""}" role="tab" aria-selected="${zone === "tantangan"}" data-fzone="tantangan">
+            <span class="finder-zone__dot" aria-hidden="true"></span><span>Tantangan</span><strong>${buckets.tantangan.length}</strong>
+          </button>
+        </div>
+        <div class="finder-list" id="finder-list" aria-live="polite">${cardsHtml}</div>
+        <p class="small finder-note"><strong>Catatan:</strong> Analisis ini adalah simulasi acuan belajar dari data daya tampung 2026, keketatan 2025, dan Kepmendikbudristek No. 345/M/2022, bukan batas resmi kelulusan SNPMB/UM.</p>`;
+
+      footEl.hidden = true;
+      footEl.innerHTML = "";
+      if (window.UMWishlist) window.UMWishlist.syncButtons(bodyEl);
+    };
+
+    const renderView = () => {
+      syncHeaderControls();
+      if (stepView === "input") renderInputView();
+      else renderResultsView();
     };
 
     const mountModal = () => {
@@ -645,72 +1222,26 @@ window.initInteractive = function () {
       dlg.innerHTML = `
         <div class="finder-dlg__head">
           <div>
-            <span class="finder-dlg__pill">Cek Peluang Cepat · 80 Prodi UM</span>
-            <h3 id="finder-dialog-title">Cek Peluang Masuk Prodi UM</h3>
+            <span class="finder-dlg__pill">Analisis Nilai · 80 Prodi UM</span>
+            <h3 id="finder-dialog-title">Cek Peluang &amp; Kecocokan Prodi</h3>
           </div>
           <div class="finder-dlg__head-r">
-            <div class="finder-modes" role="tablist" aria-label="Pilih mode skor">
+            <div class="finder-modes" role="tablist" aria-label="Pilih jalur seleksi">
               <button type="button" class="finder-mode is-active" role="tab" aria-selected="true" data-fmode="snbp">Rapor SNBP</button>
               <button type="button" class="finder-mode" role="tab" aria-selected="false" data-fmode="utbk">Skor UTBK</button>
             </div>
             <button type="button" class="dlg__close finder-dlg__close" data-finder-close aria-label="Tutup cek peluang">✕</button>
           </div>
         </div>
-        <div class="finder-dlg__top">
-          <div class="finder-ctrl">
-            <div class="finder-slider-row">
-              <div class="finder-slider-lbl">
-                <label for="finder-range" id="finder-range-lbl">Rata-rata Nilai Rapor (Semester 1–5)</label>
-                <small id="finder-range-sub">Skala 78,0 – 96,0</small>
-              </div>
-              <output class="finder-val" id="finder-val" for="finder-range">87,5</output>
-            </div>
-            <input type="range" class="finder-range" id="finder-range" min="78" max="96" step="0.5" value="87.5">
-            <div class="finder-ticks" id="finder-ticks" aria-hidden="true">
-              <span>78</span><span>84</span><span>90</span><span>96</span>
-            </div>
-          </div>
-          <div class="finder-chips" id="finder-chips" aria-label="Saring berdasarkan bidang minat">
-            <button type="button" class="finder-chip is-active" data-ftag="all" aria-pressed="true">Semua Bidang</button>
-            ${interests.map((t) => `<button type="button" class="finder-chip" data-ftag="${esc(t.id)}" aria-pressed="false">${esc(t.label)}</button>`).join("")}
-          </div>
-          <div class="finder-zones" role="tablist" aria-label="Zona peluang prodi">
-            <button type="button" class="finder-zone finder-zone--aman is-active" role="tab" aria-selected="true" data-fzone="aman">
-              <span class="finder-zone__dot" aria-hidden="true"></span>
-              <span>Aman</span>
-              <strong id="fz-cnt-aman">0</strong>
-            </button>
-            <button type="button" class="finder-zone finder-zone--komp" role="tab" aria-selected="false" data-fzone="kompetitif">
-              <span class="finder-zone__dot" aria-hidden="true"></span>
-              <span>Kompetitif</span>
-              <strong id="fz-cnt-kompetitif">0</strong>
-            </button>
-            <button type="button" class="finder-zone finder-zone--tant" role="tab" aria-selected="false" data-fzone="tantangan">
-              <span class="finder-zone__dot" aria-hidden="true"></span>
-              <span>Tantangan</span>
-              <strong id="fz-cnt-tantangan">0</strong>
-            </button>
-          </div>
+        <div class="finder-step-tabs" role="tablist" aria-label="Tahap cek peluang">
+          <button type="button" class="finder-step-tab is-active" role="tab" aria-selected="true" data-fstep="input">1. Isi Nilai</button>
+          <button type="button" class="finder-step-tab" role="tab" aria-selected="false" data-fstep="results">2. Hasil Prodi <b id="f-res-tab-cnt">–</b></button>
         </div>
-        <div class="finder-dlg__body" id="finder-dlg-body">
-          <div class="finder-list" id="finder-list" aria-live="polite"></div>
-          <p class="small finder-note"><strong>Catatan:</strong> Perkiraan ini disusun dari daya tampung 2026 &amp; keketatan 2025 sebagai gambaran awal, bukan batas resmi kelulusan SNPMB/UM ya.</p>
-        </div>`;
+        <div class="finder-dlg__body" id="finder-dlg-body"></div>
+        <div class="finder-dlg__foot" id="finder-dlg-foot" hidden></div>`;
 
-      rangeEl = $("#finder-range", dlg);
-      valEl = $("#finder-val", dlg);
-      lblEl = $("#finder-range-lbl", dlg);
-      subEl = $("#finder-range-sub", dlg);
-      ticksEl = $("#finder-ticks", dlg);
-      listEl = $("#finder-list", dlg);
       bodyEl = $("#finder-dlg-body", dlg);
-
-      rangeEl.addEventListener("input", () => {
-        if (mode === "snbp") snbpVal = Number(rangeEl.value);
-        else utbkVal = Number(rangeEl.value);
-        syncSliderMeta();
-        render();
-      });
+      footEl = $("#finder-dlg-foot", dlg);
 
       dlg.addEventListener("click", (e) => {
         if (e.target === dlg || e.target.closest("[data-finder-close]")) {
@@ -720,55 +1251,80 @@ window.initInteractive = function () {
         const mBtn = e.target.closest("[data-fmode]");
         if (mBtn && mBtn.dataset.fmode !== mode) {
           mode = mBtn.dataset.fmode;
-          dlg.querySelectorAll("[data-fmode]").forEach((b) => {
-            const on = b.dataset.fmode === mode;
-            b.classList.toggle("is-active", on);
-            b.setAttribute("aria-selected", String(on));
-          });
-          syncSliderMeta();
-          render();
+          UMSfx.pop();
+          renderView();
           if (bodyEl) bodyEl.scrollTop = 0;
           trackEvent("score_finder_mode", { mode });
+          return;
+        }
+        const sBtn = e.target.closest("[data-fstep]");
+        if (sBtn) {
+          const next = sBtn.dataset.fstep;
+          if (next !== stepView) {
+            stepView = next;
+            UMSfx.pop();
+            renderView();
+            if (bodyEl) bodyEl.scrollTop = 0;
+          }
+          return;
+        }
+        if (e.target.closest("#f-go-results")) {
+          stepView = "results";
+          UMSfx.pop();
+          renderView();
+          if (bodyEl) bodyEl.scrollTop = 0;
+          trackEvent("score_finder_analyze", { mode, inputKind });
+          return;
+        }
+        const kBtn = e.target.closest("[data-fkind]");
+        if (kBtn && kBtn.dataset.fkind !== inputKind) {
+          inputKind = kBtn.dataset.fkind;
+          UMSfx.pop();
+          renderView();
+          return;
+        }
+        const pBtn = e.target.closest("[data-preset]");
+        if (pBtn) {
+          const key = pBtn.dataset.preset;
+          UMSfx.pop();
+          if (key === "clear") {
+            if (mode === "snbp") snbpScores = {};
+            else utbkScores = {};
+          } else if (mode === "snbp" && SNBP_PRESETS[key]) {
+            snbpScores = { ...SNBP_PRESETS[key] };
+          } else if (mode === "utbk" && UTBK_PRESETS[key]) {
+            utbkScores = { ...UTBK_PRESETS[key] };
+          }
+          persist();
+          renderView();
+          return;
+        }
+        if (e.target.closest("[data-toggle-match]")) {
+          onlyMatchedMapel = !onlyMatchedMapel;
+          UMSfx.pop();
+          renderResultsView();
           return;
         }
         const cBtn = e.target.closest("[data-ftag]");
         if (cBtn) {
           tag = cBtn.dataset.ftag;
-          dlg.querySelectorAll("[data-ftag]").forEach((b) => {
-            const on = b.dataset.ftag === tag;
-            b.classList.toggle("is-active", on);
-            b.setAttribute("aria-pressed", String(on));
-          });
-          render();
-          if (bodyEl) bodyEl.scrollTop = 0;
+          renderResultsView();
           return;
         }
         const zBtn = e.target.closest("[data-fzone]");
         if (zBtn) {
           zone = zBtn.dataset.fzone;
-          dlg.querySelectorAll("[data-fzone]").forEach((b) => {
-            const on = b.dataset.fzone === zone;
-            b.classList.toggle("is-active", on);
-            b.setAttribute("aria-selected", String(on));
-          });
-          render();
-          if (bodyEl) bodyEl.scrollTop = 0;
+          renderResultsView();
+          return;
         }
       });
     };
 
     const openFinder = (startMode) => {
       mountModal();
-      if (startMode === "snbp" || startMode === "utbk") {
-        mode = startMode;
-        dlg.querySelectorAll("[data-fmode]").forEach((b) => {
-          const on = b.dataset.fmode === mode;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
-      }
-      syncSliderMeta();
-      render();
+      if (startMode === "snbp" || startMode === "utbk") mode = startMode;
+      stepView = "input";
+      renderView();
       if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
       if (bodyEl) bodyEl.scrollTop = 0;
       trackEvent("score_finder_open", { mode });
