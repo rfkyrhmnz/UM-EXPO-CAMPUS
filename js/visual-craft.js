@@ -542,7 +542,7 @@
      ========================================================================== */
   function initLiquidGlass() {
     const selectors = [
-      ".topbar", ".bottom-nav", ".prodi-omni", ".fac",
+      ".topbar", ".bottom-nav", ".fac",
       ".finder-teaser", ".ktm-teaser", ".ar-teaser",
       ".wizard", ".calc__side", ".exp-card", ".ach-more__item", ".quiz", ".lgal__stage",
     ];

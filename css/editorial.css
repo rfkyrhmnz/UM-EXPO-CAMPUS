@@ -2702,209 +2702,7 @@ body.intro-done .hero__backdrop img.hero__img {
   color: #FFFFFF;
 }
 
-/* ---------- 14. PAKET 1 & 2: OMNIBOX 80 PRODI, DIALOG CAKRA FAKULTAS, PRESTASI KPI & QUIZ EKOSISTEM ---------- */
-.prodi-omni {
-  margin-bottom: 18px;
-  padding: 16px;
-  border-radius: 18px;
-  background: var(--ed-card);
-  border: 1px solid var(--ed-rule);
-  box-shadow: 0 14px 32px -22px rgba(7, 20, 46, .22);
-  display: grid;
-  gap: 12px;
-}
-.omni-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.omni-input-wrap {
-  position: relative;
-  flex: 1 1 280px;
-  display: flex;
-  align-items: center;
-}
-.omni-ic {
-  position: absolute;
-  left: 14px;
-  color: var(--ed-ink-soft);
-  pointer-events: none;
-}
-.omni-input {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 40px 10px 42px;
-  border-radius: 12px;
-  border: 1.5px solid rgba(11, 25, 54, .18);
-  background: #FFFFFF;
-  color: var(--ed-ink);
-  font: 500 .94rem var(--font-body);
-  transition: border-color .18s ease, box-shadow .18s ease;
-}
-.omni-input:focus {
-  outline: none;
-  border-color: #1D4ED8;
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, .14);
-}
-.omni-clear {
-  position: absolute;
-  right: 8px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 0;
-  background: rgba(11, 25, 54, .08);
-  color: var(--ed-ink);
-  font: 700 .78rem var(--font-body);
-  cursor: pointer;
-}
-.omni-clear[hidden] { display: none; }
-.omni-count {
-  font: 700 .8rem var(--font-head);
-  color: var(--ed-ink-soft);
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--ed-stone);
-  white-space: nowrap;
-}
-.omni-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.omni-chip {
-  min-height: 34px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--ed-rule);
-  background: #FFFFFF;
-  color: var(--ed-ink);
-  font: 700 .78rem var(--font-head);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .16s ease;
-}
-.omni-chip b {
-  font-size: .72rem;
-  font-weight: 800;
-  opacity: .72;
-}
-.omni-chip:hover {
-  border-color: rgba(11, 25, 54, .38);
-}
-.omni-chip.is-active {
-  background: var(--ed-midnight);
-  border-color: var(--ed-midnight);
-  color: #FFFFFF;
-}
-.omni-chip.is-active b {
-  color: #FFD15C;
-  opacity: 1;
-}
-.omni-res {
-  border-top: 1px solid var(--ed-rule);
-  padding-top: 14px;
-  display: grid;
-  gap: 10px;
-}
-.omni-res[hidden] { display: none; }
-.omni-res__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font: 500 .84rem var(--font-body);
-  color: var(--ed-ink-soft);
-}
-.omni-reset-link {
-  border: 0;
-  background: transparent;
-  color: #1D4ED8;
-  font: 700 .8rem var(--font-head);
-  cursor: pointer;
-  padding: 4px 6px;
-}
-.omni-list {
-  display: grid;
-  gap: 8px;
-}
-.omni-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 12px 14px;
-  border-radius: 13px;
-  background: #FFFFFF;
-  border: 1px solid var(--ed-rule);
-  border-left: 4px solid var(--fc-glow, #0B3C8C);
-  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-}
-.omni-item:hover {
-  box-shadow: 0 10px 24px -16px rgba(7, 20, 46, .28);
-  transform: translateY(-1px);
-}
-.omni-item__main {
-  flex: 1 1 280px;
-  display: grid;
-  gap: 6px;
-}
-.omni-item__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-.omni-item__name {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ed-ink);
-  font: 800 .95rem/1.25 var(--font-head);
-  cursor: pointer;
-  text-align: left;
-}
-.omni-item__name:hover strong { text-decoration: underline; }
-.omni-item__fac {
-  font: 700 .74rem var(--font-head);
-  color: var(--ed-ink-soft);
-}
-.omni-item__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.omni-pill {
-  font: 600 .72rem var(--font-body);
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--ed-stone);
-  color: var(--ed-ink-soft);
-}
-.omni-pill--akr {
-  background: rgba(16, 185, 129, .12);
-  color: #065F46;
-  font-weight: 700;
-}
-.omni-pill--warn {
-  background: rgba(245, 158, 11, .16);
-  color: #92400E;
-  font-weight: 700;
-}
-.omni-item__acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.omni-act,
+/* ---------- 14. DIALOG CAKRA FAKULTAS, PRESTASI KPI & QUIZ EKOSISTEM ---------- */
 .prodi__mini-act {
   min-height: 34px;
   padding: 5px 11px;
@@ -2916,43 +2714,13 @@ body.intro-done .hero__backdrop img.hero__img {
   cursor: pointer;
   transition: background .16s ease, color .16s ease, border-color .16s ease;
 }
-.omni-act:hover,
 .prodi__mini-act:hover {
   background: var(--ed-midnight);
   border-color: var(--ed-midnight);
   color: #FFFFFF;
 }
-.omni-act--primary {
-  background: var(--ed-midnight);
-  border-color: var(--ed-midnight);
-  color: #FFD15C;
-}
-.omni-act--primary:hover {
-  background: #13326B;
-  color: #FFFFFF;
-}
-.omni-empty {
-  text-align: center;
-  padding: 16px 12px;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-}
-.omni-empty p { margin: 0; color: var(--ed-ink-soft); }
-.omni-more {
-  display: flex;
-  justify-content: center;
-  padding-top: 4px;
-}
-.fac.is-omni-dim {
-  opacity: .36;
-  filter: grayscale(.35);
-}
-.fac.is-omni-match {
-  box-shadow: 0 0 0 2px #FFB703, 0 16px 32px -14px rgba(7, 20, 46, .32);
-}
 
-/* Gelembung Dialog Cakra di Modal Fakultas (#fac-dialog) & highlight prodi dari Omnibox */
+/* Gelembung Dialog Cakra di Modal Fakultas (#fac-dialog) */
 .dlg__cakra-bubble {
   margin-top: 10px;
   padding: 10px 13px;
@@ -3051,21 +2819,6 @@ dialog[data-light] .dlg__cakra-bubble p {
   background: var(--ed-midnight);
   border-color: var(--ed-midnight);
   color: #FFD15C;
-}
-.ach-more__jump {
-  margin-top: 8px;
-  border: 1px solid rgba(255, 209, 92, .42);
-  background: rgba(255, 183, 3, .14);
-  color: #FFD15C;
-  font: 700 .78rem var(--font-head);
-  padding: 6px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background .18s ease, color .18s ease;
-}
-.ach-more__jump:hover {
-  background: #FFB703;
-  color: var(--ed-ink);
 }
 
 /* Ekosistem Aksi Lanjutan & Rekomendasi UKM di Hasil Quiz */

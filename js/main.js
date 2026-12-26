@@ -193,7 +193,7 @@
   let introReady = false;
   const STAT_JUMPS = [
     { type: "scroll", value: "jurusan", hint: "Lihat 10 fakultas →" },
-    { type: "search", value: "all",     hint: "Cari 80 prodi →" },
+    { type: "scroll", value: "jurusan", hint: "Lihat 80 prodi →" },
     { type: "scroll", value: "daftar",  hint: "Cek 3 jalur masuk →" },
     { type: "scroll", value: "kampus",  hint: "Intip suasana kampus →" },
   ];
@@ -214,12 +214,8 @@
       const btn = e.target.closest("[data-stat-type]");
       if (!btn) return;
       if (window.UMSfx) window.UMSfx.tap();
-      if (btn.dataset.statType === "search" && window.filterProdiOmnibox) {
-        window.filterProdiOmnibox("all", true);
-      } else {
-        const el = document.getElementById(btn.dataset.statVal);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      const el = document.getElementById(btn.dataset.statVal);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       trackEvent("stat_jump", { target: btn.dataset.statVal });
     });
   }
@@ -490,206 +486,8 @@
   }
   window.openFacultyDialog = openFaculty;
 
-  /* ---------- Omnibox Pencarian & Filter Instan 80 Prodi UM (#prodi-omni) ---------- */
-  function setupProdiOmnibox() {
-    const root = $("#prodi-omni");
-    const grid = $("#fac-grid");
-    if (!root || !grid || typeof FACULTIES === "undefined") return;
-
-    const all = [];
-    FACULTIES.forEach((f) => f.prodi.forEach((p) => {
-      const hay = [p.lvl, p.n, p.alias || "", f.short, f.name, (p.tags || []).join(" "), p.akr || "", p.career || ""].join(" ").toLowerCase();
-      all.push({ f, p, hay });
-    }));
-
-    const FILTERS = [
-      { id: "all",    label: "Semua",            fn: () => true },
-      { id: "nonedu", label: "Non-Kependidikan", fn: ({ p }) => p.trk !== "edu" },
-      { id: "edu",    label: "Kependidikan",     fn: ({ p }) => p.trk === "edu" },
-      { id: "d4",     label: "Vokasi D4",        fn: ({ p }) => p.lvl === "D4" },
-      { id: "unggul", label: "Unggul / A",       fn: ({ p }) => /^(Unggul|A)$/i.test(p.akr || "") },
-      { id: "noport", label: "Bebas Portofolio", fn: ({ p }) => !p.portfolio },
-      { id: "port",   label: "Wajib Portofolio", fn: ({ p }) => !!p.portfolio },
-    ];
-
-    let activeFilter = "all";
-    let query = "";
-    let showAll = false;
-
-    root.innerHTML = `
-      <div class="omni-bar">
-        <div class="omni-input-wrap">
-          <svg class="omni-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <label class="sr-only" for="prodi-omni-input">Cari dari 80 prodi UM</label>
-          <input id="prodi-omni-input" class="omni-input" type="search" autocomplete="off" placeholder="Cari prodi UM... (cth: DKV, Gizi, Informatika, PGSD, Dokter, Hukum)">
-          <button type="button" class="omni-clear" id="prodi-omni-clear" aria-label="Hapus pencarian" hidden>✕</button>
-        </div>
-        <span class="omni-count" id="prodi-omni-count" aria-live="polite">${all.length} prodi · ${FACULTIES.length} fakultas</span>
-      </div>
-      <div class="omni-chips" role="tablist" aria-label="Filter cepat 80 prodi UM">
-        ${FILTERS.map((fl) => {
-          const cnt = all.filter(fl.fn).length;
-          return `<button type="button" class="omni-chip${fl.id === "all" ? " is-active" : ""}" role="tab" aria-selected="${fl.id === "all"}" data-pfilter="${fl.id}">${esc(fl.label)} <b>${cnt}</b></button>`;
-        }).join("")}
-      </div>
-      <div class="omni-res" id="prodi-omni-res" hidden aria-live="polite"></div>
-    `;
-
-    const inputEl = $("#prodi-omni-input", root);
-    const clearBtn = $("#prodi-omni-clear", root);
-    const countEl = $("#prodi-omni-count", root);
-    const resEl = $("#prodi-omni-res", root);
-    const chips = [...root.querySelectorAll(".omni-chip")];
-
-    function renderResults() {
-      const fObj = FILTERS.find((x) => x.id === activeFilter) || FILTERS[0];
-      const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const isFiltering = activeFilter !== "all" || tokens.length > 0;
-
-      const hits = all.filter((item) => {
-        if (!fObj.fn(item)) return false;
-        if (!tokens.length) return true;
-        return tokens.every((tk) => item.hay.includes(tk));
-      });
-
-      clearBtn.hidden = !query;
-      chips.forEach((b) => {
-        const on = b.dataset.pfilter === activeFilter;
-        b.classList.toggle("is-active", on);
-        b.setAttribute("aria-selected", String(on));
-      });
-
-      /* Sinkronkan sorotan kartu 10 fakultas di bawahnya */
-      const facHits = new Map();
-      hits.forEach(({ f }) => facHits.set(f.id, (facHits.get(f.id) || 0) + 1));
-      grid.querySelectorAll(".fac").forEach((card) => {
-        const c = facHits.get(card.dataset.f) || 0;
-        card.classList.toggle("is-omni-match", isFiltering && c > 0);
-        card.classList.toggle("is-omni-dim", isFiltering && c === 0);
-      });
-
-      if (!isFiltering) {
-        countEl.textContent = `${all.length} prodi · ${FACULTIES.length} fakultas`;
-        resEl.hidden = true;
-        resEl.innerHTML = "";
-        return;
-      }
-
-      const facMatchCount = facHits.size;
-      countEl.textContent = hits.length
-        ? `${hits.length} prodi cocok di ${facMatchCount} fakultas`
-        : "Tidak ada prodi yang cocok";
-
-      if (!hits.length) {
-        resEl.hidden = false;
-        resEl.innerHTML = `
-          <div class="omni-empty">
-            <p>Belum ketemu prodi untuk <strong>"${esc(query)}"</strong> pada filter ini.</p>
-            <button type="button" class="btn btn--secondary" data-omni-reset>Reset pencarian &amp; filter</button>
-          </div>`;
-        return;
-      }
-
-      const limit = showAll ? hits.length : 12;
-      const shown = hits.slice(0, limit);
-      resEl.hidden = false;
-      resEl.innerHTML = `
-        <div class="omni-res__head">
-          <span>Menampilkan <strong>${shown.length}</strong> dari <strong>${hits.length}</strong> prodi UM</span>
-          <button type="button" class="omni-reset-link" data-omni-reset>Tutup hasil ✕</button>
-        </div>
-        <div class="omni-list">${shown.map(({ f, p }) => {
-          const uktMin = p.ukt ? rpShort(p.ukt[0]) : "";
-          const uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : "";
-          const trkTag = p.lvl === "D4" ? "Vokasi D4" : (p.trk === "edu" ? "Kependidikan" : "Non-Kependidikan");
-          return `
-            <article class="omni-item" style="${facVars(f)}" ${f.color.toUpperCase() === "#FFFFFF" ? 'data-white="true"' : ""}>
-              <div class="omni-item__main">
-                <div class="omni-item__top">
-                  <button type="button" class="omni-item__name" data-open-fac="${esc(f.id)}" data-open-prodi="${esc(p.id)}">
-                    <span class="fac__dot" aria-hidden="true"></span>
-                    <strong>${esc(p.lvl)} ${esc(p.n)}</strong>
-                  </button>
-                  <span class="omni-item__fac">${esc(f.short)} · ${esc(trkTag)}</span>
-                </div>
-                <div class="omni-item__meta">
-                  ${p.akr ? `<span class="omni-pill omni-pill--akr">${esc(p.akr)}</span>` : ""}
-                  ${p.cap ? `<span class="omni-pill">DT ${p.cap.dt} kursi</span>` : ""}
-                  ${typeof p.ketat === "number" ? `<span class="omni-pill">Keketatan ${p.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span>` : ""}
-                  ${uktMin ? `<span class="omni-pill">UKT ${uktMin}–${uktMax}</span>` : ""}
-                  ${p.portfolio ? `<span class="omni-pill omni-pill--warn">Portofolio</span>` : ""}
-                </div>
-              </div>
-              <div class="omni-item__acts">
-                <button type="button" class="omni-act omni-act--primary" data-open-fac="${esc(f.id)}" data-open-prodi="${esc(p.id)}">Detail</button>
-                <button type="button" class="omni-act" data-calc-prodi="${esc(p.id)}">UKT</button>
-                <button type="button" class="omni-act" data-duel-prodi="${esc(p.id)}">VS</button>
-                <button type="button" class="omni-act" data-ktm-fac="${esc(f.id)}" data-ktm-prodi="${esc(p.lvl + " " + p.n)}">KTM</button>
-                <button type="button" class="wish-btn wish-btn--sm" data-wish-toggle="${esc(p.id)}" aria-pressed="false" aria-label="Simpan ${esc(p.lvl)} ${esc(p.n)}"><span class="wish-btn__ic" aria-hidden="true">☆</span></button>
-              </div>
-            </article>`;
-        }).join("")}</div>
-        ${hits.length > limit ? `<div class="omni-more"><button type="button" class="btn btn--secondary" data-omni-more>Tampilkan semua ${hits.length} prodi ↓</button></div>` : ""}
-      `;
-      if (window.UMWishlist) window.UMWishlist.syncButtons(resEl);
-    }
-
-    inputEl.addEventListener("input", () => {
-      query = inputEl.value;
-      showAll = false;
-      renderResults();
-    });
-    clearBtn.addEventListener("click", () => {
-      query = "";
-      inputEl.value = "";
-      showAll = false;
-      renderResults();
-      inputEl.focus();
-    });
-    root.addEventListener("click", (e) => {
-      const flBtn = e.target.closest("[data-pfilter]");
-      if (flBtn) {
-        activeFilter = flBtn.dataset.pfilter;
-        showAll = false;
-        if (window.UMSfx) window.UMSfx.tap();
-        renderResults();
-        trackEvent("prodi_filter", { filter: activeFilter });
-        return;
-      }
-      if (e.target.closest("[data-omni-reset]")) {
-        activeFilter = "all";
-        query = "";
-        inputEl.value = "";
-        showAll = false;
-        renderResults();
-        return;
-      }
-      if (e.target.closest("[data-omni-more]")) {
-        showAll = true;
-        renderResults();
-        return;
-      }
-      const openBtn = e.target.closest("[data-open-fac]");
-      if (openBtn) {
-        openFaculty(openBtn.dataset.openFac, openBtn.dataset.openProdi || "");
-      }
-    });
-
-    window.filterProdiOmnibox = (filterKey, focusSearch) => {
-      activeFilter = FILTERS.some((f) => f.id === filterKey) ? filterKey : "all";
-      showAll = false;
-      renderResults();
-      const sec = document.getElementById("jurusan");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (focusSearch) {
-        setTimeout(() => { try { inputEl.focus({ preventScroll: true }); } catch (_) {} }, 420);
-      }
-    };
-  }
-
   function setupFaculties() {
     renderFaculties();
-    setupProdiOmnibox();
     const grid = $("#fac-grid");
     grid.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) openFaculty(b.dataset.f); });
     /* Efek sorotan aurora + 3D tilt halus mengikuti pointer di kartu fakultas (desktop fine pointer) */
@@ -1445,7 +1243,6 @@
           <span class="ach-more__tag">${esc(h.tag)}</span>
           <strong>${esc(h.title)}</strong>
           <p>${esc(h.text)}</p>
-          ${h.jump ? `<button type="button" class="ach-more__jump" data-ach-type="${esc(h.jump.type)}" data-ach-val="${esc(h.jump.value)}">${esc(h.jump.label)}</button>` : ""}
         </div>`).join("")}</div>` : ""}
       <div class="ach-foot">
         <p>${esc(ACHIEVEMENTS.ctaText)}</p>
@@ -1458,7 +1255,10 @@
       const t = jb.dataset.achType, v = jb.dataset.achVal;
       if (t === "fac" && window.openFacultyDialog) window.openFacultyDialog(v);
       else if (t === "ukm" && window.openUkmCategory) window.openUkmCategory(v);
-      else if (t === "filter" && window.filterProdiOmnibox) window.filterProdiOmnibox(v, false);
+      else if (t === "scroll" && v) {
+        const el = document.getElementById(v);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       trackEvent("achievement_jump", { type: t, target: v });
     });
 
@@ -1822,23 +1622,12 @@
         "Yuk gas ke Kota Malang!",
         "Klik Lanjutkan biar makin seru!",
       ];
-      let introEaster = null;
       cakraBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         hopCakra();
-        if (!introEaster && window.createCakraEasterTracker) introEaster = window.createCakraEasterTracker();
-        let handled = false;
-        if (introEaster) {
-          const st = introEaster((msg, unlocked) => {
-            setBubble(unlocked ? "✨ Mode rahasia Cakra aktif!" : msg);
-          });
-          if (st !== "normal") handled = true;
-        }
-        if (!handled) {
-          setBubble(taps[tapIdx % taps.length]);
-          tapIdx += 1;
-          if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
-        }
+        setBubble(taps[tapIdx % taps.length]);
+        tapIdx += 1;
+        if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
       });
     }
 
@@ -2104,26 +1893,11 @@
       if (introReady) startAutoCycle();
       else window.addEventListener("um:intro-ready", startAutoCycle, { once: true });
 
-      let heroEaster = null;
-      heroBtn.addEventListener("click", (e) => {
+      heroBtn.addEventListener("click", () => {
         boop(heroBtn);
         if (heroCycleTimer) { clearInterval(heroCycleTimer); heroCycleTimer = null; startAutoCycle(); }
-        if (!heroEaster && window.createCakraEasterTracker) heroEaster = window.createCakraEasterTracker();
-        let handled = false;
-        if (heroEaster) {
-          const st = heroEaster((msg, unlocked) => {
-            popSay(heroSay, unlocked ? "✨ Hoki Calon Maba UM 2027 aktif!" : msg);
-          });
-          if (st !== "normal") handled = true;
-        }
-        if (!handled) {
-          nextQuote();
-          if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
-        }
-        if (window.spawnGoldSparks) {
-          const r = heroBtn.getBoundingClientRect();
-          window.spawnGoldSparks(e.clientX || (r.left + r.width * 0.55), e.clientY || (r.top + r.height * 0.55));
-        }
+        nextQuote();
+        if (window.UMSfx && window.UMSfx.tap) window.UMSfx.tap();
         trackEvent("cakra_tap", { spot: "hero" });
       });
 
