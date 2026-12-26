@@ -136,9 +136,10 @@ h1, h2, h3 {
     color: #FFFFFF;
   }
   .topbar.is-on-dark .topbar__brand img.brand-logo {
-    background: rgba(255, 255, 255, .92);
-    border-radius: 8px;
-    padding: 2px;
+    background: transparent !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    filter: drop-shadow(0 1px 6px rgba(255, 255, 255, .26));
   }
   .topbar.is-on-dark .brand-sep {
     background: rgba(255, 255, 255, .24);
@@ -156,11 +157,14 @@ h1, h2, h3 {
     color: #FFFFFF;
     background: rgba(255, 255, 255, .10);
   }
-  .topbar.is-on-dark a.nav-link[aria-current="true"] {
-    color: #091533;
+  .topbar.is-on-dark a.nav-link[aria-current="true"],
+  .topbar.is-on-dark a.nav-link[aria-current="true"]:hover {
+    color: #091533 !important;
     background: rgba(255, 255, 255, .92);
   }
-  .topbar.is-on-dark nav:has(.topbar__slider.is-ready) a.nav-link[aria-current="true"] {
+  .topbar.is-on-dark nav:has(.topbar__slider.is-ready) a.nav-link[aria-current="true"],
+  .topbar.is-on-dark nav:has(.topbar__slider.is-ready) a.nav-link[aria-current="true"]:hover {
+    color: #091533 !important;
     background: transparent;
   }
   .topbar.is-on-dark .topbar__slider {
@@ -515,12 +519,418 @@ dialog#share-dialog {
   position: fixed;
 }
 
+/* ---------- 9. INTRO FADE GELAP SINEMATIK (Klik Lanjutkan) ---------- */
+.intro-fade-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  background: radial-gradient(circle at 50% 45%, #07132C 0%, #020612 68%, #000208 100%);
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity .46s cubic-bezier(.4, 0, .2, 1);
+  will-change: opacity;
+}
+.intro-fade-veil.is-black {
+  opacity: 1;
+}
+.intro-fade-veil.is-reveal {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .76s cubic-bezier(.22, 1, .36, 1);
+}
+.intro.is-fading-dark .intro__stage {
+  transform: scale(.975);
+  filter: blur(4px);
+  opacity: .55;
+  transition: transform .44s cubic-bezier(.4, 0, .2, 1), filter .44s ease, opacity .44s ease;
+}
+
+/* ---------- 10. CAKUPAN PENUH APPLE LIQUID GLASS (Dari Video -> Maps -> Quiz -> KTM -> AR -> UKT -> Footer) ---------- */
+/* Logo transparan bersih di Footer juga (tanpa kotak putih) */
+.footer__brand {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.footer__brand img.brand-logo {
+  background: transparent !important;
+  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, .24));
+}
+.footer__brand .brand-sep {
+  background: rgba(255, 255, 255, .26);
+}
+.footer__loc-box,
+.cakra-footer {
+  background: rgba(255, 255, 255, .07) !important;
+  backdrop-filter: blur(20px) saturate(1.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.footer__top {
+  background: rgba(255, 255, 255, .12) !important;
+  backdrop-filter: blur(18px) saturate(1.8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+
+/* Video Profil (#video-profil): Stage, Glass Tabs, Frosted Play Orb, Chips */
+.vid-showcase {
+  border-radius: 24px;
+  background: rgba(14, 28, 62, .48);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    0 26px 56px -22px rgba(2, 8, 24, .65);
+}
+.vid-tab {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .07);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .14);
+  transition: background .2s ease, border-color .2s ease, transform .2s var(--lg-spring);
+}
+.vid-tab.is-active,
+.vid-tab:hover {
+  background: rgba(255, 255, 255, .15);
+  border-color: rgba(255, 209, 92, .52);
+}
+.vid-play {
+  background: rgba(255, 255, 255, .22) !important;
+  backdrop-filter: blur(20px) saturate(1.9);
+  -webkit-backdrop-filter: blur(20px) saturate(1.9);
+  border: 1.5px solid rgba(255, 255, 255, .58) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    0 18px 40px -8px rgba(2, 8, 24, .58) !important;
+}
+.vid-facade:hover .vid-play {
+  background: rgba(255, 183, 3, .88) !important;
+  border-color: #FFE082 !important;
+  color: #091533 !important;
+}
+.exp-card__chips span {
+  background: rgba(255, 255, 255, .10);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+}
+
+/* Peta 3 Kampus (#lokasi): Glass Segmented Switcher & Crystal Map Frame */
+.cmap-item {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .64);
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .86);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -14px rgba(11, 25, 54, .18);
+  transition: transform .22s var(--lg-spring), background .2s ease, border-color .2s ease;
+}
+.cmap-item.is-active {
+  background: rgba(11, 25, 54, .92);
+  border-color: rgba(255, 209, 92, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 14px 30px -14px rgba(7, 20, 46, .48);
+}
+.cmap-frame {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(11, 25, 54, .10);
+}
+
+/* Prestasi (#prestasi) & Carousel Arrows: Frosted Glass Orbs & Badges */
+.carousel__arrow {
+  background: rgba(10, 22, 50, .58) !important;
+  backdrop-filter: blur(18px) saturate(1.8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36), 0 12px 26px -10px rgba(2, 8, 24, .55) !important;
+}
+.carousel__arrow:hover:not(:disabled) {
+  background: #FFB703 !important;
+  border-color: #FFD15C !important;
+  color: #091533 !important;
+}
+.ach-card__badge {
+  background: rgba(10, 22, 50, .64) !important;
+  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+
+/* Form Inputs & Selects Global: Apple Frosted Daylight & Smoked Dark Fields */
+.input,
+select.input,
+input.input {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(11, 25, 54, .14);
+  box-shadow: inset 0 1px 2px rgba(11, 25, 54, .04), 0 1px 0 rgba(255, 255, 255, .9);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.input:focus {
+  background: #FFFFFF;
+  border-color: #1D4ED8;
+  box-shadow: 0 0 0 3.5px rgba(29, 78, 216, .16);
+}
+.input--dark {
+  background: rgba(255, 255, 255, .10) !important;
+  border-color: rgba(255, 255, 255, .22) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+
+/* Bandingkan 2 Prodi (#prodi-duel) & Cek Peluang (#finder-dialog) */
+.duel-preset {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(11, 25, 54, .12);
+  box-shadow: inset 0 1px 0 #FFFFFF;
+}
+.duel-preset[aria-pressed="true"] {
+  background: linear-gradient(180deg, #172B59 0%, #091533 100%);
+  border-color: rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 10px 22px -10px rgba(7, 20, 46, .48);
+}
+.duel-card,
+.duel-career {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .74);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .88);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -14px rgba(11, 25, 54, .16);
+}
+
+/* Modal Fakultas (#fac-dialog): Kartu Prodi Frosted Glass */
+#fac-dialog .prodi {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .80);
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 28px -18px rgba(11, 25, 54, .16);
+}
+#fac-dialog .dt-grid > div,
+#fac-dialog .est-box,
+#fac-dialog .prodi__snbp,
+#fac-dialog .prodi__career {
+  border-radius: 14px;
+  background: rgba(244, 246, 251, .78);
+  border: 1px solid rgba(11, 25, 54, .07);
+}
+.wish-btn,
+.prodi__calc {
+  border-radius: 999px;
+}
+
+/* QUIZ & MODAL QUIZ (#quiz, #quiz-dialog): Apple Glass Options, Segmented Tabs & Frosted Footer */
+.quiz-dlg__tabs {
+  padding: 6px;
+  gap: 6px;
+  background: rgba(235, 239, 248, .82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(11, 25, 54, .08);
+}
+.quiz-res-tab {
+  border-radius: 999px;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.quiz-res-tab.is-active {
+  background: linear-gradient(180deg, #172B59 0%, #091533 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 8px 18px -8px rgba(7, 20, 46, .48);
+}
+.q-opt {
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, .78) !important;
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(11, 25, 54, .10) !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 18px -14px rgba(11, 25, 54, .18) !important;
+  transition: transform .2s var(--lg-spring), background .18s ease, border-color .18s ease, box-shadow .2s ease !important;
+}
+.q-opt:hover {
+  background: #FFFFFF !important;
+  border-color: rgba(29, 78, 216, .42) !important;
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 28px -14px rgba(11, 25, 54, .22) !important;
+}
+.quiz-prof,
+.res-card {
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, .82) !important;
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .94) !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 30px -18px rgba(11, 25, 54, .18) !important;
+}
+.quiz-ukm {
+  border-radius: 20px;
+  background: rgba(10, 22, 50, .86);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), 0 18px 38px -18px rgba(3, 10, 28, .55);
+}
+.quiz-dlg__foot {
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: blur(24px) saturate(1.85);
+  -webkit-backdrop-filter: blur(24px) saturate(1.85);
+  border-top: 1px solid rgba(11, 25, 54, .08);
+}
+
+/* KTM VIRTUAL 2027 STUDIO (#ktm-dialog): Apple Glass Sheet, Segmented Pills & Cropper */
+.ktm-dlg__head,
+.ar-dlg__head,
+.quiz-dlg__head,
+.finder-dlg__head,
+.wish-dlg__head,
+.share-dlg__head {
+  background: linear-gradient(135deg, rgba(8, 20, 48, .92) 0%, rgba(14, 34, 78, .90) 100%);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+.ktm-seg,
+.ar-seg {
+  border-radius: 999px;
+  padding: 4px;
+  background: rgba(232, 237, 247, .82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(11, 25, 54, .09);
+  box-shadow: inset 0 1px 2px rgba(11, 25, 54, .06);
+}
+.ktm-seg__btn,
+.ar-seg__btn {
+  border-radius: 999px;
+}
+.ktm-seg__btn.is-active,
+.ar-seg__btn.is-active {
+  background: linear-gradient(180deg, #172B59 0%, #091533 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 14px -6px rgba(7, 20, 46, .45);
+}
+.ktm-card {
+  border-radius: 22px;
+  box-shadow:
+    0 26px 56px -18px rgba(4, 12, 32, .56),
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 0 0 1px rgba(255, 255, 255, .18);
+}
+.ktm-cropper,
+.ar-qr-card,
+.ar-snap-bar {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .94);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 30px -18px rgba(11, 25, 54, .18);
+}
+
+/* 3D & AR CAKRA STUDIO (#ar-dialog): VisionOS Spatial Stage & Glass Chips */
+.ar-stage {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    0 24px 52px -20px rgba(3, 10, 28, .55);
+}
+.ar-bubble {
+  border-radius: 999px;
+  background: rgba(9, 20, 46, .66);
+  backdrop-filter: blur(22px) saturate(1.9);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  border: 1px solid rgba(255, 209, 92, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.ar-chip {
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(11, 25, 54, .12);
+  box-shadow: inset 0 1px 0 #FFFFFF;
+}
+.ar-chip.is-active {
+  background: linear-gradient(180deg, #172B59 0%, #091533 100%);
+  border-color: rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 8px 18px -8px rgba(7, 20, 46, .48);
+}
+
+/* Jalur Masuk, Wizard, UKT & Beasiswa (#daftar) */
+.path-sub,
+.ug-panel,
+.schol-panel {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .74);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .90);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 32px -18px rgba(11, 25, 54, .16);
+}
+.calc__side {
+  border-radius: 22px 0 0 22px;
+  background: linear-gradient(155deg, rgba(8, 20, 48, .92) 0%, rgba(13, 33, 76, .90) 100%);
+}
+@media (max-width: 899px) {
+  .calc__side { border-radius: 22px 22px 0 0; }
+}
+
+/* UKM Rows & Join Steps (#kampus) */
+.ukm-row {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .90);
+}
+.ukm-join {
+  border-radius: 22px;
+  background: rgba(16, 32, 68, .48) !important;
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+/* Full-Screen Lightbox (#lightbox-dialog): Frosted Liquid Glass Controls */
+.lb-top,
+.lb-cap {
+  background: rgba(8, 18, 42, .62);
+  backdrop-filter: blur(24px) saturate(1.85);
+  -webkit-backdrop-filter: blur(24px) saturate(1.85);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 20px;
+}
+.lb-nav,
+.lb-close {
+  background: rgba(12, 24, 52, .62) !important;
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .intro-fade-veil { transition: none !important; }
   .btn:active,
   .path-tab:hover,
   .ug-tab:hover,
   .schol-tab:hover,
-  .link-tile:hover {
+  .link-tile:hover,
+  .q-opt:hover {
     transform: none !important;
   }
 }

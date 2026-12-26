@@ -1771,13 +1771,47 @@
       clearTimeout(readyTimer);
       clearTimeout(midTimer);
       if (fromGesture && window.unlockBgmFromGesture) window.unlockBgmFromGesture();
-      document.body.classList.remove("is-intro");
-      goTop();
-      el.classList.add("is-exit");
-      window.dispatchEvent(new Event("scroll"));
       trackEvent("intro_complete", { manual: !!fromGesture });
-      launchCakraFlight();
-      setTimeout(() => { el.hidden = true; goTop(); window.dispatchEvent(new Event("scroll")); }, 580);
+
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        el.hidden = true;
+        document.body.classList.remove("is-intro");
+        document.body.classList.add("intro-done", "is-cakra-landed");
+        goTop();
+        window.dispatchEvent(new Event("scroll"));
+        markIntroReady();
+        return;
+      }
+
+      /* Animasi fade gelap sinematik (velvet blackout -> reveal Hero Liquid Glass dengan mulus) */
+      const darkVeil = document.createElement("div");
+      darkVeil.className = "intro-fade-veil";
+      darkVeil.setAttribute("aria-hidden", "true");
+      document.body.appendChild(darkVeil);
+      el.classList.add("is-fading-dark");
+
+      requestAnimationFrame(() => {
+        darkVeil.classList.add("is-black");
+      });
+
+      setTimeout(() => {
+        el.hidden = true;
+        document.body.classList.remove("is-intro");
+        document.body.classList.add("intro-done", "is-cakra-landed");
+        goTop();
+        window.dispatchEvent(new Event("scroll"));
+      }, 480);
+
+      setTimeout(() => {
+        darkVeil.classList.remove("is-black");
+        darkVeil.classList.add("is-reveal");
+        markIntroReady();
+      }, 620);
+
+      setTimeout(() => {
+        darkVeil.remove();
+      }, 1450);
     }
 
     if (barFill) {
