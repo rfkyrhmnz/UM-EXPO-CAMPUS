@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261227k";
+  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261227l";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
   const SITE_AR_URL = "https://um-expo-campus.vercel.app/#ar-cakra";
