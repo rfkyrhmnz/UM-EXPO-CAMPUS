@@ -711,8 +711,8 @@
         },
         {
           id: "beasiswa",
-          short: "+ Beasiswa",
-          sub: "SNBP/SNBT + GenBI/Djarum",
+          short: "Beasiswa",
+          sub: "GenBI / Djarum",
           title: "SNBP/SNBT + Beasiswa Mahasiswa Aktif",
           tag: "Strategi Cerdas",
           ukt: Math.max(0, ukt8 - scholReduction),

@@ -795,6 +795,7 @@
   border-top: 1px solid rgba(11, 60, 140, .10);
 }
 .st-xlbl {
+  min-width: 0;
   border: 0;
   background: transparent;
   padding: 5px 4px;
@@ -803,6 +804,7 @@
   cursor: pointer;
   display: grid;
   gap: 2px;
+  overflow-wrap: break-word;
   transition: background .16s ease;
 }
 .st-xlbl strong {
@@ -1212,10 +1214,11 @@
   .ah-ring__txt strong { font-size: 1.2rem; }
   .st-bars-area { height: 224px; gap: 6px; padding: 26px 2px 4px 48px; }
   .st-xlabels { padding: 8px 2px 0 48px; gap: 4px; }
+  .st-xlbl { padding: 4px 2px; }
   .st-gridlines span { font-size: .6rem; }
-  .st-col__val { font-size: .7rem; }
-  .st-xlbl strong { font-size: .7rem; }
-  .st-xlbl small { font-size: .62rem; }
+  .st-col__val { font-size: .68rem; }
+  .st-xlbl strong { font-size: .66rem; }
+  .st-xlbl small { font-size: .56rem; }
   .ct-branches { grid-template-columns: 1fr; }
   .ct-roadmap li { grid-template-columns: 1fr; gap: 3px; }
 }
