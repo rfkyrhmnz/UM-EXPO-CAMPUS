@@ -2254,7 +2254,7 @@
     const inScrollable = (target) => {
       if (!target || !target.closest) return false;
       if (target.closest('model-viewer, input[type="range"], .ktm-cropper__box, .finder-chips')) return true;
-      const box = target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body, .ar-dlg__body, .share-dlg__body");
+      const box = target.closest(".dlg__body, .wish-dlg__body, .quiz-dlg__body, .finder-dlg__body, .ktm-dlg__body, .ar-dlg__body, .share-dlg__body, .beam-dlg__body");
       if (box && box.scrollHeight > box.clientHeight + 1) return true;
       let el = target.nodeType === 1 ? target : target.parentElement;
       while (el && el !== document.body) {

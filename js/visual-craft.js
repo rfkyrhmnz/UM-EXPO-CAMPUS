@@ -649,7 +649,7 @@
   function initAdaptiveTopbar() {
     const bar = document.querySelector(".topbar");
     if (!bar) return;
-    const darkSecs = [...document.querySelectorAll(".hero, .section--video, .section--showcase, .footer")];
+    const darkSecs = [...document.querySelectorAll(".hero, .apple-keynote, .section--video, .section--showcase, .footer")];
     if (!darkSecs.length) return;
     let ticking = false;
     const sync = () => {

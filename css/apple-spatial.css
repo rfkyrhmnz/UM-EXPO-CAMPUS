@@ -1,0 +1,782 @@
+/* ============================================================================
+   apple-spatial.css — 6 Futuristic Apple Tech Upgrades for UM Expo 2027
+   1. Scroll-Driven Cinematic Showcase ala apple.com (#kenapa-um)
+   2. Real-Time Optical Glass Lens Refraction (iOS 26 Liquid Glass)
+   3. Adaptive Ambient Mesh (Kota Malang WIB + Warna Bendera 10 Fakultas)
+   4. Spatial Holographic Card Physics (Apple Card Titanium + 3D Gyroscope)
+   5. visionOS Spatial Sound & Taptic Optical Glass Press Ripple
+   6. NameDrop-Style "Beam Share" Aura + Liquid Glass QR Sheet
+   ============================================================================ */
+
+/* ---------- 1. ADAPTIVE AMBIENT MESH (Jam Kota Malang WIB & Warna Fakultas) ---------- */
+:root {
+  --am-1: rgba(56, 189, 248, .15);
+  --am-2: rgba(255, 198, 61, .14);
+  --am-3: rgba(37, 99, 235, .12);
+  --am-fac: transparent;
+  --am-fac-op: 0;
+}
+html[data-malang-time="pagi"] {
+  --am-1: rgba(56, 189, 248, .17);
+  --am-2: rgba(255, 209, 92, .16);
+  --am-3: rgba(37, 99, 235, .11);
+}
+html[data-malang-time="siang"] {
+  --am-1: rgba(59, 130, 246, .14);
+  --am-2: rgba(14, 165, 233, .12);
+  --am-3: rgba(255, 198, 61, .11);
+}
+html[data-malang-time="senja"] {
+  --am-1: rgba(251, 146, 60, .18);
+  --am-2: rgba(244, 114, 182, .14);
+  --am-3: rgba(59, 130, 246, .13);
+}
+html[data-malang-time="malam"] {
+  --am-1: rgba(37, 99, 235, .18);
+  --am-2: rgba(56, 189, 248, .14);
+  --am-3: rgba(251, 191, 36, .12);
+}
+
+.ambient-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.ambient-mesh__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(76px);
+  opacity: .56;
+  transition: background 1.1s ease, opacity .85s ease;
+  will-change: transform;
+}
+#lokasi,
+#quiz,
+#faq {
+  background:
+    radial-gradient(880px circle at 12% 14%, var(--am-1), transparent 58%),
+    radial-gradient(760px circle at 88% 82%, var(--am-2), transparent 60%),
+    var(--lg-paper);
+  transition: background .9s ease;
+}
+#jurusan,
+#daftar,
+#kontak {
+  background:
+    radial-gradient(920px circle at 84% 12%, var(--am-3), transparent 58%),
+    radial-gradient(740px circle at 14% 88%, var(--am-2), transparent 60%),
+    var(--lg-stone);
+  transition: background .9s ease;
+}
+.ambient-mesh__orb--1 {
+  top: -12%;
+  left: -10%;
+  width: min(56vw, 620px);
+  height: min(56vw, 620px);
+  background: radial-gradient(circle, var(--am-1) 0%, transparent 70%);
+  animation: amDrift1 18s ease-in-out infinite alternate;
+}
+.ambient-mesh__orb--2 {
+  right: -12%;
+  top: 28%;
+  width: min(52vw, 560px);
+  height: min(52vw, 560px);
+  background: radial-gradient(circle, var(--am-2) 0%, transparent 70%);
+  animation: amDrift2 22s ease-in-out infinite alternate;
+}
+.ambient-mesh__orb--3 {
+  left: 22%;
+  bottom: -16%;
+  width: min(54vw, 600px);
+  height: min(54vw, 600px);
+  background: radial-gradient(circle, var(--am-3) 0%, transparent 70%);
+  animation: amDrift1 25s ease-in-out infinite alternate-reverse;
+}
+.ambient-mesh__fac {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(720px circle at 50% 24%, color-mix(in srgb, var(--am-fac, transparent) 22%, transparent), transparent 68%);
+  opacity: var(--am-fac-op, 0);
+  transition: opacity .75s ease;
+}
+@keyframes amDrift1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+@keyframes amDrift2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+  100% { transform: translate3d(-4%, -3%, 0) scale(.96); }
+}
+
+/* Live Malang Atmosphere Pill di Hero */
+.malang-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .10);
+  color: rgba(235, 244, 255, .94);
+  font: 600 .72rem var(--font-head);
+  letter-spacing: .01em;
+  cursor: pointer;
+  justify-self: end;
+  transition: background .2s ease, border-color .2s ease, transform .22s var(--lg-spring);
+}
+.malang-mood-pill:hover {
+  background: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 209, 92, .60);
+  transform: translateY(-1px);
+}
+.malang-mood-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFD15C;
+  box-shadow: 0 0 8px #FFD15C;
+  flex: none;
+}
+html[data-malang-time="pagi"] .malang-mood-pill__dot { background: #38BDF8; box-shadow: 0 0 9px #38BDF8; }
+html[data-malang-time="siang"] .malang-mood-pill__dot { background: #FDE047; box-shadow: 0 0 9px #FDE047; }
+html[data-malang-time="senja"] .malang-mood-pill__dot { background: #FB923C; box-shadow: 0 0 9px #FB923C; }
+html[data-malang-time="malam"] .malang-mood-pill__dot { background: #818CF8; box-shadow: 0 0 9px #818CF8; }
+@media (max-width: 639px) {
+  .malang-mood-pill { justify-self: start; }
+}
+
+/* ---------- 2. REAL-TIME OPTICAL GLASS LENS REFRACTION (iOS 26 Liquid Glass) ---------- */
+.apple-liquid-svg {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+/* Chromium mendukung SVG displacement backdrop-filter secara native -> pembelokan lensa optik asli! */
+html.has-optical-refract .topbar {
+  backdrop-filter: url(#lg-lens-refract) blur(22px) saturate(1.95) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.95) !important;
+}
+html.has-optical-refract .stats__dock,
+html.has-optical-refract .ak-nav,
+html.has-optical-refract .beam-card {
+  backdrop-filter: url(#lg-lens-refract) blur(24px) saturate(1.9) !important;
+}
+/* Prismatic Fresnel Crystal Rim untuk semua browser (termasuk iPhone Safari) */
+.topbar::before,
+.bottom-nav::before,
+.ak-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, .42) 0%,
+    rgba(125, 211, 252, .14) 22%,
+    transparent 46%,
+    rgba(255, 209, 92, .12) 78%,
+    rgba(255, 255, 255, .28) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1.5px;
+}
+
+/* ---------- 3. SCROLL-DRIVEN CINEMATIC SHOWCASE ALA APPLE.COM (#kenapa-um) ---------- */
+.apple-keynote {
+  position: relative;
+  height: 295vh;
+  background: #040E26;
+  color: #FFFFFF;
+  z-index: 2;
+}
+.ak-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 980px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(82px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
+  background: radial-gradient(920px circle at 50% 25%, #0C255B 0%, #040E26 70%);
+}
+.ak-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ak-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity .45s ease;
+  will-change: transform, opacity;
+}
+.ak-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  filter: saturate(1.08) contrast(1.04) brightness(.72);
+}
+.ak-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 82% 18%, rgba(255, 198, 61, .20), transparent 58%),
+    radial-gradient(680px circle at 14% 84%, rgba(56, 189, 248, .20), transparent 60%),
+    linear-gradient(180deg, rgba(4, 12, 32, .80) 0%, rgba(4, 14, 38, .58) 48%, rgba(4, 12, 32, .92) 100%);
+}
+
+.ak-head {
+  position: relative;
+  z-index: 3;
+  max-width: var(--maxw);
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ak-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .22);
+  font: 700 .74rem var(--font-head);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #FFD15C;
+}
+.ak-eyebrow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFD15C;
+  box-shadow: 0 0 10px #FFD15C;
+}
+.ak-step-num {
+  font: 800 .8rem var(--font-head);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+  color: rgba(226, 238, 255, .82);
+}
+
+.ak-stage {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  max-width: var(--maxw);
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  align-items: center;
+}
+.ak-act {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  max-width: 760px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.ak-act.is-live {
+  pointer-events: auto;
+}
+.ak-act__kicker {
+  font: 800 .78rem var(--font-head);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7DD3FC;
+}
+.ak-act__hero {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(2.5rem, 8.2vw, 5.4rem);
+  font-weight: 800;
+  line-height: .96;
+  letter-spacing: -.045em;
+  background: linear-gradient(115deg, #FFFFFF 0%, #E8F1FF 44%, #FFD76A 78%, #FFB703 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ak-act__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(1.32rem, 3.2vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  color: #FFFFFF;
+}
+.ak-act__desc {
+  margin: 0;
+  max-width: 54ch;
+  font: 500 clamp(.92rem, 1.9vw, 1.06rem)/1.6 var(--font-body);
+  color: rgba(232, 240, 255, .88);
+}
+.ak-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.ak-chip {
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgba(12, 26, 58, .58);
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 26px -14px rgba(2, 8, 24, .65);
+  display: grid;
+  gap: 1px;
+}
+.ak-chip strong {
+  font: 800 .92rem var(--font-head);
+  color: #FFD15C;
+  font-variant-numeric: tabular-nums;
+}
+.ak-chip span {
+  font: 500 .74rem var(--font-body);
+  color: rgba(226, 238, 255, .86);
+}
+.ak-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* Scrubber Pill Bar Bawah ala Apple Keynote */
+.ak-foot {
+  position: relative;
+  z-index: 3;
+  max-width: var(--maxw);
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ak-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(10, 22, 50, .62);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 16px 34px -14px rgba(2, 8, 24, .68);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.ak-nav::-webkit-scrollbar { display: none; }
+.ak-pill {
+  position: relative;
+  overflow: hidden;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(226, 238, 255, .80);
+  font: 700 .76rem var(--font-head);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+.ak-pill.is-active {
+  color: #091533;
+  background: linear-gradient(180deg, #FFD24C 0%, #FFB703 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 6px 16px -6px rgba(255, 183, 3, .65);
+}
+.ak-scroll-hint {
+  font: 600 .74rem var(--font-body);
+  color: rgba(214, 228, 255, .72);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 639px) {
+  .apple-keynote { height: 250vh; }
+  .ak-sticky {
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+    min-height: 540px;
+  }
+  .ak-act { gap: 11px; }
+  .ak-act__desc { font-size: .88rem; line-height: 1.54; }
+  .ak-chip { padding: 7px 11px; border-radius: 13px; }
+  .ak-chip strong { font-size: .84rem; }
+  .ak-pill { padding: 6px 11px; font-size: .72rem; }
+  .ak-scroll-hint { display: none; }
+}
+
+/* ---------- 4. SPATIAL HOLOGRAPHIC CARD PHYSICS (Apple Card Titanium + 3D Gyroscope) ---------- */
+.ktm-preview-wrap {
+  perspective: 1100px;
+}
+.ktm-card.is-spatial {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--st-rx, 0deg)) rotateY(var(--st-ry, 0deg)) translateZ(0);
+  box-shadow:
+    calc(var(--st-ry, 0deg) * -1.4) calc(var(--st-rx, 0deg) * 1.4 + 24px) 52px -18px rgba(4, 12, 32, .62),
+    inset 0 1px 0 rgba(255, 255, 255, .36),
+    0 0 0 1px rgba(255, 255, 255, .24);
+  transition: transform .14s cubic-bezier(.22, 1, .36, 1), box-shadow .18s ease;
+  will-change: transform;
+}
+.ktm-card.is-spatial .ktm-card__photo { transform: translateZ(20px); }
+.ktm-card.is-spatial .ktm-card__hdr { transform: translateZ(14px); }
+.ktm-card.is-spatial .ktm-card__ident { transform: translateZ(22px); }
+.ktm-card.is-spatial .ktm-card__mascot-box { transform: translateZ(28px); }
+
+.spatial-holo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  opacity: var(--st-op, .22);
+  mix-blend-mode: color-dodge;
+  background:
+    radial-gradient(
+      260px circle at var(--st-hx, 50%) var(--st-hy, 35%),
+      rgba(255, 255, 255, .52) 0%,
+      rgba(125, 211, 252, .30) 28%,
+      rgba(255, 209, 92, .28) 54%,
+      rgba(244, 114, 182, .18) 76%,
+      transparent 100%
+    ),
+    linear-gradient(
+      var(--st-ang, 125deg),
+      transparent 18%,
+      rgba(255, 255, 255, .22) 46%,
+      rgba(125, 211, 252, .20) 52%,
+      rgba(255, 212, 82, .22) 58%,
+      transparent 82%
+    );
+  transition: opacity .25s ease;
+}
+
+.spatial-gyro-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.spatial-gyro-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 25, 54, .16);
+  background: rgba(255, 255, 255, .86);
+  color: var(--lg-ink-navy, #0B1936);
+  font: 700 .75rem var(--font-head);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s var(--lg-spring);
+}
+.spatial-gyro-btn:hover,
+.spatial-gyro-btn.is-on {
+  background: linear-gradient(180deg, #172B59 0%, #091533 100%);
+  color: #FFD15C;
+  border-color: rgba(255, 209, 92, .48);
+}
+
+/* Spatial 3D Tilt ringan pada Kartu Poster Quiz & 10 Fakultas */
+.quiz-poster-full.is-spatial {
+  transform: perspective(1000px) rotateX(var(--st-rx, 0deg)) rotateY(var(--st-ry, 0deg));
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fac.is-spatial {
+    transform: perspective(900px) rotateX(var(--st-rx, 0deg)) rotateY(var(--st-ry, 0deg)) translateY(var(--st-lift, 0px));
+    transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease;
+  }
+}
+
+/* ---------- 5. VISIONOS OPTICAL GLASS PRESS RIPPLE ---------- */
+.glass-press-wave {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2800;
+  border: 1.5px solid rgba(255, 255, 255, .88);
+  background: radial-gradient(circle, rgba(255, 255, 255, .42) 0%, rgba(125, 211, 252, .20) 55%, transparent 100%);
+  box-shadow: 0 0 14px rgba(255, 209, 92, .45);
+  animation: glassPressRipple .46s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes glassPressRipple {
+  0%   { transform: scale(.45); opacity: .92; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+
+/* ---------- 6. NAMEDROP-STYLE "BEAM SHARE" AURA & LIQUID GLASS QR SHEET ---------- */
+.namedrop-aura {
+  position: fixed;
+  inset: 0;
+  z-index: 2900;
+  pointer-events: none;
+  overflow: hidden;
+}
+.namedrop-aura__glow {
+  position: absolute;
+  left: 50%;
+  top: -120px;
+  width: min(760px, 150vw);
+  height: min(760px, 150vw);
+  margin-left: calc(min(760px, 150vw) * -0.5);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 220, .95) 0%,
+    rgba(255, 200, 61, .68) 22%,
+    rgba(56, 189, 248, .54) 46%,
+    rgba(37, 99, 235, .28) 68%,
+    transparent 82%
+  );
+  filter: blur(22px);
+  animation: nameDropWave 1.15s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.namedrop-aura__ring {
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 232, 160, .86);
+  box-shadow: 0 0 28px rgba(56, 189, 248, .75), inset 0 0 24px rgba(255, 209, 92, .55);
+  animation: nameDropRing 1.05s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes nameDropWave {
+  0%   { transform: scale(.15); opacity: 0; }
+  24%  { opacity: 1; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+@keyframes nameDropRing {
+  0%   { transform: scale(.2); opacity: 0; }
+  20%  { opacity: .95; }
+  100% { transform: scale(4.8); opacity: 0; }
+}
+
+dialog#beam-dialog {
+  width: min(490px, calc(100vw - 20px));
+  max-height: min(90dvh, 780px);
+  padding: 0;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: linear-gradient(160deg, rgba(8, 20, 48, .94) 0%, rgba(12, 30, 72, .92) 55%, rgba(6, 15, 38, .96) 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    0 36px 90px -18px rgba(2, 8, 24, .78);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+dialog#beam-dialog:not([open]) { display: none; }
+.beam-dlg__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+  flex: none;
+}
+.beam-dlg__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 209, 92, .18);
+  border: 1px solid rgba(255, 209, 92, .48);
+  color: #FFD15C;
+  font: 800 .68rem var(--font-head);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.beam-dlg__head h3 {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 1.12rem;
+}
+.beam-dlg__body {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 14px;
+}
+.beam-sub {
+  margin: 0;
+  font: 500 .86rem/1.5 var(--font-body);
+  color: rgba(226, 238, 255, .86);
+}
+.beam-qr-stage {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20);
+}
+.beam-qr-frame {
+  padding: 12px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 42px -12px rgba(2, 8, 24, .65), 0 0 0 3px rgba(255, 209, 92, .45);
+}
+.beam-qr-frame img {
+  display: block;
+  width: 192px;
+  height: 192px;
+  image-rendering: pixelated;
+}
+.beam-qr-hint {
+  font: 600 .76rem var(--font-body);
+  color: rgba(214, 228, 255, .82);
+  text-align: center;
+}
+.beam-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.beam-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.beam-item__l {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.beam-item__fac {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 .7rem var(--font-head);
+  color: #FFD15C;
+}
+.beam-item__fac i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.beam-item__l strong {
+  font: 800 .9rem/1.25 var(--font-head);
+  color: #FFFFFF;
+}
+.beam-item__l small {
+  font: 500 .74rem var(--font-body);
+  color: rgba(214, 228, 255, .78);
+}
+.beam-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.beam-acts .btn {
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  font-size: .82rem;
+  padding: 8px 12px;
+}
+.beam-acts--single {
+  grid-template-columns: 1fr;
+}
+.beam-status {
+  margin: 0;
+  text-align: center;
+  font: 700 .78rem var(--font-head);
+  color: #FFD15C;
+  min-height: 0;
+}
+.beam-status:empty { display: none; }
+
+/* Tombol Beam Share ekstra di Wish Dialog & Quiz */
+.wish-dlg__beam {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #0D2B6B 0%, #1D4ED8 55%, #0B1936 100%) !important;
+  color: #FFD15C !important;
+  border: 1px solid rgba(255, 209, 92, .45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 26px -10px rgba(11, 60, 140, .58) !important;
+}
+.quiz-next-btn--beam {
+  background: linear-gradient(135deg, #0D2B6B 0%, #1D4ED8 100%);
+  border-color: rgba(255, 209, 92, .5);
+  color: #FFD15C;
+}
+.quiz-next-btn--beam:hover {
+  background: linear-gradient(135deg, #173B8C 0%, #2563EB 100%);
+  color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-keynote { height: auto; }
+  .ak-sticky { position: static; height: auto; min-height: 0; max-height: none; padding: 56px 20px; gap: 24px; }
+  .ak-stage { display: grid; gap: 24px; }
+  .ak-act { grid-area: auto; opacity: 1 !important; pointer-events: auto; transform: none !important; }
+  .ak-photo:first-child { opacity: .45 !important; }
+  .ambient-mesh__orb, .namedrop-aura__glow, .namedrop-aura__ring, .glass-press-wave { animation: none !important; }
+  .ktm-card.is-spatial, .quiz-poster-full.is-spatial, .fac.is-spatial { transform: none !important; }
+}

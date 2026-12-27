@@ -360,6 +360,7 @@ window.initQuiz = function () {
           ${p1 ? `<div class="quiz-next-bar">
             ${p2 && p1.id && p2.id ? `<button type="button" class="quiz-next-btn" data-q-duel="${esc(p1.id)}" data-q-duel-b="${esc(p2.id)}">Bandingkan #1 vs #2 →</button>` : ""}
             ${p1.fac ? `<button type="button" class="quiz-next-btn quiz-next-btn--gold" data-q-ktm-fac="${esc(p1.fac.id)}" data-q-ktm-prodi="${esc(p1.lvl + " " + p1.n)}">Bikin KTM ${esc(p1.lvl)} ${esc(p1.n)} →</button>` : ""}
+            <button type="button" class="quiz-next-btn quiz-next-btn--beam" data-q-beam="${esc(res.ranked.map((r) => r.id).filter(Boolean).join(","))}">✦ Beam ke Teman</button>
           </div>` : ""}
         </div>
 
@@ -378,6 +379,7 @@ window.initQuiz = function () {
           ${p1 ? `<div class="quiz-next-bar quiz-next-bar--det">
             ${p2 && p1.id && p2.id ? `<button type="button" class="quiz-next-btn" data-q-duel="${esc(p1.id)}" data-q-duel-b="${esc(p2.id)}">Bandingkan #1 vs #2 →</button>` : ""}
             ${p1.fac ? `<button type="button" class="quiz-next-btn quiz-next-btn--gold" data-q-ktm-fac="${esc(p1.fac.id)}" data-q-ktm-prodi="${esc(p1.lvl + " " + p1.n)}">Bikin KTM Prodi #1 →</button>` : ""}
+            <button type="button" class="quiz-next-btn quiz-next-btn--beam" data-q-beam="${esc(res.ranked.map((r) => r.id).filter(Boolean).join(","))}">✦ Beam ke Teman</button>
           </div>` : ""}
 
           <ol class="results-list">${res.ranked.map((r, i) => `
@@ -478,6 +480,12 @@ window.initQuiz = function () {
         setTimeout(() => {
           if (window.openKtmBuilder) window.openKtmBuilder(ktmBtn.dataset.qKtmFac, ktmBtn.dataset.qKtmProdi || "");
         }, 90);
+        return;
+      }
+      const beamBtn = ev.target.closest("[data-q-beam]");
+      if (beamBtn) {
+        const bIds = beamBtn.dataset.qBeam.split(",").filter(Boolean);
+        if (window.UMBeamShare && bIds.length) window.UMBeamShare.open("quiz", bIds);
         return;
       }
       const ukmBtn = ev.target.closest("[data-q-ukm]");
