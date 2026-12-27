@@ -423,7 +423,7 @@
         gyroActive = true;
         if (btn) {
           btn.classList.add("is-on");
-          btn.textContent = "✦ Tilt 3D Gyroscope Aktif — Miringkan HP!";
+          btn.textContent = "✦ Tilt 3D Gyroscope Aktif · Miringkan HP!";
         }
         if (window.UMSfx && window.UMSfx.glassSnap) window.UMSfx.glassSnap();
       } catch (_) {
@@ -447,7 +447,7 @@
         if (wrap && !wrap.querySelector(".spatial-gyro-bar")) {
           const bar = document.createElement("div");
           bar.className = "spatial-gyro-bar";
-          const needsIOSPerm = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+          const needsIOSPerm = !FINE && typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
           bar.innerHTML = needsIOSPerm
             ? `<button type="button" class="spatial-gyro-btn" id="ktm-gyro-btn">✦ Aktifkan Tilt 3D Gyroscope</button>`
             : `<span class="spatial-gyro-btn ${gyroActive ? "is-on" : ""}" style="cursor:default">✦ ${FINE ? "Gerakkan kursor di kartu untuk efek Titanium 3D" : "Miringkan HP atau sentuh kartu untuk efek 3D"}</span>`;

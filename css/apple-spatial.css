@@ -431,6 +431,9 @@ html.has-optical-refract .beam-card {
   align-items: center;
   gap: 6px;
 }
+@media (min-width: 960px) {
+  .ak-scroll-hint { padding-right: 184px; }
+}
 
 @media (max-width: 639px) {
   .apple-keynote { height: 250vh; }
