@@ -69,6 +69,8 @@
   font: 800 clamp(1.32rem, 2.3vw, 1.85rem)/1.18 var(--font-head);
   letter-spacing: -.022em;
 }
+.ai-shell--dark .ai-title { color: #FFFFFF; }
+.ai-shell--light .ai-title { color: var(--c-text); }
 .ai-sub {
   margin: 6px 0 0;
   max-width: 62ch;
@@ -460,9 +462,10 @@
   color: #FFFFFF;
 }
 .ah-bar-item__top small {
-  font: 700 .72rem var(--font-body);
+  font: 700 .7rem var(--font-body);
   color: rgba(214, 228, 255, .78);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .ah-bar-item__top b { color: #7DD3FC; }
 .ah-bar-item__top em { font-style: normal; color: #FFD15C; }
@@ -713,7 +716,7 @@
 .st-bars-area {
   position: relative;
   height: 256px;
-  padding: 26px 6px 4px;
+  padding: 26px 6px 4px 56px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
@@ -788,7 +791,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  padding-top: 8px;
+  padding: 8px 6px 0 56px;
   border-top: 1px solid rgba(11, 60, 140, .10);
 }
 .st-xlbl {
@@ -848,6 +851,7 @@
 .st-detail__total {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 .st-detail__total small {
   display: block;
@@ -857,6 +861,7 @@
 .st-detail__total strong {
   font: 800 1.18rem var(--font-head);
   color: #0B3C8C;
+  white-space: nowrap;
 }
 .st-rows {
   list-style: none;
@@ -1205,7 +1210,9 @@
   .ah-score-card { grid-template-columns: 82px minmax(0, 1fr); gap: 12px; padding: 14px; }
   .ah-ring, .ah-ring svg { width: 82px; height: 82px; }
   .ah-ring__txt strong { font-size: 1.2rem; }
-  .st-bars-area { height: 224px; gap: 8px; }
+  .st-bars-area { height: 224px; gap: 6px; padding: 26px 2px 4px 48px; }
+  .st-xlabels { padding: 8px 2px 0 48px; gap: 4px; }
+  .st-gridlines span { font-size: .6rem; }
   .st-col__val { font-size: .7rem; }
   .st-xlbl strong { font-size: .7rem; }
   .st-xlbl small { font-size: .62rem; }
