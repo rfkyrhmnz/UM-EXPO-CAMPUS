@@ -39,6 +39,8 @@
     dome:  '<path d="M4 20h16M6 20v-7a6 6 0 0 1 12 0v7M12 3v4M9 20v-4a3 3 0 0 1 6 0v4"/>',
     gate:  '<path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6a3 3 0 0 1 6 0v6"/>',
     park:  '<path d="M12 21v-6M7 15h10l-3-5h2l-4-6-4 6h2z"/>',
+    health:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    lab:   '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M8 15h8"/>',
   };
   const icon = (n) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
   const $ = (s, r = document) => r.querySelector(s);
@@ -1297,16 +1299,17 @@
       };
 
       const renderSpots = () => {
-        const indexed = CAMPUS_SPOTS.map((s, origIdx) => ({ s, origIdx }));
+        let photoCounter = 0;
+        const indexed = CAMPUS_SPOTS.map((s) => ({ s, photoIdx: s.img ? photoCounter++ : -1 }));
         const filtered = activeCat === "all" ? indexed : indexed.filter(({ s }) => s.cat === activeCat);
         const isDesktop = window.innerWidth >= 720;
         const limitActive = activeCat === "all" && isDesktop && !showAllDesktop && filtered.length > 6;
         const visible = limitActive ? filtered.slice(0, 6) : filtered;
         curCount = visible.length;
 
-        spWrap.innerHTML = visible.map(({ s, origIdx }) => `
-          <article class="card spot" style="--fc:${s.color}">
-            ${s.img ? `<figure class="spot__media lb-trigger" data-lb-group="spots" data-lb-idx="${origIdx}" tabindex="0" role="button" aria-label="Perbesar foto ${esc(s.title)}">
+        spWrap.innerHTML = visible.map(({ s, photoIdx }) => `
+          <article class="card spot${s.img ? "" : " spot--text"}" style="--fc:${s.color}">
+            ${s.img ? `<figure class="spot__media lb-trigger" data-lb-group="spots" data-lb-idx="${photoIdx}" tabindex="0" role="button" aria-label="Perbesar foto ${esc(s.title)}">
               <img src="${esc(s.img)}" alt="${esc(s.alt || s.title)}" width="640" height="400" loading="lazy" decoding="async">
               <span class="spot__tag">${esc(s.tag)}</span>
               <span class="lb-cue" aria-hidden="true">⤢</span>

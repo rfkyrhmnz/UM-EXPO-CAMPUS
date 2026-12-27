@@ -1517,7 +1517,7 @@ window.initInteractive = function () {
         ${list.length ? `<div class="wish-dlg__share">
           <button type="button" class="btn btn--primary wish-dlg__wa" data-wish-wa>Kirim ke WhatsApp ↗</button>
           <button type="button" class="btn btn--secondary wish-dlg__dl" data-wish-dl>Unduh Kartu Incaran</button>
-          <button type="button" class="btn wish-dlg__beam" data-wish-beam>✦ Beam ke Teman (QR NameDrop)</button>
+          <button type="button" class="btn wish-dlg__beam" data-wish-beam>Bagikan via QR ke Teman</button>
         </div>
         <div class="wish-dlg__foot">
           ${list.length >= 2 ? `<button type="button" class="btn btn--accent" data-wish-compare>Bandingkan 2 Prodi Teratas →</button>` : `<span class="wish-dlg__hint">Simpan 1 prodi lagi untuk langsung dibandingkan berdampingan.</span>`}
@@ -1913,7 +1913,7 @@ window.initInteractive = function () {
         }));
       }
       if (name === "spots" && typeof CAMPUS_SPOTS !== "undefined") {
-        return CAMPUS_SPOTS.map((s) => ({
+        return CAMPUS_SPOTS.filter((s) => !!s.img).map((s) => ({
           src: s.img, alt: s.alt || s.title, tag: s.tag || "Fasilitas UM",
           title: s.title, desc: s.desc || "", credit: s.credit || "",
         }));

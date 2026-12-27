@@ -295,10 +295,10 @@
       const facCol = entry.f.color === "#FFFFFF" ? "#7DD3FC" : entry.f.color;
 
       const matchVerdict = matchPct >= 88
-        ? "Sangat selaras! Karakter akademikmu cocok banget buat melesat di prodi ini."
+        ? "Profilmu klop banget sama karakter prodi ini. Tinggal jaga konsistensi nilai dan persiapannya!"
         : matchPct >= 76
-          ? "Cukup selaras! Tinggal pertajam 1–2 sumbu kunci biar makin siap bersaing."
-          : "Menantang tapi tetap bisa dikejar lewat persiapan terarah dan minat yang kuat.";
+          ? "Sudah cukup cocok! Coba perkuat 1–2 bidang yang masih agak jauh biar peluangmu makin besar."
+          : "Cukup menantang dari profil sekarang, tapi tetap bisa dikejar asal persiapannya fokus dari awal.";
 
       const facOpts = FACULTIES.map((f) =>
         `<option value="${esc(f.id)}" ${f.id === entry.f.id ? "selected" : ""}>${esc(f.short)} · ${esc(f.name)}</option>`
@@ -315,9 +315,9 @@
         <div class="ai-shell ai-shell--dark">
           <div class="ai-head">
             <div>
-              <span class="ai-kicker"><i aria-hidden="true"></i>Radar Profil Akademik · 6 Sumbu</span>
-              <h3 class="ai-title">Peta Kekuatanmu vs Karakter Prodi UM</h3>
-              <p class="ai-sub">Otomatis memadukan rapor SNBP, 7 subtes UTBK, dan hasil Quiz minatmu menjadi grafik radar 6 sumbu yang langsung dibandingkan dengan karakter 80 prodi UM.</p>
+              <span class="ai-kicker">Cek Kecocokan Profil · 6 Bidang</span>
+              <h3 class="ai-title">Profil Nilai &amp; Minatmu vs Karakter Prodi UM</h3>
+              <p class="ai-sub">Nilai rapor SNBP, 7 subtes UTBK, dan hasil Quiz yang sudah kamu isi langsung dihitung di sini buat lihat seberapa cocok karaktermu dengan 80 prodi UM.</p>
             </div>
             <div class="ah-sources" role="group" aria-label="Sumber data profil radar">
               <button type="button" class="ah-src ${sources.hasSnbp ? "is-on" : ""}" data-ah-open="finder-snbp">${sources.hasSnbp ? "✓" : "+"} Rapor SNBP</button>
@@ -399,7 +399,7 @@
                   </svg>
                   <div class="ah-ring__txt">
                     <strong>${matchPct}%</strong>
-                    <small>Selaras</small>
+                    <small>Cocok</small>
                   </div>
                 </div>
                 <div class="ah-score-meta">
@@ -700,7 +700,7 @@
           short: "Beasiswa",
           sub: "GenBI / Djarum",
           title: "SNBP/SNBT + Beasiswa Mahasiswa Aktif",
-          tag: "Strategi Cerdas",
+          tag: "Pakai Beasiswa",
           ukt: scholNet,
           ipi: 0,
           total: scholNet,
@@ -763,9 +763,9 @@
         <div class="ai-shell ai-shell--light">
           <div class="ai-head">
             <div>
-              <span class="ai-kicker"><i aria-hidden="true"></i>Simulasi Biaya Kuliah 8 Semester (Resmi Kampus)</span>
-              <h3 class="ai-title">Grafik "Jalur Paling Hemat" · ${esc(p.lvl)} ${esc(p.n)}</h3>
-              <p class="ai-sub">Bandingkan langsung total biaya kuliah resmi 8 semester (UKT &amp; IPI) antara KIP Kuliah, SNBP/SNBT, strategi beasiswa aktif, dan Seleksi Mandiri. Otomatis sinkron dengan prodi pilihanmu di atas.</p>
+              <span class="ai-kicker">Simulasi Biaya Kuliah 8 Semester</span>
+              <h3 class="ai-title">Perbandingan Biaya Kuliah · ${esc(p.lvl)} ${esc(p.n)}</h3>
+              <p class="ai-sub">Lihat selisih total biaya kuliah 8 semester antara KIP Kuliah, SNBP/SNBT, tambahan beasiswa, dan Seleksi Mandiri. Prodi di sini otomatis ikut pilihan kalkulator UKT di atas.</p>
             </div>
             <span class="badge badge--akr-top">${esc(f.short)} · UKT Gol. ${golIdx + 1}: ${rp(uktSem)}/smt</span>
           </div>
@@ -838,7 +838,7 @@
                 <li><span>Tagihan Semester 1 (UKT + IPI)</span><strong>${rp(active.sem1)}</strong></li>
                 <li><span>Tagihan per Semester (Smt 2–8)</span><strong>${rp(active.perSem)}/smt</strong></li>
               </ul>
-              <p class="st-tip"><strong>Insight:</strong> ${esc(active.tip)}</p>
+              <p class="st-tip"><strong>Catatan:</strong> ${esc(active.tip)}</p>
             </div>
           </div>
 
@@ -1132,9 +1132,9 @@
         <div class="ai-shell ai-shell--dark">
           <div class="ai-head">
             <div>
-              <span class="ai-kicker"><i aria-hidden="true"></i>Pohon Karier Lulusan · 80 Prodi UM</span>
-              <h3 class="ai-title">Dari Prodi Pilihanmu Menuju 4 Jalur Masa Depan</h3>
-              <p class="ai-sub">Pilih salah satu dari 80 prodi UM untuk melihat cabang karier lulusannya, peta langkah Semester 1 sampai 8, plus rekomendasi UKM UM yang paling pas untuk membangun skill sejak awal.</p>
+              <span class="ai-kicker">Gambaran Karier · 80 Prodi UM</span>
+              <h3 class="ai-title">Arah Karier Lulusan &amp; Persiapan Saat Kuliah</h3>
+              <p class="ai-sub">Pilih prodi incaranmu untuk melihat peluang karier setelah lulus, persiapan dari semester awal, dan UKM UM yang nyambung buat diikuti.</p>
             </div>
           </div>
 
@@ -1180,10 +1180,7 @@
             <div class="ct-branches" role="tablist" aria-label="4 cabang karier lulusan">
               ${data.branches.map((b) => `
                 <button type="button" class="ct-branch ${b.id === activeBranch.id ? "is-active" : ""}" role="tab" aria-selected="${b.id === activeBranch.id}" data-ct-branch="${b.id}">
-                  <div class="ct-branch__top">
-                    <span class="ct-branch__ic" aria-hidden="true">${b.icon}</span>
-                    <span class="ct-branch__num">JALUR ${b.num}</span>
-                  </div>
+                  <span class="ct-branch__num">JALUR ${b.num}</span>
                   <strong>${esc(b.title)}</strong>
                   <span>${esc(b.short)}</span>
                 </button>
@@ -1194,8 +1191,8 @@
           <div class="ct-detail-grid">
             <div class="ct-detail-box" aria-live="polite">
               <div>
-                <span class="ct-box-kicker">Cabang ${activeBranch.num} · ${esc(activeBranch.title)}</span>
-                <h5>Peluang Profesi &amp; Peta Langkah di UM</h5>
+                <span class="ct-box-kicker">Jalur ${activeBranch.num} · ${esc(activeBranch.title)}</span>
+                <h5>Pilihan Karier &amp; Persiapan Selama Kuliah</h5>
               </div>
               <div class="ct-roles">
                 ${activeBranch.roles.map((r) => `<span class="ct-role-pill">${esc(r)}</span>`).join("")}
@@ -1212,8 +1209,8 @@
 
             <div class="ct-ukm-box">
               <div>
-                <span class="ct-box-kicker">Booster Skill Sejak Semester 1</span>
-                <h5>Rekomendasi UKM UM untuk ${esc(p.lvl)} ${esc(p.n)}</h5>
+                <span class="ct-box-kicker">UKM Pendukung di UM</span>
+                <h5>Rekomendasi UKM untuk ${esc(p.lvl)} ${esc(p.n)}</h5>
               </div>
               <div class="ct-ukm-list">
                 ${data.ukmList.map((u) => `
@@ -1223,7 +1220,7 @@
                       <span class="ct-ukm-card__cat">${esc(u.cat)}</span>
                     </div>
                     <p>${esc(u.desc)}</p>
-                    <small>✦ Skill utama: ${esc(u.skill)}</small>
+                    <small>Fokus latihan: ${esc(u.skill)}</small>
                   </article>
                 `).join("")}
               </div>

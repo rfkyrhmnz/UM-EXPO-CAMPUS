@@ -170,57 +170,57 @@
     const ACTS = [
       {
         num: "01",
-        kicker: "Akar Sejarah & Otonomi PTN-BH",
+        kicker: "Sejarah Panjang UM",
         hero: "SEJAK 1954",
-        title: "Lahir dari PTPG Malang, Kini Berstatus PTN-BH",
-        desc: "Diresmikan 18 Oktober 1954 oleh Mr. Mohammad Yamin sebagai salah satu Perguruan Tinggi Pendidikan Guru pertama di Indonesia, tumbuh lewat IKIP Malang, hingga resmi berstatus PTN Badan Hukum (PP No. 115/2021).",
+        title: "Berawal dari PTPG Malang, Kini Resmi PTN-BH",
+        desc: "Berdiri sejak 18 Oktober 1954 sebagai PTPG Malang yang diresmikan Mr. Mohammad Yamin, lalu dikenal luas sebagai IKIP Malang, hingga berubah jadi Universitas Negeri Malang dan resmi berstatus PTN-BH (PP No. 115/2021).",
         img: "assets/img/kampus-udara.jpg",
         chips: [
-          { v: "18 Okt 1954", l: "Cikal bakal PTPG Malang" },
-          { v: "PP 115/2021", l: "Otonomi penuh PTN-BH" },
+          { v: "18 Okt 1954", l: "Berdiri sebagai PTPG Malang" },
+          { v: "PP 115/2021", l: "Status otonom PTN-BH" },
           { v: "70+ Tahun", l: "The Learning University" },
         ],
         cta: { label: "Tonton Profil UM ↓", href: "#video-profil" },
       },
       {
         num: "02",
-        kicker: "Inovasi Pembelajaran Khas UM",
+        kicker: "Cara Belajar di UM",
         hero: "LIFE-BASED",
-        title: "Pelopor Kurikulum Berbasis Kehidupan & SIPEJAR",
-        desc: "UM mengusung pendekatan Life-Based Learning yang menautkan teori kelas dengan kecakapan hidup nyata, diperkuat platform e-learning SIPEJAR serta Museum Pembelajaran yang merawat sejarah pendidikan Nusantara.",
+        title: "Kurikulum Berbasis Kehidupan, SIPEJAR & Museum A14",
+        desc: "Di UM, kuliah nggak cuma teori di kelas. Lewat konsep Life-Based Learning, mahasiswa dibiasakan praktik langsung, pakai sistem kuliah daring SIPEJAR, dan punya Museum Pembelajaran A14 yang menyimpan arsip sejarah pendidikan Indonesia.",
         img: "assets/img/perpus-um.jpg",
         chips: [
-          { v: "Life-Based", l: "Fokus kapabilitas & praktik nyata" },
-          { v: "SIPEJAR", l: "Ekosistem belajar hybrid UM" },
-          { v: "Museum A14", l: "Arsip sejarah pendidikan Indonesia" },
+          { v: "Life-Based", l: "Belajar dari praktik nyata" },
+          { v: "SIPEJAR", l: "Sistem kuliah daring UM" },
+          { v: "Museum A14", l: "Arsip sejarah pendidikan" },
         ],
-        cta: { label: "Jelajahi Fasilitas Kampus ↓", href: "#kampus" },
+        cta: { label: "Lihat Fasilitas Kampus ↓", href: "#kampus" },
       },
       {
         num: "03",
-        kicker: "Jejaring & Pengakuan Dunia",
+        kicker: "Diakui Hingga Luar Negeri",
         hero: "GO GLOBAL",
         title: "Rujukan BIPA Dunia & Prodi Terakreditasi Eropa",
-        desc: "Program Bahasa Indonesia bagi Penutur Asing (BIPA) UM rutin menyambut pelajar dan peneliti mancanegara, sementara deretan prodinya telah mengantongi akreditasi internasional AQAS dan ASIIN dari Jerman.",
+        desc: "Program Bahasa Indonesia bagi Penutur Asing (BIPA) UM rutin didatangi mahasiswa dari berbagai negara, sementara sejumlah prodi UM sudah meraih akreditasi internasional AQAS dan ASIIN dari Jerman.",
         img: "assets/img/gedung-fisika-fmipa.jpg",
         chips: [
-          { v: "AQAS & ASIIN", l: "Pengakuan mutu Eropa (Jerman)" },
-          { v: "BIPA UM", l: "Rujukan mahasiswa internasional" },
-          { v: "PUI & Riset", l: "Pusat Unggulan Iptek nasional" },
+          { v: "AQAS & ASIIN", l: "Akreditasi Eropa (Jerman)" },
+          { v: "BIPA UM", l: "Rujukan mahasiswa asing" },
+          { v: "PUI UM", l: "Pusat Unggulan Iptek" },
         ],
         cta: { label: "Lihat 10 Fakultas & Prodi ↓", href: "#jurusan" },
       },
       {
         num: "04",
-        kicker: "Ekosistem Kampus Humanis",
+        kicker: "Lingkungan Kampus",
         hero: "INKLUSIF",
-        title: "Kampus Ramah Disabilitas, Teduh & Berkelanjutan",
-        desc: "UM merancang ruang belajar yang nyaman untuk semua: tersedia Pusat Layanan Disabilitas, jalur pejalan kaki teduh, Outdoor Learning Space (OLS), serta taman hijau yang membawa UM menembus jajaran UI GreenMetric dunia.",
+        title: "Kampus Teduh, Ramah Pejalan Kaki & Inklusif",
+        desc: "Area Kampus 1 UM terkenal rindang dan enak buat jalan kaki antar gedung. Di sini juga ada Pusat Layanan Disabilitas, tempat diskusi terbuka (OLS), serta banyak taman teduh buat nugas bareng.",
         img: "assets/img/gerbang-semarang.jpg",
         chips: [
-          { v: "Ramah Disabilitas", l: "Pusat layanan & pendampingan inklusi" },
+          { v: "Ramah Disabilitas", l: "Layanan & pendampingan inklusi" },
           { v: "OLS & Selasar", l: "Ruang diskusi terbuka ber-Wi-Fi" },
-          { v: "Green Campus", l: "Kampus hijau berkelanjutan" },
+          { v: "UI GreenMetric", l: "Peringkat kampus hijau dunia" },
         ],
         cta: { label: "Coba Quiz Minat Prodi →", href: "#quiz" },
       },
@@ -407,7 +407,7 @@
         gyroActive = true;
         if (btn) {
           btn.classList.add("is-on");
-          btn.textContent = "✦ Tilt 3D Gyroscope Aktif · Miringkan HP!";
+          btn.textContent = "Tilt 3D Gyroscope Aktif · Miringkan HP";
         }
         if (window.UMSfx && window.UMSfx.glassSnap) window.UMSfx.glassSnap();
       } catch (_) {
@@ -433,8 +433,8 @@
           bar.className = "spatial-gyro-bar";
           const needsIOSPerm = !FINE && typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
           bar.innerHTML = needsIOSPerm
-            ? `<button type="button" class="spatial-gyro-btn" id="ktm-gyro-btn">✦ Aktifkan Tilt 3D Gyroscope</button>`
-            : `<span class="spatial-gyro-btn ${gyroActive ? "is-on" : ""}" style="cursor:default">✦ ${FINE ? "Gerakkan kursor di kartu untuk efek Titanium 3D" : "Miringkan HP atau sentuh kartu untuk efek 3D"}</span>`;
+            ? `<button type="button" class="spatial-gyro-btn" id="ktm-gyro-btn">Aktifkan Tilt 3D Gyroscope</button>`
+            : `<span class="spatial-gyro-btn ${gyroActive ? "is-on" : ""}" style="cursor:default">${FINE ? "Gerakkan kursor di kartu untuk efek 3D" : "Miringkan HP atau sentuh kartu untuk efek 3D"}</span>`;
           wrap.appendChild(bar);
           const gBtn = bar.querySelector("#ktm-gyro-btn");
           if (gBtn) gBtn.addEventListener("click", () => enableGyro(gBtn));
@@ -657,10 +657,10 @@
       if (!list.length) return;
       const url = buildBeamUrl(kind, list.map((x) => x.p.id));
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=6&color=081838&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
-      const title = kind === "quiz" ? "Beam Hasil Quiz UM 2027" : "Beam Prodi Incaran UM 2027";
+      const title = kind === "quiz" ? "Bagikan Hasil Quiz UM 2027" : "Bagikan Prodi Incaran UM 2027";
       const sub = kind === "quiz"
-        ? "Minta temanmu scan QR ini untuk langsung melihat Top 3 prodi cocok hasil quiz-mu!"
-        : "Minta teman atau orang tuamu scan QR ini untuk langsung membuka daftar prodi incaranmu di HP mereka!";
+        ? "Minta temanmu scan QR ini untuk langsung melihat Top 3 prodi hasil quiz-mu."
+        : "Minta teman atau orang tua scan QR ini untuk langsung membuka daftar prodi incaranmu di HP mereka.";
 
       /* Tutup modal lain dulu agar dialog Beam tampil bersih di lapisan teratas */
       document.querySelectorAll("dialog[open]").forEach((d) => { if (d !== dlg) d.close(); });
@@ -672,7 +672,7 @@
       dlg.innerHTML = `
         <div class="beam-dlg__head">
           <div>
-            <span class="beam-dlg__pill">✦ NameDrop Beam · UM 2027</span>
+            <span class="beam-dlg__pill">Bagikan QR · UM 2027</span>
             <h3 id="beam-dialog-title">${esc(title)}</h3>
           </div>
           <button type="button" class="dlg__close" data-beam-close aria-label="Tutup Beam Share">✕</button>
@@ -687,7 +687,7 @@
           </div>
           ${renderProdiItems(list)}
           <div class="beam-acts">
-            <button type="button" class="btn btn--accent" data-beam-copy="${esc(url)}">Salin Tautan Beam</button>
+            <button type="button" class="btn btn--accent" data-beam-copy="${esc(url)}">Salin Tautan</button>
             <button type="button" class="btn btn--glass" data-beam-native="${esc(url)}">Kirim Langsung ↗</button>
           </div>
           <p class="beam-status" id="beam-status" role="status" aria-live="polite"></p>
@@ -708,7 +708,7 @@
       dlg.innerHTML = `
         <div class="beam-dlg__head">
           <div>
-            <span class="beam-dlg__pill">✦ Beam Diterima · UM 2027</span>
+            <span class="beam-dlg__pill">Kiriman dari Teman · UM 2027</span>
             <h3 id="beam-dialog-title">${who} Berbagi Pilihan UM!</h3>
           </div>
           <button type="button" class="dlg__close" data-beam-close aria-label="Tutup Beam diterima">✕</button>
@@ -736,7 +736,7 @@
         const st = dlg.querySelector("#beam-status");
         try {
           await navigator.clipboard.writeText(copyBtn.dataset.beamCopy);
-          if (st) st.textContent = "✓ Tautan Beam berhasil disalin!";
+          if (st) st.textContent = "Tautan berhasil disalin.";
         } catch (_) {
           if (st) st.textContent = copyBtn.dataset.beamCopy;
         }
