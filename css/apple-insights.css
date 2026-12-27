@@ -607,7 +607,7 @@
 
 .st-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .95fr);
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -1191,6 +1191,249 @@
 }
 
 /* ==========================================================================
+   KATEGORI FASILITAS & SPOT IKONIK KAMPUS UM (20 FASILITAS LINTAS KAMPUS 1-3)
+   ========================================================================== */
+.spots-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.spots-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .08);
+  color: rgba(232, 241, 255, .88);
+  font: 700 .78rem var(--font-head);
+  cursor: pointer;
+  transition: transform .16s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.spots-tab strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  font: 800 .68rem var(--font-head);
+  font-variant-numeric: tabular-nums;
+}
+.spots-tab:hover {
+  background: rgba(255, 255, 255, .16);
+  transform: translateY(-1px);
+}
+.spots-tab.is-active {
+  background: linear-gradient(180deg, #FFD24C 0%, #FFB703 100%);
+  color: #081533;
+  border-color: rgba(255, 255, 255, .65);
+  box-shadow: 0 10px 22px -10px rgba(255, 183, 3, .72);
+}
+.spots-tab.is-active strong {
+  background: rgba(8, 21, 51, .16);
+  color: #081533;
+}
+.spots-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+.spots-more-wrap[hidden] { display: none; }
+.spots-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 92, .42);
+  background: rgba(255, 255, 255, .09);
+  color: #FFD15C;
+  font: 800 .84rem var(--font-head);
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.spots-more-btn:hover {
+  background: linear-gradient(180deg, #FFD24C 0%, #FFB703 100%);
+  color: #081533;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   FOOTER BENTO REDESIGN (Apple Liquid Glass 3-Panel Seimbang)
+   ========================================================================== */
+.footer__cols.footer__bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+.footer__bento-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .04) 100%);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), 0 18px 38px -22px rgba(2, 8, 24, .65);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.footer__bento-card--loc {
+  background:
+    radial-gradient(320px circle at 100% 0%, rgba(255, 209, 92, .14), transparent 62%),
+    linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .04) 100%);
+}
+.footer__col-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.footer__col-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 209, 92, .16);
+  border: 1px solid rgba(255, 209, 92, .34);
+  color: #FFD15C;
+  font: 800 .78rem var(--font-head);
+  flex-shrink: 0;
+}
+.footer__bento .footer__h {
+  margin: 0;
+  font: 800 .76rem var(--font-head);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #FFD15C;
+}
+.footer__links.footer__grid-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.footer__links.footer__grid-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .10);
+  color: #E8F1FF;
+  font: 600 .8rem/1.25 var(--font-body);
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+.footer__links.footer__grid-links a i {
+  font-style: normal;
+  font-size: .74rem;
+  color: rgba(255, 209, 92, .72);
+  transition: transform .18s ease, color .18s ease;
+  flex-shrink: 0;
+}
+.footer__links.footer__grid-links a:hover {
+  background: rgba(255, 255, 255, .13);
+  border-color: rgba(255, 209, 92, .42);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+.footer__links.footer__grid-links a:hover i {
+  color: #FFD15C;
+  transform: translateX(2px);
+}
+.footer__col-note {
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  font: 500 .74rem/1.45 var(--font-body);
+  color: rgba(206, 224, 255, .74);
+}
+.footer__campuses {
+  display: grid;
+  gap: 9px;
+}
+.footer__campus-row {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .10);
+  display: grid;
+  gap: 2px;
+}
+.footer__campus-row strong {
+  font: 800 .76rem var(--font-head);
+  color: #FFFFFF;
+}
+.footer__campus-row span {
+  font: 500 .76rem/1.4 var(--font-body);
+  color: rgba(214, 230, 255, .82);
+}
+.footer__quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+}
+.footer__qchip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: #E2ECFF !important;
+  font: 700 .74rem var(--font-head);
+  text-decoration: none;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.footer__qchip:hover {
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .34);
+  transform: translateY(-1px);
+}
+.footer__qchip--gold {
+  background: rgba(255, 183, 3, .16);
+  border-color: rgba(255, 209, 92, .45);
+  color: #FFD15C !important;
+}
+.footer__qchip--gold:hover {
+  background: #FFB703;
+  border-color: #FFB703;
+  color: #081533 !important;
+}
+
+@media (min-width: 720px) {
+  .footer__cols.footer__bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .footer__cols.footer__bento .footer__col--loc {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .footer__cols.footer__bento {
+    grid-template-columns: 1fr 1.05fr 1.15fr;
+    gap: 18px;
+  }
+  .footer__cols.footer__bento .footer__col--loc {
+    grid-column: auto;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS (Tablet & Mobile 390px+ — Zero Horizontal Overflow)
    ========================================================================== */
 @media (max-width: 959px) {
@@ -1221,4 +1464,9 @@
   .st-xlbl small { font-size: .56rem; }
   .ct-branches { grid-template-columns: 1fr; }
   .ct-roadmap li { grid-template-columns: 1fr; gap: 3px; }
+  .spots-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .spots-tabs::-webkit-scrollbar { display: none; }
+  .spots-tab { flex: none; white-space: nowrap; font-size: .74rem; padding: 6px 12px; }
+  .footer__bento-card { padding: 16px; border-radius: 18px; }
+  .footer__links.footer__grid-links { grid-template-columns: 1fr; }
 }

@@ -639,14 +639,8 @@
   }
 
   /* ==========================================================================
-     #8. GRAFIK "JALUR PALING HEMAT" 8 SEMESTER (GAYA APPLE SCREEN TIME)
+     #8. GRAFIK "JALUR PALING HEMAT" 8 SEMESTER (GAYA APPLE SCREEN TIME — MURNI BIAYA KAMPUS)
      ========================================================================== */
-  const LIVING_TIERS = {
-    hemat:  { label: "Hemat",        monthly: 1300000, desc: "Kos standar ~Rp550 rb + makan ~Rp600 rb + buku/transport ~Rp150 rb" },
-    nyaman: { label: "Nyaman",       monthly: 1900000, desc: "Kos nyaman ~Rp850 rb + makan ~Rp800 rb + kebutuhan kuliah ~Rp250 rb" },
-    plus:   { label: "Mandiri Plus", monthly: 2700000, desc: "Kos AC/KM dalam ~Rp1,35 jt + makan ~Rp1 jt + ekstra ~Rp350 rb" },
-  };
-  const KIP_MONTHLY_AID = 800000; /* Acuan klaster bantuan biaya hidup KIP-K wilayah Kota Malang */
   const SCHOLARSHIP_BONUS = 12000000; /* Acuan 1 tahun beasiswa aktif (mis. Djarum Plus / GenBI Rp1 jt × 12 bln) */
 
   function initCostPlanner(catalog) {
@@ -662,8 +656,6 @@
     let selectedId = getInitialCalcId();
     let golIdx = 3; /* Default Golongan 4 (tengah-realistis) */
     let ipiIdx = 0; /* 0 = IPI 1, 1 = IPI 2 */
-    let includeLiving = true;
-    let livingKey = "hemat";
     let activeCol = "snbp";
 
     const render = () => {
@@ -673,27 +665,22 @@
       const uktSem = p.ukt[golIdx] || p.ukt[0] || 500000;
       const ukt8 = uktSem * 8;
       const ipiVal = p.ipi[ipiIdx] || p.ipi[0] || 0;
-      const tier = LIVING_TIERS[livingKey] || LIVING_TIERS.hemat;
-      const live48 = includeLiving ? tier.monthly * 48 : 0;
-      const kipLiveOutOfPocket = includeLiving ? Math.max(0, (tier.monthly - KIP_MONTHLY_AID) * 48) : 0;
-      const scholReduction = Math.min(ukt8 + live48, SCHOLARSHIP_BONUS);
+      const scholReduction = Math.min(ukt8, SCHOLARSHIP_BONUS);
+      const scholNet = Math.max(0, ukt8 - scholReduction);
 
       const scenarios = [
         {
           id: "kip",
           short: "KIP Kuliah",
-          sub: "UKT Rp0 + Bantuan",
-          title: "Jalur SNBP/SNBT/Mandiri + KIP Kuliah",
+          sub: "UKT & IPI Rp0",
+          title: "Jalur Masuk + KIP Kuliah (Bebas Biaya Kuliah)",
           tag: "Paling Hemat",
           ukt: 0,
           ipi: 0,
-          live: kipLiveOutOfPocket,
-          total: kipLiveOutOfPocket,
-          sem1: includeLiving ? Math.max(0, (tier.monthly - KIP_MONTHLY_AID) * 6) : 0,
-          perSem: includeLiving ? Math.max(0, (tier.monthly - KIP_MONTHLY_AID) * 6) : 0,
-          tip: includeLiving
-            ? "UKT 8 semester ditanggung penuh (Rp0) ditambah bantuan biaya hidup KIP-K (acuan ±Rp800 rb/bln untuk wilayah Malang). Sisa kebutuhan pribadi dihitung setelah dikurangi bantuan tersebut."
-            : "Seluruh UKT 8 semester dan IPI ditanggung penuh Rp0 selama masa studi reguler sesuai ketentuan KIP Kuliah.",
+          total: 0,
+          sem1: 0,
+          perSem: 0,
+          tip: "Seluruh UKT selama 8 semester reguler dan IPI ditanggung penuh Rp0 sesuai ketentuan resmi KIP Kuliah (plus bantuan pendidikan sesuai skema pemerintah).",
         },
         {
           id: "snbp",
@@ -703,10 +690,9 @@
           tag: "Bebas Uang Pangkal",
           ukt: ukt8,
           ipi: 0,
-          live: live48,
-          total: ukt8 + live48,
-          sem1: uktSem + (includeLiving ? tier.monthly * 6 : 0),
-          perSem: uktSem + (includeLiving ? tier.monthly * 6 : 0),
+          total: ukt8,
+          sem1: uktSem,
+          perSem: uktSem,
           tip: `Lolos lewat SNBP atau SNBT membuatmu langsung hemat ${rp(ipiVal)} karena bebas IPI! Kamu cukup membayar UKT Gol. ${golIdx + 1} (${rp(uktSem)}/semester).`,
         },
         {
@@ -715,13 +701,12 @@
           sub: "GenBI / Djarum",
           title: "SNBP/SNBT + Beasiswa Mahasiswa Aktif",
           tag: "Strategi Cerdas",
-          ukt: Math.max(0, ukt8 - scholReduction),
+          ukt: scholNet,
           ipi: 0,
-          live: live48,
-          total: Math.max(0, ukt8 + live48 - scholReduction),
-          sem1: uktSem + (includeLiving ? tier.monthly * 6 : 0),
-          perSem: Math.max(0, uktSem - Math.round(scholReduction / 8)) + (includeLiving ? tier.monthly * 6 : 0),
-          tip: `Dengan mempertahankan IPK ≥ 3,00 dan aktif organisasi, kamu bisa daftar Djarum Beasiswa Plus / GenBI (Rp1 jt/bln × 12 bln = hemat ${rp(SCHOLARSHIP_BONUS)}) atau BSI/BAZNAS.`,
+          total: scholNet,
+          sem1: uktSem,
+          perSem: Math.max(0, Math.round(scholNet / 8)),
+          tip: `Dengan IPK ≥ 3,00 dan aktif organisasi, kamu bisa melamar Djarum Beasiswa Plus / GenBI (acuan ${rp(SCHOLARSHIP_BONUS)}/tahun) atau BSI/BAZNAS untuk meringankan beban UKT kuliahmu.`,
         },
         {
           id: "mandiri",
@@ -731,11 +716,10 @@
           tag: "IPI 1× di Awal",
           ukt: ukt8,
           ipi: ipiVal,
-          live: live48,
-          total: ukt8 + ipiVal + live48,
-          sem1: uktSem + ipiVal + (includeLiving ? tier.monthly * 6 : 0),
-          perSem: uktSem + (includeLiving ? tier.monthly * 6 : 0),
-          tip: `Di jalur Mandiri UM, IPI ${ipiIdx + 1} (${rp(ipiVal)}) hanya dibayarkan satu kali saat registrasi awal. Semester 2 sampai 8 cukup membayar UKT seperti biasa.`,
+          total: ukt8 + ipiVal,
+          sem1: uktSem + ipiVal,
+          perSem: uktSem,
+          tip: `Di jalur Mandiri UM, IPI ${ipiIdx + 1} (${rp(ipiVal)}) hanya dibayarkan satu kali saat registrasi awal. Semester 2 sampai 8 cukup membayar UKT (${rp(uktSem)}/semester).`,
         },
       ];
 
@@ -749,8 +733,7 @@
       const barsHtml = scenarios.map((sc) => {
         const barH = sc.total <= 0 ? 14 : Math.max(18, Math.round((sc.total / maxTotal) * maxChartPx));
         const uktH = sc.total > 0 ? Math.round((sc.ukt / sc.total) * barH) : 0;
-        const ipiH = sc.total > 0 ? Math.round((sc.ipi / sc.total) * barH) : 0;
-        const liveH = Math.max(0, barH - uktH - ipiH);
+        const ipiH = Math.max(0, barH - uktH);
         const isFree = sc.total === 0;
         return `
           <button type="button" class="st-col ${sc.id === active.id ? "is-active" : ""}" data-st-col="${sc.id}" aria-pressed="${sc.id === active.id}">
@@ -762,7 +745,6 @@
                 : `
                   ${uktH > 0 ? `<span class="st-seg-bar st-seg-bar--ukt" style="height:${uktH}px"></span>` : ""}
                   ${ipiH > 0 ? `<span class="st-seg-bar st-seg-bar--ipi" style="height:${ipiH}px"></span>` : ""}
-                  ${liveH > 0 ? `<span class="st-seg-bar st-seg-bar--live" style="height:${liveH}px"></span>` : ""}
                 `}
             </span>
           </button>`;
@@ -781,20 +763,20 @@
         <div class="ai-shell ai-shell--light">
           <div class="ai-head">
             <div>
-              <span class="ai-kicker"><i aria-hidden="true"></i>Simulasi Biaya 8 Semester (4 Tahun)</span>
+              <span class="ai-kicker"><i aria-hidden="true"></i>Simulasi Biaya Kuliah 8 Semester (Resmi Kampus)</span>
               <h3 class="ai-title">Grafik "Jalur Paling Hemat" · ${esc(p.lvl)} ${esc(p.n)}</h3>
-              <p class="ai-sub">Bandingkan langsung estimasi total biaya kuliah 4 tahun antara KIP Kuliah, SNBP/SNBT, strategi beasiswa aktif, dan Seleksi Mandiri. Otomatis sinkron dengan prodi yang kamu pilih di atas.</p>
+              <p class="ai-sub">Bandingkan langsung total biaya kuliah resmi 8 semester (UKT &amp; IPI) antara KIP Kuliah, SNBP/SNBT, strategi beasiswa aktif, dan Seleksi Mandiri. Otomatis sinkron dengan prodi pilihanmu di atas.</p>
             </div>
             <span class="badge badge--akr-top">${esc(f.short)} · UKT Gol. ${golIdx + 1}: ${rp(uktSem)}/smt</span>
           </div>
 
           <div class="st-top-banner">
             <div class="st-save-copy">
-              <span>Selisih Jalur Nasional vs Seleksi Mandiri (${esc(p.lvl)} ${esc(p.n)})</span>
+              <span>Selisih Biaya Kuliah Nasional vs Mandiri (${esc(p.lvl)} ${esc(p.n)})</span>
               <strong>Lolos lewat SNBP/SNBT hemat <em>${rp(ipiVal)}</em> dibanding Mandiri!</strong>
             </div>
             <div class="st-save-pill">
-              Hemat ${savePct}% Total 4 Tahun
+              Hemat ${savePct}% Biaya Kuliah
             </div>
           </div>
 
@@ -811,7 +793,7 @@
 
             <div class="st-ctrl-box">
               <div class="st-ctrl-head">
-                <span>Pilihan IPI Mandiri</span>
+                <span>Pilihan IPI Mandiri (1× Awal)</span>
                 <strong>${rp(ipiVal)}</strong>
               </div>
               <div class="st-seg" role="group" aria-label="Pilih kategori IPI Mandiri">
@@ -819,30 +801,14 @@
                 <button type="button" class="st-seg-btn ${ipiIdx === 1 ? "is-active" : ""}" data-st-ipi="1">IPI 2 (${rpJt(p.ipi[1])})</button>
               </div>
             </div>
-
-            <div class="st-ctrl-box">
-              <div class="st-ctrl-head">
-                <label class="st-toggle-lbl">
-                  <input type="checkbox" id="st-live-toggle" ${includeLiving ? "checked" : ""}>
-                  <span>Kos &amp; Hidup Malang (48 Bln)</span>
-                </label>
-                <strong>${includeLiving ? rpJt(tier.monthly) + "/bln" : "Off"}</strong>
-              </div>
-              <div class="st-seg" role="group" aria-label="Pilih gaya hidup kos di Kota Malang">
-                ${Object.entries(LIVING_TIERS).map(([k, v]) => `
-                  <button type="button" class="st-seg-btn ${includeLiving && livingKey === k ? "is-active" : ""}" data-st-live="${k}" ${includeLiving ? "" : "disabled"}>${esc(v.label)}</button>
-                `).join("")}
-              </div>
-            </div>
           </div>
 
           <div class="st-board">
             <div class="st-chart-card">
               <div class="st-legend">
-                <span><i class="st-sw-ukt" aria-hidden="true"></i>UKT 8 Semester</span>
-                <span><i class="st-sw-ipi" aria-hidden="true"></i>IPI Mandiri (1×)</span>
-                ${includeLiving ? `<span><i class="st-sw-live" aria-hidden="true"></i>Estimasi Hidup 48 Bln</span>` : ""}
-                <span><i class="st-sw-save" aria-hidden="true"></i>Gratis UKT (KIP-K)</span>
+                <span><i class="st-sw-ukt" aria-hidden="true"></i>Total UKT (8 Semester)</span>
+                <span><i class="st-sw-ipi" aria-hidden="true"></i>IPI Mandiri (1× Awal)</span>
+                <span><i class="st-sw-save" aria-hidden="true"></i>Gratis Biaya Kuliah (KIP-K)</span>
               </div>
               <div class="st-bars-area">
                 <div class="st-gridlines" aria-hidden="true">
@@ -862,23 +828,22 @@
                   <h4>${esc(active.title)}</h4>
                 </div>
                 <div class="st-detail__total">
-                  <small>Total 4 Tahun</small>
+                  <small>Total 8 Semester</small>
                   <strong>${active.total === 0 ? "Rp0" : rpJt(active.total)}</strong>
                 </div>
               </div>
               <ul class="st-rows">
                 <li><span>Total UKT (8 Semester)</span><strong>${rp(active.ukt)}</strong></li>
                 <li class="${active.ipi === 0 ? "is-good" : "is-warn"}"><span>IPI / Uang Pangkal (1× Awal)</span><strong>${active.ipi === 0 ? "Rp0 (Gratis)" : rp(active.ipi)}</strong></li>
-                ${includeLiving ? `<li><span>Estimasi Kos &amp; Hidup Malang (48 Bln)</span><strong>${rp(active.live)}</strong></li>` : ""}
-                <li><span>Perkiraan Pengeluaran Semester 1</span><strong>${rp(active.sem1)}</strong></li>
-                <li><span>Rata-rata per Bulan (48 Bln)</span><strong>${rp(Math.round(active.total / 48))}/bln</strong></li>
+                <li><span>Tagihan Semester 1 (UKT + IPI)</span><strong>${rp(active.sem1)}</strong></li>
+                <li><span>Tagihan per Semester (Smt 2–8)</span><strong>${rp(active.perSem)}/smt</strong></li>
               </ul>
               <p class="st-tip"><strong>Insight:</strong> ${esc(active.tip)}</p>
             </div>
           </div>
 
           <p class="st-footnote">
-            Tarif UKT &amp; IPI menggunakan tabel resmi UM untuk <strong>${esc(p.lvl)} ${esc(p.n)}</strong>.${includeLiving ? ` Estimasi hidup "${esc(tier.label)}": ${esc(tier.desc)}.` : ""} ${isMed ? "Khusus S1 Kedokteran, simulasi ini mencakup 8 semester tahap Sarjana (sebelum tahap Profesi Dokter/Koas)." : "Nominal biaya hidup & beasiswa bersifat simulasi perencanaan, selalu cek pengumuman resmi di seleksi.um.ac.id."}
+            Perhitungan murni menggunakan tabel tarif resmi UKT &amp; IPI UM untuk <strong>${esc(p.lvl)} ${esc(p.n)}</strong> (di luar pengeluaran pribadi di luar kampus). ${isMed ? "Khusus S1 Kedokteran, simulasi ini mencakup 8 semester tahap Sarjana (sebelum tahap Profesi Dokter/Koas)." : "Selalu cek ketentuan registrasi & beasiswa terbaru di seleksi.um.ac.id."}
           </p>
         </div>`;
     };
@@ -898,24 +863,9 @@
         render();
         return;
       }
-      const lvBtn = e.target.closest("[data-st-live]");
-      if (lvBtn && !lvBtn.disabled) {
-        livingKey = lvBtn.dataset.stLive;
-        playGlassTap();
-        render();
-        return;
-      }
       const colBtn = e.target.closest("[data-st-col]");
       if (colBtn) {
         activeCol = colBtn.dataset.stCol;
-        playGlassTap();
-        render();
-      }
-    });
-
-    host.addEventListener("change", (e) => {
-      if (e.target.id === "st-live-toggle") {
-        includeLiving = e.target.checked;
         playGlassTap();
         render();
       }

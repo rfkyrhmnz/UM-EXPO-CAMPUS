@@ -19,8 +19,8 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/editorial.css?v=20261226f">
   <link rel="stylesheet" href="css/liquid-glass.css?v=20261226j">
-  <link rel="stylesheet" href="css/apple-spatial.css?v=20261227b">
-  <link rel="stylesheet" href="css/apple-insights.css?v=20261227e">
+  <link rel="stylesheet" href="css/apple-spatial.css?v=20261227f">
+  <link rel="stylesheet" href="css/apple-insights.css?v=20261227f">
 </head>
 <body class="is-intro">
   <div class="scroll-bar" id="scroll-bar" aria-hidden="true"></div>
@@ -302,12 +302,13 @@
           <div>
             <h2 id="kampus-title">Suasana Kampus &amp; UKM UM</h2>
           </div>
-          <p class="lead">Lihat sendiri suasana kampus UM yang rindang, 9 fasilitas andalan mahasiswa, dan puluhan UKM aktifnya. Kuliah di Malang bareng UM bikin hari-harimu seru, nyaman, dan penuh pengalaman baru!</p>
+          <p class="lead">Lihat sendiri suasana kampus UM yang rindang, 20 fasilitas andalan di Kampus 1, 2, hingga 3, serta puluhan UKM aktifnya. Kuliah di UM bikin hari-harimu nyaman, produktif, dan penuh pengalaman baru!</p>
         </div>
 
         <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Galeri kampus"></div>
 
-        <h3 class="sub-h mt-s">Fasilitas &amp; Spot Ikonik Kampus UM</h3>
+        <h3 class="sub-h mt-s">20 Fasilitas &amp; Spot Ikonik Kampus UM</h3>
+        <div class="spots-tabs" id="spots-tabs" role="tablist" aria-label="Kategori fasilitas kampus UM"></div>
         <div class="spots-wrap" id="spots-wrap">
           <div class="spots-grid" id="campus-spots"></div>
           <button type="button" class="carousel__arrow carousel__arrow--prev spots-arrow" id="sp-prev" aria-label="Fasilitas sebelumnya">‹</button>
@@ -399,38 +400,60 @@
           </div>
         </div>
 
-        <div class="footer__cols">
-          <div class="footer__col">
-            <h3 class="footer__h">Jelajahi</h3>
-            <ul class="footer__links">
-              <li><a href="#beranda">Beranda</a></li>
-              <li><a href="#video-profil">Mengenal UM</a></li>
-              <li><a href="#prestasi">Prestasi UM</a></li>
-              <li><a href="#jurusan">Fakultas &amp; 80 Prodi</a></li>
-              <li><a href="#quiz">Quiz Minat Prodi</a></li>
-              <li><a href="#daftar">Jalur Masuk &amp; UKT</a></li>
-              <li><a href="#kampus">Kampus &amp; UKM</a></li>
+        <div class="footer__cols footer__bento">
+          <div class="footer__col footer__bento-card">
+            <div class="footer__col-head">
+              <span class="footer__col-ic" aria-hidden="true">✦</span>
+              <h3 class="footer__h">Jelajahi Panduan</h3>
+            </div>
+            <ul class="footer__links footer__grid-links">
+              <li><a href="#beranda"><span>Beranda</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#kenapa-um"><span>Fakta Unik UM</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#video-profil"><span>Profil &amp; Lokasi</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#prestasi"><span>Prestasi UM</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#jurusan"><span>80 Prodi &amp; Karier</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#quiz"><span>Quiz &amp; Radar</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#daftar"><span>Jalur &amp; UKT</span><i aria-hidden="true">→</i></a></li>
+              <li><a href="#kampus"><span>Fasilitas &amp; UKM</span><i aria-hidden="true">→</i></a></li>
             </ul>
           </div>
 
-          <div class="footer__col">
-            <h3 class="footer__h">Tautan Resmi UM</h3>
-            <ul class="footer__links">
-              <li><a href="https://um.ac.id" target="_blank" rel="noopener">Situs um.ac.id ↗</a></li>
-              <li><a href="https://seleksi.um.ac.id" target="_blank" rel="noopener">Portal Seleksi ↗</a></li>
-              <li><a href="https://bpm.um.ac.id/akreditasi/" target="_blank" rel="noopener">Akreditasi BPM UM ↗</a></li>
-              <li><a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener">Kemahasiswaan ↗</a></li>
-              <li><a href="https://instagram.com/universitasnegerimalang" target="_blank" rel="noopener">IG Resmi UM ↗</a></li>
-              <li><a href="https://instagram.com/simaba_um" target="_blank" rel="noopener">IG @simaba_um ↗</a></li>
+          <div class="footer__col footer__bento-card">
+            <div class="footer__col-head">
+              <span class="footer__col-ic" aria-hidden="true">↗</span>
+              <h3 class="footer__h">Portal &amp; Media Resmi UM</h3>
+            </div>
+            <ul class="footer__links footer__grid-links">
+              <li><a href="https://um.ac.id" target="_blank" rel="noopener"><span>Situs um.ac.id</span><i aria-hidden="true">↗</i></a></li>
+              <li><a href="https://seleksi.um.ac.id" target="_blank" rel="noopener"><span>Portal Seleksi</span><i aria-hidden="true">↗</i></a></li>
+              <li><a href="https://bpm.um.ac.id/akreditasi/" target="_blank" rel="noopener"><span>Akreditasi BPM</span><i aria-hidden="true">↗</i></a></li>
+              <li><a href="https://kemahasiswaan.um.ac.id" target="_blank" rel="noopener"><span>Kemahasiswaan</span><i aria-hidden="true">↗</i></a></li>
+              <li><a href="https://instagram.com/universitasnegerimalang" target="_blank" rel="noopener"><span>IG Resmi UM</span><i aria-hidden="true">↗</i></a></li>
+              <li><a href="https://instagram.com/simaba_um" target="_blank" rel="noopener"><span>IG @simaba_um</span><i aria-hidden="true">↗</i></a></li>
             </ul>
+            <p class="footer__col-note">Pantau jadwal seleksi, daya tampung, dan pengumuman resmi terbaru langsung dari kanal UM.</p>
           </div>
 
-          <div class="footer__col footer__col--loc">
-            <h3 class="footer__h">Kampus Utama</h3>
-            <div class="footer__loc-box">
-              <span class="footer__akr-pill"><i aria-hidden="true"></i>Akreditasi Institusi Unggul · BAN-PT</span>
-              <p class="footer__addr">Jl. Semarang No. 5, Sumbersari, Lowokwaru, Kota Malang 65145</p>
-              <p class="footer__tel">Telp. (0341) 551312 · seleksi@um.ac.id</p>
+          <div class="footer__col footer__col--loc footer__bento-card footer__bento-card--loc">
+            <div class="footer__col-head">
+              <span class="footer__col-ic" aria-hidden="true">◎</span>
+              <h3 class="footer__h">3 Kampus &amp; Info Utama</h3>
+            </div>
+            <span class="footer__akr-pill"><i aria-hidden="true"></i>Akreditasi Institusi Unggul · BAN-PT</span>
+            <div class="footer__campuses">
+              <div class="footer__campus-row">
+                <strong>Kampus 1 (Pusat)</strong>
+                <span>Jl. Semarang No. 5, Lowokwaru, Kota Malang 65145</span>
+              </div>
+              <div class="footer__campus-row">
+                <strong>Kampus 2 &amp; Kampus 3</strong>
+                <span>Sawojajar (Malang Timur) · Jl. Ir. Soekarno No. 1 (Blitar)</span>
+              </div>
+            </div>
+            <div class="footer__quick-chips">
+              <a class="footer__qchip" href="tel:+62341551312">(0341) 551312</a>
+              <a class="footer__qchip" href="mailto:seleksi@um.ac.id">seleksi@um.ac.id</a>
+              <a class="footer__qchip footer__qchip--gold" href="#lokasi">Buka Peta 3 Kampus →</a>
             </div>
           </div>
         </div>
@@ -473,9 +496,9 @@
   </button>
   <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi bawah"></nav>
 
-  <script src="data/data.js?v=20261226b"></script>
+  <script src="data/data.js?v=20261227f"></script>
   <script src="data/story-assets.js" defer></script>
-  <script src="js/main.js?v=20261227c"></script>
+  <script src="js/main.js?v=20261227f"></script>
   <script src="js/quiz.js?v=20261227c"></script>
   <script src="js/calculator.js?v=20261227c"></script>
   <script src="js/interactive.js?v=20261227c"></script>
@@ -483,8 +506,8 @@
   <script src="js/ar-cakra.js?v=20261226f"></script>
   <script src="js/fluid-ripple.js?v=20261225c" defer></script>
   <script src="js/visual-craft.js?v=20261227a" defer></script>
-  <script src="js/apple-spatial.js?v=20261227b" defer></script>
-  <script src="js/apple-insights.js?v=20261227e" defer></script>
+  <script src="js/apple-spatial.js?v=20261227f" defer></script>
+  <script src="js/apple-insights.js?v=20261227f" defer></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     if (location.protocol === "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {

@@ -169,8 +169,7 @@ html.has-optical-refract .beam-card {
 }
 /* Prismatic Fresnel Crystal Rim untuk semua browser (termasuk iPhone Safari) */
 .topbar::before,
-.bottom-nav::before,
-.ak-nav::before {
+.bottom-nav::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -375,7 +374,7 @@ html.has-optical-refract .beam-card {
   margin-top: 4px;
 }
 
-/* Scrubber Pill Bar Bawah ala Apple Keynote */
+/* Progress Bar Tipis & Petunjuk Gulir Bawah Keynote (bebas tabrakan FAB) */
 .ak-foot {
   position: relative;
   z-index: 3;
@@ -383,56 +382,34 @@ html.has-optical-refract .beam-card {
   width: 100%;
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
 }
-.ak-nav {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px;
+.ak-prog {
+  width: min(260px, 68vw);
+  height: 4px;
   border-radius: 999px;
-  background: rgba(10, 22, 50, .62);
-  backdrop-filter: blur(22px) saturate(1.8);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8);
-  border: 1px solid rgba(255, 255, 255, .22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 16px 34px -14px rgba(2, 8, 24, .68);
-  overflow-x: auto;
-  scrollbar-width: none;
-  max-width: 100%;
-}
-.ak-nav::-webkit-scrollbar { display: none; }
-.ak-pill {
-  position: relative;
+  background: rgba(255, 255, 255, .18);
   overflow: hidden;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: rgba(226, 238, 255, .80);
-  font: 700 .76rem var(--font-head);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color .2s ease, background .2s ease;
 }
-.ak-pill.is-active {
-  color: #091533;
-  background: linear-gradient(180deg, #FFD24C 0%, #FFB703 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 6px 16px -6px rgba(255, 183, 3, .65);
+.ak-prog__fill {
+  display: block;
+  width: 12%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38BDF8 0%, #FFD15C 100%);
+  box-shadow: 0 0 12px rgba(255, 209, 92, .65);
+  transition: width .12s linear;
 }
 .ak-scroll-hint {
   font: 600 .74rem var(--font-body);
-  color: rgba(214, 228, 255, .72);
+  color: rgba(214, 228, 255, .74);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-@media (min-width: 960px) {
-  .ak-scroll-hint { padding-right: 184px; }
+  text-align: center;
 }
 
 @media (max-width: 639px) {
@@ -445,8 +422,7 @@ html.has-optical-refract .beam-card {
   .ak-act__desc { font-size: .88rem; line-height: 1.54; }
   .ak-chip { padding: 7px 11px; border-radius: 13px; }
   .ak-chip strong { font-size: .84rem; }
-  .ak-pill { padding: 6px 11px; font-size: .72rem; }
-  .ak-scroll-hint { display: none; }
+  .ak-scroll-hint { font-size: .68rem; }
 }
 
 /* ---------- 4. SPATIAL HOLOGRAPHIC CARD PHYSICS (Apple Card Titanium + 3D Gyroscope) ---------- */

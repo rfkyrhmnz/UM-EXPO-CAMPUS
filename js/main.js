@@ -565,7 +565,6 @@
         <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Cek UKT &amp; IPI →</button>
         <button type="button" class="prodi__mini-act" data-career-prodi="${esc(p.id)}">Pohon Karier</button>
         <button type="button" class="prodi__mini-act" data-duel-prodi="${esc(p.id)}">Bandingkan VS</button>
-        <button type="button" class="prodi__mini-act" data-ktm-fac="${esc(f.id)}" data-ktm-prodi="${esc(p.lvl + " " + p.n)}">KTM 2027</button>
         <button type="button" class="wish-btn" data-wish-toggle="${esc(p.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>
       </div>
     </li>`;
@@ -642,21 +641,6 @@
     const f = FACULTIES.find((x) => x.id === id), d = $("#fac-dialog");
     if (!f || !d) return;
     const dtSum = f.prodi.reduce((s, p) => s + (p.cap ? p.cap.dt : 0), 0);
-    const unggulCnt = f.prodi.filter((p) => /^(Unggul|A)$/i.test(p.akr || "")).length;
-    const sortedKetat = f.prodi.filter((p) => typeof p.ketat === "number").sort((a, b) => a.ketat - b.ketat);
-    const tightest = sortedKetat[0];
-    const biggest = [...f.prodi].sort((a, b) => ((b.cap && b.cap.dt) || 0) - ((a.cap && a.cap.dt) || 0))[0];
-    const facAct = (typeof CAKRA !== "undefined" && CAKRA.facultyActs && CAKRA.facultyActs[f.id]) || null;
-    const cakraFacts = [
-      facAct && facAct.line ? facAct.line : `Selamat datang di ${f.name}! Ada ${f.prodi.length} pilihan prodi keren buatmu di UM.`,
-      `Total daya tampung ${f.short} mencapai ${dtSum.toLocaleString("id-ID")} kursi di ${f.prodi.length} prodi${unggulCnt ? ` (${unggulCnt} di antaranya sudah terakreditasi Unggul/A!)` : "!"}`,
-      tightest && biggest && tightest.id !== biggest.id
-        ? `Prodi paling ketat di ${f.short}: ${tightest.lvl} ${tightest.n} (${tightest.ketat.toLocaleString("id-ID", { minimumFractionDigits: 1 })}%), sedangkan kuota terbanyak ada di ${biggest.lvl} ${biggest.n} (${biggest.cap.dt} kursi).`
-        : `${biggest ? `${biggest.lvl} ${biggest.n} membuka ${biggest.cap.dt} kursi tahun ini.` : ""} Yuk cek peluangmu di jalur SNBP, SNBT, atau Mandiri!`,
-      `${f.flag ? `Warna bendera khas ${f.short} UM adalah ${f.flag}. ` : ""}Siap jadi bagian dari keluarga besar ${f.short} UM angkatan 2027?`,
-    ];
-    d._cakraFacts = cakraFacts;
-    d._cakraIdx = 0;
 
     const fv = typeof FACULTY_VIDEOS !== "undefined" ? FACULTY_VIDEOS[f.id] : null;
     const facVidHtml = fv ? `
@@ -684,12 +668,7 @@
     d.toggleAttribute("data-light", !!f.light);
     d.innerHTML = `<div class="dlg__head${f.mascot ? " dlg__head--mascot" : ""}">
       <div class="dlg__info"><span class="dlg__pill"><span class="fac__dot" aria-hidden="true"></span>${esc(f.short)}${f.flag ? ` · Bendera ${esc(f.flag)}` : ""}</span><h3 id="fac-dialog-title">${esc(f.name)}</h3>
-      <span class="dlg__sub">${f.prodi.length} prodi · Total Daya Tampung 2026: ${dtSum.toLocaleString("id-ID")} kursi</span>
-      <div class="dlg__cakra-bubble" id="fac-cakra-bubble" aria-live="polite">
-        <span class="dlg__cakra-tag">Cakra ${esc(f.short)}</span>
-        <p id="fac-cakra-say">${esc(cakraFacts[0])}</p>
-        <small>Ketuk maskot Cakra untuk fakta ${esc(f.short)} lainnya ✦</small>
-      </div></div>
+      <span class="dlg__sub">${f.prodi.length} prodi · Total Daya Tampung 2026: ${dtSum.toLocaleString("id-ID")} kursi</span></div>
       <div class="dlg__right">
         ${f.mascot ? (window.renderCakraFacScene ? window.renderCakraFacScene(f, "dlg") : `<figure class="dlg__mascot"><img src="${esc(f.mascot)}" alt="Maskot Cakra ${esc(f.name)}" width="96" height="118" decoding="async"></figure>`) : ""}
         <button class="dlg__close" type="button" aria-label="Tutup" data-close>✕</button>
@@ -1269,23 +1248,14 @@
     }
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
       const spWrap = $("#campus-spots");
-      spWrap.innerHTML = CAMPUS_SPOTS.map((s, i) => `
-        <article class="card spot" style="--fc:${s.color}">
-          ${s.img ? `<figure class="spot__media lb-trigger" data-lb-group="spots" data-lb-idx="${i}" tabindex="0" role="button" aria-label="Perbesar foto ${esc(s.title)}">
-            <img src="${esc(s.img)}" alt="${esc(s.alt || s.title)}" width="640" height="400" loading="lazy" decoding="async">
-            <span class="spot__tag">${esc(s.tag)}</span>
-            <span class="lb-cue" aria-hidden="true">⤢</span>
-            ${s.credit ? `<figcaption class="spot__credit">${esc(s.credit)}</figcaption>` : ""}
-          </figure>` : `<div class="spot__top"><span class="spot__ic">${icon(s.icon)}</span><span class="spot__tag">${esc(s.tag)}</span></div>`}
-          <div class="spot__body">
-            <h4>${esc(s.title)}</h4>
-            <p>${esc(s.desc)}</p>
-            <div class="spot__chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
-          </div>
-        </article>`).join("");
-
-      /* Indikator titik & panah samping khusus mobile agar 6 kartu spot rapi & mudah digeser */
       const spHost = $("#spots-wrap") || spWrap;
+      const spTabs = $("#spots-tabs");
+      const cats = (typeof CAMPUS_SPOT_CATS !== "undefined" && CAMPUS_SPOT_CATS.length)
+        ? CAMPUS_SPOT_CATS
+        : [{ id: "all", label: "Semua Fasilitas" }];
+      let activeCat = "all";
+      let showAllDesktop = false;
+
       let spBar = $("#spots-bar");
       if (!spBar) {
         spBar = document.createElement("div");
@@ -1293,26 +1263,114 @@
         spBar.className = "carousel__bar spots-bar";
         spHost.insertAdjacentElement("afterend", spBar);
       }
-      spBar.innerHTML = `
-        <div class="carousel__dots" id="sp-dots" aria-hidden="true">${CAMPUS_SPOTS.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-si="${i}" tabindex="-1"></button>`).join("")}</div>
-        <span class="carousel__count" id="sp-count">1 / ${CAMPUS_SPOTS.length}</span>`;
-      const spDots = [...spBar.querySelectorAll(".c-dot")], spCnt = $("#sp-count", spBar);
+      let spMore = $("#spots-more-wrap");
+      if (!spMore) {
+        spMore = document.createElement("div");
+        spMore.id = "spots-more-wrap";
+        spMore.className = "spots-more-wrap";
+        spBar.insertAdjacentElement("afterend", spMore);
+      }
+
       const spPrev = $("#sp-prev"), spNext = $("#sp-next");
+      let curCount = CAMPUS_SPOTS.length;
       const spStep = () => { const c = spWrap.querySelector(".spot"); return c ? c.offsetWidth + 12 : spWrap.clientWidth * 0.85; };
       const syncSp = () => {
-        const i = Math.max(0, Math.min(CAMPUS_SPOTS.length - 1, Math.round(spWrap.scrollLeft / Math.max(1, spStep()))));
+        const spDots = [...spBar.querySelectorAll(".c-dot")];
+        const spCnt = $("#sp-count", spBar);
+        const i = Math.max(0, Math.min(Math.max(0, curCount - 1), Math.round(spWrap.scrollLeft / Math.max(1, spStep()))));
         const maxScroll = Math.max(0, spWrap.scrollWidth - spWrap.clientWidth);
         spDots.forEach((d, k) => d.classList.toggle("is-on", k === i));
-        if (spCnt) spCnt.textContent = `${i + 1} / ${CAMPUS_SPOTS.length}`;
+        if (spCnt) spCnt.textContent = `${curCount ? i + 1 : 0} / ${curCount}`;
         if (spPrev) spPrev.disabled = spWrap.scrollLeft <= 4;
         if (spNext) spNext.disabled = maxScroll > 0 && spWrap.scrollLeft >= maxScroll - 4;
       };
+
+      const renderSpotTabs = () => {
+        if (!spTabs) return;
+        spTabs.innerHTML = cats.map((c) => {
+          const cnt = c.id === "all" ? CAMPUS_SPOTS.length : CAMPUS_SPOTS.filter((s) => s.cat === c.id).length;
+          const on = c.id === activeCat;
+          return `<button type="button" class="spots-tab${on ? " is-active" : ""}" role="tab" aria-selected="${on}" data-spcat="${esc(c.id)}">
+            <span>${esc(c.label)}</span><strong>${cnt}</strong>
+          </button>`;
+        }).join("");
+      };
+
+      const renderSpots = () => {
+        const indexed = CAMPUS_SPOTS.map((s, origIdx) => ({ s, origIdx }));
+        const filtered = activeCat === "all" ? indexed : indexed.filter(({ s }) => s.cat === activeCat);
+        const isDesktop = window.innerWidth >= 720;
+        const limitActive = activeCat === "all" && isDesktop && !showAllDesktop && filtered.length > 6;
+        const visible = limitActive ? filtered.slice(0, 6) : filtered;
+        curCount = visible.length;
+
+        spWrap.innerHTML = visible.map(({ s, origIdx }) => `
+          <article class="card spot" style="--fc:${s.color}">
+            ${s.img ? `<figure class="spot__media lb-trigger" data-lb-group="spots" data-lb-idx="${origIdx}" tabindex="0" role="button" aria-label="Perbesar foto ${esc(s.title)}">
+              <img src="${esc(s.img)}" alt="${esc(s.alt || s.title)}" width="640" height="400" loading="lazy" decoding="async">
+              <span class="spot__tag">${esc(s.tag)}</span>
+              <span class="lb-cue" aria-hidden="true">⤢</span>
+              ${s.credit ? `<figcaption class="spot__credit">${esc(s.credit)}</figcaption>` : ""}
+            </figure>` : `<div class="spot__top"><span class="spot__ic">${icon(s.icon)}</span><span class="spot__tag">${esc(s.tag)}</span></div>`}
+            <div class="spot__body">
+              <h4>${esc(s.title)}</h4>
+              <p>${esc(s.desc)}</p>
+              <div class="spot__chips">${s.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+            </div>
+          </article>`).join("");
+
+        spWrap.scrollLeft = 0;
+        spBar.innerHTML = `
+          <div class="carousel__dots" id="sp-dots" aria-hidden="true">${visible.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-si="${i}" tabindex="-1"></button>`).join("")}</div>
+          <span class="carousel__count" id="sp-count">1 / ${visible.length}</span>`;
+        spBar.querySelectorAll(".c-dot").forEach((d) => {
+          d.onclick = () => spWrap.scrollTo({ left: +d.dataset.si * spStep(), behavior: "smooth" });
+        });
+
+        if (activeCat === "all" && isDesktop && filtered.length > 6) {
+          spMore.hidden = false;
+          spMore.innerHTML = showAllDesktop
+            ? `<button type="button" class="spots-more-btn" data-sp-toggle-all>Ringkas Tampilan (6 Sorotan) ↑</button>`
+            : `<button type="button" class="spots-more-btn" data-sp-toggle-all>Lihat Semua ${filtered.length} Fasilitas Kampus (+${filtered.length - 6} lainnya) ↓</button>`;
+        } else {
+          spMore.hidden = true;
+          spMore.innerHTML = "";
+        }
+        syncSp();
+      };
+
+      if (spTabs) {
+        spTabs.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-spcat]");
+          if (!btn) return;
+          activeCat = btn.dataset.spcat;
+          if (window.UMSfx) window.UMSfx.pop();
+          renderSpotTabs();
+          renderSpots();
+        });
+      }
+      spMore.addEventListener("click", (e) => {
+        if (!e.target.closest("[data-sp-toggle-all]")) return;
+        showAllDesktop = !showAllDesktop;
+        if (window.UMSfx) window.UMSfx.pop();
+        renderSpots();
+      });
       if (spPrev) spPrev.onclick = () => spWrap.scrollBy({ left: -spStep(), behavior: "smooth" });
       if (spNext) spNext.onclick = () => spWrap.scrollBy({ left: spStep(), behavior: "smooth" });
-      spDots.forEach((d) => { d.onclick = () => spWrap.scrollTo({ left: +d.dataset.si * spStep(), behavior: "smooth" }); });
       spWrap.addEventListener("scroll", syncSp, { passive: true });
-      window.addEventListener("resize", syncSp, { passive: true });
-      syncSp();
+      let lastDesktopMode = window.innerWidth >= 720;
+      window.addEventListener("resize", () => {
+        const nowDesktop = window.innerWidth >= 720;
+        if (nowDesktop !== lastDesktopMode) {
+          lastDesktopMode = nowDesktop;
+          renderSpots();
+        } else {
+          syncSp();
+        }
+      }, { passive: true });
+
+      renderSpotTabs();
+      renderSpots();
     }
     /* UKM terstruktur: klik bidang untuk buka tepat di bawahnya, klik lagi untuk tutup */
     let cat = null;
@@ -1451,10 +1509,6 @@
                 <p>${esc(it.desc)}</p>
                 <div class="ach-card__foot">
                   <span class="ach-card__meta">${esc(it.meta)}</span>
-                  <div class="ach-card__acts">
-                    ${it.jump ? `<button type="button" class="ach-card__jump" data-ach-type="${esc(it.jump.type)}" data-ach-val="${esc(it.jump.value)}">${esc(it.jump.label)}</button>` : ""}
-                    ${it.link ? `<a class="ach-card__link" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkLabel || "Detail")} ↗</a>` : ""}
-                  </div>
                 </div>
               </div>
             </article>`).join("")}

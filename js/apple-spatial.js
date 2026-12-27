@@ -170,61 +170,57 @@
     const ACTS = [
       {
         num: "01",
-        tab: "01 Unggul",
-        kicker: "Standar Kualitas Nasional",
-        hero: "UNGGUL",
-        title: "Terakreditasi Institusi Unggul BAN-PT",
-        desc: "Kuliah tenang di PTN bereputasi mapan dengan peringkat Akreditasi Unggul hingga 2030, riset aktif, dan peluang pertukaran pelajar ke luar negeri.",
+        kicker: "Akar Sejarah & Otonomi PTN-BH",
+        hero: "SEJAK 1954",
+        title: "Lahir dari PTPG Malang, Kini Berstatus PTN-BH",
+        desc: "Diresmikan 18 Oktober 1954 oleh Mr. Mohammad Yamin sebagai salah satu Perguruan Tinggi Pendidikan Guru pertama di Indonesia, tumbuh lewat IKIP Malang, hingga resmi berstatus PTN Badan Hukum (PP No. 115/2021).",
         img: "assets/img/kampus-udara.jpg",
         chips: [
-          { v: "BAN-PT Unggul", l: "Berlaku s.d. Mei 2030" },
-          { v: "40.000+", l: "Mahasiswa aktif lintas Nusantara" },
-          { v: "IUP & MBKM", l: "Kelas internasional & magang" },
+          { v: "18 Okt 1954", l: "Cikal bakal PTPG Malang" },
+          { v: "PP 115/2021", l: "Otonomi penuh PTN-BH" },
+          { v: "70+ Tahun", l: "The Learning University" },
         ],
         cta: { label: "Tonton Profil UM ↓", href: "#video-profil" },
       },
       {
         num: "02",
-        tab: "02 80 Prodi",
-        kicker: "Bukan Cuma Keguruan",
-        hero: "80 PRODI",
-        title: "10 Fakultas Lengkap dari Kedokteran hingga Informatika",
-        desc: "Mayoritas pilihan prodi UM justru non-kependidikan: mulai Kedokteran, Teknik Informatika, Arsitektur, Psikologi, Hukum, DKV, sampai 11 Vokasi D4 siap kerja.",
-        img: "assets/img/gedung-fisika-fmipa.jpg",
+        kicker: "Inovasi Pembelajaran Khas UM",
+        hero: "LIFE-BASED",
+        title: "Pelopor Kurikulum Berbasis Kehidupan & SIPEJAR",
+        desc: "UM mengusung pendekatan Life-Based Learning yang menautkan teori kelas dengan kecakapan hidup nyata, diperkuat platform e-learning SIPEJAR serta Museum Pembelajaran yang merawat sejarah pendidikan Nusantara.",
+        img: "assets/img/perpus-um.jpg",
         chips: [
-          { v: "43 Prodi", l: "Non-Kependidikan (Murni & Terapan)" },
-          { v: "37 Prodi", l: "Kependidikan Unggulan" },
-          { v: "11 D4 Vokasi", l: "Porsi praktik industri tinggi" },
+          { v: "Life-Based", l: "Fokus kapabilitas & praktik nyata" },
+          { v: "SIPEJAR", l: "Ekosistem belajar hybrid UM" },
+          { v: "Museum A14", l: "Arsip sejarah pendidikan Indonesia" },
         ],
-        cta: { label: "Jelajahi 10 Fakultas ↓", href: "#jurusan" },
+        cta: { label: "Jelajahi Fasilitas Kampus ↓", href: "#kampus" },
       },
       {
         num: "03",
-        tab: "03 Bebas IPI",
-        kicker: "Transparan & Ramah di Kantong",
-        hero: "Rp0 IPI",
-        title: "Jalur SNBP & SNBT Bebas Uang Pangkal",
-        desc: "Masuk lewat SNBP atau SNBT di UM cukup bayar UKT sesuai kemampuan ekonomi keluarga (7 golongan mulai Rp500 ribu/semester) serta terbuka luas untuk KIP Kuliah.",
-        img: "assets/img/graha-cakrawala.jpg",
+        kicker: "Jejaring & Pengakuan Dunia",
+        hero: "GO GLOBAL",
+        title: "Rujukan BIPA Dunia & Prodi Terakreditasi Eropa",
+        desc: "Program Bahasa Indonesia bagi Penutur Asing (BIPA) UM rutin menyambut pelajar dan peneliti mancanegara, sementara deretan prodinya telah mengantongi akreditasi internasional AQAS dan ASIIN dari Jerman.",
+        img: "assets/img/gedung-fisika-fmipa.jpg",
         chips: [
-          { v: "Rp500 rb", l: "UKT Gol. 1 di seluruh prodi" },
-          { v: "7 Golongan", l: "Sesuai verifikasi ekonomi" },
-          { v: "6 Beasiswa", l: "KIP, Unggulan, BI, Djarum, BSI, BAZNAS" },
+          { v: "AQAS & ASIIN", l: "Pengakuan mutu Eropa (Jerman)" },
+          { v: "BIPA UM", l: "Rujukan mahasiswa internasional" },
+          { v: "PUI & Riset", l: "Pusat Unggulan Iptek nasional" },
         ],
-        cta: { label: "Cek Kalkulator UKT ↓", href: "#biaya" },
+        cta: { label: "Lihat 10 Fakultas & Prodi ↓", href: "#jurusan" },
       },
       {
         num: "04",
-        tab: "04 Malang",
-        kicker: "Kampus Sejuk & Modern",
-        hero: "3 KAMPUS",
-        title: "Hawa Sejuk Kota Malang & 13.101 Kursi 2026",
-        desc: "Lokasi strategis di pusat pendidikan Kota Malang (Jl. Semarang & Sawojajar) plus Kampus 3 Blitar, dikelilingi kos ramah mahasiswa dan puluhan UKM berprestasi dunia.",
+        kicker: "Ekosistem Kampus Humanis",
+        hero: "INKLUSIF",
+        title: "Kampus Ramah Disabilitas, Teduh & Berkelanjutan",
+        desc: "UM merancang ruang belajar yang nyaman untuk semua: tersedia Pusat Layanan Disabilitas, jalur pejalan kaki teduh, Outdoor Learning Space (OLS), serta taman hijau yang membawa UM menembus jajaran UI GreenMetric dunia.",
         img: "assets/img/gerbang-semarang.jpg",
         chips: [
-          { v: "13.101 Kursi", l: "Total daya tampung 2026" },
-          { v: "3 Lokasi", l: "Malang Pusat, Sawojajar & Blitar" },
-          { v: "Angkatan 2027", l: "Siapkan strategimu sekarang" },
+          { v: "Ramah Disabilitas", l: "Pusat layanan & pendampingan inklusi" },
+          { v: "OLS & Selasar", l: "Ruang diskusi terbuka ber-Wi-Fi" },
+          { v: "Green Campus", l: "Kampus hijau berkelanjutan" },
         ],
         cta: { label: "Coba Quiz Minat Prodi →", href: "#quiz" },
       },
@@ -238,7 +234,7 @@
         <div class="ak-scrim" aria-hidden="true"></div>
 
         <div class="ak-head">
-          <span class="ak-eyebrow"><i aria-hidden="true"></i>Kenapa UM 2027?</span>
+          <span class="ak-eyebrow"><i aria-hidden="true"></i>Fakta Menarik UM</span>
           <span class="ak-step-num" id="ak-step-num">01 / 04</span>
         </div>
 
@@ -259,10 +255,8 @@
         </div>
 
         <div class="ak-foot">
-          <div class="ak-nav" role="tablist" aria-label="Pilih babak keunggulan UM">
-            ${ACTS.map((a, i) => `<button type="button" class="ak-pill ${i === 0 ? "is-active" : ""}" role="tab" aria-selected="${i === 0}" data-ak-jump="${i}">${esc(a.tab)}</button>`).join("")}
-          </div>
-          <span class="ak-scroll-hint" aria-hidden="true">Gulir pelan untuk melihat 4 keunggulan UM ↓</span>
+          <div class="ak-prog" aria-hidden="true"><span class="ak-prog__fill" id="ak-prog-fill"></span></div>
+          <span class="ak-scroll-hint" aria-hidden="true">Gulir pelan untuk menelusuri 4 fakta unik UM ↓</span>
         </div>
       </div>`;
 
@@ -270,7 +264,7 @@
 
     const acts = [...root.querySelectorAll("[data-ak-act]")];
     const photos = [...root.querySelectorAll("[data-ak-photo]")];
-    const pills = [...root.querySelectorAll("[data-ak-jump]")];
+    const progFill = root.querySelector("#ak-prog-fill");
     const stepNum = root.querySelector("#ak-step-num");
     let curIdx = -1;
     let ticking = false;
@@ -283,14 +277,14 @@
       const f = raw * (ACTS.length - 1);
       const idx = Math.round(f);
 
+      if (progFill) {
+        const pct = Math.max(8, Math.min(100, raw * 100));
+        progFill.style.width = `${pct.toFixed(1)}%`;
+      }
+
       if (idx !== curIdx) {
         curIdx = idx;
         if (stepNum) stepNum.textContent = `${ACTS[idx].num} / 0${ACTS.length}`;
-        pills.forEach((p, i) => {
-          const on = i === idx;
-          p.classList.toggle("is-active", on);
-          p.setAttribute("aria-selected", String(on));
-        });
       }
 
       acts.forEach((el, i) => {
@@ -320,16 +314,6 @@
     window.addEventListener("resize", () => {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
-
-    root.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-ak-jump]");
-      if (!btn) return;
-      const i = Number(btn.dataset.akJump);
-      const total = Math.max(1, root.offsetHeight - window.innerHeight);
-      const targetY = root.offsetTop + (i / (ACTS.length - 1)) * total;
-      if (window.UMSfx && window.UMSfx.glassSnap) window.UMSfx.glassSnap();
-      window.scrollTo({ top: targetY, behavior: "smooth" });
-    });
 
     update();
   }
