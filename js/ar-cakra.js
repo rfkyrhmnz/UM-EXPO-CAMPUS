@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261224d";
+  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261227h";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
   const SITE_AR_URL = "https://um-expo-campus.vercel.app/#ar-cakra";
@@ -147,7 +147,7 @@
           <div class="ar-controls">
             <div class="ar-cta-stack">
               <button type="button" class="btn btn--primary ar-big-btn" id="ar-launch-btn">
-                Lihat di Dunia Nyata (AR) ✦
+                Lihat di Dunia Nyata (AR)
               </button>
               <button type="button" class="btn btn--secondary ar-big-btn" id="ar-cam-btn">
                 Mode Kamera Live (Foto Bareng Cakra)
