@@ -563,6 +563,7 @@
       </div>
       <div class="prodi__acts">
         <button type="button" class="prodi__calc" data-calc-prodi="${esc(p.id)}">Cek UKT &amp; IPI →</button>
+        <button type="button" class="prodi__mini-act" data-career-prodi="${esc(p.id)}">Pohon Karier</button>
         <button type="button" class="prodi__mini-act" data-duel-prodi="${esc(p.id)}">Bandingkan VS</button>
         <button type="button" class="prodi__mini-act" data-ktm-fac="${esc(f.id)}" data-ktm-prodi="${esc(p.lvl + " " + p.n)}">KTM 2027</button>
         <button type="button" class="wish-btn" data-wish-toggle="${esc(p.id)}" aria-pressed="false"><span class="wish-btn__ic" aria-hidden="true">☆</span><span>Simpan</span></button>

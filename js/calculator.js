@@ -104,6 +104,8 @@ window.initCalculator = function () {
     }
     prevSnap = { dt: p.cap.dt, ketat: p.ketat, ipi: p.ipi.slice(), ukt: p.ukt.slice(), pcts };
 
+    window.dispatchEvent(new CustomEvent("um:calc-prodi-change", { detail: { f, p } }));
+
     if (track) trackEvent("calculator_click", { faculty: f.short, prodi: p.n });
   }
 

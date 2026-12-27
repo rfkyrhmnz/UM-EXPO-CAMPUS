@@ -287,6 +287,7 @@ window.initQuiz = function () {
     return {
       ranked,
       top,
+      uRiasec: prof.uRiasec,
       trackKey: prof.chosenTrack,
       trackLabel: trkLabels[prof.chosenTrack] || "Fleksibel (S1 / D4)",
       topDomKey: prof.topDom || "",
@@ -296,6 +297,10 @@ window.initQuiz = function () {
 
   function finish() {
     const res = compute(); window.__quizResult = res;
+    try {
+      localStorage.setItem("um_expo_quiz_v1", JSON.stringify({ uRiasec: res.uRiasec, topId: res.ranked[0] ? res.ranked[0].id : "" }));
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("um:profile-updated"));
     if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
     previewBlob = null; previewForRes = null; previewPromise = null;
     trackEvent("quiz_complete");

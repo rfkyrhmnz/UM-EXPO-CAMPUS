@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/editorial.css?v=20261226f">
   <link rel="stylesheet" href="css/liquid-glass.css?v=20261226j">
   <link rel="stylesheet" href="css/apple-spatial.css?v=20261227b">
+  <link rel="stylesheet" href="css/apple-insights.css?v=20261227c">
 </head>
 <body class="is-intro">
   <div class="scroll-bar" id="scroll-bar" aria-hidden="true"></div>
@@ -207,6 +208,9 @@
         <!-- Cek Peluang Cepat: Rapor SNBP & Skor UTBK (buka via pop up agar halaman tetap ringkas) -->
         <div class="finder-teaser mt-s" id="score-finder"></div>
 
+        <!-- Pohon Karier Lulusan Interaktif 80 Prodi + Rekomendasi UKM UM -->
+        <div class="career-tree mt-s" id="career-tree"></div>
+
         <!-- Bandingkan 2 Prodi UM Interaktif -->
         <div class="duel-shell mt-s" id="prodi-duel"></div>
       </div>
@@ -236,6 +240,7 @@
         <div class="card quiz" id="quiz-box" aria-live="polite"></div>
       </div>
       <div class="container">
+        <div class="academic-radar mt-s" id="academic-radar"></div>
         <div class="ktm-teaser mt-s" id="ktm-teaser"></div>
         <div class="ar-teaser mt-s" id="ar-teaser"></div>
       </div>
@@ -278,6 +283,9 @@
           </div>
           <div class="calc__out" id="calc-out" aria-live="polite"></div>
         </div>
+
+        <!-- Grafik Jalur Paling Hemat 8 Semester (Gaya Apple Screen Time) -->
+        <div class="cost-planner mt-s" id="cost-planner"></div>
 
         <h3 class="sub-h mt-s">Penentuan Golongan &amp; Banding UKT</h3>
         <div class="ukt-guide" id="ukt-guide" aria-label="Panduan penentuan golongan UKT dan banding keringanan UKT UM"></div>
@@ -467,15 +475,16 @@
 
   <script src="data/data.js?v=20261226b"></script>
   <script src="data/story-assets.js" defer></script>
-  <script src="js/main.js?v=20261227a"></script>
-  <script src="js/quiz.js?v=20261227a"></script>
-  <script src="js/calculator.js"></script>
-  <script src="js/interactive.js?v=20261227a"></script>
+  <script src="js/main.js?v=20261227c"></script>
+  <script src="js/quiz.js?v=20261227c"></script>
+  <script src="js/calculator.js?v=20261227c"></script>
+  <script src="js/interactive.js?v=20261227c"></script>
   <script src="js/ktm.js?v=20261225f"></script>
   <script src="js/ar-cakra.js?v=20261226f"></script>
   <script src="js/fluid-ripple.js?v=20261225c" defer></script>
   <script src="js/visual-craft.js?v=20261227a" defer></script>
   <script src="js/apple-spatial.js?v=20261227b" defer></script>
+  <script src="js/apple-insights.js?v=20261227c" defer></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     if (location.protocol === "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {

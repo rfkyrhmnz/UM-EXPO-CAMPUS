@@ -651,6 +651,7 @@ window.initInteractive = function () {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ snbpScores, utbkScores, snbpQuick, utbkQuick }));
       } catch (_) {}
+      window.dispatchEvent(new CustomEvent("um:profile-updated"));
     };
 
     /* Kartu ringkas di halaman Jurusan */
@@ -1329,6 +1330,8 @@ window.initInteractive = function () {
       if (bodyEl) bodyEl.scrollTop = 0;
       trackEvent("score_finder_open", { mode });
     };
+
+    window.openScoreFinder = openFinder;
 
     teaser.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-open-finder]");
