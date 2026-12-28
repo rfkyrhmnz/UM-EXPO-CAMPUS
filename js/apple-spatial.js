@@ -1,11 +1,10 @@
 /* ============================================================================
-   apple-spatial.js — 6 Futuristic Apple Tech Upgrades (100% Static Rp0)
+   apple-spatial.js — 5 Futuristic Apple Tech Upgrades (100% Static Rp0)
    1. Scroll-Driven Cinematic Showcase ala apple.com (#kenapa-um)
    2. Real-Time Optical Glass Lens Refraction (SVG feDisplacementMap)
    3. Adaptive Ambient Mesh (Jam Kota Malang WIB + Warna 10 Fakultas)
    4. Spatial Holographic Card Physics (Apple Card Titanium + 3D Gyroscope)
    5. visionOS Spatial Sound & Taptic Optical Press Feedback
-   6. NameDrop-Style "Beam Share" (QR + URL Deep-Link Receiver)
    ============================================================================ */
 (function () {
   "use strict";
@@ -13,10 +12,6 @@
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  const rpShort = (n) => n >= 1e6
-    ? "Rp" + (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jt"
-    : "Rp" + Math.round(n / 1000).toLocaleString("id-ID") + " rb";
 
   /* ==========================================================================
      #1. REAL-TIME OPTICAL GLASS LENS REFRACTION (SVG feDisplacementMap)
@@ -531,33 +526,10 @@
       } catch (_) {}
     };
 
-    const glassBeam = () => {
-      if (muted()) return;
-      const ctx = getAC();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        [523.25, 783.99, 987.77, 1174.66, 1318.51].forEach((freq, i) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          const st = now + i * 0.058;
-          o.type = i % 2 === 0 ? "sine" : "triangle";
-          o.frequency.setValueAtTime(freq, st);
-          o.frequency.exponentialRampToValueAtTime(freq * 1.015, st + 0.36);
-          g.gain.setValueAtTime(0.0001, st);
-          g.gain.linearRampToValueAtTime(0.036, st + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, st + 0.42);
-          o.connect(g).connect(ctx.destination);
-          o.start(st); o.stop(st + 0.45);
-        });
-      } catch (_) {}
-    };
-
     const attachToUMSfx = () => {
       window.UMSfx = window.UMSfx || {};
       window.UMSfx.glassTap = glassTap;
       window.UMSfx.glassSnap = glassSnap;
-      window.UMSfx.glassBeam = glassBeam;
     };
     attachToUMSfx();
     setTimeout(attachToUMSfx, 400);
@@ -606,200 +578,7 @@
   }
 
   /* ==========================================================================
-     #6. NAMEDROP-STYLE "BEAM SHARE" (QR + URL Deep-Link Receiver)
-     ========================================================================== */
-  function initBeamShare() {
-    const dlg = document.getElementById("beam-dialog");
-    if (!dlg || typeof FACULTIES === "undefined") return;
-
-    const allMap = new Map();
-    FACULTIES.forEach((f) => f.prodi.forEach((p) => allMap.set(p.id, { f, p })));
-
-    const fireNameDropAura = () => {
-      if (REDUCED) return;
-      const old = document.querySelector(".namedrop-aura");
-      if (old) old.remove();
-      const aura = document.createElement("div");
-      aura.className = "namedrop-aura";
-      aura.setAttribute("aria-hidden", "true");
-      aura.innerHTML = `<span class="namedrop-aura__glow"></span><span class="namedrop-aura__ring"></span>`;
-      document.body.appendChild(aura);
-      setTimeout(() => aura.remove(), 1200);
-    };
-
-    const buildBeamUrl = (kind, prodiIds) => {
-      const cleanIds = (prodiIds || []).filter((id) => allMap.has(id)).slice(0, 6);
-      const base = (location.protocol === "http:" || location.protocol === "https:")
-        ? `${location.origin}${location.pathname}`
-        : "https://um-expo-campus.vercel.app/";
-      const params = new URLSearchParams();
-      params.set("beam", `${kind === "quiz" ? "q" : "w"}:${cleanIds.join(",")}`);
-      const nm = window.UMVisitor && window.UMVisitor.first ? window.UMVisitor.first() : "";
-      if (nm) params.set("from", nm.slice(0, 18));
-      return `${base}?${params.toString()}`;
-    };
-
-    const renderProdiItems = (items) =>
-      `<ul class="beam-list">${items.map(({ f, p }) => {
-        const uktMin = p.ukt ? rpShort(p.ukt[0]) : "-";
-        const uktMax = p.ukt ? rpShort(p.ukt[p.ukt.length - 1]) : "-";
-        return `<li class="beam-item">
-          <div class="beam-item__l">
-            <span class="beam-item__fac"><i style="background:${f.color === "#FFFFFF" ? "#38BDF8" : f.color}"></i>${esc(f.short)} · ${esc(p.akr || "Unggul")}</span>
-            <strong>${esc(p.lvl)} ${esc(p.n)}</strong>
-            <small>DT 2026: ${p.cap ? p.cap.dt : "-"} kursi · UKT ${uktMin}–${uktMax}</small>
-          </div>
-        </li>`;
-      }).join("")}</ul>`;
-
-    const openSend = (kind, prodiIds) => {
-      const list = (prodiIds || []).map((id) => allMap.get(id)).filter(Boolean).slice(0, 6);
-      if (!list.length) return;
-      const url = buildBeamUrl(kind, list.map((x) => x.p.id));
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=6&color=081838&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
-      const title = kind === "quiz" ? "Bagikan Hasil Quiz UM 2027" : "Bagikan Prodi Incaran UM 2027";
-      const sub = kind === "quiz"
-        ? "Minta temanmu scan QR ini untuk langsung melihat Top 3 prodi hasil quiz-mu."
-        : "Minta teman atau orang tua scan QR ini untuk langsung membuka daftar prodi incaranmu di HP mereka.";
-
-      /* Tutup modal lain dulu agar dialog Beam tampil bersih di lapisan teratas */
-      document.querySelectorAll("dialog[open]").forEach((d) => { if (d !== dlg) d.close(); });
-
-      fireNameDropAura();
-      if (window.UMSfx && window.UMSfx.glassBeam) window.UMSfx.glassBeam();
-      if (navigator.vibrate) { try { navigator.vibrate([12, 40, 18]); } catch (_) {} }
-
-      dlg.innerHTML = `
-        <div class="beam-dlg__head">
-          <div>
-            <span class="beam-dlg__pill">Bagikan QR · UM 2027</span>
-            <h3 id="beam-dialog-title">${esc(title)}</h3>
-          </div>
-          <button type="button" class="dlg__close" data-beam-close aria-label="Tutup Beam Share">✕</button>
-        </div>
-        <div class="beam-dlg__body">
-          <p class="beam-sub">${esc(sub)}</p>
-          <div class="beam-qr-stage">
-            <div class="beam-qr-frame">
-              <img src="${qrSrc}" alt="QR Code Beam Share UM 2027" width="192" height="192">
-            </div>
-            <span class="beam-qr-hint">Arahkan kamera iPhone / Android ke QR untuk langsung menerima</span>
-          </div>
-          ${renderProdiItems(list)}
-          <div class="beam-acts">
-            <button type="button" class="btn btn--accent" data-beam-copy="${esc(url)}">Salin Tautan</button>
-            <button type="button" class="btn btn--glass" data-beam-native="${esc(url)}">Kirim Langsung ↗</button>
-          </div>
-          <p class="beam-status" id="beam-status" role="status" aria-live="polite"></p>
-        </div>`;
-
-      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
-    };
-
-    const openReceive = (kind, prodiIds, fromName) => {
-      const list = (prodiIds || []).map((id) => allMap.get(id)).filter(Boolean).slice(0, 6);
-      if (!list.length) return;
-      const who = fromName ? esc(fromName) : "Temanmu";
-      const what = kind === "q" ? "Top 3 Hasil Quiz Jurusan UM 2027" : "Daftar Prodi Incaran UM 2027";
-
-      fireNameDropAura();
-      if (window.UMSfx && window.UMSfx.glassBeam) window.UMSfx.glassBeam();
-
-      dlg.innerHTML = `
-        <div class="beam-dlg__head">
-          <div>
-            <span class="beam-dlg__pill">Kiriman dari Teman · UM 2027</span>
-            <h3 id="beam-dialog-title">${who} Berbagi Pilihan UM!</h3>
-          </div>
-          <button type="button" class="dlg__close" data-beam-close aria-label="Tutup Beam diterima">✕</button>
-        </div>
-        <div class="beam-dlg__body">
-          <p class="beam-sub"><strong>${who}</strong> baru saja mengirimkan <strong>${what}</strong> ke kamu. Yuk lihat atau simpan buat dibandingin bareng!</p>
-          ${renderProdiItems(list)}
-          <div class="beam-acts ${list.length < 2 ? "beam-acts--single" : ""}">
-            <button type="button" class="btn btn--accent" data-beam-import="${esc(list.map((x) => x.p.id).join(","))}">★ Simpan ke Incaranku</button>
-            ${list.length >= 2 ? `<button type="button" class="btn btn--glass" data-beam-duel="${esc(list[0].p.id)}" data-beam-duel-b="${esc(list[1].p.id)}">Bandingkan #1 vs #2 →</button>` : ""}
-          </div>
-          <p class="beam-status" id="beam-status" role="status" aria-live="polite"></p>
-        </div>`;
-
-      if (!dlg.open) dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
-    };
-
-    dlg.addEventListener("click", async (e) => {
-      if (e.target === dlg || e.target.closest("[data-beam-close]")) {
-        dlg.close();
-        return;
-      }
-      const copyBtn = e.target.closest("[data-beam-copy]");
-      if (copyBtn) {
-        const st = dlg.querySelector("#beam-status");
-        try {
-          await navigator.clipboard.writeText(copyBtn.dataset.beamCopy);
-          if (st) st.textContent = "Tautan berhasil disalin.";
-        } catch (_) {
-          if (st) st.textContent = copyBtn.dataset.beamCopy;
-        }
-        return;
-      }
-      const natBtn = e.target.closest("[data-beam-native]");
-      if (natBtn) {
-        const url = natBtn.dataset.beamNative;
-        const text = `Yuk lihat pilihan prodi incaranku di Universitas Negeri Malang (UM 2027): ${url}`;
-        if (navigator.share) {
-          try { await navigator.share({ title: "Pilihan Prodi UM 2027", text, url }); return; } catch (_) {}
-        }
-        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
-        return;
-      }
-      const impBtn = e.target.closest("[data-beam-import]");
-      if (impBtn) {
-        const ids = impBtn.dataset.beamImport.split(",").filter(Boolean);
-        if (window.UMWishlist && window.UMWishlist.addMany) {
-          const added = window.UMWishlist.addMany(ids);
-          const st = dlg.querySelector("#beam-status");
-          if (st) st.textContent = added > 0 ? `✓ ${added} prodi berhasil disimpan ke Prodi Incaranmu!` : "Semua prodi ini sudah ada di daftar incaranmu!";
-          if (window.UMSfx && window.UMSfx.star) window.UMSfx.star();
-        }
-        return;
-      }
-      const duelBtn = e.target.closest("[data-beam-duel]");
-      if (duelBtn) {
-        dlg.close();
-        if (window.compareProdiPair) window.compareProdiPair(duelBtn.dataset.beamDuel, duelBtn.dataset.beamDuelB);
-      }
-    });
-
-    window.UMBeamShare = { open: openSend, receive: openReceive };
-
-    /* Cek parameter URL ?beam=w:id1,id2&from=Nama saat halaman dibuka teman */
-    const checkIncomingBeam = () => {
-      try {
-        const params = new URLSearchParams(location.search);
-        const raw = params.get("beam");
-        if (!raw) return;
-        const m = raw.match(/^([wq]):([a-z0-9,-]+)$/i);
-        if (!m) return;
-        const kind = m[1].toLowerCase();
-        const ids = m[2].split(",").filter((id) => allMap.has(id));
-        const from = (params.get("from") || "").trim().slice(0, 20);
-        if (!ids.length) return;
-        /* Bersihkan query URL agar reload tidak memunculkan pop-up berulang */
-        try {
-          const clean = `${location.pathname}${location.hash || ""}`;
-          history.replaceState(null, "", clean);
-        } catch (_) {}
-
-        const trigger = () => setTimeout(() => openReceive(kind, ids, from), 420);
-        if (!document.body.classList.contains("is-intro")) trigger();
-        else window.addEventListener("um:intro-ready", trigger, { once: true });
-      } catch (_) {}
-    };
-    checkIncomingBeam();
-  }
-
-  /* ==========================================================================
-     INIT SEMUA 6 SISTEM APPLE SPATIAL
+     INIT SEMUA 5 SISTEM APPLE SPATIAL
      ========================================================================== */
   const boot = () => {
     initOpticalRefraction();
@@ -807,7 +586,6 @@
     initScrollShowcase();
     initSpatialCards();
     initVisionOSSound();
-    initBeamShare();
   };
 
   if (document.readyState === "loading") {

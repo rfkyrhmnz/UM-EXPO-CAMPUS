@@ -1517,7 +1517,6 @@ window.initInteractive = function () {
         ${list.length ? `<div class="wish-dlg__share">
           <button type="button" class="btn btn--primary wish-dlg__wa" data-wish-wa>Kirim ke WhatsApp ↗</button>
           <button type="button" class="btn btn--secondary wish-dlg__dl" data-wish-dl>Unduh Kartu Incaran</button>
-          <button type="button" class="btn wish-dlg__beam" data-wish-beam>Bagikan via QR ke Teman</button>
         </div>
         <div class="wish-dlg__foot">
           ${list.length >= 2 ? `<button type="button" class="btn btn--accent" data-wish-compare>Bandingkan 2 Prodi Teratas →</button>` : `<span class="wish-dlg__hint">Simpan 1 prodi lagi untuk langsung dibandingkan berdampingan.</span>`}
@@ -1844,10 +1843,6 @@ window.initInteractive = function () {
         if (calc) {
           dlg.close();
           if (window.selectCalcProdi) window.selectCalcProdi(calc.dataset.wishCalc);
-          return;
-        }
-        if (e.target.closest("[data-wish-beam]")) {
-          if (window.UMBeamShare) window.UMBeamShare.open("wish", ids);
           return;
         }
         if (e.target.closest("[data-wish-wa]")) {
