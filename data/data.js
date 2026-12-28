@@ -661,7 +661,7 @@ const IMAGES = {
   gallery: [
     { src: "assets/img/kampus-udara.jpg", tag: "Graha Rektorat", alt: "Foto udara Gedung Graha Rektorat dan kawasan Kampus 1 Universitas Negeri Malang", caption: "Gedung Graha Rektorat & Kampus 1 UM", desc: "Gedung Graha Rektorat modern di bundaran utama Kampus 1 Jl. Semarang yang dikelilingi gedung fakultas.", credit: "Foto: Universitas Negeri Malang, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/rektorat-um.jpg", tag: "Fakultas Kedokteran", alt: "Gedung Fakultas Kedokteran Universitas Negeri Malang tampak depan", caption: "Gedung Fakultas Kedokteran (FK) UM", desc: "Bangunan ikonik berlambang UM (eks Gedung Rektorat A1) yang kini difungsikan sebagai Gedung Fakultas Kedokteran.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
-    { src: "assets/img/graha-cakrawala.jpg", tag: "Auditorium Utama", alt: "Gedung Graha Cakrawala Universitas Negeri Malang", caption: "Graha Cakrawala (Gracha)", desc: "Gedung serbaguna utama UM berkapasitas hingga ~6.000 orang untuk PKKMB, wisuda, seminar nasional, dan festival kampus.", credit: "Foto: Handoko, CC BY-SA 4.0 (Wikimedia Commons)" },
+    { src: "assets/img/graha-cakrawala.jpg", tag: "Auditorium Utama", alt: "Gedung Graha Cakrawala Universitas Negeri Malang", caption: "Graha Cakrawala (Gracak)", desc: "Gedung serbaguna utama UM berkapasitas hingga ~6.000 orang untuk PKKMB, wisuda, seminar nasional, dan festival kampus.", credit: "Foto: Handoko, CC BY-SA 4.0 (Wikimedia Commons)" },
     { src: "assets/img/perpus-um.jpg", tag: "Perpustakaan Pusat", alt: "Tampak depan Gedung UPT Perpustakaan Pusat Universitas Negeri Malang", caption: "UPT Perpustakaan Pusat UM", desc: "Spot belajar favorit mahasiswa dengan koleksi buku cetak, akses e-journal global, dan ruang baca ber-AC.", credit: "UPT Perpustakaan Pusat UM" },
     { src: "assets/img/spot-masjid-al-hikmah.jpg?v=um2026b", tag: "Masjid Kampus", alt: "Tampak depan Gedung Masjid Al-Hikmah Universitas Negeri Malang saat senja", caption: "Masjid Al-Hikmah UM", desc: "Masjid kampus 3 lantai berkapasitas ribuan jemaah dengan fasad kisi putih modern dan kubah hijau ikonik di Kampus 1.", credit: "Masjid Al-Hikmah UM" },
     { src: "assets/img/gerbang-semarang.jpg", tag: "Gerbang Utama", alt: "Gerbang utama Kampus 1 Universitas Negeri Malang di Jalan Semarang", caption: "Gerbang Jl. Semarang (Kampus 1)", desc: "Akses utama kampus induk UM di Jl. Semarang No. 5 berlatar pegunungan Malang, sangat dekat area kos & kuliner.", credit: "Foto: pujiati, CC BY-SA 4.0 (Wikimedia Commons)" },
@@ -761,7 +761,7 @@ const CAMPUS_SPOTS = [
     img: "assets/img/graha-cakrawala.jpg",
     alt: "Tampak depan Gedung Auditorium Graha Cakrawala Universitas Negeri Malang",
     credit: "Graha Cakrawala UM · CC BY-SA 4.0",
-    title: "Graha Cakrawala (Gracha)",
+    title: "Graha Cakrawala (Gracak)",
     desc: "Auditorium serbaguna terbesar di UM berkapasitas sekitar 6.000 orang yang menjadi asal nama maskot Cakra. Dilengkapi panggung besar, layar LED, sistem tata suara gedung, dan parkir basement untuk wisuda, PKKMB, seminar nasional, dan konser kampus.",
     chips: ["Kapasitas ~6.000", "Panggung & LED", "Parkir Basement"] },
   { cat: "olahraga", icon: "stage", tag: "Seni & Konvensi", color: "#7E22CE",
