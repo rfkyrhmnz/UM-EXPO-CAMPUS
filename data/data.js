@@ -98,7 +98,7 @@ const CAKRA = {
     { sec: "quiz",         tag: "Quiz 12 Soal",       msg: "Bingung pilih dari 80 prodi? Coba Quiz 12 soal biar langsung dapat poster hasilnya!", cta: "Mulai quiz", action: "open-quiz" },
     { sec: "daftar",       tag: "Bebas Uang Pangkal", msg: "Kabar baik: jalur SNBP & SNBT di UM bebas IPI (uang pangkal), cukup UKT aja!", cta: "Cek UKT", href: "#biaya" },
     { sec: "biaya",        tag: "UKT & Beasiswa",     msg: "UKT UM dibagi 7 golongan mulai Rp500 rb/smt, plus ada KIP Kuliah & beasiswa!", cta: "Hitung UKT", href: "#biaya" },
-    { sec: "kampus",       tag: "Suasana & UKM",      msg: "Di UM ada puluhan UKM seru dari riset, seni, olahraga, sampai pecinta alam!", cta: "Lihat UKM", href: "#kampus" },
+    { sec: "kampus",       tag: "Fasilitas & UKM",    msg: "Di UM ada puluhan UKM seru dari riset, seni, olahraga, sampai pecinta alam!", cta: "Lihat UKM", href: "#kampus" },
     { sec: "faq",          tag: "Tanya Cakra",        msg: "Masih ragu soal lintas jurusan, SMK, atau kelas internasional? Cek FAQ di sini!", cta: "Baca FAQ", href: "#faq" },
     { sec: "kontak",       tag: "Kanal Resmi",        msg: "Siap daftar UM? Cek langsung portal seleksi & akun resmi UM di sini ya!", cta: "Ke beranda", href: "#beranda" },
   ],

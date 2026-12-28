@@ -677,7 +677,6 @@
   function bootAll() {
     /* Wait 1 frame so main.js renderCampus/renderStats finishes mounting DOM */
     requestAnimationFrame(() => {
-      initLiquidGallery();
       initLiquidGlass();
       initVolumetricStage();
       initAdaptiveTopbar();

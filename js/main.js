@@ -424,7 +424,7 @@
     { type: "scroll", value: "jurusan", hint: "Lihat 10 fakultas →" },
     { type: "scroll", value: "jurusan", hint: "Lihat 80 prodi →" },
     { type: "scroll", value: "daftar",  hint: "Cek 3 jalur masuk →" },
-    { type: "scroll", value: "kampus",  hint: "Intip suasana kampus →" },
+    { type: "scroll", value: "kampus",  hint: "Lihat fasilitas & UKM →" },
   ];
   function renderStats() {
     const grid = $("#stats-grid");
@@ -1115,42 +1115,8 @@
     }
   }
 
-  /* ---------- Kehidupan kampus ---------- */
+  /* ---------- Fasilitas kampus & UKM ---------- */
   function setupCampus() {
-    const g = IMAGES.gallery;
-    $("#carousel").innerHTML = `<div class="carousel__stage">
-        <div class="carousel__track" id="c-track" tabindex="0" aria-label="Geser untuk melihat ${g.length} foto kampus UM">${g.map((p, i) => `
-      <figure class="slide lb-trigger" role="group" aria-roledescription="slide" aria-label="Foto ${i + 1} dari ${g.length}" data-lb-group="gallery" data-lb-idx="${i}" tabindex="0">
-        <img src="${p.src}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
-        ${p.tag ? `<span class="slide__tag">${esc(p.tag)}</span>` : ""}
-        <span class="lb-cue" aria-hidden="true">⤢</span>
-        <figcaption><strong>${esc(p.caption)}</strong>${p.desc ? `<span class="slide__desc">${esc(p.desc)}</span>` : ""}<span class="small">${esc(p.credit)}</span></figcaption></figure>`).join("")}</div>
-        <button type="button" class="carousel__arrow carousel__arrow--prev" id="c-prev" aria-label="Foto sebelumnya">‹</button>
-        <button type="button" class="carousel__arrow carousel__arrow--next" id="c-next" aria-label="Foto berikutnya">›</button>
-      </div>
-      <div class="carousel__bar">
-        <div class="carousel__dots" id="c-dots" aria-hidden="true">${g.map((_, i) => `<button type="button" class="c-dot${i === 0 ? " is-on" : ""}" data-ci="${i}" tabindex="-1"></button>`).join("")}</div>
-        <span class="carousel__count" id="c-count">1 / ${g.length}</span>
-      </div>`;
-    const tr = $("#c-track"), slides = [...tr.querySelectorAll(".slide")], dots = [...document.querySelectorAll("#c-dots .c-dot")], cnt = $("#c-count");
-    const cPrev = $("#c-prev"), cNext = $("#c-next");
-    const slideStep = () => { const s = tr.querySelector(".slide"); return s ? s.offsetWidth + 14 : tr.clientWidth * 0.85; };
-    const syncDots = () => {
-      const idx = Math.max(0, Math.min(g.length - 1, Math.round(tr.scrollLeft / Math.max(1, slideStep()))));
-      const maxScroll = Math.max(0, tr.scrollWidth - tr.clientWidth);
-      dots.forEach((d, k) => d.classList.toggle("is-on", k === idx));
-      slides.forEach((sl, k) => sl.classList.toggle("is-active", k === idx));
-      if (cnt) cnt.textContent = `${idx + 1} / ${g.length}`;
-      if (cPrev) cPrev.disabled = tr.scrollLeft <= 4;
-      if (cNext) cNext.disabled = maxScroll > 0 && tr.scrollLeft >= maxScroll - 4;
-    };
-    if (cPrev) cPrev.onclick = () => tr.scrollBy({ left: -slideStep(), behavior: "smooth" });
-    if (cNext) cNext.onclick = () => tr.scrollBy({ left: slideStep(), behavior: "smooth" });
-    dots.forEach((d) => (d.onclick = () => tr.scrollTo({ left: +d.dataset.ci * slideStep(), behavior: "smooth" })));
-    tr.addEventListener("scroll", syncDots, { passive: true });
-    window.addEventListener("resize", syncDots, { passive: true });
-    syncDots();
-
     /* Video profil resmi UM */
     if (typeof CAMPUS_VIDEOS !== "undefined" && CAMPUS_VIDEOS.length && $("#campus-video")) {
       const vBox = $("#campus-video");
