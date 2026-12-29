@@ -929,8 +929,7 @@ input.input {
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
   border-bottom: 1px solid rgba(255, 255, 255, .14);
 }
-.ktm-seg,
-.ar-seg {
+.ktm-seg {
   border-radius: 999px;
   padding: 4px;
   background: rgba(232, 237, 247, .82);
@@ -939,12 +938,10 @@ input.input {
   border: 1px solid rgba(11, 25, 54, .09);
   box-shadow: inset 0 1px 2px rgba(11, 25, 54, .06);
 }
-.ktm-seg__btn,
-.ar-seg__btn {
+.ktm-seg__btn {
   border-radius: 999px;
 }
-.ktm-seg__btn.is-active,
-.ar-seg__btn.is-active {
+.ktm-seg__btn.is-active {
   background: linear-gradient(180deg, #172B59 0%, #091533 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 14px -6px rgba(7, 20, 46, .45);
 }
@@ -971,14 +968,6 @@ input.input {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .26),
     0 24px 52px -20px rgba(3, 10, 28, .55);
-}
-.ar-bubble {
-  border-radius: 16px;
-  background: rgba(9, 20, 46, .68);
-  backdrop-filter: blur(22px) saturate(1.9);
-  -webkit-backdrop-filter: blur(22px) saturate(1.9);
-  border: 1px solid rgba(255, 209, 92, .48);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
 }
 .ar-chip {
   background: rgba(255, 255, 255, .78);
@@ -1412,16 +1401,10 @@ input.input {
     padding: 14px 14px 20px;
   }
   .ar-stage {
-    aspect-ratio: 5 / 6;
-    max-height: 48dvh;
+    aspect-ratio: 1 / 1;
+    max-height: 44dvh;
   }
-  .ar-bubble {
-    margin: 10px 10px 0;
-    font-size: .74rem;
-    padding: 7px 11px;
-  }
-  .ar-chip,
-  .ar-seg__btn {
+  .ar-chip {
     min-height: 42px;
   }
 

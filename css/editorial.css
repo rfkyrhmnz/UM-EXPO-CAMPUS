@@ -2499,12 +2499,6 @@ body.intro-done .hero__backdrop img.hero__img {
 .ar-stage.is-navy {
   background: radial-gradient(circle at 50% 42%, #1C3E82 0%, #091B3E 68%, #040E24 100%);
 }
-.ar-stage.is-light {
-  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #DCE6F4 100%);
-}
-.ar-stage.is-gold {
-  background: radial-gradient(circle at 50% 38%, #FFF7DC 0%, #F5D06B 55%, #1A3163 100%);
-}
 
 .ar-mv-host {
   position: relative;
@@ -2527,29 +2521,6 @@ body.intro-done .hero__backdrop img.hero__img {
   height: 68%;
   object-fit: contain;
   border-radius: 16px;
-}
-.ar-bubble {
-  position: relative;
-  order: -1;
-  flex: 0 0 auto;
-  margin: 12px 12px 0;
-  z-index: 3;
-  padding: 9px 13px;
-  border-radius: 13px;
-  background: rgba(7, 20, 46, .84);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 200, 61, .52);
-  color: #FFFFFF;
-  font: 600 .78rem/1.4 var(--font-body);
-  text-align: center;
-  pointer-events: none;
-}
-.ar-bubble.is-pop {
-  animation: arPop .28s cubic-bezier(.22, 1.4, .36, 1);
-}
-@keyframes arPop {
-  0% { opacity: .6; transform: translateY(-4px) scale(.97); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .ar-tip {
   margin: 0;
@@ -2632,30 +2603,6 @@ body.intro-done .hero__backdrop img.hero__img {
 .ar-chip.is-active {
   background: var(--ed-midnight);
   border-color: var(--ed-midnight);
-  color: #FFFFFF;
-}
-.ar-seg {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--ed-stone);
-  border: 1px solid var(--ed-rule);
-}
-.ar-seg__btn {
-  min-height: 38px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--ed-ink-soft);
-  font: 700 .76rem var(--font-head);
-  cursor: pointer;
-  transition: background .16s ease, color .16s ease;
-}
-.ar-seg__btn.is-active {
-  background: var(--ed-midnight);
   color: #FFFFFF;
 }
 

@@ -2,7 +2,7 @@
    ar-cakra.js — Studio 3D & Augmented Reality (AR) Maskot Cakra UM
    100% gratis (Rp0 selamanya, tanpa server/kredit):
    - Model 3D PBR statis bersih tanpa orphan/query param: assets/models/cakra-3d-v9.glb
-   - Putar 360°, zoom, ganti latar studio, sapaan interaktif Cakra 2027
+   - Putar 360°, zoom, reset sudut
    - AR Dunia Nyata:
        * Android: WebXR (ARCore langsung di Chrome) + Google Scene Viewer (fallback & link langsung)
        * iPhone/iPad: Apple AR Quick Look (konversi USDZ otomatis di browser)
@@ -14,21 +14,6 @@
   const MODEL_URL = "assets/models/cakra-3d-v9.glb";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
-
-  const QUOTES = {
-    sapa: [
-      "Halo calon Maba UM 2027! Putar aku 360° atau hadirkan aku langsung di mejamu pakai AR ya!",
-      "Hai pejuang PTN 2027! Cakra siap nemenin persiapanmu menembus Universitas Negeri Malang!",
-    ],
-    semangat: [
-      "Bismillah SNBP, SNBT, atau Mandiri 2027 lolos prodi impianmu di UM! Semangat terus ya!",
-      "Jangan ragu pilih UM! 10 fakultas, 80 prodi, dan akreditasi Unggul siap jadi rumah belajarmu!",
-    ],
-    fakta: [
-      "Fun fact: UM berdiri sejak 1954 dan dijuluki The Learning University dengan 3 kampus di Malang & Blitar!",
-      "Di UM tersedia puluhan UKM aktif, fasilitas Graha Cakrawala (Gracak), sampai peluang exchange ke luar negeri!",
-    ],
-  };
 
   function detectPlatform() {
     const ua = navigator.userAgent || "";
@@ -91,8 +76,6 @@
 
     const state = {
       autoRotate: false,
-      theme: "navy", /* navy | light | gold */
-      quoteIdx: 0,
       mvMounted: false,
     };
 
@@ -166,7 +149,7 @@
         ? "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look di Safari iPhone & iPad."
         : "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look (iPhone) dan AR Chrome / Scene Viewer (Android).";
 
-    /* 2. Build Modal Dialog 3D & AR Cakra (ringan, murni 3D + AR native iPhone & Android) */
+    /* 2. Build Modal Dialog 3D & AR Cakra (ringkas: panggung 3D murni + tombol AR + Putar/Reset) */
     dlg.innerHTML = `
       <div class="ar-dlg__head">
         <div>
@@ -181,9 +164,6 @@
             <div class="ar-stage is-navy" id="ar-stage">
               <div class="ar-mv-host" id="ar-mv-host">
                 <img class="ar-fallback-poster" src="${POSTER_URL}" alt="Memuat model 3D Cakra UM">
-              </div>
-              <div class="ar-bubble" id="ar-bubble" aria-live="polite">
-                Halo calon Maba UM 2027! Putar aku 360° atau hadirkan di mejamu lewat AR ya!
               </div>
             </div>
             <p class="ar-tip" id="ar-tip" role="status" aria-live="polite">Geser untuk memutar Cakra 360° · Cubit atau scroll untuk perbesar.</p>
@@ -207,32 +187,12 @@
                 <button type="button" class="ar-chip" id="ar-reset-btn">Reset Sudut</button>
               </div>
             </div>
-
-            <div class="ar-field">
-              <span class="ar-lbl">Suasana Latar 3D</span>
-              <div class="ar-seg" role="group" aria-label="Pilih warna suasana latar 3D">
-                <button type="button" class="ar-seg__btn is-active" data-ar-theme="navy">Studio UM</button>
-                <button type="button" class="ar-seg__btn" data-ar-theme="light">Terang</button>
-                <button type="button" class="ar-seg__btn" data-ar-theme="gold">Emas Expo</button>
-              </div>
-            </div>
-
-            <div class="ar-field">
-              <span class="ar-lbl">Ajak Cakra Menyapa</span>
-              <div class="ar-toggles">
-                <button type="button" class="ar-chip" data-ar-say="sapa">Sapa Maba 2027</button>
-                <button type="button" class="ar-chip" data-ar-say="semangat">Semangat Lolos</button>
-                <button type="button" class="ar-chip" data-ar-say="fakta">Fakta Seru UM</button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     `;
 
-    const stageEl = $("#ar-stage", dlg);
     const mvHost = $("#ar-mv-host", dlg);
-    const bubbleEl = $("#ar-bubble", dlg);
     const tipEl = $("#ar-tip", dlg);
     const launchBtn = $("#ar-launch-btn", dlg);
     const androidSvLink = $("#ar-android-sv", dlg);
@@ -240,13 +200,6 @@
     const resetBtn = $("#ar-reset-btn", dlg);
 
     let mvEl = null;
-
-    function setBubble(text) {
-      bubbleEl.textContent = text;
-      bubbleEl.classList.remove("is-pop");
-      void bubbleEl.offsetWidth;
-      bubbleEl.classList.add("is-pop");
-    }
 
     function showPlatformArHint() {
       if (platform.isAndroid) {
@@ -296,7 +249,7 @@
       mvEl.setAttribute("shadow-softness", "0.75");
       mvEl.setAttribute("exposure", "1.06");
       mvEl.setAttribute("environment-image", "neutral");
-      mvEl.setAttribute("camera-orbit", "10deg 80deg 118%");
+      mvEl.setAttribute("camera-orbit", "10deg 80deg 122%");
       mvEl.setAttribute("min-camera-orbit", "auto 25deg 72%");
       mvEl.setAttribute("max-camera-orbit", "auto 115deg 185%");
       /* Sembunyikan tombol AR bawaan model-viewer karena kita pakai CTA terpadu sendiri */
@@ -350,8 +303,6 @@
         if (window.trackEvent) window.trackEvent("ar_cakra_native_launch");
         return;
       }
-      /* Jika browser Android (Firefox, browser bawaan HP, atau WebView WA/IG) menandai canActivateAR = false,
-         buka langsung Google Scene Viewer secara sinkron agar tetap bisa tampil di ruang nyata! */
       if (platform.isAndroid && androidSvLink) {
         tipEl.textContent = "Membuka Google Scene Viewer di Android…";
         androidSvLink.click();
@@ -374,7 +325,7 @@
     resetBtn.addEventListener("click", () => {
       if (!mvEl) return;
       if (typeof mvEl.resetTurntableRotation === "function") mvEl.resetTurntableRotation(0);
-      mvEl.cameraOrbit = "10deg 80deg 118%";
+      mvEl.cameraOrbit = "10deg 80deg 122%";
       mvEl.fieldOfView = "auto";
       if (window.UMSfx) window.UMSfx.pop();
     });
@@ -382,35 +333,11 @@
     dlg.addEventListener("click", (e) => {
       if (e.target.closest("[data-ar-close]")) {
         closeArDialog();
-        return;
-      }
-      const thBtn = e.target.closest("[data-ar-theme]");
-      if (thBtn) {
-        const th = thBtn.dataset.arTheme;
-        state.theme = th;
-        stageEl.classList.remove("is-navy", "is-light", "is-gold");
-        stageEl.classList.add(`is-${th}`);
-        dlg.querySelectorAll("[data-ar-theme]").forEach((b) => b.classList.toggle("is-active", b === thBtn));
-        if (window.UMSfx) window.UMSfx.pop();
-        return;
-      }
-      const sayBtn = e.target.closest("[data-ar-say]");
-      if (sayBtn) {
-        const key = sayBtn.dataset.arSay;
-        const pool = QUOTES[key] || QUOTES.sapa;
-        state.quoteIdx = (state.quoteIdx + 1) % pool.length;
-        const nm = getVisitorName();
-        let line = pool[state.quoteIdx];
-        if (nm && key === "sapa") line = `Halo ${nm}! Putar aku 360° atau hadirkan aku langsung di mejamu lewat AR ya!`;
-        setBubble(line);
-        if (window.UMSfx) window.UMSfx.star();
       }
     });
 
     async function openArCakra() {
       if (window.UMSfx) window.UMSfx.pop();
-      const nm = getVisitorName();
-      if (nm) setBubble(`Halo ${nm}! Putar aku 360° atau hadirkan langsung di mejamu lewat AR ya!`);
       scrim.hidden = false;
       if (!dlg.open) {
         /* Gunakan .show() (bukan .showModal()) agar bebas konflik Top Layer dengan WebXR Android */
