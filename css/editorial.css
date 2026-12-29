@@ -2508,8 +2508,7 @@ body.intro-done .hero__backdrop img.hero__img {
 .ar-shutter[hidden],
 .ar-fs-snap[hidden],
 .ar-glass-pill[hidden],
-.ar-snap-bar[hidden],
-.ar-qr-card[hidden] { display: none !important; }
+.ar-snap-bar[hidden] { display: none !important; }
 
 .ar-mv-host {
   position: relative;
@@ -2597,8 +2596,10 @@ body.intro-done .hero__backdrop img.hero__img {
 .ar-glass-pill:active {
   transform: scale(.94);
 }
-.ar-glass-pill--gold {
-  border-color: rgba(255, 209, 92, .72);
+.ar-glass-pill--gold,
+.ar-glass-pill.is-active {
+  border-color: rgba(255, 209, 92, .78);
+  background: rgba(14, 34, 78, .78);
   color: #FFE082;
 }
 .ar-glass-circle {
@@ -3056,38 +3057,6 @@ model-viewer[ar-status="object-placed"] .ar-wasd-hint {
   justify-content: center;
   text-align: center;
   font-size: .9rem;
-}
-.ar-qr-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 12px;
-  border-radius: 14px;
-  background: #FFFFFF;
-  border: 1.5px solid rgba(11, 25, 54, .18);
-}
-.ar-qr-card__img {
-  flex: none;
-  padding: 6px;
-  border-radius: 10px;
-  background: #FFFFFF;
-  border: 1px solid var(--ed-rule);
-}
-.ar-qr-card__img img {
-  display: block;
-  width: 96px;
-  height: 96px;
-}
-.ar-qr-card__txt strong {
-  display: block;
-  font: 800 .86rem/1.25 var(--font-head);
-  color: var(--ed-ink);
-  margin-bottom: 4px;
-}
-.ar-qr-card__txt p {
-  margin: 0;
-  font: 500 .76rem/1.45 var(--font-body);
-  color: var(--ed-ink-soft);
 }
 .ar-field {
   display: grid;

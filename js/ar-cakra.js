@@ -71,6 +71,7 @@
       theme: "navy",       /* navy | light | gold */
       camOn: false,
       camFs: false,
+      gyroOn: false,
       camFacing: "environment",
       camStream: null,
       lastBlob: null,
@@ -174,8 +175,9 @@
 
               <div class="ar-stage-bar ar-cam-top" id="ar-cam-top" hidden>
                 <div class="ar-cam-top__left">
-                  <button type="button" class="ar-glass-pill" id="ar-flip-btn" aria-label="Balik kamera depan atau belakang">Balik Kamera</button>
-                  <button type="button" class="ar-glass-pill" id="ar-fs-reset-btn" aria-label="Reset posisi Cakra">Reset</button>
+                  <button type="button" class="ar-glass-pill" id="ar-gyro-btn" aria-pressed="false" hidden>Kunci Lantai</button>
+                  <button type="button" class="ar-glass-pill" id="ar-fs-reset-btn" aria-label="Taruh ulang posisi Cakra">Taruh Ulang</button>
+                  <button type="button" class="ar-glass-pill" id="ar-flip-btn" aria-label="Balik kamera depan atau belakang">Balik</button>
                 </div>
                 <button type="button" class="ar-glass-circle" id="ar-cam-stop" aria-label="Tutup mode layar penuh">✕</button>
               </div>
@@ -213,17 +215,7 @@
               <button type="button" class="btn btn--secondary ar-big-btn" id="ar-launch-btn">
                 Lihat di Dunia Nyata (AR Sistem)
               </button>
-              <p class="ar-cta-note">Pakai <strong>Kamera AR + Joystick</strong> untuk layar penuh di iPhone &amp; Android, atau <strong>AR Sistem</strong> (joystick overlay aktif otomatis di Android Chrome WebXR).</p>
-            </div>
-
-            <div class="ar-qr-card" id="ar-qr-card" hidden>
-              <div class="ar-qr-card__img">
-                <img id="ar-qr-img" alt="QR Code buka AR Cakra UM di HP" width="112" height="112">
-              </div>
-              <div class="ar-qr-card__txt">
-                <strong>Buka AR di HP-mu!</strong>
-                <p>AR dunia nyata (Quick Look / WebXR) berjalan di iPhone &amp; Android. Scan QR ini lewat kamera HP, atau pakai <em>Kamera AR + Joystick</em> di laptop ini.</p>
-              </div>
+              <p class="ar-cta-note">Pakai <strong>Kamera AR + Joystick</strong> untuk layar penuh dengan Giroskop Kunci Lantai di iPhone &amp; Android, atau <strong>AR Sistem</strong> (joystick overlay aktif di Android Chrome WebXR).</p>
             </div>
 
             <div class="ar-field">
@@ -268,6 +260,7 @@
     const camVideo = $("#ar-cam-video", dlg);
     const camTop = $("#ar-cam-top", dlg);
     const snapBtn = $("#ar-snap-btn", dlg);
+    const gyroBtn = $("#ar-gyro-btn", dlg);
     const flipBtn = $("#ar-flip-btn", dlg);
     const fsResetBtn = $("#ar-fs-reset-btn", dlg);
     const camStopBtn = $("#ar-cam-stop", dlg);
@@ -281,8 +274,6 @@
     const snapThumb = $("#ar-snap-thumb", dlg);
     const dlBtn = $("#ar-dl-btn", dlg);
     const shareBtn = $("#ar-share-btn", dlg);
-    const qrCard = $("#ar-qr-card", dlg);
-    const qrImg = $("#ar-qr-img", dlg);
     const joyToggleBtn = $("#ar-joy-toggle", dlg);
     const fsBtn = $("#ar-fs-btn", dlg);
     const animBtn = $("#ar-anim-btn", dlg);
@@ -332,6 +323,19 @@
       inWebXR: false,
       xrX: 0,
       xrZ: 0,
+      /* Giroskop Kunci Lantai 3-DoF (iPhone Safari & Android di Mode Kamera Live) */
+      gyroListening: false,
+      gyroHasData: false,
+      gyroRawAlpha: 0,
+      gyroRawBeta: 62,
+      gyroSmoothAlpha: 0,
+      gyroSmoothBeta: 62,
+      gyroAnchorAlpha: 0,
+      gyroAnchorBeta: 62,
+      gyroNeedsAnchor: true,
+      gyroOffRight: 0,
+      gyroOffUp: 0,
+      gyroLastPhi: 82,
       /* Status reset mulus */
       resetting: false,
       /* Input aktif */
@@ -454,7 +458,7 @@
       return 0;
     }
 
-    function applyTransforms(hopY, strideSquash) {
+    function applyTransforms(hopY, strideSquash, cosT, sinT) {
       if (!mvEl || !motion.ready) return;
 
       const py = motion.jumpY + hopY;
@@ -465,10 +469,12 @@
           refs.root.position.set(motion.xrX, py, motion.xrZ);
         }
       } else {
-        /* 1. Posisi 3D X / Y / Z lewat pergeseran cameraTarget (mempertahankan perspektif & bayangan asli) */
-        const tx = motion.baseTarget.x - motion.px;
-        const ty = motion.baseTarget.y - py;
-        const tz = motion.baseTarget.z - motion.pz;
+        /* 1. Posisi 3D X / Y / Z lewat pergeseran cameraTarget (+ kompensasi Giroskop 3-DoF Kunci Lantai) */
+        const gx = motion.gyroOffRight * (cosT !== undefined ? cosT : 1);
+        const gz = motion.gyroOffRight * (sinT !== undefined ? -sinT : 0);
+        const tx = motion.baseTarget.x - (motion.px + gx);
+        const ty = motion.baseTarget.y - (py + motion.gyroOffUp);
+        const tz = motion.baseTarget.z - (motion.pz + gz);
         const targetStr = `${tx.toFixed(4)}m ${ty.toFixed(4)}m ${tz.toFixed(4)}m`;
         if (targetStr !== motion.lastTargetStr) {
           mvEl.cameraTarget = targetStr;
@@ -516,15 +522,49 @@
 
       /* Arah gerak mengikuti sudut pandang kamera relatif terhadap turntable model (camera-relative XZ) */
       let theta = 0;
+      let orbit = null;
       if (motion.inWebXR) {
         theta = getWebXRCameraTheta(getWebXRSceneRefs());
       } else {
-        const orbit = mvEl.getCameraOrbit();
+        orbit = mvEl.getCameraOrbit();
         const turntable = typeof mvEl.turntableRotation === "number" ? mvEl.turntableRotation : 0;
         theta = (orbit ? orbit.theta : 0) - turntable;
       }
       const cosT = Math.cos(theta);
       const sinT = Math.sin(theta);
+
+      /* Giroskop 3-DoF Kunci Lantai: selaraskan kemiringan perspektif & kunci arah Cakra di atas lantai */
+      const gyroActive = state.gyroOn && state.camOn && !motion.inWebXR && motion.gyroHasData;
+      if (gyroActive) {
+        const gf = 1 - Math.exp(-15 * dt);
+        motion.gyroSmoothAlpha = (motion.gyroSmoothAlpha + wrapDeg(motion.gyroRawAlpha - motion.gyroSmoothAlpha) * gf + 360) % 360;
+        motion.gyroSmoothBeta += (motion.gyroRawBeta - motion.gyroSmoothBeta) * gf;
+
+        /* 1. Selaraskan sudut vertikal 3D (phi) mengikuti kemiringan HP ke trotoar/meja */
+        const desiredPhi = Math.max(26, Math.min(104, motion.gyroSmoothBeta));
+        if (orbit && Math.abs(desiredPhi - motion.gyroLastPhi) > 0.14) {
+          const curThetaDeg = (orbit.theta * 180) / Math.PI;
+          const curRadius = orbit.radius || 0.72;
+          mvEl.cameraOrbit = `${curThetaDeg.toFixed(2)}deg ${desiredPhi.toFixed(2)}deg ${curRadius.toFixed(4)}m`;
+          motion.gyroLastPhi = desiredPhi;
+        }
+
+        /* 2. Kunci posisi Cakra pada arah trotoar saat HP digeser kiri-kanan / atas-bawah */
+        const R = (orbit && orbit.radius) ? orbit.radius : 0.72;
+        const radYaw = Math.max(-0.72, Math.min(0.72, (wrapDeg(motion.gyroSmoothAlpha - motion.gyroAnchorAlpha) * Math.PI) / 180));
+        const radPitch = Math.max(-0.56, Math.min(0.56, ((motion.gyroSmoothBeta - motion.gyroAnchorBeta) * Math.PI) / 180));
+        /* Kalibrasi rasio FOV lensa kamera HP (~58deg) terhadap FOV model-viewer kamera (42deg) */
+        const focal = R * 0.69;
+        const rawRight = -focal * Math.tan(radYaw);
+        motion.gyroOffRight = state.camFacing === "user" ? -rawRight : rawRight;
+        motion.gyroOffUp = -focal * Math.tan(radPitch);
+      } else if (Math.abs(motion.gyroOffRight) > 0.0005 || Math.abs(motion.gyroOffUp) > 0.0005) {
+        const df = 1 - Math.exp(-10 * dt);
+        motion.gyroOffRight *= (1 - df);
+        motion.gyroOffUp *= (1 - df);
+        if (Math.abs(motion.gyroOffRight) < 0.0005) motion.gyroOffRight = 0;
+        if (Math.abs(motion.gyroOffUp) < 0.0005) motion.gyroOffUp = 0;
+      }
 
       const activeMaxSpeed = motion.inWebXR ? 0.62 : (state.camFs ? motion.maxSpeed * 1.18 : motion.maxSpeed);
       const activeArenaR = motion.inWebXR ? 1.65 : (state.camFs ? motion.arenaR * 1.38 : motion.arenaR);
@@ -658,11 +698,12 @@
       motion.pitch += (targetPitch - motion.pitch) * attBlend;
       motion.roll += (targetRoll - motion.roll) * attBlend;
 
-      applyTransforms(0, 0);
+      applyTransforms(0, 0, cosT, sinT);
 
-      /* Lanjutkan rAF hanya selama masih ada gerak / pegas / input */
+      /* Lanjutkan rAF hanya selama masih ada gerak / pegas / input / giroskop aktif */
       const stillMoving =
         hasInput ||
+        gyroActive ||
         motion.resetting ||
         motion.twirlLeft > 0.1 ||
         speed > 0.0025 ||
@@ -671,7 +712,9 @@
         Math.abs(motion.pitch) > 0.08 ||
         Math.abs(motion.roll) > 0.08 ||
         Math.abs(motion.squash) > 0.002 ||
-        Math.abs(motion.squashVel) > 0.01;
+        Math.abs(motion.squashVel) > 0.01 ||
+        Math.abs(motion.gyroOffRight) > 0.0005 ||
+        Math.abs(motion.gyroOffUp) > 0.0005;
 
       if (stillMoving) {
         motion.rafId = requestAnimationFrame(stepMotion);
@@ -682,7 +725,7 @@
         motion.roll = 0;
         motion.squash = 0;
         motion.squashVel = 0;
-        applyTransforms(0, 0);
+        applyTransforms(0, 0, cosT, sinT);
         syncSkeletonClip("Idle", 1.0, false);
         if (typeof mvEl.timeScale === "number") mvEl.timeScale = 1;
         if (!state.animPlaying) {
@@ -897,8 +940,68 @@
       if (dlg.open) stopMotionLoop();
     });
 
-    function getQRUrl() {
-      return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&color=081838&bgcolor=ffffff&data=${encodeURIComponent(SITE_AR_URL)}`;
+    function onDeviceOrientation(e) {
+      if (e.beta == null) return;
+      const heading =
+        typeof e.webkitCompassHeading === "number" && Number.isFinite(e.webkitCompassHeading)
+          ? e.webkitCompassHeading
+          : (typeof e.alpha === "number" ? (360 - e.alpha) % 360 : 0);
+      motion.gyroRawAlpha = heading;
+      motion.gyroRawBeta = e.beta;
+      if (!motion.gyroHasData || motion.gyroNeedsAnchor) {
+        motion.gyroSmoothAlpha = heading;
+        motion.gyroSmoothBeta = e.beta;
+        motion.gyroAnchorAlpha = heading;
+        motion.gyroAnchorBeta = e.beta;
+        motion.gyroHasData = true;
+        motion.gyroNeedsAnchor = false;
+      }
+      if (state.gyroOn && state.camOn && !motion.inWebXR) wakeMotion();
+    }
+
+    function syncGyroBtnUI() {
+      gyroBtn.classList.toggle("is-active", state.gyroOn);
+      gyroBtn.setAttribute("aria-pressed", String(state.gyroOn));
+      gyroBtn.textContent = state.gyroOn ? "Lantai Terkunci" : "Kunci Lantai";
+    }
+
+    async function requestGyroPermission() {
+      if (typeof window.DeviceOrientationEvent === "undefined") return false;
+      if (typeof window.DeviceOrientationEvent.requestPermission === "function") {
+        try {
+          const res = await window.DeviceOrientationEvent.requestPermission();
+          return res === "granted";
+        } catch (_) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function enableGyroLock() {
+      if (!motion.gyroListening) {
+        window.addEventListener("deviceorientation", onDeviceOrientation, true);
+        motion.gyroListening = true;
+      }
+      state.gyroOn = true;
+      motion.gyroNeedsAnchor = true;
+      motion.gyroOffRight = 0;
+      motion.gyroOffUp = 0;
+      if (mvEl) mvEl.interpolationDecay = 24;
+      syncGyroBtnUI();
+      wakeMotion();
+    }
+
+    function disableGyroLock() {
+      state.gyroOn = false;
+      if (motion.gyroListening) {
+        window.removeEventListener("deviceorientation", onDeviceOrientation, true);
+        motion.gyroListening = false;
+      }
+      motion.gyroHasData = false;
+      motion.gyroNeedsAnchor = true;
+      syncGyroBtnUI();
+      wakeMotion();
     }
 
     function setBubble(text) {
@@ -981,7 +1084,7 @@
         const st = ev.detail && ev.detail.status;
         if (st === "failed") {
           motion.inWebXR = false;
-          showDesktopQRHint();
+          showDesktopArHint();
           return;
         }
         const entering = st === "session-started" || st === "object-placed";
@@ -1014,19 +1117,30 @@
       return mvEl;
     }
 
-    function showDesktopQRHint() {
-      if (!qrImg.src) qrImg.src = getQRUrl();
-      qrCard.hidden = false;
-      tipEl.textContent = "Scan QR di samping pakai kamera HP untuk AR ruang nyata, atau coba Kamera AR + Joystick!";
+    function showDesktopArHint() {
+      const msg = "AR Sistem hanya berjalan di HP (iPhone & Android). Di komputer kamu bisa langsung coba Kamera AR + Joystick atau Layar Penuh!";
+      tipEl.textContent = msg;
+      if (window.notifyCakra) window.notifyCakra("AR Sistem aktif di HP, di komputer coba Kamera AR atau Layar Penuh!");
     }
 
     function resetCakraPose(playSfx = true) {
       if (!mvEl) return;
       pauseAutoRotateForControl();
       if (typeof mvEl.resetTurntableRotation === "function") mvEl.resetTurntableRotation(0);
-      mvEl.interpolationDecay = 65;
-      mvEl.cameraOrbit = "8deg 82deg 132%";
-      mvEl.fieldOfView = "auto";
+      mvEl.interpolationDecay = state.gyroOn ? 30 : 65;
+      if (state.camOn && state.gyroOn && motion.gyroHasData) {
+        /* Taruh ulang Cakra tepat di tengah arah kamera HP sekarang */
+        motion.gyroAnchorAlpha = motion.gyroSmoothAlpha;
+        motion.gyroAnchorBeta = motion.gyroSmoothBeta;
+        motion.gyroOffRight = 0;
+        motion.gyroOffUp = 0;
+        const phiNow = Math.max(26, Math.min(104, motion.gyroSmoothBeta));
+        mvEl.cameraOrbit = `8deg ${phiNow.toFixed(1)}deg 132%`;
+        motion.gyroLastPhi = phiNow;
+      } else {
+        mvEl.cameraOrbit = "8deg 82deg 132%";
+        mvEl.fieldOfView = state.camOn ? "42deg" : "auto";
+      }
       motion.vx = 0;
       motion.vz = 0;
       motion.jumpY = 0;
@@ -1042,8 +1156,10 @@
       dlg.classList.toggle("is-cam-fs", state.camFs);
       stageEl.classList.toggle("is-cam-fs", state.camFs);
       camTop.hidden = !state.camFs;
+      gyroBtn.hidden = !withCam;
       flipBtn.hidden = !withCam;
       snapBtn.hidden = !withCam;
+      fsResetBtn.textContent = withCam ? "Taruh Ulang" : "Reset";
       if (!state.camFs) fsSnap.hidden = true;
       fsBtn.classList.toggle("is-active", state.camFs && !withCam);
       fsBtn.setAttribute("aria-pressed", String(state.camFs && !withCam));
@@ -1055,11 +1171,29 @@
       }
     }
 
+    function applyCamLighting(camMode) {
+      if (!mvEl) return;
+      if (camMode) {
+        /* Bayangan kontak sepatu lebih tegas + lensa 42deg agar sejajar perspektif kamera HP */
+        mvEl.setAttribute("shadow-intensity", "1.65");
+        mvEl.setAttribute("shadow-softness", "0.55");
+        mvEl.setAttribute("exposure", "1.02");
+        mvEl.fieldOfView = "42deg";
+      } else {
+        mvEl.setAttribute("shadow-intensity", "0.85");
+        mvEl.setAttribute("shadow-softness", "0.75");
+        mvEl.setAttribute("exposure", "1.06");
+        mvEl.fieldOfView = "auto";
+      }
+    }
+
     function stopCamera() {
       if (state.camStream) {
         state.camStream.getTracks().forEach((t) => t.stop());
         state.camStream = null;
       }
+      disableGyroLock();
+      applyCamLighting(false);
       camVideo.srcObject = null;
       camVideo.hidden = true;
       stageEl.classList.remove("is-cam");
@@ -1068,7 +1202,7 @@
       camBtn.textContent = "Kamera AR + Joystick (Layar Penuh)";
     }
 
-    async function startCamera(facing) {
+    async function startCamera(facing, gyroPermPromise) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         tipEl.textContent = "Kamera browser tidak tersedia di perangkat ini. Kamu bisa tetap pakai tombol Layar Penuh untuk main 3D full-screen.";
         return;
@@ -1089,14 +1223,24 @@
         camVideo.classList.toggle("is-mirror", state.camFacing === "user");
         stageEl.classList.add("is-cam");
         state.camOn = true;
+        applyCamLighting(true);
         setFullScreenUI(true, true);
         camBtn.textContent = "Matikan Kamera AR";
-        tipEl.textContent = "Arahkan kamera, gerakkan Cakra pakai joystick, lalu tekan tombol jepret di tengah bawah!";
+        tipEl.textContent = "Arahkan kamera ke lantai/meja, ketuk Taruh Ulang untuk kunci titik, lalu gerakkan Cakra pakai joystick!";
         pauseAutoRotateForControl();
+        /* Aktifkan Giroskop Kunci Lantai otomatis jika izin sensor disetujui */
+        if (gyroPermPromise) {
+          const ok = await gyroPermPromise;
+          if (ok && state.camOn) enableGyroLock();
+          else syncGyroBtnUI();
+        } else if (state.gyroOn) {
+          motion.gyroNeedsAnchor = true;
+          syncGyroBtnUI();
+        }
       } catch (err) {
         /* Fallback jika kamera belakang tidak tersedia (misalnya webcam laptop) */
         if (state.camFacing === "environment") {
-          startCamera("user");
+          startCamera("user", gyroPermPromise);
           return;
         }
         stopCamera();
@@ -1222,18 +1366,35 @@
         mv.activateAR();
         if (window.trackEvent) window.trackEvent("ar_cakra_native_launch");
       } else {
-        showDesktopQRHint();
+        showDesktopArHint();
       }
     });
 
     camBtn.addEventListener("click", async () => {
-      await ensureModelViewerMounted();
       if (state.camOn) {
         stopCamera();
         tipEl.textContent = "Kamera AR dimatikan. Gerakkan Cakra pakai joystick atau geser untuk putar 360°.";
+        return;
+      }
+      /* Minta izin giroskop langsung di dalam user-gesture click (wajib untuk iOS Safari) */
+      const gyroPermPromise = requestGyroPermission();
+      await ensureModelViewerMounted();
+      startCamera("environment", gyroPermPromise);
+    });
+
+    gyroBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (state.gyroOn) {
+        disableGyroLock();
+        if (window.UMSfx) window.UMSfx.pop();
+        return;
+      }
+      const ok = await requestGyroPermission();
+      if (ok) {
+        enableGyroLock();
+        if (window.UMSfx) window.UMSfx.star();
       } else {
-        qrCard.hidden = true;
-        startCamera("environment");
+        tipEl.textContent = "Izin sensor gerak/giroskop belum aktif di browser ini.";
       }
     });
 

@@ -956,7 +956,6 @@ input.input {
     0 0 0 1px rgba(255, 255, 255, .18);
 }
 .ktm-cropper,
-.ar-qr-card,
 .ar-snap-bar {
   border-radius: 20px;
   background: rgba(255, 255, 255, .82);
@@ -1454,6 +1453,23 @@ input.input {
     width: 60px;
     height: 60px;
     bottom: max(22px, env(safe-area-inset-bottom) + 14px);
+  }
+  .ar-cam-top {
+    left: 10px;
+    right: 10px;
+  }
+  .ar-cam-top__left {
+    gap: 5px;
+  }
+  .ar-glass-pill {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: .7rem;
+    white-space: nowrap;
+  }
+  .ar-glass-circle {
+    width: 38px;
+    height: 38px;
   }
   .ar-joy {
     width: 84px;
