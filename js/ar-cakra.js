@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261227m";
+  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261229r";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
   const SITE_AR_URL = "https://um-expo-campus.vercel.app/#ar-cakra";
@@ -298,8 +298,9 @@
       walkPhase: 0,
       squash: 0,
       squashVel: 0,
-      /* Emote putar 360° */
+      /* Emote putar 360° & klip animasi tulang aktif */
       twirlLeft: 0,
+      activeClip: "Idle",
       /* Status reset mulus */
       resetting: false,
       /* Input aktif */
@@ -363,6 +364,28 @@
         iy /= len;
       }
       return { ix, iy, mag: Math.min(1, len) };
+    }
+
+    function syncSkeletonClip(desiredClip, desiredTimeScale, restartIfSame) {
+      if (!mvEl || !motion.ready) return;
+      const available = mvEl.availableAnimations || [];
+      const target = available.includes(desiredClip) ? desiredClip : (available[0] || desiredClip);
+      if (target && motion.activeClip !== target) {
+        motion.activeClip = target;
+        mvEl.animationName = target;
+        if (target === "Jump" || target === "Twirl") {
+          try { mvEl.currentTime = 0; } catch (_) {}
+        }
+        if (state.animPlaying || target !== "Idle") {
+          try { mvEl.play(); } catch (_) {}
+        }
+      } else if (restartIfSame && target) {
+        try { mvEl.currentTime = 0; } catch (_) {}
+        try { mvEl.play(); } catch (_) {}
+      }
+      if (typeof mvEl.timeScale === "number" && typeof desiredTimeScale === "number") {
+        mvEl.timeScale += (desiredTimeScale - mvEl.timeScale) * 0.25;
+      }
     }
 
     function applyTransforms(hopY, strideSquash) {
@@ -512,38 +535,34 @@
       motion.squashVel += squashAcc * dt;
       motion.squash += motion.squashVel * dt;
 
-      /* Siklus langkah chibi ceria: ayunan kiri-kanan, condong depan, pantulan kecil */
-      const inAir = motion.jumpY > 0.004;
-      if (!inAir && speedNorm > 0.03) {
-        motion.walkPhase += (4.5 + speedNorm * 8.2) * dt;
-      } else if (!inAir) {
-        /* Pelan-pelan istirahatkan fase ke kelipatan PI agar kaki tenang */
-        const nearestRest = Math.round(motion.walkPhase / Math.PI) * Math.PI;
-        motion.walkPhase += (nearestRest - motion.walkPhase) * (1 - Math.exp(-9 * dt));
+      /* Siklus tulang asli (Idle / Walk / Jump / Twirl) + sedikit momentum tubuh */
+      const inAir = motion.jumpY > 0.012;
+      const isTwirling = motion.twirlLeft > 12;
+      const isWalking = !inAir && !isTwirling && (speedNorm > 0.08 || hasInput);
+
+      if (isTwirling) {
+        syncSkeletonClip("Twirl", 1.18, false);
+      } else if (inAir) {
+        syncSkeletonClip("Jump", 1.05, false);
+      } else if (isWalking) {
+        syncSkeletonClip("Walk", 0.78 + speedNorm * 0.92, false);
+      } else {
+        syncSkeletonClip("Idle", 1.0, false);
       }
 
-      const hopY = inAir ? 0 : Math.abs(Math.sin(motion.walkPhase)) * (motion.modelH * 0.072) * speedNorm;
-      const strideSquash = inAir ? 0 : Math.sin(motion.walkPhase * 2 - 0.6) * 0.042 * speedNorm;
-
-      /* Condong depan saat berlari, sedikit mendongak saat naik lompat & mengerem */
+      /* Skeleton Walk sudah membawa langkah kaki & ayunan pinggul asli, jadi cukup condong momentum halus */
       const braking = Math.max(0, prevSpeed - speed) / Math.max(0.016, dt);
-      let targetPitch = speedNorm * 11.5 - Math.min(4.5, braking * 1.1);
+      let targetPitch = speedNorm * 4.5 - Math.min(3.5, braking * 0.85);
       if (inAir) {
-        targetPitch = motion.jumpVy > 0 ? -9.5 : 6.5;
+        targetPitch = motion.jumpVy > 0 ? -7.5 : 5.5;
       }
-      const targetRoll = (inAir ? 0 : Math.sin(motion.walkPhase) * 10.5 * speedNorm) + turnBank;
+      const targetRoll = turnBank * 0.75;
 
       const attBlend = 1 - Math.exp(-13 * dt);
       motion.pitch += (targetPitch - motion.pitch) * attBlend;
       motion.roll += (targetRoll - motion.roll) * attBlend;
 
-      /* Percepat sedikit animasi GLB bawaan saat Cakra berlari supaya makin hidup */
-      if (state.animPlaying && typeof mvEl.timeScale === "number") {
-        const desiredTs = inAir ? 1.55 : 1 + speedNorm * 0.65;
-        mvEl.timeScale += (desiredTs - mvEl.timeScale) * (1 - Math.exp(-8 * dt));
-      }
-
-      applyTransforms(hopY, strideSquash);
+      applyTransforms(0, 0);
 
       /* Lanjutkan rAF hanya selama masih ada gerak / pegas / input */
       const stillMoving =
@@ -568,7 +587,11 @@
         motion.squash = 0;
         motion.squashVel = 0;
         applyTransforms(0, 0);
-        if (state.animPlaying && typeof mvEl.timeScale === "number") mvEl.timeScale = 1;
+        syncSkeletonClip("Idle", 1.0, false);
+        if (typeof mvEl.timeScale === "number") mvEl.timeScale = 1;
+        if (!state.animPlaying) {
+          try { mvEl.pause(); } catch (_) {}
+        }
         motion.rafId = 0;
         motion.lastTime = 0;
       }
@@ -606,11 +629,13 @@
         motion.jumpVy = motion.modelH * 2.25;
         motion.squash = 0.14;
         motion.squashVel = 0.9;
+        syncSkeletonClip("Jump", 1.08, true);
         if (window.UMSfx) window.UMSfx.pop();
       } else if (motion.twirlLeft <= 0) {
         /* Tap lompat lagi di udara -> putaran udara ceria! */
         motion.twirlLeft = 360;
         motion.jumpVy = Math.max(motion.jumpVy, motion.modelH * 1.1);
+        syncSkeletonClip("Twirl", 1.2, true);
         if (window.UMSfx) window.UMSfx.star();
       }
       jumpBtn.classList.remove("is-tap");
@@ -630,6 +655,7 @@
         motion.squash = 0.11;
         motion.squashVel = 0.7;
       }
+      syncSkeletonClip("Twirl", 1.18, true);
       twirlBtn.classList.remove("is-tap");
       void twirlBtn.offsetWidth;
       twirlBtn.classList.add("is-tap");
@@ -808,6 +834,8 @@
       mvEl.setAttribute("camera-controls", "");
       mvEl.setAttribute("touch-action", "pan-y");
       mvEl.setAttribute("rotation-per-second", "22deg");
+      mvEl.setAttribute("animation-name", "Idle");
+      mvEl.setAttribute("animation-crossfade-duration", "180");
       mvEl.setAttribute("autoplay", "");
       mvEl.setAttribute("shadow-intensity", "0.85");
       mvEl.setAttribute("shadow-softness", "0.75");
