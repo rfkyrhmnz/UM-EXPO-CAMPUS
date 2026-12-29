@@ -1412,11 +1412,12 @@ input.input {
     padding: 14px 14px 20px;
   }
   .ar-stage {
-    aspect-ratio: 1 / 1;
-    max-height: 44dvh;
+    aspect-ratio: 5 / 6;
+    max-height: 48dvh;
   }
   .ar-bubble {
-    font-size: .75rem;
+    margin: 10px 10px 0;
+    font-size: .74rem;
     padding: 7px 11px;
   }
   .ar-chip,
