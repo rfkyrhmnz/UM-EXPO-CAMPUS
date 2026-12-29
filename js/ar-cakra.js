@@ -378,7 +378,7 @@
       inWebXR: false,
       xrX: 0,
       xrZ: 0,
-      /* Giroskop Kunci Lantai 3-DoF berbasis Quaternion 60 Hz murni (iPhone & Android) */
+      /* Giroskop + Pelacak Visual Optical-Flow 64x112 Sub-Piksel (Kunci Lantai 1:1 di iPhone & Android) */
       gyroListening: false,
       gyroHasData: false,
       gyroRawQ: [0, 0, 0, 1],
@@ -389,6 +389,10 @@
       gyroOffUp: 0,
       gyroPhiRad: 1.43,
       gyroLastPhi: 82,
+      visAccX: 0,
+      visAccY: 0,
+      visHasPrev: false,
+      visLastVideoTime: -1,
       /* Status reset mulus */
       resetting: false,
       /* Input aktif */
@@ -511,6 +515,167 @@
       return 0;
     }
 
+    /* ========================================================================
+       Pelacak Visual Optical-Flow Ringan (64x112 Coarse-to-Fine Median SAD + Sub-Pixel)
+       Mengukur pergeseran nyata piksel lantai langsung dari camVideo (< 0.3 ms/frame)
+       ======================================================================== */
+    const VIS_W = 64;
+    const VIS_H = 112;
+    const VIS_PATCHES = [
+      [16, 26], [32, 26], [48, 26],
+      [16, 46], [32, 46], [48, 46],
+      [16, 66], [32, 66], [48, 66],
+      [16, 86], [32, 86], [48, 86],
+    ];
+    let visCanvas = null;
+    let visCtx = null;
+    let visPrev = new Uint8Array(VIS_W * VIS_H);
+    let visCurr = new Uint8Array(VIS_W * VIS_H);
+
+    function resetVisualAnchor() {
+      motion.visAccX = 0;
+      motion.visAccY = 0;
+      motion.visHasPrev = false;
+      motion.visLastVideoTime = -1;
+    }
+
+    function computePatchSad(prevBuf, currBuf, px, py, dx, dy) {
+      let sad = 0;
+      for (let ry = -3; ry <= 3; ry++) {
+        const pRow = (py + ry) * VIS_W + px;
+        const cRow = (py + dy + ry) * VIS_W + (px + dx);
+        for (let rx = -3; rx <= 3; rx++) {
+          const diff = prevBuf[pRow + rx] - currBuf[cRow + rx];
+          sad += diff < 0 ? -diff : diff;
+        }
+      }
+      return sad;
+    }
+
+    function stepVisualFlow() {
+      if (!state.camOn || !camVideo || camVideo.readyState < 2 || !camVideo.videoWidth || !camVideo.videoHeight) {
+        return false;
+      }
+      const vt = camVideo.currentTime;
+      if (vt === motion.visLastVideoTime) return false;
+      motion.visLastVideoTime = vt;
+
+      if (!visCanvas) {
+        visCanvas = document.createElement("canvas");
+        visCanvas.width = VIS_W;
+        visCanvas.height = VIS_H;
+        visCtx = visCanvas.getContext("2d", { willReadFrequently: true });
+      }
+      if (!visCtx) return false;
+
+      /* Terapkan crop object-fit: cover yang SAMA PERSIS dengan tampilan video di layar */
+      const vw = camVideo.videoWidth;
+      const vh = camVideo.videoHeight;
+      const swStage = stageEl.clientWidth || 390;
+      const shStage = stageEl.clientHeight || 844;
+      const videoAspect = vw / vh;
+      const stageAspect = swStage / Math.max(1, shStage);
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (videoAspect > stageAspect) {
+        sw = vh * stageAspect;
+        sx = (vw - sw) * 0.5;
+      } else {
+        sh = vw / stageAspect;
+        sy = (vh - sh) * 0.5;
+      }
+
+      try {
+        visCtx.drawImage(camVideo, sx, sy, sw, sh, 0, 0, VIS_W, VIS_H);
+        const rgba = visCtx.getImageData(0, 0, VIS_W, VIS_H).data;
+        for (let i = 0, p = 0; i < VIS_W * VIS_H; i++, p += 4) {
+          visCurr[i] = (rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29) >> 8;
+        }
+      } catch (_) {
+        return false;
+      }
+
+      if (!motion.visHasPrev) {
+        const tmp = visPrev; visPrev = visCurr; visCurr = tmp;
+        motion.visHasPrev = true;
+        return true;
+      }
+
+      const SR = 9;
+      const dxs = [];
+      const dys = [];
+      for (let k = 0; k < VIS_PATCHES.length; k++) {
+        const px = VIS_PATCHES[k][0];
+        const py = VIS_PATCHES[k][1];
+        /* Cek kontras patch supaya tidak melacak area polos/gelap total */
+        let mn = 255, mx = 0;
+        for (let ry = -3; ry <= 3; ry += 2) {
+          const row = (py + ry) * VIS_W + px;
+          for (let rx = -3; rx <= 3; rx += 2) {
+            const v = visPrev[row + rx];
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+          }
+        }
+        if (mx - mn < 16) continue;
+
+        /* Tahap 1: Pencarian kasar (step 2) */
+        let bestSad = 1e9, cbx = 0, cby = 0;
+        for (let dy = -SR; dy <= SR; dy += 2) {
+          if (py + dy - 3 < 0 || py + dy + 3 >= VIS_H) continue;
+          for (let dx = -SR; dx <= SR; dx += 2) {
+            if (px + dx - 3 < 0 || px + dx + 3 >= VIS_W) continue;
+            const sad = computePatchSad(visPrev, visCurr, px, py, dx, dy);
+            if (sad < bestSad) { bestSad = sad; cbx = dx; cby = dy; }
+          }
+        }
+        /* Tahap 2: Pencarian halus (+-1 di sekitar titik terbaik) */
+        let bx = cbx, by = cby;
+        for (let dy = cby - 1; dy <= cby + 1; dy++) {
+          if (dy < -SR || dy > SR || py + dy - 3 < 0 || py + dy + 3 >= VIS_H) continue;
+          for (let dx = cbx - 1; dx <= cbx + 1; dx++) {
+            if (dx < -SR || dx > SR || px + dx - 3 < 0 || px + dx + 3 >= VIS_W) continue;
+            const sad = computePatchSad(visPrev, visCurr, px, py, dx, dy);
+            if (sad < bestSad) { bestSad = sad; bx = dx; by = dy; }
+          }
+        }
+        /* Tolak kecocokan yang sangat buruk (gerakan ekstrem / blur total) */
+        if (bestSad > 49 * 36) continue;
+
+        /* Interpolasi parabola sub-piksel untuk meniadakan drift pembulatan piksel */
+        let subX = bx, subY = by;
+        if (px + bx - 4 >= 0 && px + bx + 4 < VIS_W) {
+          const sL = computePatchSad(visPrev, visCurr, px, py, bx - 1, by);
+          const sR = computePatchSad(visPrev, visCurr, px, py, bx + 1, by);
+          const denomX = 2 * (sL - 2 * bestSad + sR);
+          if (denomX > 4) subX += Math.max(-0.5, Math.min(0.5, (sL - sR) / denomX));
+        }
+        if (py + by - 4 >= 0 && py + by + 4 < VIS_H) {
+          const sU = computePatchSad(visPrev, visCurr, px, py, bx, by - 1);
+          const sD = computePatchSad(visPrev, visCurr, px, py, bx, by + 1);
+          const denomY = 2 * (sU - 2 * bestSad + sD);
+          if (denomY > 4) subY += Math.max(-0.5, Math.min(0.5, (sU - sD) / denomY));
+        }
+        dxs.push(subX);
+        dys.push(subY);
+      }
+
+      const tmp = visPrev; visPrev = visCurr; visCurr = tmp;
+
+      if (dxs.length >= 2) {
+        dxs.sort((a, b) => a - b);
+        dys.sort((a, b) => a - b);
+        const mid = dxs.length >> 1;
+        let mdx = dxs.length % 2 ? dxs[mid] : (dxs[mid - 1] + dxs[mid]) * 0.5;
+        const mdy = dys.length % 2 ? dys[mid] : (dys[mid - 1] + dys[mid]) * 0.5;
+        if (state.camFacing === "user") mdx = -mdx;
+        const maxX = VIS_W * 1.45;
+        const maxY = VIS_H * 1.25;
+        motion.visAccX = Math.max(-maxX, Math.min(maxX, motion.visAccX + mdx));
+        motion.visAccY = Math.max(-maxY, Math.min(maxY, motion.visAccY + mdy));
+      }
+      return true;
+    }
+
     function applyTransforms(hopY, strideSquash, cosT, sinT, phiRad, instantCamera) {
       if (!mvEl || !motion.ready) return;
 
@@ -597,38 +762,44 @@
       const sinT = Math.sin(theta);
       let curPhiRad = orbit && typeof orbit.phi === "number" ? orbit.phi : (82 * DEG2RAD);
 
-      /* Giroskop 3-DoF Kunci Lantai berbasis Quaternion 60 Hz + jumpCameraToGoal() tanpa lag */
-      const gyroActive = state.gyroOn && state.camOn && !motion.inWebXR && motion.gyroHasData;
-      if (gyroActive) {
-        const gf = 1 - Math.exp(-26 * dt);
-        motion.gyroSmoothQ = qSlerp(motion.gyroSmoothQ, motion.gyroRawQ, gf);
+      /* Kunci Lantai Hibrid: Pelacak Visual Optical-Flow 1:1 per piksel + Giroskop kemiringan phi */
+      const lockActive = state.gyroOn && state.camOn && !motion.inWebXR;
+      if (lockActive) {
+        stepVisualFlow();
 
-        /* 1. Selaraskan sudut vertikal 3D (phi) mengikuti kemiringan fisik HP */
-        const desiredPhi = Math.max(24, Math.min(106, computePhiFromQuat(motion.gyroSmoothQ)));
-        curPhiRad = desiredPhi * DEG2RAD;
-        motion.gyroPhiRad = curPhiRad;
-        if (orbit) {
-          const curThetaDeg = (orbit.theta * 180) / Math.PI;
-          const curRadius = orbit.radius || 0.56;
-          mvEl.cameraOrbit = `${curThetaDeg.toFixed(2)}deg ${desiredPhi.toFixed(2)}deg ${curRadius.toFixed(4)}m`;
-          motion.gyroLastPhi = desiredPhi;
+        /* 1. Selaraskan sudut vertikal 3D (phi) mengikuti kemiringan fisik HP jika giroskop aktif */
+        if (motion.gyroHasData) {
+          const gf = 1 - Math.exp(-22 * dt);
+          motion.gyroSmoothQ = qSlerp(motion.gyroSmoothQ, motion.gyroRawQ, gf);
+          const desiredPhi = Math.max(24, Math.min(106, computePhiFromQuat(motion.gyroSmoothQ)));
+          curPhiRad = desiredPhi * DEG2RAD;
+          motion.gyroPhiRad = curPhiRad;
+          if (orbit) {
+            const curThetaDeg = (orbit.theta * 180) / Math.PI;
+            const curRadius = orbit.radius || 0.72;
+            mvEl.cameraOrbit = `${curThetaDeg.toFixed(2)}deg ${desiredPhi.toFixed(2)}deg ${curRadius.toFixed(4)}m`;
+            motion.gyroLastPhi = desiredPhi;
+          }
+        } else {
+          motion.gyroPhiRad = curPhiRad;
         }
 
-        /* 2. Proyeksi 3D titik jangkar lantai ke kamera live HP (mempertimbangkan jarak jalan Cakra!) */
-        const pCam = qRot(qConj(motion.gyroSmoothQ), motion.gyroAnchorFwd);
-        const behind = pCam[2] > -0.06;
-        const d = Math.max(0.18, -pCam[2]);
-        const uNorm = Math.max(-2.6, Math.min(2.6, pCam[0] / d));
-        const vNorm = Math.max(-2.2, Math.min(2.2, pCam[1] / d));
+        /* 2. Pemetaan 1:1 persis dari pergeseran piksel video -> meter bidang kamera <model-viewer> */
+        const vFovDeg = typeof mvEl.getFieldOfView === "function" ? mvEl.getFieldOfView() : 58;
+        const vFovRad = (Number.isFinite(vFovDeg) && vFovDeg > 5 ? vFovDeg : 58) * DEG2RAD;
+        const R = (orbit && orbit.radius) ? orbit.radius : 0.72;
         const depthWalk = -(motion.px * sinT + motion.pz * cosT);
-        const R = (orbit && orbit.radius) ? orbit.radius : 0.56;
-        /* Kalibrasi 1:1 FOV kamera belakang HP (~60deg) terhadap FOV model-viewer (58deg) pada jarak efektif */
         const effR = Math.max(0.32, R + Math.max(0, depthWalk));
-        const focal = effR * 0.96;
-        const rawRight = focal * uNorm;
-        motion.gyroOffRight = state.camFacing === "user" ? -rawRight : rawRight;
-        motion.gyroOffUp = focal * vNorm;
-        mvEl.style.opacity = behind ? "0" : "1";
+        const halfH = effR * Math.tan(vFovRad * 0.5);
+        const aspect = (stageEl.clientWidth || 390) / Math.max(1, stageEl.clientHeight || 844);
+        const halfW = halfH * aspect;
+
+        const normX = motion.visAccX / (VIS_W * 0.5);
+        const normY = -motion.visAccY / (VIS_H * 0.5);
+        motion.gyroOffRight = normX * halfW;
+        motion.gyroOffUp = normY * halfH;
+        const outOfView = Math.abs(normX) > 2.3 || Math.abs(normY) > 2.0;
+        mvEl.style.opacity = outOfView ? "0" : "1";
       } else {
         if (mvEl.style.opacity === "0") mvEl.style.opacity = "1";
         motion.gyroPhiRad = curPhiRad;
@@ -779,12 +950,12 @@
       motion.pitch += (targetPitch - motion.pitch) * attBlend;
       motion.roll += (targetRoll - motion.roll) * attBlend;
 
-      applyTransforms(0, 0, cosT, sinT, curPhiRad, gyroActive);
+      applyTransforms(0, 0, cosT, sinT, curPhiRad, lockActive);
 
-      /* Lanjutkan rAF hanya selama masih ada gerak / pegas / input / giroskop aktif */
+      /* Lanjutkan rAF hanya selama masih ada gerak / pegas / input / kunci lantai aktif */
       const stillMoving =
         hasInput ||
-        gyroActive ||
+        lockActive ||
         motion.resetting ||
         motion.twirlLeft > 0.1 ||
         speed > 0.0025 ||
@@ -1054,8 +1225,8 @@
       return true;
     }
 
-    function enableGyroLock() {
-      if (!motion.gyroListening) {
+    function enableGyroLock(withGyroSensor = true) {
+      if (withGyroSensor && !motion.gyroListening && typeof window.DeviceOrientationEvent !== "undefined") {
         window.addEventListener("deviceorientation", onDeviceOrientation, true);
         motion.gyroListening = true;
       }
@@ -1063,7 +1234,8 @@
       motion.gyroNeedsAnchor = true;
       motion.gyroOffRight = 0;
       motion.gyroOffUp = 0;
-      if (mvEl) mvEl.interpolationDecay = 24;
+      resetVisualAnchor();
+      if (mvEl) mvEl.interpolationDecay = 20;
       syncGyroBtnUI();
       wakeMotion();
     }
@@ -1076,6 +1248,7 @@
       }
       motion.gyroHasData = false;
       motion.gyroNeedsAnchor = true;
+      resetVisualAnchor();
       syncGyroBtnUI();
       wakeMotion();
     }
@@ -1205,14 +1378,20 @@
       pauseAutoRotateForControl();
       if (typeof mvEl.resetTurntableRotation === "function") mvEl.resetTurntableRotation(0);
       mvEl.interpolationDecay = state.gyroOn ? 30 : 65;
-      if (state.camOn && state.gyroOn && motion.gyroHasData) {
-        /* Taruh ulang Cakra tepat di tengah arah kamera HP sekarang */
-        motion.gyroAnchorFwd = qRot(motion.gyroSmoothQ, [0, 0, -1]);
+      if (state.camOn && state.gyroOn) {
+        /* Taruh ulang Cakra tepat di tengah arah kamera HP sekarang & reset pelacak visual */
+        resetVisualAnchor();
         motion.gyroOffRight = 0;
         motion.gyroOffUp = 0;
-        const phiNow = Math.max(24, Math.min(106, computePhiFromQuat(motion.gyroSmoothQ)));
-        mvEl.cameraOrbit = `0deg ${phiNow.toFixed(1)}deg 82%`;
-        motion.gyroLastPhi = phiNow;
+        if (motion.gyroHasData) {
+          motion.gyroAnchorFwd = qRot(motion.gyroSmoothQ, [0, 0, -1]);
+          const phiNow = Math.max(24, Math.min(106, computePhiFromQuat(motion.gyroSmoothQ)));
+          mvEl.cameraOrbit = `0deg ${phiNow.toFixed(1)}deg 82%`;
+          motion.gyroLastPhi = phiNow;
+        } else {
+          mvEl.cameraOrbit = "0deg 72deg 82%";
+        }
+        mvEl.style.opacity = "1";
       } else {
         mvEl.cameraOrbit = state.camOn ? "0deg 72deg 82%" : "8deg 82deg 132%";
         mvEl.fieldOfView = state.camOn ? "58deg" : "auto";
@@ -1303,20 +1482,14 @@
         camVideo.classList.toggle("is-mirror", state.camFacing === "user");
         stageEl.classList.add("is-cam");
         state.camOn = true;
-        applyCamLighting(true);
         setFullScreenUI(true, true);
+        applyCamLighting(true);
         camBtn.textContent = "Matikan Kamera AR";
         tipEl.textContent = "Arahkan kamera ke lantai/meja, ketuk Taruh Ulang untuk kunci titik, lalu gerakkan Cakra pakai joystick!";
         pauseAutoRotateForControl();
-        /* Aktifkan Giroskop Kunci Lantai otomatis jika izin sensor disetujui */
-        if (gyroPermPromise) {
-          const ok = await gyroPermPromise;
-          if (ok && state.camOn) enableGyroLock();
-          else syncGyroBtnUI();
-        } else if (state.gyroOn) {
-          motion.gyroNeedsAnchor = true;
-          syncGyroBtnUI();
-        }
+        /* Kunci Lantai visual optical-flow selalu aktif otomatis begitu kamera menyala (+ giroskop jika diizinkan) */
+        const gyroOk = gyroPermPromise ? await gyroPermPromise : state.gyroOn;
+        if (state.camOn) enableGyroLock(!!gyroOk);
       } catch (err) {
         /* Fallback jika kamera belakang tidak tersedia (misalnya webcam laptop) */
         if (state.camFacing === "environment") {
@@ -1470,12 +1643,8 @@
         return;
       }
       const ok = await requestGyroPermission();
-      if (ok) {
-        enableGyroLock();
-        if (window.UMSfx) window.UMSfx.star();
-      } else {
-        tipEl.textContent = "Izin sensor gerak/giroskop belum aktif di browser ini.";
-      }
+      enableGyroLock(ok);
+      if (window.UMSfx) window.UMSfx.star();
     });
 
     fsBtn.addEventListener("click", async () => {
