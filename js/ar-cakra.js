@@ -120,7 +120,7 @@
     const { $, esc } = UI;
 
     const state = {
-      animPlaying: true,
+      animPlaying: false,
       autoRotate: false,
       joyVisible: true,
       theme: "navy",       /* navy | light | gold */
@@ -278,7 +278,7 @@
               <div class="ar-toggles">
                 <button type="button" class="ar-chip is-active" id="ar-joy-toggle" aria-pressed="true">Joystick</button>
                 <button type="button" class="ar-chip" id="ar-fs-btn" aria-pressed="false">Layar Penuh</button>
-                <button type="button" class="ar-chip is-active" id="ar-anim-btn" aria-pressed="true">Animasi Ceria</button>
+                <button type="button" class="ar-chip" id="ar-anim-btn" aria-pressed="false">Animasi Ceria</button>
                 <button type="button" class="ar-chip" id="ar-rot-btn" aria-pressed="false">Putar 360°</button>
                 <button type="button" class="ar-chip" id="ar-reset-btn">Reset Posisi</button>
               </div>
@@ -374,6 +374,7 @@
       /* Emote putar 360° & klip animasi tulang aktif */
       twirlLeft: 0,
       activeClip: "Idle",
+      idlePauseTimer: 0,
       /* Mode WebXR Android (berjalan langsung di atas lantai dunia nyata) */
       inWebXR: false,
       xrX: 0,
@@ -458,22 +459,58 @@
       return { ix, iy, mag: Math.min(1, len) };
     }
 
+    function clearIdlePauseTimer() {
+      if (motion.idlePauseTimer) {
+        clearTimeout(motion.idlePauseTimer);
+        motion.idlePauseTimer = 0;
+      }
+    }
+
     function syncSkeletonClip(desiredClip, desiredTimeScale, restartIfSame) {
       if (!mvEl || !motion.ready) return;
       const available = mvEl.availableAnimations || [];
       const target = available.includes(desiredClip) ? desiredClip : (available[0] || desiredClip);
-      if (target && motion.activeClip !== target) {
-        motion.activeClip = target;
-        mvEl.animationName = target;
-        if (target === "Jump" || target === "Twirl") {
+      if (!target) return;
+
+      if (target !== "Idle") {
+        /* Saat jalan, lompat, atau putar -> jalankan animasi tulang penuh */
+        clearIdlePauseTimer();
+        if (motion.activeClip !== target) {
+          motion.activeClip = target;
+          mvEl.animationName = target;
+          if (target === "Jump" || target === "Twirl") {
+            try { mvEl.currentTime = 0; } catch (_) {}
+          }
+          try { mvEl.play(); } catch (_) {}
+        } else if (restartIfSame) {
           try { mvEl.currentTime = 0; } catch (_) {}
-        }
-        if (state.animPlaying || target !== "Idle") {
+          try { mvEl.play(); } catch (_) {}
+        } else if (mvEl.paused) {
           try { mvEl.play(); } catch (_) {}
         }
-      } else if (restartIfSame && target) {
-        try { mvEl.currentTime = 0; } catch (_) {}
-        try { mvEl.play(); } catch (_) {}
+      } else {
+        /* Saat berhenti / tidak digerakkan -> kembali ke berdiri tegak lalu diam tenang (kecuali Animasi Ceria dinyalakan) */
+        const wasMovingClip = motion.activeClip !== "Idle";
+        if (wasMovingClip) {
+          motion.activeClip = "Idle";
+          mvEl.animationName = target;
+          if (state.animPlaying) {
+            clearIdlePauseTimer();
+            try { mvEl.play(); } catch (_) {}
+          } else {
+            /* Biarkan crossfade 180 ms menyatukan kedua kaki ke lantai, lalu diam di frame awal */
+            clearIdlePauseTimer();
+            try { mvEl.play(); } catch (_) {}
+            motion.idlePauseTimer = setTimeout(() => {
+              motion.idlePauseTimer = 0;
+              if (motion.activeClip === "Idle" && !state.animPlaying && mvEl) {
+                try { mvEl.currentTime = 0; mvEl.pause(); } catch (_) {}
+              }
+            }, 210);
+          }
+        } else if (!state.animPlaying && !motion.idlePauseTimer && !mvEl.paused) {
+          try { mvEl.currentTime = 0; mvEl.pause(); } catch (_) {}
+        }
       }
       if (typeof mvEl.timeScale === "number" && typeof desiredTimeScale === "number") {
         mvEl.timeScale += (desiredTimeScale - mvEl.timeScale) * 0.25;
@@ -980,8 +1017,8 @@
         applyTransforms(0, 0, cosT, sinT, curPhiRad, false);
         syncSkeletonClip("Idle", 1.0, false);
         if (typeof mvEl.timeScale === "number") mvEl.timeScale = 1;
-        if (!state.animPlaying) {
-          try { mvEl.pause(); } catch (_) {}
+        if (!state.animPlaying && !motion.idlePauseTimer) {
+          try { mvEl.currentTime = 0; mvEl.pause(); } catch (_) {}
         }
         motion.rafId = 0;
         motion.lastTime = 0;
@@ -997,6 +1034,7 @@
     }
 
     function stopMotionLoop() {
+      clearIdlePauseTimer();
       if (motion.rafId) {
         cancelAnimationFrame(motion.rafId);
         motion.rafId = 0;
@@ -1286,7 +1324,6 @@
       mvEl.setAttribute("rotation-per-second", "22deg");
       mvEl.setAttribute("animation-name", "Idle");
       mvEl.setAttribute("animation-crossfade-duration", "180");
-      mvEl.setAttribute("autoplay", "");
       mvEl.setAttribute("shadow-intensity", "0.85");
       mvEl.setAttribute("shadow-softness", "0.75");
       mvEl.setAttribute("exposure", "1.06");
@@ -1324,6 +1361,9 @@
         motion.lastTargetStr = "";
         motion.lastOrientStr = "";
         motion.lastScaleStr = "";
+        if (!state.animPlaying) {
+          try { mvEl.currentTime = 0; mvEl.pause(); } catch (_) {}
+        }
         stageEl.classList.add("is-ready");
         tipEl.textContent = "Cakra 3D siap! Gerakkan pakai joystick (atau W A S D + Spasi), geser untuk putar 360°.";
         if (window.UMSfx) window.UMSfx.pop();
@@ -1698,8 +1738,13 @@
     animBtn.addEventListener("click", () => {
       if (!mvEl) return;
       state.animPlaying = !state.animPlaying;
-      if (state.animPlaying) mvEl.play();
-      else mvEl.pause();
+      clearIdlePauseTimer();
+      if (state.animPlaying) {
+        mvEl.animationName = motion.activeClip || "Idle";
+        try { mvEl.play(); } catch (_) {}
+      } else if (motion.activeClip === "Idle") {
+        try { mvEl.currentTime = 0; mvEl.pause(); } catch (_) {}
+      }
       animBtn.classList.toggle("is-active", state.animPlaying);
       animBtn.setAttribute("aria-pressed", String(state.animPlaying));
       if (window.UMSfx) window.UMSfx.pop();
