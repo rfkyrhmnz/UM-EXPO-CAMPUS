@@ -70,6 +70,7 @@
       joyVisible: true,
       theme: "navy",       /* navy | light | gold */
       camOn: false,
+      camFs: false,
       camFacing: "environment",
       camStream: null,
       lastBlob: null,
@@ -171,11 +172,27 @@
                 </div>
               </div>
 
-              <div class="ar-stage-bar" id="ar-cam-bar" hidden>
-                <button type="button" class="btn btn--accent" id="ar-snap-btn">Jepret</button>
-                <button type="button" class="btn btn--glass" id="ar-flip-btn">Balik</button>
-                <button type="button" class="btn btn--glass" id="ar-cam-stop">Tutup</button>
+              <div class="ar-stage-bar ar-cam-top" id="ar-cam-top" hidden>
+                <div class="ar-cam-top__left">
+                  <button type="button" class="ar-glass-pill" id="ar-flip-btn" aria-label="Balik kamera depan atau belakang">Balik Kamera</button>
+                  <button type="button" class="ar-glass-pill" id="ar-fs-reset-btn" aria-label="Reset posisi Cakra">Reset</button>
+                </div>
+                <button type="button" class="ar-glass-circle" id="ar-cam-stop" aria-label="Tutup mode layar penuh">✕</button>
               </div>
+
+              <button type="button" class="ar-shutter" id="ar-snap-btn" aria-label="Jepret foto bareng Cakra 3D" hidden>
+                <span class="ar-shutter__core" aria-hidden="true"></span>
+              </button>
+
+              <div class="ar-fs-snap" id="ar-fs-snap" hidden>
+                <img id="ar-fs-thumb" alt="Hasil jepretan bareng Cakra 3D">
+                <div class="ar-fs-snap__acts">
+                  <button type="button" class="ar-glass-pill ar-glass-pill--gold" id="ar-fs-dl-btn">Unduh</button>
+                  <button type="button" class="ar-glass-pill" id="ar-fs-share-btn">Bagikan</button>
+                  <button type="button" class="ar-glass-circle ar-glass-circle--sm" id="ar-fs-snap-close" aria-label="Tutup pratinjau jepretan">✕</button>
+                </div>
+              </div>
+              <div class="ar-cam-flash" id="ar-cam-flash" aria-hidden="true"></div>
             </div>
             <p class="ar-tip" id="ar-tip" role="status" aria-live="polite">Gerakkan Cakra lewat joystick (atau tombol W A S D + Spasi di komputer) · Geser panggung untuk putar 360°.</p>
 
@@ -190,12 +207,13 @@
 
           <div class="ar-controls">
             <div class="ar-cta-stack">
-              <button type="button" class="btn btn--primary ar-big-btn" id="ar-launch-btn">
-                Lihat di Dunia Nyata (AR)
+              <button type="button" class="btn btn--primary ar-big-btn" id="ar-cam-btn">
+                Kamera AR + Joystick (Layar Penuh)
               </button>
-              <button type="button" class="btn btn--secondary ar-big-btn" id="ar-cam-btn">
-                Mode Kamera Live (Foto Bareng Cakra)
+              <button type="button" class="btn btn--secondary ar-big-btn" id="ar-launch-btn">
+                Lihat di Dunia Nyata (AR Sistem)
               </button>
+              <p class="ar-cta-note">Pakai <strong>Kamera AR + Joystick</strong> untuk layar penuh di iPhone &amp; Android, atau <strong>AR Sistem</strong> (joystick overlay aktif otomatis di Android Chrome WebXR).</p>
             </div>
 
             <div class="ar-qr-card" id="ar-qr-card" hidden>
@@ -204,7 +222,7 @@
               </div>
               <div class="ar-qr-card__txt">
                 <strong>Buka AR di HP-mu!</strong>
-                <p>AR dunia nyata (Quick Look / Scene Viewer) berjalan di iPhone &amp; Android. Scan QR ini lewat kamera HP, atau pakai <em>Mode Kamera Live</em> di laptop ini.</p>
+                <p>AR dunia nyata (Quick Look / WebXR) berjalan di iPhone &amp; Android. Scan QR ini lewat kamera HP, atau pakai <em>Kamera AR + Joystick</em> di laptop ini.</p>
               </div>
             </div>
 
@@ -212,6 +230,7 @@
               <span class="ar-lbl">Kontrol 3D Cepat</span>
               <div class="ar-toggles">
                 <button type="button" class="ar-chip is-active" id="ar-joy-toggle" aria-pressed="true">Joystick</button>
+                <button type="button" class="ar-chip" id="ar-fs-btn" aria-pressed="false">Layar Penuh</button>
                 <button type="button" class="ar-chip is-active" id="ar-anim-btn" aria-pressed="true">Animasi Ceria</button>
                 <button type="button" class="ar-chip" id="ar-rot-btn" aria-pressed="false">Putar 360°</button>
                 <button type="button" class="ar-chip" id="ar-reset-btn">Reset Posisi</button>
@@ -247,10 +266,17 @@
     const launchBtn = $("#ar-launch-btn", dlg);
     const camBtn = $("#ar-cam-btn", dlg);
     const camVideo = $("#ar-cam-video", dlg);
-    const camBar = $("#ar-cam-bar", dlg);
+    const camTop = $("#ar-cam-top", dlg);
     const snapBtn = $("#ar-snap-btn", dlg);
     const flipBtn = $("#ar-flip-btn", dlg);
+    const fsResetBtn = $("#ar-fs-reset-btn", dlg);
     const camStopBtn = $("#ar-cam-stop", dlg);
+    const fsSnap = $("#ar-fs-snap", dlg);
+    const fsThumb = $("#ar-fs-thumb", dlg);
+    const fsDlBtn = $("#ar-fs-dl-btn", dlg);
+    const fsShareBtn = $("#ar-fs-share-btn", dlg);
+    const fsSnapClose = $("#ar-fs-snap-close", dlg);
+    const camFlash = $("#ar-cam-flash", dlg);
     const snapBar = $("#ar-snap-bar", dlg);
     const snapThumb = $("#ar-snap-thumb", dlg);
     const dlBtn = $("#ar-dl-btn", dlg);
@@ -258,6 +284,7 @@
     const qrCard = $("#ar-qr-card", dlg);
     const qrImg = $("#ar-qr-img", dlg);
     const joyToggleBtn = $("#ar-joy-toggle", dlg);
+    const fsBtn = $("#ar-fs-btn", dlg);
     const animBtn = $("#ar-anim-btn", dlg);
     const rotBtn = $("#ar-rot-btn", dlg);
     const resetBtn = $("#ar-reset-btn", dlg);
@@ -301,6 +328,10 @@
       /* Emote putar 360° & klip animasi tulang aktif */
       twirlLeft: 0,
       activeClip: "Idle",
+      /* Mode WebXR Android (berjalan langsung di atas lantai dunia nyata) */
+      inWebXR: false,
+      xrX: 0,
+      xrZ: 0,
       /* Status reset mulus */
       resetting: false,
       /* Input aktif */
@@ -388,18 +419,61 @@
       }
     }
 
+    function getWebXRSceneRefs() {
+      if (!mvEl) return null;
+      try {
+        const syms = Object.getOwnPropertySymbols(mvEl);
+        for (const s of syms) {
+          const val = mvEl[s];
+          if (!val || typeof val !== "object") continue;
+          const sc = val.isScene ? val : (val.scene && val.scene.isScene ? val.scene : null);
+          if (sc && typeof sc.getObjectByName === "function") {
+            return {
+              scene: sc,
+              root: sc.getObjectByName("CakraRoot") || null,
+              cam: sc.camera || val.camera || null,
+            };
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getWebXRCameraTheta(refs) {
+      try {
+        const cam = refs && refs.cam;
+        if (cam && typeof cam.getWorldDirection === "function") {
+          const dir = cam.getWorldDirection({ x: 0, y: 0, z: -1, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }, copy(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }, normalize() { const l = Math.hypot(this.x, this.y, this.z) || 1; this.x /= l; this.y /= l; this.z /= l; return this; }, applyQuaternion(q) { const x = this.x, y = this.y, z = this.z; const qx = q.x, qy = q.y, qz = q.z, qw = q.w; const ix = qw*x + qy*z - qz*y; const iy = qw*y + qz*x - qx*z; const iz = qw*z + qx*y - qy*x; const iw = -qx*x - qy*y - qz*z; this.x = ix*qw + iw*-qx + iy*-qz - iz*-qy; this.y = iy*qw + iw*-qy + iz*-qx - ix*-qz; this.z = iz*qw + iw*-qz + ix*-qy - iy*-qx; return this; } });
+          if (dir && Number.isFinite(dir.x) && Number.isFinite(dir.z)) {
+            /* Forward = (dir.x, dir.z), maka toCam = (-dir.x, -dir.z) -> azimuth = atan2(-dir.x, -dir.z) */
+            const turntable = typeof mvEl.turntableRotation === "number" ? mvEl.turntableRotation : 0;
+            return Math.atan2(-dir.x, -dir.z) - turntable;
+          }
+        }
+      } catch (_) {}
+      return 0;
+    }
+
     function applyTransforms(hopY, strideSquash) {
       if (!mvEl || !motion.ready) return;
 
-      /* 1. Posisi 3D X / Y / Z lewat pergeseran cameraTarget (mempertahankan perspektif & bayangan asli) */
       const py = motion.jumpY + hopY;
-      const tx = motion.baseTarget.x - motion.px;
-      const ty = motion.baseTarget.y - py;
-      const tz = motion.baseTarget.z - motion.pz;
-      const targetStr = `${tx.toFixed(4)}m ${ty.toFixed(4)}m ${tz.toFixed(4)}m`;
-      if (targetStr !== motion.lastTargetStr) {
-        mvEl.cameraTarget = targetStr;
-        motion.lastTargetStr = targetStr;
+      if (motion.inWebXR) {
+        /* Di sesi WebXR Android, geser node CakraRoot langsung di atas lantai dunia nyata */
+        const refs = getWebXRSceneRefs();
+        if (refs && refs.root && refs.root.position) {
+          refs.root.position.set(motion.xrX, py, motion.xrZ);
+        }
+      } else {
+        /* 1. Posisi 3D X / Y / Z lewat pergeseran cameraTarget (mempertahankan perspektif & bayangan asli) */
+        const tx = motion.baseTarget.x - motion.px;
+        const ty = motion.baseTarget.y - py;
+        const tz = motion.baseTarget.z - motion.pz;
+        const targetStr = `${tx.toFixed(4)}m ${ty.toFixed(4)}m ${tz.toFixed(4)}m`;
+        if (targetStr !== motion.lastTargetStr) {
+          mvEl.cameraTarget = targetStr;
+          motion.lastTargetStr = targetStr;
+        }
       }
 
       /* 2. Orientasi 3D: model-viewer menggunakan urutan "roll pitch yaw"
@@ -422,7 +496,7 @@
     }
 
     function stepMotion(now) {
-      if (!dlg.open || !mvEl || !motion.ready) {
+      if ((!dlg.open && !motion.inWebXR) || !mvEl || !motion.ready) {
         motion.rafId = 0;
         motion.lastTime = 0;
         return;
@@ -437,19 +511,27 @@
       if (hasInput) {
         motion.resetting = false;
         pauseAutoRotateForControl();
-        if (mvEl.interpolationDecay !== 30) mvEl.interpolationDecay = 30;
+        if (!motion.inWebXR && mvEl.interpolationDecay !== 30) mvEl.interpolationDecay = 30;
       }
 
       /* Arah gerak mengikuti sudut pandang kamera relatif terhadap turntable model (camera-relative XZ) */
-      const orbit = mvEl.getCameraOrbit();
-      const turntable = typeof mvEl.turntableRotation === "number" ? mvEl.turntableRotation : 0;
-      const theta = (orbit ? orbit.theta : 0) - turntable;
+      let theta = 0;
+      if (motion.inWebXR) {
+        theta = getWebXRCameraTheta(getWebXRSceneRefs());
+      } else {
+        const orbit = mvEl.getCameraOrbit();
+        const turntable = typeof mvEl.turntableRotation === "number" ? mvEl.turntableRotation : 0;
+        theta = (orbit ? orbit.theta : 0) - turntable;
+      }
       const cosT = Math.cos(theta);
       const sinT = Math.sin(theta);
 
+      const activeMaxSpeed = motion.inWebXR ? 0.62 : (state.camFs ? motion.maxSpeed * 1.18 : motion.maxSpeed);
+      const activeArenaR = motion.inWebXR ? 1.65 : (state.camFs ? motion.arenaR * 1.38 : motion.arenaR);
+
       /* Kanan layar = (cosT, -sinT), Depan masuk layar = (-sinT, -cosT) */
-      const targetVx = hasInput ? (ix * cosT - iy * sinT) * motion.maxSpeed : 0;
-      const targetVz = hasInput ? (-ix * sinT - iy * cosT) * motion.maxSpeed : 0;
+      const targetVx = hasInput ? (ix * cosT - iy * sinT) * activeMaxSpeed : 0;
+      const targetVz = hasInput ? (-ix * sinT - iy * cosT) * activeMaxSpeed : 0;
 
       const prevSpeed = Math.hypot(motion.vx, motion.vz);
 
@@ -457,13 +539,17 @@
         const rf = 1 - Math.exp(-8.5 * dt);
         motion.px += (0 - motion.px) * rf;
         motion.pz += (0 - motion.pz) * rf;
+        motion.xrX += (0 - motion.xrX) * rf;
+        motion.xrZ += (0 - motion.xrZ) * rf;
         motion.vx = 0;
         motion.vz = 0;
         const yawDiff = wrapDeg(0 - motion.yaw);
         motion.yaw += yawDiff * rf;
-        if (Math.hypot(motion.px, motion.pz) < 0.0015 && Math.abs(yawDiff) < 0.4) {
+        if (Math.hypot(motion.px, motion.pz) < 0.0015 && Math.hypot(motion.xrX, motion.xrZ) < 0.002 && Math.abs(yawDiff) < 0.4) {
           motion.px = 0;
           motion.pz = 0;
+          motion.xrX = 0;
+          motion.xrZ = 0;
           motion.yaw = 0;
           motion.resetting = false;
         }
@@ -473,28 +559,38 @@
         motion.vx += (targetVx - motion.vx) * blend;
         motion.vz += (targetVz - motion.vz) * blend;
 
-        motion.px += motion.vx * dt;
-        motion.pz += motion.vz * dt;
+        if (motion.inWebXR) {
+          motion.xrX += motion.vx * dt;
+          motion.xrZ += motion.vz * dt;
+          const dist = Math.hypot(motion.xrX, motion.xrZ);
+          if (dist > activeArenaR) {
+            const r = activeArenaR / dist;
+            motion.xrX *= r;
+            motion.xrZ *= r;
+          }
+        } else {
+          motion.px += motion.vx * dt;
+          motion.pz += motion.vz * dt;
 
-        /* Batas panggung melingkar lembut agar Cakra selalu utuh di frame */
-        const dist = Math.hypot(motion.px, motion.pz);
-        if (dist > motion.arenaR) {
-          const clampRatio = motion.arenaR / dist;
-          motion.px *= clampRatio;
-          motion.pz *= clampRatio;
-          /* Hilangkan komponen kecepatan yang mendorong keluar batas */
-          const nx = motion.px / motion.arenaR;
-          const nz = motion.pz / motion.arenaR;
-          const outward = motion.vx * nx + motion.vz * nz;
-          if (outward > 0) {
-            motion.vx -= outward * nx;
-            motion.vz -= outward * nz;
+          /* Batas panggung melingkar lembut agar Cakra selalu utuh di frame */
+          const dist = Math.hypot(motion.px, motion.pz);
+          if (dist > activeArenaR) {
+            const clampRatio = activeArenaR / dist;
+            motion.px *= clampRatio;
+            motion.pz *= clampRatio;
+            const nx = motion.px / activeArenaR;
+            const nz = motion.pz / activeArenaR;
+            const outward = motion.vx * nx + motion.vz * nz;
+            if (outward > 0) {
+              motion.vx -= outward * nx;
+              motion.vz -= outward * nz;
+            }
           }
         }
       }
 
       const speed = Math.hypot(motion.vx, motion.vz);
-      const speedNorm = Math.min(1, speed / motion.maxSpeed);
+      const speedNorm = Math.min(1, speed / activeMaxSpeed);
 
       /* Putar hadap Cakra dengan mulus ke arah jalan + efek putar ceria (twirl) */
       let turnBank = 0;
@@ -598,7 +694,7 @@
     }
 
     function wakeMotion() {
-      if (!dlg.open || !mvEl || !motion.ready) return;
+      if ((!dlg.open && !motion.inWebXR) || !mvEl || !motion.ready) return;
       if (!motion.rafId) {
         motion.lastTime = 0;
         motion.rafId = requestAnimationFrame(stepMotion);
@@ -718,8 +814,10 @@
     joyPad.addEventListener("pointerup", releaseJoy);
     joyPad.addEventListener("pointercancel", releaseJoy);
     joyPad.addEventListener("lostpointercapture", releaseJoy);
-    /* Cegah drag mouse dari joystick meneruskan event orbit ke model-viewer */
+    /* Cegah drag mouse/sentuhan dari joystick meneruskan event orbit atau WebXR select ke model-viewer */
     joyHud.addEventListener("pointerdown", (e) => e.stopPropagation());
+    joyHud.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+    joyHud.addEventListener("beforexrselect", (e) => e.preventDefault());
 
     jumpBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -850,6 +948,15 @@
       hiddenSlot.hidden = true;
       mvEl.appendChild(hiddenSlot);
 
+      /* Pindahkan HUD joystick KE DALAM <model-viewer> agar tampil di WebXR DOM Overlay Android Chrome */
+      const xrPill = document.createElement("div");
+      xrPill.className = "ar-xr-pill";
+      xrPill.setAttribute("aria-live", "polite");
+      xrPill.textContent = "Geser joystick untuk ajak Cakra jalan & lompat";
+      xrPill.addEventListener("beforexrselect", (e) => e.preventDefault());
+      mvEl.appendChild(xrPill);
+      mvEl.appendChild(joyHud);
+
       const onMvReady = () => {
         if (motion.ready) return;
         const tgt = typeof mvEl.getCameraTarget === "function" ? mvEl.getCameraTarget() : null;
@@ -871,8 +978,34 @@
       mvEl.addEventListener("load", onMvReady);
       if (mvEl.loaded) onMvReady();
       mvEl.addEventListener("ar-status", (ev) => {
-        if (ev.detail && ev.detail.status === "failed") {
+        const st = ev.detail && ev.detail.status;
+        if (st === "failed") {
+          motion.inWebXR = false;
           showDesktopQRHint();
+          return;
+        }
+        const entering = st === "session-started" || st === "object-placed";
+        if (entering && !motion.inWebXR) {
+          motion.inWebXR = true;
+          motion.xrX = 0;
+          motion.xrZ = 0;
+          motion.vx = 0;
+          motion.vz = 0;
+          motion.jumpY = 0;
+          motion.jumpVy = 0;
+          if (!state.joyVisible) {
+            state.joyVisible = true;
+            stageEl.classList.remove("is-joy-hidden");
+            joyToggleBtn.classList.add("is-active");
+            joyToggleBtn.setAttribute("aria-pressed", "true");
+          }
+        } else if (!entering && motion.inWebXR) {
+          motion.inWebXR = false;
+          motion.xrX = 0;
+          motion.xrZ = 0;
+          const refs = getWebXRSceneRefs();
+          if (refs && refs.root && refs.root.position) refs.root.position.set(0, 0, 0);
+          resetCakraPose(false);
         }
       });
 
@@ -884,7 +1017,42 @@
     function showDesktopQRHint() {
       if (!qrImg.src) qrImg.src = getQRUrl();
       qrCard.hidden = false;
-      tipEl.textContent = "Scan QR di samping pakai kamera HP untuk AR ruang nyata, atau coba Mode Kamera Live!";
+      tipEl.textContent = "Scan QR di samping pakai kamera HP untuk AR ruang nyata, atau coba Kamera AR + Joystick!";
+    }
+
+    function resetCakraPose(playSfx = true) {
+      if (!mvEl) return;
+      pauseAutoRotateForControl();
+      if (typeof mvEl.resetTurntableRotation === "function") mvEl.resetTurntableRotation(0);
+      mvEl.interpolationDecay = 65;
+      mvEl.cameraOrbit = "8deg 82deg 132%";
+      mvEl.fieldOfView = "auto";
+      motion.vx = 0;
+      motion.vz = 0;
+      motion.jumpY = 0;
+      motion.jumpVy = 0;
+      motion.twirlLeft = 0;
+      motion.resetting = true;
+      wakeMotion();
+      if (playSfx && window.UMSfx) window.UMSfx.pop();
+    }
+
+    function setFullScreenUI(on, withCam) {
+      state.camFs = !!on;
+      dlg.classList.toggle("is-cam-fs", state.camFs);
+      stageEl.classList.toggle("is-cam-fs", state.camFs);
+      camTop.hidden = !state.camFs;
+      flipBtn.hidden = !withCam;
+      snapBtn.hidden = !withCam;
+      if (!state.camFs) fsSnap.hidden = true;
+      fsBtn.classList.toggle("is-active", state.camFs && !withCam);
+      fsBtn.setAttribute("aria-pressed", String(state.camFs && !withCam));
+      if (state.camFs && !state.joyVisible) {
+        state.joyVisible = true;
+        stageEl.classList.remove("is-joy-hidden");
+        joyToggleBtn.classList.add("is-active");
+        joyToggleBtn.setAttribute("aria-pressed", "true");
+      }
     }
 
     function stopCamera() {
@@ -894,33 +1062,36 @@
       }
       camVideo.srcObject = null;
       camVideo.hidden = true;
-      camBar.hidden = true;
       stageEl.classList.remove("is-cam");
       state.camOn = false;
-      camBtn.textContent = "Mode Kamera Live (Foto Bareng Cakra)";
+      setFullScreenUI(false, false);
+      camBtn.textContent = "Kamera AR + Joystick (Layar Penuh)";
     }
 
     async function startCamera(facing) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        tipEl.textContent = "Kamera browser tidak tersedia di perangkat ini.";
+        tipEl.textContent = "Kamera browser tidak tersedia di perangkat ini. Kamu bisa tetap pakai tombol Layar Penuh untuk main 3D full-screen.";
         return;
       }
-      stopCamera();
+      if (state.camStream) {
+        state.camStream.getTracks().forEach((t) => t.stop());
+        state.camStream = null;
+      }
       state.camFacing = facing || state.camFacing;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: state.camFacing }, width: { ideal: 1080 }, height: { ideal: 1440 } },
+          video: { facingMode: { ideal: state.camFacing }, width: { ideal: 1080 }, height: { ideal: 1920 } },
           audio: false,
         });
         state.camStream = stream;
         camVideo.srcObject = stream;
         camVideo.hidden = false;
         camVideo.classList.toggle("is-mirror", state.camFacing === "user");
-        camBar.hidden = false;
         stageEl.classList.add("is-cam");
         state.camOn = true;
-        camBtn.textContent = "Matikan Kamera Live";
-        tipEl.textContent = "Arahkan kamera, atur posisi Cakra 3D pakai joystick atau putar 360°, lalu klik Jepret!";
+        setFullScreenUI(true, true);
+        camBtn.textContent = "Matikan Kamera AR";
+        tipEl.textContent = "Arahkan kamera, gerakkan Cakra pakai joystick, lalu tekan tombol jepret di tengah bawah!";
         pauseAutoRotateForControl();
       } catch (err) {
         /* Fallback jika kamera belakang tidak tersedia (misalnya webcam laptop) */
@@ -928,21 +1099,28 @@
           startCamera("user");
           return;
         }
-        tipEl.textContent = "Izin kamera ditolak atau kamera sedang dipakai aplikasi lain.";
+        stopCamera();
+        tipEl.textContent = "Izin kamera ditolak atau kamera sedang dipakai aplikasi lain. Kamu tetap bisa pakai tombol Layar Penuh untuk 3D.";
       }
     }
 
     async function captureLivePhoto() {
       if (!mvEl || !state.camOn || !camVideo.videoWidth) return;
       snapBtn.disabled = true;
-      snapBtn.textContent = "Menjepret…";
+      snapBtn.classList.add("is-busy");
+      camFlash.classList.remove("is-flash");
+      void camFlash.offsetWidth;
+      camFlash.classList.add("is-flash");
       try {
-        const W = 1080, H = 1350;
+        const sr = stageEl.getBoundingClientRect();
+        const aspect = sr.width > 0 ? sr.height / sr.width : 1.25;
+        const W = 1080;
+        const H = Math.max(1350, Math.min(1920, Math.round(W * aspect)));
         const c = document.createElement("canvas");
         c.width = W; c.height = H;
         const ctx = c.getContext("2d");
 
-        /* 1. Gambar frame kamera live (cover 4:5) */
+        /* 1. Gambar frame kamera live (cover penuh sesuai layar) */
         const vw = camVideo.videoWidth, vh = camVideo.videoHeight;
         const sc = Math.max(W / vw, H / vh);
         const dw = vw * sc, dh = vh * sc;
@@ -971,7 +1149,7 @@
         /* 3. Badge tipis pojok bawah (tanpa handle kreator) */
         ctx.save();
         const bw = 420, bh = 54;
-        const bx = (W - bw) / 2, by = H - bh - 34;
+        const bx = (W - bw) / 2, by = H - bh - 38;
         ctx.fillStyle = "rgba(8, 24, 56, 0.84)";
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 27) : ctx.rect(bx, by, bw, bh);
@@ -994,15 +1172,44 @@
         snapThumb.dataset.objUrl = thumbUrl;
         snapThumb.src = thumbUrl;
         snapBar.hidden = false;
+        fsThumb.src = thumbUrl;
+        if (state.camFs) fsSnap.hidden = false;
         tipEl.textContent = "Berhasil dijepret! Kamu bisa langsung Unduh PNG atau Bagikan.";
         if (window.UMSfx) window.UMSfx.star();
         if (window.trackEvent) window.trackEvent("ar_cakra_snap");
       } catch (e) {
-        tipEl.textContent = "Gagal mengambil foto dari kamera live. Coba klik Jepret sekali lagi ya.";
+        tipEl.textContent = "Gagal mengambil foto dari kamera live. Coba tekan tombol jepret sekali lagi ya.";
       } finally {
         snapBtn.disabled = false;
-        snapBtn.textContent = "Jepret";
+        snapBtn.classList.remove("is-busy");
       }
+    }
+
+    function downloadLastSnap() {
+      if (!state.lastBlob) return;
+      const url = URL.createObjectURL(state.lastBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "foto-bareng-cakra-3d-um.png";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 6000);
+      if (window.UMSfx) window.UMSfx.star();
+      if (window.notifyCakra) window.notifyCakra("Foto bareng Cakra 3D berhasil disimpan!");
+    }
+
+    function shareLastSnap() {
+      if (!state.lastBlob || !window.openShareSheet) return;
+      if (state.camFs) stopCamera();
+      window.openShareSheet({
+        title: "Bagikan Foto Bareng Cakra 3D UM",
+        filename: "foto-bareng-cakra-3d-um.png",
+        blob: state.lastBlob,
+        caption: "Seru banget! Aku barusan hadirin Maskot Cakra 3D Universitas Negeri Malang lewat AR. Yuk coba juga & kenalan sama 80 prodi UM di:\nhttps://um-expo-campus.vercel.app/#ar-cakra",
+        url: SITE_AR_URL,
+      });
     }
 
     /* Event Handlers */
@@ -1023,48 +1230,52 @@
       await ensureModelViewerMounted();
       if (state.camOn) {
         stopCamera();
-        tipEl.textContent = "Kamera live dimatikan. Gerakkan Cakra pakai joystick atau geser untuk putar 360°.";
+        tipEl.textContent = "Kamera AR dimatikan. Gerakkan Cakra pakai joystick atau geser untuk putar 360°.";
       } else {
         qrCard.hidden = true;
         startCamera("environment");
       }
     });
 
-    flipBtn.addEventListener("click", () => {
+    fsBtn.addEventListener("click", async () => {
+      await ensureModelViewerMounted();
+      if (state.camOn) {
+        stopCamera();
+        return;
+      }
+      setFullScreenUI(!state.camFs, false);
+      if (window.UMSfx) window.UMSfx.pop();
+    });
+
+    flipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       const next = state.camFacing === "environment" ? "user" : "environment";
       startCamera(next);
     });
-    camStopBtn.addEventListener("click", () => {
-      stopCamera();
-      tipEl.textContent = "Kamera live dimatikan.";
+    fsResetBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetCakraPose(true);
     });
-    snapBtn.addEventListener("click", captureLivePhoto);
-
-    dlBtn.addEventListener("click", () => {
-      if (!state.lastBlob) return;
-      const url = URL.createObjectURL(state.lastBlob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "foto-bareng-cakra-3d-um.png";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 6000);
-      if (window.UMSfx) window.UMSfx.star();
-      if (window.notifyCakra) window.notifyCakra("Foto bareng Cakra 3D berhasil disimpan!");
+    camStopBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.camOn) {
+        stopCamera();
+        tipEl.textContent = "Kamera AR dimatikan.";
+      } else {
+        setFullScreenUI(false, false);
+      }
+      if (window.UMSfx) window.UMSfx.pop();
+    });
+    snapBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      captureLivePhoto();
     });
 
-    shareBtn.addEventListener("click", () => {
-      if (!state.lastBlob || !window.openShareSheet) return;
-      window.openShareSheet({
-        title: "Bagikan Foto Bareng Cakra 3D UM",
-        filename: "foto-bareng-cakra-3d-um.png",
-        blob: state.lastBlob,
-        caption: "Seru banget! Aku barusan hadirin Maskot Cakra 3D Universitas Negeri Malang lewat AR. Yuk coba juga & kenalan sama 80 prodi UM di:\nhttps://um-expo-campus.vercel.app/#ar-cakra",
-        url: SITE_AR_URL,
-      });
-    });
+    dlBtn.addEventListener("click", downloadLastSnap);
+    shareBtn.addEventListener("click", shareLastSnap);
+    fsDlBtn.addEventListener("click", (e) => { e.stopPropagation(); downloadLastSnap(); });
+    fsShareBtn.addEventListener("click", (e) => { e.stopPropagation(); shareLastSnap(); });
+    fsSnapClose.addEventListener("click", (e) => { e.stopPropagation(); fsSnap.hidden = true; });
 
     joyToggleBtn.addEventListener("click", () => {
       state.joyVisible = !state.joyVisible;
@@ -1094,21 +1305,15 @@
       if (window.UMSfx) window.UMSfx.pop();
     });
 
-    resetBtn.addEventListener("click", () => {
-      if (!mvEl) return;
-      pauseAutoRotateForControl();
-      if (typeof mvEl.resetTurntableRotation === "function") mvEl.resetTurntableRotation(0);
-      mvEl.interpolationDecay = 65;
-      mvEl.cameraOrbit = "8deg 82deg 132%";
-      mvEl.fieldOfView = "auto";
-      motion.vx = 0;
-      motion.vz = 0;
-      motion.jumpY = 0;
-      motion.jumpVy = 0;
-      motion.twirlLeft = 0;
-      motion.resetting = true;
-      wakeMotion();
-      if (window.UMSfx) window.UMSfx.pop();
+    resetBtn.addEventListener("click", () => resetCakraPose(true));
+
+    /* Tekan Escape saat layar penuh keluar dari layar penuh dulu, bukan langsung menutup dialog */
+    dlg.addEventListener("cancel", (e) => {
+      if (state.camFs) {
+        e.preventDefault();
+        if (state.camOn) stopCamera();
+        else setFullScreenUI(false, false);
+      }
     });
 
     dlg.addEventListener("click", (e) => {

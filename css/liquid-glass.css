@@ -984,7 +984,12 @@ input.input {
 }
 .ar-joy,
 .ar-act-btn,
-.ar-wasd-hint {
+.ar-wasd-hint,
+.ar-glass-pill,
+.ar-glass-circle,
+.ar-shutter,
+.ar-fs-snap,
+.ar-xr-pill {
   backdrop-filter: blur(20px) saturate(1.9);
   -webkit-backdrop-filter: blur(20px) saturate(1.9);
 }
@@ -1435,18 +1440,20 @@ input.input {
     font-size: .75rem;
     padding: 7px 11px;
   }
-  .ar-stage-bar .btn {
-    min-height: 44px;
-    padding: 8px 8px;
-    font-size: .78rem;
-  }
   .ar-joy-hud {
     left: 10px;
     right: 10px;
     bottom: 10px;
   }
-  .ar-stage.is-cam .ar-joy-hud {
-    bottom: 62px;
+  .ar-stage.is-cam-fs .ar-joy-hud {
+    left: 12px;
+    right: 12px;
+    bottom: max(18px, env(safe-area-inset-bottom) + 12px);
+  }
+  .ar-shutter {
+    width: 60px;
+    height: 60px;
+    bottom: max(22px, env(safe-area-inset-bottom) + 14px);
   }
   .ar-joy {
     width: 84px;
