@@ -36,6 +36,61 @@
     return a;
   }
 
+  /* Utilitas Quaternion 3D untuk Kunci Lantai Giroskop 60 Hz bebas gimbal-lock */
+  const DEG2RAD = Math.PI / 180;
+  function qMul(a, b) {
+    const [ax, ay, az, aw] = a, [bx, by, bz, bw] = b;
+    return [
+      aw * bx + ax * bw + ay * bz - az * by,
+      aw * by - ax * bz + ay * bw + az * bx,
+      aw * bz + ax * by - ay * bx + az * bw,
+      aw * bw - ax * bx - ay * by - az * bz,
+    ];
+  }
+  function qConj(q) { return [-q[0], -q[1], -q[2], q[3]]; }
+  function qAxis(ax, ay, az, rad) {
+    const s = Math.sin(rad * 0.5);
+    return [ax * s, ay * s, az * s, Math.cos(rad * 0.5)];
+  }
+  function qRot(q, v) {
+    const [x, y, z] = v, [qx, qy, qz, qw] = q;
+    const ix = qw * x + qy * z - qz * y;
+    const iy = qw * y + qz * x - qx * z;
+    const iz = qw * z + qx * y - qy * x;
+    const iw = -qx * x - qy * y - qz * z;
+    return [
+      ix * qw + iw * -qx + iy * -qz - iz * -qy,
+      iy * qw + iw * -qy + iz * -qx - ix * -qz,
+      iz * qw + iw * -qz + ix * -qy - iy * -qx,
+    ];
+  }
+  function qSlerp(a, b, t) {
+    let bx = b[0], by = b[1], bz = b[2], bw = b[3];
+    let dot = a[0] * bx + a[1] * by + a[2] * bz + a[3] * bw;
+    if (dot < 0) { dot = -dot; bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    let rx = a[0] + (bx - a[0]) * t;
+    let ry = a[1] + (by - a[1]) * t;
+    let rz = a[2] + (bz - a[2]) * t;
+    let rw = a[3] + (bw - a[3]) * t;
+    const inv = 1 / (Math.hypot(rx, ry, rz, rw) || 1);
+    return [rx * inv, ry * inv, rz * inv, rw * inv];
+  }
+  function deviceQuat(alphaDeg, betaDeg, gammaDeg) {
+    const screenAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number")
+      ? window.screen.orientation.angle
+      : (typeof window.orientation === "number" ? window.orientation : 0);
+    const qZ = qAxis(0, 0, 1, alphaDeg * DEG2RAD);
+    const qX = qAxis(1, 0, 0, betaDeg * DEG2RAD);
+    const qY = qAxis(0, 1, 0, gammaDeg * DEG2RAD);
+    const qS = qAxis(0, 0, 1, -screenAngle * DEG2RAD);
+    return qMul(qMul(qMul(qZ, qX), qY), qS);
+  }
+  function computePhiFromQuat(q) {
+    const fwd = qRot(q, [0, 0, -1]);
+    const cl = Math.max(-1, Math.min(1, fwd[2]));
+    return 90 + Math.asin(cl) / DEG2RAD;
+  }
+
   let mvPromise = null;
   function loadModelViewer() {
     if (customElements.get("model-viewer")) return Promise.resolve();
@@ -323,18 +378,16 @@
       inWebXR: false,
       xrX: 0,
       xrZ: 0,
-      /* Giroskop Kunci Lantai 3-DoF (iPhone Safari & Android di Mode Kamera Live) */
+      /* Giroskop Kunci Lantai 3-DoF berbasis Quaternion 60 Hz murni (iPhone & Android) */
       gyroListening: false,
       gyroHasData: false,
-      gyroRawAlpha: 0,
-      gyroRawBeta: 62,
-      gyroSmoothAlpha: 0,
-      gyroSmoothBeta: 62,
-      gyroAnchorAlpha: 0,
-      gyroAnchorBeta: 62,
+      gyroRawQ: [0, 0, 0, 1],
+      gyroSmoothQ: [0, 0, 0, 1],
+      gyroAnchorFwd: [0, 0, -1],
       gyroNeedsAnchor: true,
       gyroOffRight: 0,
       gyroOffUp: 0,
+      gyroPhiRad: 1.43,
       gyroLastPhi: 82,
       /* Status reset mulus */
       resetting: false,
@@ -458,7 +511,7 @@
       return 0;
     }
 
-    function applyTransforms(hopY, strideSquash, cosT, sinT) {
+    function applyTransforms(hopY, strideSquash, cosT, sinT, phiRad, instantCamera) {
       if (!mvEl || !motion.ready) return;
 
       const py = motion.jumpY + hopY;
@@ -469,16 +522,26 @@
           refs.root.position.set(motion.xrX, py, motion.xrZ);
         }
       } else {
-        /* 1. Posisi 3D X / Y / Z lewat pergeseran cameraTarget (+ kompensasi Giroskop 3-DoF Kunci Lantai) */
-        const gx = motion.gyroOffRight * (cosT !== undefined ? cosT : 1);
-        const gz = motion.gyroOffRight * (sinT !== undefined ? -sinT : 0);
+        /* 1. Posisi 3D X / Y / Z lewat pergeseran cameraTarget (+ bidang kamera ortonormal untuk Giroskop 3-DoF) */
+        const cT = cosT !== undefined ? cosT : 1;
+        const sT = sinT !== undefined ? sinT : 0;
+        const pR = phiRad !== undefined ? phiRad : motion.gyroPhiRad;
+        const sinP = Math.sin(pR);
+        const cosP = Math.cos(pR);
+        /* mvRight = (cT, 0, -sT), mvUp = (-cosP*sT, sinP, -cosP*cT) */
+        const gx = motion.gyroOffRight * cT + motion.gyroOffUp * (-cosP * sT);
+        const gy = motion.gyroOffUp * sinP;
+        const gz = motion.gyroOffRight * (-sT) + motion.gyroOffUp * (-cosP * cT);
         const tx = motion.baseTarget.x - (motion.px + gx);
-        const ty = motion.baseTarget.y - (py + motion.gyroOffUp);
+        const ty = motion.baseTarget.y - (py + gy);
         const tz = motion.baseTarget.z - (motion.pz + gz);
         const targetStr = `${tx.toFixed(4)}m ${ty.toFixed(4)}m ${tz.toFixed(4)}m`;
         if (targetStr !== motion.lastTargetStr) {
           mvEl.cameraTarget = targetStr;
           motion.lastTargetStr = targetStr;
+        }
+        if (instantCamera && typeof mvEl.jumpCameraToGoal === "function") {
+          mvEl.jumpCameraToGoal();
         }
       }
 
@@ -532,42 +595,55 @@
       }
       const cosT = Math.cos(theta);
       const sinT = Math.sin(theta);
+      let curPhiRad = orbit && typeof orbit.phi === "number" ? orbit.phi : (82 * DEG2RAD);
 
-      /* Giroskop 3-DoF Kunci Lantai: selaraskan kemiringan perspektif & kunci arah Cakra di atas lantai */
+      /* Giroskop 3-DoF Kunci Lantai berbasis Quaternion 60 Hz + jumpCameraToGoal() tanpa lag */
       const gyroActive = state.gyroOn && state.camOn && !motion.inWebXR && motion.gyroHasData;
       if (gyroActive) {
-        const gf = 1 - Math.exp(-15 * dt);
-        motion.gyroSmoothAlpha = (motion.gyroSmoothAlpha + wrapDeg(motion.gyroRawAlpha - motion.gyroSmoothAlpha) * gf + 360) % 360;
-        motion.gyroSmoothBeta += (motion.gyroRawBeta - motion.gyroSmoothBeta) * gf;
+        const gf = 1 - Math.exp(-26 * dt);
+        motion.gyroSmoothQ = qSlerp(motion.gyroSmoothQ, motion.gyroRawQ, gf);
 
-        /* 1. Selaraskan sudut vertikal 3D (phi) mengikuti kemiringan HP ke trotoar/meja */
-        const desiredPhi = Math.max(26, Math.min(104, motion.gyroSmoothBeta));
-        if (orbit && Math.abs(desiredPhi - motion.gyroLastPhi) > 0.14) {
+        /* 1. Selaraskan sudut vertikal 3D (phi) mengikuti kemiringan fisik HP */
+        const desiredPhi = Math.max(24, Math.min(106, computePhiFromQuat(motion.gyroSmoothQ)));
+        curPhiRad = desiredPhi * DEG2RAD;
+        motion.gyroPhiRad = curPhiRad;
+        if (orbit) {
           const curThetaDeg = (orbit.theta * 180) / Math.PI;
-          const curRadius = orbit.radius || 0.72;
+          const curRadius = orbit.radius || 0.56;
           mvEl.cameraOrbit = `${curThetaDeg.toFixed(2)}deg ${desiredPhi.toFixed(2)}deg ${curRadius.toFixed(4)}m`;
           motion.gyroLastPhi = desiredPhi;
         }
 
-        /* 2. Kunci posisi Cakra pada arah trotoar saat HP digeser kiri-kanan / atas-bawah */
-        const R = (orbit && orbit.radius) ? orbit.radius : 0.72;
-        const radYaw = Math.max(-0.72, Math.min(0.72, (wrapDeg(motion.gyroSmoothAlpha - motion.gyroAnchorAlpha) * Math.PI) / 180));
-        const radPitch = Math.max(-0.56, Math.min(0.56, ((motion.gyroSmoothBeta - motion.gyroAnchorBeta) * Math.PI) / 180));
-        /* Kalibrasi rasio FOV lensa kamera HP (~58deg) terhadap FOV model-viewer kamera (42deg) */
-        const focal = R * 0.69;
-        const rawRight = -focal * Math.tan(radYaw);
+        /* 2. Proyeksi 3D titik jangkar lantai ke kamera live HP (mempertimbangkan jarak jalan Cakra!) */
+        const pCam = qRot(qConj(motion.gyroSmoothQ), motion.gyroAnchorFwd);
+        const behind = pCam[2] > -0.06;
+        const d = Math.max(0.18, -pCam[2]);
+        const uNorm = Math.max(-2.6, Math.min(2.6, pCam[0] / d));
+        const vNorm = Math.max(-2.2, Math.min(2.2, pCam[1] / d));
+        const depthWalk = -(motion.px * sinT + motion.pz * cosT);
+        const R = (orbit && orbit.radius) ? orbit.radius : 0.56;
+        /* Kalibrasi 1:1 FOV kamera belakang HP (~60deg) terhadap FOV model-viewer (58deg) pada jarak efektif */
+        const effR = Math.max(0.32, R + Math.max(0, depthWalk));
+        const focal = effR * 0.96;
+        const rawRight = focal * uNorm;
         motion.gyroOffRight = state.camFacing === "user" ? -rawRight : rawRight;
-        motion.gyroOffUp = -focal * Math.tan(radPitch);
-      } else if (Math.abs(motion.gyroOffRight) > 0.0005 || Math.abs(motion.gyroOffUp) > 0.0005) {
-        const df = 1 - Math.exp(-10 * dt);
-        motion.gyroOffRight *= (1 - df);
-        motion.gyroOffUp *= (1 - df);
-        if (Math.abs(motion.gyroOffRight) < 0.0005) motion.gyroOffRight = 0;
-        if (Math.abs(motion.gyroOffUp) < 0.0005) motion.gyroOffUp = 0;
+        motion.gyroOffUp = focal * vNorm;
+        mvEl.style.opacity = behind ? "0" : "1";
+      } else {
+        if (mvEl.style.opacity === "0") mvEl.style.opacity = "1";
+        motion.gyroPhiRad = curPhiRad;
+        if (Math.abs(motion.gyroOffRight) > 0.0005 || Math.abs(motion.gyroOffUp) > 0.0005) {
+          const df = 1 - Math.exp(-10 * dt);
+          motion.gyroOffRight *= (1 - df);
+          motion.gyroOffUp *= (1 - df);
+          if (Math.abs(motion.gyroOffRight) < 0.0005) motion.gyroOffRight = 0;
+          if (Math.abs(motion.gyroOffUp) < 0.0005) motion.gyroOffUp = 0;
+        }
       }
 
-      const activeMaxSpeed = motion.inWebXR ? 0.62 : (state.camFs ? motion.maxSpeed * 1.18 : motion.maxSpeed);
-      const activeArenaR = motion.inWebXR ? 1.65 : (state.camFs ? motion.arenaR * 1.38 : motion.arenaR);
+      /* Kecepatan & batas jalan jauh: di Layar Penuh / Kamera AR Cakra bisa jalan sampai 2,2 meter menjauh! */
+      const activeMaxSpeed = motion.inWebXR ? 0.68 : (state.camFs ? 0.54 : motion.maxSpeed);
+      const activeArenaR = motion.inWebXR ? 2.40 : motion.arenaR;
 
       /* Kanan layar = (cosT, -sinT), Depan masuk layar = (-sinT, -cosT) */
       const targetVx = hasInput ? (ix * cosT - iy * sinT) * activeMaxSpeed : 0;
@@ -612,19 +688,24 @@
           motion.px += motion.vx * dt;
           motion.pz += motion.vz * dt;
 
-          /* Batas panggung melingkar lembut agar Cakra selalu utuh di frame */
-          const dist = Math.hypot(motion.px, motion.pz);
-          if (dist > activeArenaR) {
-            const clampRatio = activeArenaR / dist;
-            motion.px *= clampRatio;
-            motion.pz *= clampRatio;
-            const nx = motion.px / activeArenaR;
-            const nz = motion.pz / activeArenaR;
-            const outward = motion.vx * nx + motion.vz * nz;
-            if (outward > 0) {
-              motion.vx -= outward * nx;
-              motion.vz -= outward * nz;
-            }
+          /* Batas frustum perspektif kamera: makin jauh Cakra berjalan, makin lebar area kiri-kanan! */
+          let side = motion.px * cosT - motion.pz * sinT;
+          let depth = -(motion.px * sinT + motion.pz * cosT); /* positif = menjauh ke dalam, negatif = mendekat */
+          const minDepth = state.camFs ? -0.24 : -0.14;
+          const maxDepth = state.camFs ? 2.20 : 0.28;
+          const maxSide = state.camFs
+            ? (0.38 + Math.max(0, depth) * 0.58)
+            : (motion.arenaR + Math.max(0, depth) * 0.35);
+
+          let clamped = false;
+          if (depth < minDepth) { depth = minDepth; clamped = true; }
+          else if (depth > maxDepth) { depth = maxDepth; clamped = true; }
+          if (side < -maxSide) { side = -maxSide; clamped = true; }
+          else if (side > maxSide) { side = maxSide; clamped = true; }
+
+          if (clamped) {
+            motion.px = side * cosT - depth * sinT;
+            motion.pz = -side * sinT - depth * cosT;
           }
         }
       }
@@ -698,7 +779,7 @@
       motion.pitch += (targetPitch - motion.pitch) * attBlend;
       motion.roll += (targetRoll - motion.roll) * attBlend;
 
-      applyTransforms(0, 0, cosT, sinT);
+      applyTransforms(0, 0, cosT, sinT, curPhiRad, gyroActive);
 
       /* Lanjutkan rAF hanya selama masih ada gerak / pegas / input / giroskop aktif */
       const stillMoving =
@@ -725,7 +806,7 @@
         motion.roll = 0;
         motion.squash = 0;
         motion.squashVel = 0;
-        applyTransforms(0, 0, cosT, sinT);
+        applyTransforms(0, 0, cosT, sinT, curPhiRad, false);
         syncSkeletonClip("Idle", 1.0, false);
         if (typeof mvEl.timeScale === "number") mvEl.timeScale = 1;
         if (!state.animPlaying) {
@@ -941,18 +1022,13 @@
     });
 
     function onDeviceOrientation(e) {
-      if (e.beta == null) return;
-      const heading =
-        typeof e.webkitCompassHeading === "number" && Number.isFinite(e.webkitCompassHeading)
-          ? e.webkitCompassHeading
-          : (typeof e.alpha === "number" ? (360 - e.alpha) % 360 : 0);
-      motion.gyroRawAlpha = heading;
-      motion.gyroRawBeta = e.beta;
+      if (e.alpha == null || e.beta == null || e.gamma == null) return;
+      /* Gunakan pure 60 Hz MEMS gyro (alpha/beta/gamma -> 3D Quaternion), bebas gangguan kompas/besi */
+      const q = deviceQuat(e.alpha, e.beta, e.gamma);
+      motion.gyroRawQ = q;
       if (!motion.gyroHasData || motion.gyroNeedsAnchor) {
-        motion.gyroSmoothAlpha = heading;
-        motion.gyroSmoothBeta = e.beta;
-        motion.gyroAnchorAlpha = heading;
-        motion.gyroAnchorBeta = e.beta;
+        motion.gyroSmoothQ = q;
+        motion.gyroAnchorFwd = qRot(q, [0, 0, -1]);
         motion.gyroHasData = true;
         motion.gyroNeedsAnchor = false;
       }
@@ -1043,8 +1119,9 @@
       mvEl.setAttribute("exposure", "1.06");
       mvEl.setAttribute("environment-image", "neutral");
       mvEl.setAttribute("camera-orbit", "8deg 82deg 132%");
-      mvEl.setAttribute("min-camera-orbit", "auto 25deg 78%");
-      mvEl.setAttribute("max-camera-orbit", "auto 115deg 195%");
+      mvEl.setAttribute("min-camera-orbit", "auto 22deg 55%");
+      mvEl.setAttribute("max-camera-orbit", "auto 115deg 220%");
+      mvEl.setAttribute("max-field-of-view", "65deg");
       /* Sembunyikan tombol AR bawaan model-viewer karena kita pakai CTA terpadu sendiri */
       const hiddenSlot = document.createElement("span");
       hiddenSlot.setAttribute("slot", "ar-button");
@@ -1130,16 +1207,15 @@
       mvEl.interpolationDecay = state.gyroOn ? 30 : 65;
       if (state.camOn && state.gyroOn && motion.gyroHasData) {
         /* Taruh ulang Cakra tepat di tengah arah kamera HP sekarang */
-        motion.gyroAnchorAlpha = motion.gyroSmoothAlpha;
-        motion.gyroAnchorBeta = motion.gyroSmoothBeta;
+        motion.gyroAnchorFwd = qRot(motion.gyroSmoothQ, [0, 0, -1]);
         motion.gyroOffRight = 0;
         motion.gyroOffUp = 0;
-        const phiNow = Math.max(26, Math.min(104, motion.gyroSmoothBeta));
-        mvEl.cameraOrbit = `8deg ${phiNow.toFixed(1)}deg 132%`;
+        const phiNow = Math.max(24, Math.min(106, computePhiFromQuat(motion.gyroSmoothQ)));
+        mvEl.cameraOrbit = `0deg ${phiNow.toFixed(1)}deg 82%`;
         motion.gyroLastPhi = phiNow;
       } else {
-        mvEl.cameraOrbit = "8deg 82deg 132%";
-        mvEl.fieldOfView = state.camOn ? "42deg" : "auto";
+        mvEl.cameraOrbit = state.camOn ? "0deg 72deg 82%" : "8deg 82deg 132%";
+        mvEl.fieldOfView = state.camOn ? "58deg" : "auto";
       }
       motion.vx = 0;
       motion.vz = 0;
@@ -1174,16 +1250,20 @@
     function applyCamLighting(camMode) {
       if (!mvEl) return;
       if (camMode) {
-        /* Bayangan kontak sepatu lebih tegas + lensa 42deg agar sejajar perspektif kamera HP */
-        mvEl.setAttribute("shadow-intensity", "1.65");
-        mvEl.setAttribute("shadow-softness", "0.55");
+        /* Bayangan kontak tegas + FOV 58deg setara lensa 1x HP agar kunci lantai 1:1 dengan video kamera */
+        mvEl.setAttribute("shadow-intensity", "1.75");
+        mvEl.setAttribute("shadow-softness", "0.52");
         mvEl.setAttribute("exposure", "1.02");
-        mvEl.fieldOfView = "42deg";
+        mvEl.fieldOfView = "58deg";
+        mvEl.cameraOrbit = "0deg 72deg 82%";
+        if (typeof mvEl.jumpCameraToGoal === "function") mvEl.jumpCameraToGoal();
       } else {
+        mvEl.style.opacity = "1";
         mvEl.setAttribute("shadow-intensity", "0.85");
         mvEl.setAttribute("shadow-softness", "0.75");
         mvEl.setAttribute("exposure", "1.06");
         mvEl.fieldOfView = "auto";
+        mvEl.cameraOrbit = "8deg 82deg 132%";
       }
     }
 
