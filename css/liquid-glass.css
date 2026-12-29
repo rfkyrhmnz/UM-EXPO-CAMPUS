@@ -982,6 +982,20 @@ input.input {
   border: 1px solid rgba(255, 209, 92, .48);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
 }
+.ar-joy,
+.ar-act-btn,
+.ar-wasd-hint {
+  backdrop-filter: blur(20px) saturate(1.9);
+  -webkit-backdrop-filter: blur(20px) saturate(1.9);
+}
+.ar-stage.is-light .ar-joy,
+.ar-stage.is-light .ar-act-btn,
+.ar-stage.is-light .ar-wasd-hint {
+  border-color: rgba(11, 25, 54, .22);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, .36),
+    0 12px 24px -12px rgba(11, 25, 54, .34);
+}
 .ar-chip {
   background: rgba(255, 255, 255, .78);
   backdrop-filter: blur(14px);
@@ -1425,6 +1439,35 @@ input.input {
     min-height: 44px;
     padding: 8px 8px;
     font-size: .78rem;
+  }
+  .ar-joy-hud {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .ar-stage.is-cam .ar-joy-hud {
+    bottom: 62px;
+  }
+  .ar-joy {
+    width: 84px;
+    height: 84px;
+  }
+  .ar-joy::before {
+    inset: 12px;
+  }
+  .ar-joy__knob {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+  }
+  .ar-act-btn {
+    min-width: 46px;
+    height: 46px;
+    padding: 0 9px;
+    border-radius: 23px;
+  }
+  .ar-act-btn span {
+    font-size: .58rem;
   }
   .ar-chip,
   .ar-seg__btn {
