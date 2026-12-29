@@ -264,13 +264,13 @@
 
           <div class="ar-controls">
             <div class="ar-cta-stack">
-              <button type="button" class="btn btn--primary ar-big-btn" id="ar-cam-btn">
-                Kamera AR + Joystick (Layar Penuh)
+              <button type="button" class="btn btn--primary ar-big-btn" id="ar-launch-btn">
+                Lihat di Dunia Nyata (AR)
               </button>
-              <button type="button" class="btn btn--secondary ar-big-btn" id="ar-launch-btn">
-                Lihat di Dunia Nyata (AR Sistem)
+              <button type="button" class="btn btn--secondary ar-big-btn" id="ar-cam-btn">
+                Kamera Live + Joystick (Layar Penuh)
               </button>
-              <p class="ar-cta-note">Pakai <strong>Kamera AR + Joystick</strong> untuk layar penuh dengan Giroskop Kunci Lantai di iPhone &amp; Android, atau <strong>AR Sistem</strong> (joystick overlay aktif di Android Chrome WebXR).</p>
+              <p class="ar-cta-note">Di iPhone: <strong>Lihat di Dunia Nyata (AR)</strong> menempel presisi ke lantai (ARKit), sedangkan <strong>Kamera Live + Joystick</strong> untuk jalan &amp; lompat langsung di Safari (di Android Chrome, joystick otomatis tampil di kedua mode).</p>
             </div>
 
             <div class="ar-field">
@@ -393,7 +393,10 @@
       visAccX: 0,
       visAccY: 0,
       visHasPrev: false,
-      visLastVideoTime: -1,
+      visLastMs: 0,
+      visFrameTick: 0,
+      visLastTick: -1,
+      visRvfcId: 0,
       /* Status reset mulus */
       resetting: false,
       /* Input aktif */
@@ -573,7 +576,27 @@
       motion.visAccX = 0;
       motion.visAccY = 0;
       motion.visHasPrev = false;
-      motion.visLastVideoTime = -1;
+      motion.visLastMs = 0;
+      motion.visLastTick = -1;
+    }
+
+    function stopVideoFrameHook() {
+      if (motion.visRvfcId && camVideo && typeof camVideo.cancelVideoFrameCallback === "function") {
+        try { camVideo.cancelVideoFrameCallback(motion.visRvfcId); } catch (_) {}
+      }
+      motion.visRvfcId = 0;
+    }
+
+    function startVideoFrameHook() {
+      stopVideoFrameHook();
+      if (!camVideo || typeof camVideo.requestVideoFrameCallback !== "function") return;
+      const onFrame = () => {
+        if (!state.camOn) { motion.visRvfcId = 0; return; }
+        motion.visFrameTick++;
+        if (state.gyroOn && !motion.inWebXR) wakeMotion();
+        motion.visRvfcId = camVideo.requestVideoFrameCallback(onFrame);
+      };
+      motion.visRvfcId = camVideo.requestVideoFrameCallback(onFrame);
     }
 
     function computePatchSad(prevBuf, currBuf, px, py, dx, dy) {
@@ -589,13 +612,20 @@
       return sad;
     }
 
-    function stepVisualFlow() {
+    function stepVisualFlow(now) {
       if (!state.camOn || !camVideo || camVideo.readyState < 2 || !camVideo.videoWidth || !camVideo.videoHeight) {
         return false;
       }
-      const vt = camVideo.currentTime;
-      if (vt === motion.visLastVideoTime) return false;
-      motion.visLastVideoTime = vt;
+      /* Di iOS Safari, camVideo.currentTime pada MediaStream sering diam di 0 — pakai requestVideoFrameCallback atau timer now */
+      const hasRvfc = typeof camVideo.requestVideoFrameCallback === "function";
+      if (hasRvfc && motion.visRvfcId) {
+        if (motion.visFrameTick === motion.visLastTick) return false;
+        motion.visLastTick = motion.visFrameTick;
+      } else {
+        const tNow = now || performance.now();
+        if (tNow - motion.visLastMs < 28) return false;
+        motion.visLastMs = tNow;
+      }
 
       if (!visCanvas) {
         visCanvas = document.createElement("canvas");
@@ -632,10 +662,22 @@
       }
 
       if (!motion.visHasPrev) {
+        /* Pastikan frame awal bukan frame hitam startup kamera iOS */
+        let sumLuma = 0;
+        for (let i = 0; i < VIS_W * VIS_H; i += 32) sumLuma += visCurr[i];
+        if (sumLuma < 800) return false;
         const tmp = visPrev; visPrev = visCurr; visCurr = tmp;
         motion.visHasPrev = true;
         return true;
       }
+
+      /* Lewati frame duplikat identik (ketika refresh layar 120Hz > fps kamera 30fps) */
+      let diffSample = 0;
+      for (let i = 13; i < VIS_W * VIS_H; i += 64) {
+        const d0 = visCurr[i] - visPrev[i];
+        diffSample += d0 < 0 ? -d0 : d0;
+      }
+      if (diffSample < 12) return false;
 
       const SR = 9;
       const dxs = [];
@@ -802,7 +844,7 @@
       /* Kunci Lantai Hibrid: Pelacak Visual Optical-Flow 1:1 per piksel + Giroskop kemiringan phi */
       const lockActive = state.gyroOn && state.camOn && !motion.inWebXR;
       if (lockActive) {
-        stepVisualFlow();
+        stepVisualFlow(now);
 
         /* 1. Selaraskan sudut vertikal 3D (phi) mengikuti kemiringan fisik HP jika giroskop aktif */
         if (motion.gyroHasData) {
@@ -1487,6 +1529,7 @@
     }
 
     function stopCamera() {
+      stopVideoFrameHook();
       if (state.camStream) {
         state.camStream.getTracks().forEach((t) => t.stop());
         state.camStream = null;
@@ -1498,7 +1541,7 @@
       stageEl.classList.remove("is-cam");
       state.camOn = false;
       setFullScreenUI(false, false);
-      camBtn.textContent = "Kamera AR + Joystick (Layar Penuh)";
+      camBtn.textContent = "Kamera Live + Joystick (Layar Penuh)";
     }
 
     async function startCamera(facing, gyroPermPromise) {
@@ -1506,6 +1549,7 @@
         tipEl.textContent = "Kamera browser tidak tersedia di perangkat ini. Kamu bisa tetap pakai tombol Layar Penuh untuk main 3D full-screen.";
         return;
       }
+      stopVideoFrameHook();
       if (state.camStream) {
         state.camStream.getTracks().forEach((t) => t.stop());
         state.camStream = null;
@@ -1520,11 +1564,13 @@
         camVideo.srcObject = stream;
         camVideo.hidden = false;
         camVideo.classList.toggle("is-mirror", state.camFacing === "user");
+        try { await camVideo.play(); } catch (_) {}
         stageEl.classList.add("is-cam");
         state.camOn = true;
         setFullScreenUI(true, true);
         applyCamLighting(true);
-        camBtn.textContent = "Matikan Kamera AR";
+        startVideoFrameHook();
+        camBtn.textContent = "Matikan Kamera Live";
         tipEl.textContent = "Arahkan kamera ke lantai/meja, ketuk Taruh Ulang untuk kunci titik, lalu gerakkan Cakra pakai joystick!";
         pauseAutoRotateForControl();
         /* Kunci Lantai visual optical-flow selalu aktif otomatis begitu kamera menyala (+ giroskop jika diizinkan) */
