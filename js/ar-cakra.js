@@ -66,7 +66,7 @@
 
     const state = {
       animPlaying: true,
-      autoRotate: true,
+      autoRotate: false,
       joyVisible: true,
       theme: "navy",       /* navy | light | gold */
       camOn: false,
@@ -213,7 +213,7 @@
               <div class="ar-toggles">
                 <button type="button" class="ar-chip is-active" id="ar-joy-toggle" aria-pressed="true">Joystick</button>
                 <button type="button" class="ar-chip is-active" id="ar-anim-btn" aria-pressed="true">Animasi Ceria</button>
-                <button type="button" class="ar-chip is-active" id="ar-rot-btn" aria-pressed="true">Putar 360°</button>
+                <button type="button" class="ar-chip" id="ar-rot-btn" aria-pressed="false">Putar 360°</button>
                 <button type="button" class="ar-chip" id="ar-reset-btn">Reset Posisi</button>
               </div>
             </div>
@@ -279,8 +279,8 @@
       ready: false,
       baseTarget: { x: 0, y: 0.165, z: 0 },
       modelH: 0.33,
-      arenaR: 0.24,
-      maxSpeed: 0.36,
+      arenaR: 0.145,
+      maxSpeed: 0.30,
       /* Posisi dunia Cakra relatif terhadap titik awal (meter) */
       px: 0,
       pz: 0,
@@ -417,9 +417,10 @@
         if (mvEl.interpolationDecay !== 30) mvEl.interpolationDecay = 30;
       }
 
-      /* Arah gerak mengikuti sudut pandang kamera (camera-relative XZ) */
+      /* Arah gerak mengikuti sudut pandang kamera relatif terhadap turntable model (camera-relative XZ) */
       const orbit = mvEl.getCameraOrbit();
-      const theta = orbit ? orbit.theta : 0;
+      const turntable = typeof mvEl.turntableRotation === "number" ? mvEl.turntableRotation : 0;
+      const theta = (orbit ? orbit.theta : 0) - turntable;
       const cosT = Math.cos(theta);
       const sinT = Math.sin(theta);
 
@@ -806,16 +807,15 @@
       mvEl.setAttribute("ar-placement", "floor");
       mvEl.setAttribute("camera-controls", "");
       mvEl.setAttribute("touch-action", "pan-y");
-      mvEl.setAttribute("auto-rotate", "");
       mvEl.setAttribute("rotation-per-second", "22deg");
       mvEl.setAttribute("autoplay", "");
       mvEl.setAttribute("shadow-intensity", "0.85");
       mvEl.setAttribute("shadow-softness", "0.75");
       mvEl.setAttribute("exposure", "1.06");
       mvEl.setAttribute("environment-image", "neutral");
-      mvEl.setAttribute("camera-orbit", "12deg 80deg 114%");
-      mvEl.setAttribute("min-camera-orbit", "auto 25deg 72%");
-      mvEl.setAttribute("max-camera-orbit", "auto 115deg 185%");
+      mvEl.setAttribute("camera-orbit", "8deg 82deg 132%");
+      mvEl.setAttribute("min-camera-orbit", "auto 25deg 78%");
+      mvEl.setAttribute("max-camera-orbit", "auto 115deg 195%");
       /* Sembunyikan tombol AR bawaan model-viewer karena kita pakai CTA terpadu sendiri */
       const hiddenSlot = document.createElement("span");
       hiddenSlot.setAttribute("slot", "ar-button");
@@ -829,8 +829,8 @@
         if (tgt) motion.baseTarget = { x: tgt.x, y: tgt.y, z: tgt.z };
         if (dim && dim.y > 0.05) {
           motion.modelH = dim.y;
-          motion.arenaR = Math.max(0.18, dim.y * 0.74);
-          motion.maxSpeed = Math.max(0.28, dim.y * 1.15);
+          motion.arenaR = Math.max(0.13, dim.y * 0.44);
+          motion.maxSpeed = Math.max(0.24, dim.y * 0.92);
         }
         motion.ready = true;
         motion.lastTargetStr = "";
@@ -1068,8 +1068,10 @@
 
     resetBtn.addEventListener("click", () => {
       if (!mvEl) return;
+      pauseAutoRotateForControl();
+      if (typeof mvEl.resetTurntableRotation === "function") mvEl.resetTurntableRotation(0);
       mvEl.interpolationDecay = 65;
-      mvEl.cameraOrbit = "12deg 80deg 114%";
+      mvEl.cameraOrbit = "8deg 82deg 132%";
       mvEl.fieldOfView = "auto";
       motion.vx = 0;
       motion.vz = 0;

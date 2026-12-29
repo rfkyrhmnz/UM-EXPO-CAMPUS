@@ -2587,6 +2587,7 @@ body.intro-done .hero__backdrop img.hero__img {
 }
 .ar-stage.is-joy-hidden .ar-joy-hud {
   opacity: 0;
+  visibility: hidden;
   transform: translateY(10px) scale(.96);
 }
 .ar-stage.is-joy-hidden .ar-joy,
@@ -2707,7 +2708,7 @@ body.intro-done .hero__backdrop img.hero__img {
   border: 1px solid rgba(255, 255, 255, .20);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (min-width: 721px) {
   .ar-wasd-hint {
     display: flex;
   }
