@@ -1,14 +1,17 @@
 /* ============================================================================
    ar-cakra.js — Studio 3D & Augmented Reality (AR) Maskot Cakra UM
    100% gratis (Rp0 selamanya, tanpa server/kredit):
-   - Model 3D PBR statis bersih: assets/models/cakra-3d.glb
+   - Model 3D PBR statis bersih tanpa orphan/query param: assets/models/cakra-3d-v9.glb
    - Putar 360°, zoom, ganti latar studio, sapaan interaktif Cakra 2027
-   - AR Dunia Nyata lewat Apple AR Quick Look (iPhone) & Scene Viewer/WebXR (Android)
+   - AR Dunia Nyata:
+       * Android: WebXR (ARCore langsung di Chrome) + Google Scene Viewer (fallback & link langsung)
+       * iPhone/iPad: Apple AR Quick Look (konversi USDZ otomatis di browser)
+       * Non-top-layer dialog (.show() + .ar-scrim) agar WebXR Android tidak konflik Top Layer
    ============================================================================ */
 (function () {
   "use strict";
 
-  const MODEL_URL = "assets/models/cakra-3d.glb?v=20261229z";
+  const MODEL_URL = "assets/models/cakra-3d-v9.glb";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
 
@@ -26,6 +29,34 @@
       "Di UM tersedia puluhan UKM aktif, fasilitas Graha Cakrawala (Gracak), sampai peluang exchange ke luar negeri!",
     ],
   };
+
+  function detectPlatform() {
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isFirefox = /Firefox|FxiOS/i.test(ua);
+    const isInAppWebView = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|;\s*wv\)/i.test(ua);
+    return { isAndroid, isIOS, isFirefox, isInAppWebView };
+  }
+
+  function buildSceneViewerUrls(platform) {
+    const absModel = new URL(MODEL_URL, window.location.href).href;
+    const baseQuery =
+      `file=${encodeURIComponent(absModel)}` +
+      `&mode=ar_preferred` +
+      `&title=${encodeURIComponent("Maskot Cakra UM")}`;
+    const httpsUrl = `https://arvr.google.com/scene-viewer/1.0?${baseQuery}`;
+    const intentUrl =
+      `intent://arvr.google.com/scene-viewer/1.0?${baseQuery}` +
+      `#Intent;scheme=https;package=com.google.android.googlequicksearchbox;` +
+      `action=android.intent.action.VIEW;` +
+      `S.browser_fallback_url=${encodeURIComponent(httpsUrl)};end;`;
+    return {
+      httpsUrl,
+      intentUrl,
+      preferredUrl: (platform.isFirefox || platform.isInAppWebView) ? httpsUrl : intentUrl,
+    };
+  }
 
   let mvPromise = null;
   function loadModelViewer() {
@@ -55,12 +86,41 @@
     if (!teaser || !dlg) return;
     const { $, esc } = UI;
 
+    const platform = detectPlatform();
+    const svUrls = buildSceneViewerUrls(platform);
+
     const state = {
       autoRotate: false,
       theme: "navy", /* navy | light | gold */
       quoteIdx: 0,
       mvMounted: false,
     };
+
+    /* Scrim non-top-layer: menggantikan ::backdrop showModal() agar WebXR Android tidak konflik Top Layer */
+    let scrim = document.getElementById("ar-scrim");
+    if (!scrim) {
+      scrim = document.createElement("div");
+      scrim.id = "ar-scrim";
+      scrim.className = "ar-scrim";
+      scrim.hidden = true;
+      dlg.parentNode.insertBefore(scrim, dlg);
+    }
+
+    function closeArDialog() {
+      scrim.hidden = true;
+      if (dlg.open) dlg.close();
+    }
+
+    scrim.addEventListener("click", closeArDialog);
+    dlg.addEventListener("close", () => {
+      scrim.hidden = true;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && dlg.open) {
+        e.preventDefault();
+        closeArDialog();
+      }
+    });
 
     /* 1. Render Teaser Card (senada dengan KTM Virtual) */
     function renderTeaser() {
@@ -72,7 +132,7 @@
         <div class="ar-teaser__inner">
           <div class="ar-teaser__copy">
             <h3>${headline}</h3>
-            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung di lantai atau mejamu lewat AR Quick Look di iPhone maupun AR Android!</p>
+            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung di lantai atau mejamu lewat AR Quick Look di iPhone maupun AR Chrome / Google Scene Viewer di Android!</p>
             <div class="ar-teaser__actions">
               <button type="button" class="btn btn--accent" data-open-ar>Buka Cakra 3D &amp; AR →</button>
             </div>
@@ -100,7 +160,13 @@
       io.observe(teaser);
     }
 
-    /* 2. Build Modal Dialog 3D & AR Cakra (ringan, murni 3D + AR Quick Look / AR Android) */
+    const ctaNoteText = platform.isAndroid
+      ? "Di Android berjalan lewat AR Chrome (WebXR) atau Google Scene Viewer. Pastikan memakai Chrome & Google Play Services for AR aktif."
+      : platform.isIOS
+        ? "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look di Safari iPhone & iPad."
+        : "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look (iPhone) dan AR Chrome / Scene Viewer (Android).";
+
+    /* 2. Build Modal Dialog 3D & AR Cakra (ringan, murni 3D + AR native iPhone & Android) */
     dlg.innerHTML = `
       <div class="ar-dlg__head">
         <div>
@@ -128,7 +194,10 @@
               <button type="button" class="btn btn--primary ar-big-btn" id="ar-launch-btn">
                 Lihat di Dunia Nyata (AR)
               </button>
-              <p class="ar-cta-note">Menempel langsung ke lantai atau meja lewat Apple AR Quick Look (iPhone) dan AR bawaan Android.</p>
+              <a class="ar-android-alt" id="ar-android-sv" href="${esc(svUrls.preferredUrl)}" rel="noopener"${platform.isAndroid ? "" : " hidden"}>
+                Alternatif Android: Buka lewat Google Scene Viewer ↗
+              </a>
+              <p class="ar-cta-note" id="ar-cta-note">${esc(ctaNoteText)}</p>
             </div>
 
             <div class="ar-field">
@@ -166,6 +235,7 @@
     const bubbleEl = $("#ar-bubble", dlg);
     const tipEl = $("#ar-tip", dlg);
     const launchBtn = $("#ar-launch-btn", dlg);
+    const androidSvLink = $("#ar-android-sv", dlg);
     const rotBtn = $("#ar-rot-btn", dlg);
     const resetBtn = $("#ar-reset-btn", dlg);
 
@@ -178,7 +248,21 @@
       bubbleEl.classList.add("is-pop");
     }
 
-    function showDesktopArHint() {
+    function showPlatformArHint() {
+      if (platform.isAndroid) {
+        if (androidSvLink) {
+          androidSvLink.hidden = false;
+          androidSvLink.classList.add("is-highlight");
+        }
+        tipEl.textContent = "AR di browser ini belum aktif. Ketuk tautan Google Scene Viewer di bawah, atau buka link ini lewat Google Chrome dengan Google Play Services for AR terpasang.";
+        if (window.notifyCakra) window.notifyCakra("Coba ketuk tautan Google Scene Viewer di bawah atau buka lewat Google Chrome ya!");
+        return;
+      }
+      if (platform.isIOS) {
+        tipEl.textContent = "AR Quick Look butuh Safari di iPhone/iPad. Jika membuka dari aplikasi (WA/IG), ketuk ikon buka di Safari ya.";
+        if (window.notifyCakra) window.notifyCakra("Buka halaman ini di Safari iPhone untuk melihat Cakra lewat AR Quick Look!");
+        return;
+      }
       tipEl.textContent = "AR dunia nyata berjalan di HP (iPhone & Android). Di komputer kamu tetap bisa putar & zoom Cakra 3D 360°!";
       if (window.notifyCakra) window.notifyCakra("Buka halaman ini di iPhone atau Android untuk melihat Cakra di ruang nyata!");
     }
@@ -201,7 +285,8 @@
       mvEl.setAttribute("poster", POSTER_URL);
       mvEl.setAttribute("alt", "Maskot Cakra 3D Universitas Negeri Malang");
       mvEl.setAttribute("ar", "");
-      mvEl.setAttribute("ar-modes", "quick-look scene-viewer webxr");
+      /* Urutan resmi Google <model-viewer>: WebXR (Chrome Android) -> Scene Viewer (Android fallback) -> Quick Look (iPhone/iPad) */
+      mvEl.setAttribute("ar-modes", "webxr scene-viewer quick-look");
       mvEl.setAttribute("ar-scale", "auto");
       mvEl.setAttribute("ar-placement", "floor");
       mvEl.setAttribute("camera-controls", "");
@@ -226,9 +311,15 @@
       };
       mvEl.addEventListener("load", onMvReady);
       if (mvEl.loaded) onMvReady();
+
       mvEl.addEventListener("ar-status", (ev) => {
-        if (ev.detail && ev.detail.status === "failed") {
-          showDesktopArHint();
+        const st = ev.detail && ev.detail.status;
+        if (st === "session-started") {
+          tipEl.textContent = "Kamera AR aktif! Gerakkan HP perlahan ke lantai atau meja yang terang.";
+        } else if (st === "object-placed") {
+          tipEl.textContent = "Cakra sudah menempel di lantai! Cubit 2 jari untuk ubah ukuran atau geser untuk memutar.";
+        } else if (st === "failed") {
+          showPlatformArHint();
         }
       });
 
@@ -237,17 +328,37 @@
       return mvEl;
     }
 
-    /* Event Handlers */
-    launchBtn.addEventListener("click", async () => {
-      const mv = await ensureModelViewerMounted();
-      if (!mv) return;
-      if (window.UMSfx) window.UMSfx.pop();
-      if (mv.canActivateAR) {
-        mv.activateAR();
-        if (window.trackEvent) window.trackEvent("ar_cakra_native_launch");
-      } else {
-        showDesktopArHint();
+    /* Event Handlers — 100% SINKRON agar transient user gesture untuk WebXR, Scene Viewer intent://, & iOS Quick Look tidak hilang! */
+    launchBtn.addEventListener("click", () => {
+      if (!mvEl) {
+        tipEl.textContent = "Figurin 3D masih disiapkan, tunggu sebentar lalu ketuk lagi ya.";
+        ensureModelViewerMounted();
+        return;
       }
+      if (mvEl.canActivateAR) {
+        tipEl.textContent = platform.isAndroid
+          ? "Membuka AR Android… arahkan kamera ke lantai atau meja yang terang."
+          : "Membuka AR Quick Look… arahkan kamera ke lantai atau meja.";
+        try {
+          const maybePromise = mvEl.activateAR();
+          if (maybePromise && typeof maybePromise.catch === "function") {
+            maybePromise.catch(() => showPlatformArHint());
+          }
+        } catch (e) {
+          showPlatformArHint();
+        }
+        if (window.trackEvent) window.trackEvent("ar_cakra_native_launch");
+        return;
+      }
+      /* Jika browser Android (Firefox, browser bawaan HP, atau WebView WA/IG) menandai canActivateAR = false,
+         buka langsung Google Scene Viewer secara sinkron agar tetap bisa tampil di ruang nyata! */
+      if (platform.isAndroid && androidSvLink) {
+        tipEl.textContent = "Membuka Google Scene Viewer di Android…";
+        androidSvLink.click();
+        if (window.trackEvent) window.trackEvent("ar_cakra_android_sv_direct");
+        return;
+      }
+      showPlatformArHint();
     });
 
     rotBtn.addEventListener("click", () => {
@@ -269,8 +380,8 @@
     });
 
     dlg.addEventListener("click", (e) => {
-      if (e.target === dlg || e.target.closest("[data-ar-close]")) {
-        dlg.close();
+      if (e.target.closest("[data-ar-close]")) {
+        closeArDialog();
         return;
       }
       const thBtn = e.target.closest("[data-ar-theme]");
@@ -300,7 +411,12 @@
       if (window.UMSfx) window.UMSfx.pop();
       const nm = getVisitorName();
       if (nm) setBubble(`Halo ${nm}! Putar aku 360° atau hadirkan langsung di mejamu lewat AR ya!`);
-      if (!dlg.open) dlg.showModal();
+      scrim.hidden = false;
+      if (!dlg.open) {
+        /* Gunakan .show() (bukan .showModal()) agar bebas konflik Top Layer dengan WebXR Android */
+        if (typeof dlg.show === "function") dlg.show();
+        else dlg.setAttribute("open", "");
+      }
       await ensureModelViewerMounted();
       if (window.trackEvent) window.trackEvent("ar_cakra_open");
     }
