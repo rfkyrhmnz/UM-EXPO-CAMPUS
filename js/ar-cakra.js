@@ -3,11 +3,11 @@
    100% gratis (Rp0 selamanya, tanpa server/kredit):
    - Model 3D PBR statis bersih (uint16, 0 degenerate tris, 0 orphans): assets/models/cakra-3d-v10.glb
    - Putar 360°, zoom, reset sudut
-   - AR Dunia Nyata:
-       * Android (Chrome + ARCore): WebXR langsung di dalam Chrome (bebas crash Google App)
-       * Android (dari WA/IG Chrome Custom Tab / non-WebXR): tombol 1 ketuk "Buka di Google Chrome"
-         + tautan cadangan Google Scene Viewer
-       * iPhone/iPad: Apple AR Quick Look (konversi USDZ otomatis di browser)
+   - AR Dunia Nyata (bebas crash Google Scene Viewer):
+       * iPhone/iPad (Safari): Apple AR Quick Look (konversi USDZ otomatis di browser)
+       * Android (Chrome + ARCore): WebXR langsung di dalam Chrome (bebas 'Google keeps stopping')
+       * Android tanpa ARCore / Custom Tab WA/IG: pesan ramah + tombol "Buka di Google Chrome"
+         tanpa melempar ke aplikasi Google yang crash
        * Non-top-layer dialog (.show() + .ar-scrim) agar WebXR Android tidak konflik Top Layer
    ============================================================================ */
 (function () {
@@ -21,28 +21,7 @@
     const ua = navigator.userAgent || "";
     const isAndroid = /Android/i.test(ua);
     const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const isFirefox = /Firefox|FxiOS/i.test(ua);
-    const isInAppWebView = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|;\s*wv\)/i.test(ua);
-    return { isAndroid, isIOS, isFirefox, isInAppWebView };
-  }
-
-  function buildSceneViewerUrls(platform) {
-    const absModel = new URL(MODEL_URL, window.location.href).href;
-    const baseQuery =
-      `file=${encodeURIComponent(absModel)}` +
-      `&mode=ar_preferred` +
-      `&title=${encodeURIComponent("Maskot Cakra UM")}`;
-    const httpsUrl = `https://arvr.google.com/scene-viewer/1.0?${baseQuery}`;
-    const intentUrl =
-      `intent://arvr.google.com/scene-viewer/1.0?${baseQuery}` +
-      `#Intent;scheme=https;package=com.google.android.googlequicksearchbox;` +
-      `action=android.intent.action.VIEW;` +
-      `S.browser_fallback_url=${encodeURIComponent(httpsUrl)};end;`;
-    return {
-      httpsUrl,
-      intentUrl,
-      preferredUrl: (platform.isFirefox || platform.isInAppWebView) ? httpsUrl : intentUrl,
-    };
+    return { isAndroid, isIOS };
   }
 
   function buildOpenInChromeUrl() {
@@ -87,7 +66,6 @@
     const { $, esc } = UI;
 
     const platform = detectPlatform();
-    const svUrls = buildSceneViewerUrls(platform);
     const chromeHandoffUrl = buildOpenInChromeUrl();
 
     const state = {
@@ -132,7 +110,7 @@
         <div class="ar-teaser__inner">
           <div class="ar-teaser__copy">
             <h3>${headline}</h3>
-            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung di lantai atau mejamu lewat AR Quick Look di iPhone maupun AR Chrome di Android!</p>
+            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung di lantai atau mejamu lewat AR Quick Look di iPhone maupun AR Chrome (ARCore) di Android!</p>
             <div class="ar-teaser__actions">
               <button type="button" class="btn btn--accent" data-open-ar>Buka Cakra 3D &amp; AR →</button>
             </div>
@@ -161,12 +139,12 @@
     }
 
     const ctaNoteText = platform.isAndroid
-      ? "Jika dibuka dari WA/IG (ada tombol × di kiri atas) atau muncul 'Google keeps stopping', ketuk Buka di Google Chrome di atas agar AR berjalan di Chrome tanpa aplikasi Google. Pastikan Google Play Services for AR terpasang."
+      ? "AR ruang nyata di Android berjalan lewat WebXR di Google Chrome (membutuhkan HP yang mendukung ARCore). Jika dibuka dari WA/IG, ketuk Buka di Google Chrome di atas."
       : platform.isIOS
         ? "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look di Safari iPhone & iPad."
-        : "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look (iPhone) dan AR Chrome (Android).";
+        : "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look (iPhone) dan AR Chrome WebXR (Android ber-ARCore).";
 
-    /* 2. Build Modal Dialog 3D & AR Cakra (ringkas: panggung 3D murni + tombol AR + Putar/Reset) */
+    /* 2. Build Modal Dialog 3D & AR Cakra (ringkas, bebas crash Scene Viewer) */
     dlg.innerHTML = `
       <div class="ar-dlg__head">
         <div>
@@ -195,9 +173,6 @@
                 Buka di Google Chrome (untuk AR WebXR) ↗
               </a>
               <p class="ar-cta-note" id="ar-cta-note">${esc(ctaNoteText)}</p>
-              <a class="ar-sv-sublink" id="ar-android-sv" href="${esc(svUrls.preferredUrl)}" rel="noopener"${platform.isAndroid ? "" : " hidden"}>
-                Atau coba Google Scene Viewer ↗
-              </a>
             </div>
 
             <div class="ar-field">
@@ -217,14 +192,12 @@
     const ctaNoteEl = $("#ar-cta-note", dlg);
     const launchBtn = $("#ar-launch-btn", dlg);
     const chromeHandoffLink = $("#ar-chrome-handoff", dlg);
-    const androidSvLink = $("#ar-android-sv", dlg);
     const rotBtn = $("#ar-rot-btn", dlg);
     const resetBtn = $("#ar-reset-btn", dlg);
 
     let mvEl = null;
 
-    /* Deteksi real-time WebXR di Android: jika Chrome penuh + ARCore sudah siap WebXR,
-       sembunyikan tombol pengalihan Chrome & Scene Viewer agar tampilan makin ringkas! */
+    /* Deteksi real-time WebXR di Android: jika Chrome + ARCore aktif, sembunyikan tombol pengalihan Chrome */
     async function probeAndroidWebXR() {
       if (!platform.isAndroid) return;
       let ok = false;
@@ -238,13 +211,11 @@
       state.hasWebXR = !!ok;
       if (state.hasWebXR) {
         if (chromeHandoffLink) chromeHandoffLink.hidden = true;
-        if (androidSvLink) androidSvLink.hidden = true;
         if (ctaNoteEl) {
-          ctaNoteEl.textContent = "AR Chrome (WebXR) siap! Cakra menempel langsung di lantai atau meja tanpa membuka aplikasi Google.";
+          ctaNoteEl.textContent = "AR Chrome (WebXR) siap! Cakra menempel langsung di lantai atau meja tanpa membuka aplikasi tambahan.";
         }
-      } else {
-        if (chromeHandoffLink) chromeHandoffLink.hidden = false;
-        if (androidSvLink) androidSvLink.hidden = false;
+      } else if (chromeHandoffLink) {
+        chromeHandoffLink.hidden = false;
       }
     }
 
@@ -254,9 +225,8 @@
           chromeHandoffLink.hidden = false;
           chromeHandoffLink.classList.add("is-highlight");
         }
-        if (androidSvLink) androidSvLink.hidden = false;
-        tipEl.textContent = "AR belum aktif di browser ini. Ketuk Buka di Google Chrome di atas (atau pasang/update Google Play Services for AR di Play Store).";
-        if (window.notifyCakra) window.notifyCakra("Ketuk 'Buka di Google Chrome' agar AR berjalan lancar lewat WebXR!");
+        tipEl.textContent = "AR ruang nyata tidak aktif di HP/browser ini (memerlukan Google Chrome & perangkat yang mendukung ARCore). Jika dari WA/IG, ketuk Buka di Google Chrome; kamu tetap bisa memutar Cakra 3D 360° di atas.";
+        if (window.notifyCakra) window.notifyCakra("HP/browser Android ini belum mendukung ARCore. Coba buka di Chrome atau nikmati tampilan 3D 360°!");
         return;
       }
       if (platform.isIOS) {
@@ -264,8 +234,8 @@
         if (window.notifyCakra) window.notifyCakra("Buka halaman ini di Safari iPhone untuk melihat Cakra lewat AR Quick Look!");
         return;
       }
-      tipEl.textContent = "AR dunia nyata berjalan di HP (iPhone & Android). Di komputer kamu tetap bisa putar & zoom Cakra 3D 360°!";
-      if (window.notifyCakra) window.notifyCakra("Buka halaman ini di iPhone atau Android untuk melihat Cakra di ruang nyata!");
+      tipEl.textContent = "AR dunia nyata berjalan di HP (iPhone & Android ber-ARCore). Di komputer kamu tetap bisa putar & zoom Cakra 3D 360°!";
+      if (window.notifyCakra) window.notifyCakra("Buka halaman ini di iPhone atau Android ber-ARCore untuk melihat Cakra di ruang nyata!");
     }
 
     async function ensureModelViewerMounted() {
@@ -286,8 +256,8 @@
       mvEl.setAttribute("poster", POSTER_URL);
       mvEl.setAttribute("alt", "Maskot Cakra 3D Universitas Negeri Malang");
       mvEl.setAttribute("ar", "");
-      /* Urutan resmi Google <model-viewer>: WebXR (Chrome Android) -> Scene Viewer (Android fallback) -> Quick Look (iPhone/iPad) */
-      mvEl.setAttribute("ar-modes", "webxr scene-viewer quick-look");
+      /* Hanya WebXR (Chrome Android ber-ARCore) + Apple AR Quick Look (iPhone/iPad) — bebas crash Google Scene Viewer */
+      mvEl.setAttribute("ar-modes", "webxr quick-look");
       mvEl.setAttribute("ar-scale", "auto");
       mvEl.setAttribute("ar-placement", "floor");
       mvEl.setAttribute("camera-controls", "");
@@ -329,7 +299,7 @@
       return mvEl;
     }
 
-    /* Event Handlers — 100% SINKRON agar transient user gesture untuk WebXR, Scene Viewer intent://, & iOS Quick Look tidak hilang! */
+    /* Event Handlers — 100% SINKRON agar transient user gesture untuk WebXR & iOS Quick Look tidak hilang! */
     launchBtn.addEventListener("click", () => {
       if (!mvEl) {
         tipEl.textContent = "Figurin 3D masih disiapkan, tunggu sebentar lalu ketuk lagi ya.";
@@ -338,9 +308,7 @@
       }
       if (mvEl.canActivateAR) {
         tipEl.textContent = platform.isAndroid
-          ? (state.hasWebXR
-            ? "Membuka kamera AR Chrome (WebXR)… arahkan kamera ke lantai atau meja."
-            : "Membuka AR Android… jika muncul 'Google keeps stopping', ketuk Buka di Google Chrome di bawah.")
+          ? "Membuka kamera AR Chrome (WebXR)… arahkan kamera ke lantai atau meja yang terang."
           : "Membuka AR Quick Look… arahkan kamera ke lantai atau meja.";
         try {
           const maybePromise = mvEl.activateAR();
@@ -351,12 +319,6 @@
           showPlatformArHint();
         }
         if (window.trackEvent) window.trackEvent("ar_cakra_native_launch");
-        return;
-      }
-      if (platform.isAndroid && chromeHandoffLink) {
-        tipEl.textContent = "Mengalihkan ke Google Chrome untuk AR WebXR…";
-        chromeHandoffLink.click();
-        if (window.trackEvent) window.trackEvent("ar_cakra_android_chrome_handoff");
         return;
       }
       showPlatformArHint();
