@@ -126,7 +126,6 @@
       stageEl.classList.remove("is-cam-live", "is-cam-mirror", "is-move-mode");
       if (camHud) camHud.hidden = true;
       if (camDragLayer) camDragLayer.hidden = true;
-      if (camShadow) camShadow.hidden = true;
       if (moveBtn) {
         moveBtn.classList.remove("is-active");
         moveBtn.setAttribute("aria-pressed", "false");
@@ -212,7 +211,6 @@
             <div class="ar-stage is-navy" id="ar-stage">
               <video class="ar-cam-video" id="ar-cam-video" playsinline autoplay muted></video>
               <div class="ar-cam-xform" id="ar-cam-xform">
-                <div class="ar-cam-shadow" id="ar-cam-shadow" hidden aria-hidden="true"></div>
                 <div class="ar-mv-host" id="ar-mv-host">
                   <img class="ar-fallback-poster" src="${POSTER_URL}" alt="Memuat model 3D Cakra UM">
                 </div>
@@ -277,7 +275,6 @@
     const stageEl = $("#ar-stage", dlg);
     const camVideo = $("#ar-cam-video", dlg);
     const camXform = $("#ar-cam-xform", dlg);
-    const camShadow = $("#ar-cam-shadow", dlg);
     const camDragLayer = $("#ar-cam-drag", dlg);
     const camHud = $("#ar-cam-hud", dlg);
     const camHint = $("#ar-cam-hint", dlg);
@@ -394,7 +391,6 @@
       stageEl.classList.remove("is-move-mode");
       camHud.hidden = false;
       camDragLayer.hidden = true;
-      camShadow.hidden = false;
       applyStageTransform();
       if (mvEl) {
         mvEl.cameraOrbit = "8deg 78deg 126%";
@@ -531,46 +527,27 @@
           ctx.fillRect(0, 0, cw, ch);
         }
 
-        /* 2. Gambar bayangan kontak lembut di bawah sepatu Cakra */
-        const shRect = camShadow.getBoundingClientRect();
-        if (shRect.width > 0 && shRect.height > 0) {
-          const cx = ((shRect.left - sRect.left) + shRect.width * 0.5) * dpr;
-          const cy = ((shRect.top - sRect.top) + shRect.height * 0.5) * dpr;
-          const rx = (shRect.width * 0.5) * dpr;
-          const ry = (shRect.height * 0.5) * dpr;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.scale(1, ry / Math.max(1, rx));
-          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-          grad.addColorStop(0, "rgba(0, 0, 0, 0.44)");
-          grad.addColorStop(0.65, "rgba(0, 0, 0, 0.18)");
-          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(0, 0, rx, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        /* 3. Gambar Cakra 3D transparan di posisi & skala akurat */
-        const mvBlob = await mvEl.toBlob({ idealAspect: false });
+        /* 2. Gambar Cakra 3D transparan (sudah termasuk bayangan 3D bawaan di bawah sepatu) */
+        const mvDataUrl = typeof mvEl.toDataURL === "function"
+          ? mvEl.toDataURL("image/png")
+          : URL.createObjectURL(await mvEl.toBlob({ mimeType: "image/png", idealAspect: false }));
+        const isObjectUrl = mvDataUrl.startsWith("blob:");
         const mvRect = mvHost.getBoundingClientRect();
         const dx = (mvRect.left - sRect.left) * dpr;
         const dy = (mvRect.top - sRect.top) * dpr;
         const dw = mvRect.width * dpr;
         const dh = mvRect.height * dpr;
 
-        const imgUrl = URL.createObjectURL(mvBlob);
         try {
           const img = await new Promise((resolve, reject) => {
             const el = new Image();
             el.onload = () => resolve(el);
             el.onerror = reject;
-            el.src = imgUrl;
+            el.src = mvDataUrl;
           });
           ctx.drawImage(img, dx, dy, dw, dh);
         } finally {
-          URL.revokeObjectURL(imgUrl);
+          if (isObjectUrl) URL.revokeObjectURL(mvDataUrl);
         }
 
         const outBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));

@@ -2533,20 +2533,6 @@ body.intro-done .hero__backdrop img.hero__img {
   place-items: center;
   will-change: transform;
 }
-.ar-cam-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 24%;
-  width: 44%;
-  max-width: 210px;
-  height: 36px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .44) 0%, rgba(0, 0, 0, .18) 60%, rgba(0, 0, 0, 0) 100%);
-  pointer-events: none;
-  z-index: 1;
-}
-.ar-cam-shadow[hidden] { display: none; }
 .ar-cam-drag {
   position: absolute;
   inset: 0;
