@@ -101,8 +101,12 @@
     function syncCanvasSize() {
       if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(320, Math.round((canvas.clientWidth || window.innerWidth) * dpr));
-      const h = Math.max(320, Math.round((canvas.clientHeight || window.innerHeight) * dpr));
+      const cssW = Math.max(320, Math.round(window.innerWidth));
+      const cssH = Math.max(320, Math.round(window.innerHeight));
+      const w = Math.round(cssW * dpr);
+      const h = Math.round(cssH * dpr);
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -296,8 +300,11 @@
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           if (canvasWidth && canvasHeight) {
+            renderer.setPixelRatio(1);
             renderer.setSize(canvasWidth, canvasHeight, false);
           }
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
 
           /* Pencahayaan PBR + RoomEnvironment agar mahkota & bintang emas Cakra berkilau tajam */
           try {
@@ -411,8 +418,11 @@
         try {
           const { renderer } = XR8.Threejs.xrScene();
           if (renderer && canvasWidth && canvasHeight) {
+            renderer.setPixelRatio(1);
             renderer.setSize(canvasWidth, canvasHeight, false);
           }
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
         } catch (e) {}
       },
       onCameraStatusChange: ({ status }) => {
