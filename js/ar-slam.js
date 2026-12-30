@@ -83,6 +83,9 @@
     let cakraPivot = null;
     let cakraScale = 1.45; /* ~48 cm tinggi di bidang y=0 agar terlihat jelas di lantai/meja */
     let needsAutoPlace = true;
+    let hasRealityPose = false;
+    let realityFrames = 0;
+    let autoPlaceAfterFrame = 4;
     let dirLight = null;
     let groundMesh = null;
     let reticleMesh = null;
@@ -130,10 +133,18 @@
       }
     }
 
-    function placeInFrontOfCamera(distanceMeters = 1.55) {
+    function syncCameraMatrices() {
+      if (!activeCamera) return;
+      activeCamera.updateMatrixWorld(true);
+      /* XR8.Threejs mengisi camera.projectionMatrix langsung tanpa memperbarui projectionMatrixInverse */
+      activeCamera.projectionMatrixInverse.copy(activeCamera.projectionMatrix).invert();
+    }
+
+    function placeInFrontOfCamera(distanceMeters = 1.45) {
       if (!cakraPivot || !activeCamera) return;
-      /* Coba raycast tepat dari tengah layar (NDC 0, -0.12) ke bidang lantai/meja y = 0 */
-      ndc.set(0, -0.12);
+      syncCameraMatrices();
+      /* Raycast dari sedikit di bawah tengah layar (NDC 0, -0.15) ke bidang lantai/meja y = 0 */
+      ndc.set(0, -0.15);
       raycaster.setFromCamera(ndc, activeCamera);
       if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
         const dx = hitPoint.x - activeCamera.position.x;
@@ -142,16 +153,18 @@
         const totalDist = hitPoint.distanceTo(activeCamera.position);
         if (Number.isFinite(totalDist) && totalDist >= 0.45 && totalDist <= 6.0) {
           cakraPivot.position.set(hitPoint.x, 0, hitPoint.z);
-          if (horizDist > 0.15) {
+          if (horizDist > 0.22) {
             cakraPivot.rotation.y = Math.atan2(
               activeCamera.position.x - cakraPivot.position.x,
               activeCamera.position.z - cakraPivot.position.z
             );
           } else {
-            /* Saat kamera menghadap lurus ke bawah, hadapkan Cakra searah orientasi layar atas */
-            const up = new THREE.Vector3(0, 1, 0).applyQuaternion(activeCamera.quaternion);
-            cakraPivot.rotation.y = Math.atan2(-up.x, -up.z);
+            /* Saat kamera menghadap lurus ke bawah, hadapkan Cakra searah sisi bawah layar */
+            const down = new THREE.Vector3(0, -1, 0).applyQuaternion(activeCamera.quaternion);
+            cakraPivot.rotation.y = Math.atan2(down.x, down.z);
           }
+          cakraPivot.visible = true;
+          if (reticleMesh) reticleMesh.visible = true;
           updateLightTarget();
           return;
         }
@@ -170,6 +183,8 @@
         activeCamera.position.x - cakraPivot.position.x,
         activeCamera.position.z - cakraPivot.position.z
       );
+      cakraPivot.visible = true;
+      if (reticleMesh) reticleMesh.visible = true;
       updateLightTarget();
     }
 
@@ -177,27 +192,39 @@
       if (!cakraPivot || !activeCamera) return false;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return false;
+      syncCameraMatrices();
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, activeCamera);
       if (!raycaster.ray.intersectPlane(groundPlane, hitPoint)) return false;
 
+      const totalDist = hitPoint.distanceTo(activeCamera.position);
+      if (!Number.isFinite(totalDist) || totalDist < 0.35) return false;
       const dx = hitPoint.x - activeCamera.position.x;
       const dz = hitPoint.z - activeCamera.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (!Number.isFinite(dist) || dist < 0.35) return false;
-      /* Batasi jarak 0.55m - 5.5m agar ketukan dekat cakrawala tidak melempar Cakra terlalu jauh */
-      const clamped = Math.max(0.55, Math.min(5.5, dist));
-      const ratio = clamped / dist;
-      cakraPivot.position.set(
-        activeCamera.position.x + dx * ratio,
-        0,
-        activeCamera.position.z + dz * ratio
-      );
-      cakraPivot.rotation.y = Math.atan2(
-        activeCamera.position.x - cakraPivot.position.x,
-        activeCamera.position.z - cakraPivot.position.z
-      );
+      const horizDist = Math.hypot(dx, dz);
+      /* Batasi jarak horizontal maks 5.5m agar ketukan dekat cakrawala tidak melempar Cakra terlalu jauh */
+      if (horizDist > 5.5) {
+        const ratio = 5.5 / horizDist;
+        cakraPivot.position.set(
+          activeCamera.position.x + dx * ratio,
+          0,
+          activeCamera.position.z + dz * ratio
+        );
+      } else {
+        cakraPivot.position.set(hitPoint.x, 0, hitPoint.z);
+      }
+      if (horizDist > 0.22) {
+        cakraPivot.rotation.y = Math.atan2(
+          activeCamera.position.x - cakraPivot.position.x,
+          activeCamera.position.z - cakraPivot.position.z
+        );
+      } else {
+        const down = new THREE.Vector3(0, -1, 0).applyQuaternion(activeCamera.quaternion);
+        cakraPivot.rotation.y = Math.atan2(down.x, down.z);
+      }
+      cakraPivot.visible = true;
+      if (reticleMesh) reticleMesh.visible = true;
       updateLightTarget();
       if (onStatus) onStatus("Cakra menempel di titik baru! Geser 1 jari untuk putar, cubit 2 jari untuk ubah ukuran.");
       return true;
@@ -354,6 +381,7 @@
           });
           reticleMesh = new THREE.Mesh(rGeo, rMat);
           reticleMesh.position.set(0, 0.004, -1.45);
+          reticleMesh.visible = false;
           scene.add(reticleMesh);
 
           /* Posisi awal kamera 1.15m di atas bidang lantai y = 0 dengan orientasi netral (identitas) */
@@ -366,10 +394,12 @@
 
           /* Pivot Cakra 3D di y = 0 (sepatu rata menyentuh lantai!) */
           cakraPivot = new THREE.Group();
-          cakraPivot.position.set(0, 0, -1.55);
+          cakraPivot.position.set(0, 0, -1.45);
           cakraPivot.scale.setScalar(cakraScale);
+          cakraPivot.visible = false;
           scene.add(cakraPivot);
           needsAutoPlace = true;
+          autoPlaceAfterFrame = 4;
           updateLightTarget();
 
           const loader = new GLTFLoader();
@@ -408,10 +438,22 @@
           if (startReject) startReject(err);
         }
       },
-      onUpdate: () => {
-        if (needsAutoPlace && cakraPivot && activeCamera && cakraPivot.children.length > 0) {
+      onUpdate: ({ processCpuResult }) => {
+        const reality = processCpuResult && processCpuResult.reality;
+        if (reality && reality.intrinsics) {
+          hasRealityPose = true;
+          realityFrames += 1;
+        }
+        if (
+          needsAutoPlace &&
+          hasRealityPose &&
+          realityFrames >= autoPlaceAfterFrame &&
+          cakraPivot &&
+          activeCamera &&
+          cakraPivot.children.length > 0
+        ) {
           needsAutoPlace = false;
-          placeInFrontOfCamera(1.55);
+          placeInFrontOfCamera(1.45);
         }
       },
       onCanvasSizeChange: ({ canvasWidth, canvasHeight }) => {
@@ -501,6 +543,7 @@
           cakraPivot.scale.setScalar(cakraScale);
           if (reticleMesh) reticleMesh.scale.setScalar(cakraScale * 0.72);
         }
+        autoPlaceAfterFrame = realityFrames + 2;
         needsAutoPlace = true;
         if (onStatus) onStatus("Posisi Cakra diatur ulang di depan kamera!");
       },
