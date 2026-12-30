@@ -47,11 +47,13 @@
 
   function buildOpenInChromeUrl() {
     const target = new URL(window.location.href);
-    target.hash = "#ar-cakra";
+    target.hash = "";
+    target.searchParams.set("open", "ar");
     const noScheme = target.href.replace(/^https?:\/\//i, "");
     return (
       `intent://${noScheme}` +
       `#Intent;scheme=https;package=com.android.chrome;` +
+      `action=android.intent.action.VIEW;` +
       `S.browser_fallback_url=${encodeURIComponent(target.href)};end;`
     );
   }
@@ -402,8 +404,11 @@
       if (e.target.closest("[data-open-ar]")) openArCakra();
     });
 
-    /* Deep link #ar-cakra */
-    if (location.hash === "#ar-cakra") {
+    /* Deep link #ar-cakra atau ?open=ar (dari tombol Buka di Google Chrome Android) */
+    const shouldAutoOpen =
+      location.hash === "#ar-cakra" ||
+      new URLSearchParams(location.search).get("open") === "ar";
+    if (shouldAutoOpen) {
       setTimeout(() => {
         if (!document.body.classList.contains("is-intro")) openArCakra();
         else {
