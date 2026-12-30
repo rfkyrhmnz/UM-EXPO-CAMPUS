@@ -2630,6 +2630,8 @@ body.intro-done .hero__backdrop img.hero__img {
 }
 .ar-cam-bottom .ar-cam-pill { justify-self: start; }
 .ar-cam-shutter {
+  grid-column: 2;
+  justify-self: center;
   pointer-events: auto;
   width: 66px;
   height: 66px;

@@ -16,7 +16,7 @@
   const MODEL_URL = "assets/models/cakra-3d-v10.glb";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
-  const SLAM_SCRIPT = "js/ar-slam.js?v=20261230s1";
+  const SLAM_SCRIPT = "js/ar-slam.js?v=20261230s2";
 
   function detectPlatform() {
     const ua = navigator.userAgent || "";

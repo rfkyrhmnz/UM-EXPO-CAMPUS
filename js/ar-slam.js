@@ -82,6 +82,7 @@
     let running = true;
     let cakraPivot = null;
     let cakraScale = 1.45; /* ~48 cm tinggi di bidang y=0 agar terlihat jelas di lantai/meja */
+    let needsAutoPlace = true;
     let dirLight = null;
     let groundMesh = null;
     let reticleMesh = null;
@@ -125,8 +126,33 @@
       }
     }
 
-    function placeInFrontOfCamera(distanceMeters = 1.45) {
+    function placeInFrontOfCamera(distanceMeters = 1.55) {
       if (!cakraPivot || !activeCamera) return;
+      /* Coba raycast tepat dari tengah layar (NDC 0, -0.12) ke bidang lantai/meja y = 0 */
+      ndc.set(0, -0.12);
+      raycaster.setFromCamera(ndc, activeCamera);
+      if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
+        const dx = hitPoint.x - activeCamera.position.x;
+        const dz = hitPoint.z - activeCamera.position.z;
+        const horizDist = Math.hypot(dx, dz);
+        const totalDist = hitPoint.distanceTo(activeCamera.position);
+        if (Number.isFinite(totalDist) && totalDist >= 0.45 && totalDist <= 6.0) {
+          cakraPivot.position.set(hitPoint.x, 0, hitPoint.z);
+          if (horizDist > 0.15) {
+            cakraPivot.rotation.y = Math.atan2(
+              activeCamera.position.x - cakraPivot.position.x,
+              activeCamera.position.z - cakraPivot.position.z
+            );
+          } else {
+            /* Saat kamera menghadap lurus ke bawah, hadapkan Cakra searah orientasi layar atas */
+            const up = new THREE.Vector3(0, 1, 0).applyQuaternion(activeCamera.quaternion);
+            cakraPivot.rotation.y = Math.atan2(-up.x, -up.z);
+          }
+          updateLightTarget();
+          return;
+        }
+      }
+      /* Fallback bila kamera menghadap datar/ke atas: taruh di depan kamera pada y = 0 */
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(activeCamera.quaternion);
       forward.y = 0;
       if (forward.lengthSq() < 1e-4) forward.set(0, 0, -1);
@@ -323,9 +349,9 @@
           reticleMesh.position.set(0, 0.004, -1.45);
           scene.add(reticleMesh);
 
-          /* Posisi awal kamera 1.45m di atas bidang lantai y = 0 */
-          camera.position.set(0, 1.45, 0);
-          camera.lookAt(0, 0.3, -1.45);
+          /* Posisi awal kamera 1.15m di atas bidang lantai y = 0 dengan orientasi netral (identitas) */
+          camera.position.set(0, 1.15, 0);
+          camera.quaternion.set(0, 0, 0, 1);
           XR8.XrController.updateCameraProjectionMatrix({
             origin: camera.position,
             facing: camera.quaternion,
@@ -333,9 +359,10 @@
 
           /* Pivot Cakra 3D di y = 0 (sepatu rata menyentuh lantai!) */
           cakraPivot = new THREE.Group();
-          cakraPivot.position.set(0, 0, -1.45);
+          cakraPivot.position.set(0, 0, -1.55);
           cakraPivot.scale.setScalar(cakraScale);
           scene.add(cakraPivot);
+          needsAutoPlace = true;
           updateLightTarget();
 
           const loader = new GLTFLoader();
@@ -351,6 +378,7 @@
                 }
               });
               cakraPivot.add(root);
+              needsAutoPlace = true;
               updateLightTarget();
               if (onStatus) {
                 onStatus("AR 6-DoF aktif! Ketuk lantai/meja untuk menaruh Cakra · Geser 1 jari putar · Cubit 2 jari ubah ukuran");
@@ -371,6 +399,12 @@
           if (startResolve) startResolve();
         } catch (err) {
           if (startReject) startReject(err);
+        }
+      },
+      onUpdate: () => {
+        if (needsAutoPlace && cakraPivot && activeCamera && cakraPivot.children.length > 0) {
+          needsAutoPlace = false;
+          placeInFrontOfCamera(1.55);
         }
       },
       onCanvasSizeChange: ({ canvasWidth, canvasHeight }) => {
@@ -443,8 +477,8 @@
         if (cakraPivot) {
           cakraPivot.scale.setScalar(cakraScale);
           if (reticleMesh) reticleMesh.scale.setScalar(cakraScale * 0.72);
-          placeInFrontOfCamera(1.45);
         }
+        needsAutoPlace = true;
         if (onStatus) onStatus("Posisi Cakra diatur ulang di depan kamera!");
       },
       resetScale() {
