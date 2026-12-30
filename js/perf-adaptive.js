@@ -114,19 +114,21 @@
       let count = 0;
       let slowFrames = 0;
       let prev = 0;
+      const slowThresholdMs = isIOS ? 56 : 46;
       const step = (ts) => {
         if (isLite || document.hidden) { running = false; return; }
         if (prev > 0) {
           const dt = ts - prev;
-          /* Abaikan jeda ekstrem > 250ms (mis. pindah tab/dialog sistem) */
-          if (dt > 34 && dt < 250) slowFrames += 1;
+          /* Abaikan jeda ekstrem > 250ms (mis. pindah tab/dialog sistem);
+             ambang 46ms (~21fps) / 56ms di iOS aman dari Low Power Mode 30fps iPhone */
+          if (dt > slowThresholdMs && dt < 250) slowFrames += 1;
           count += 1;
         }
         prev = ts;
         if (count >= targetFrames) {
           running = false;
           samplesDone += 1;
-          if (slowFrames / Math.max(1, count) >= 0.45) {
+          if (slowFrames / Math.max(1, count) >= 0.5) {
             applyLite("fps-" + label, true);
           }
           return;
