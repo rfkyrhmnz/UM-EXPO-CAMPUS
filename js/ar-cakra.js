@@ -2,12 +2,13 @@
    ar-cakra.js — Studio 3D & Augmented Reality (AR) Maskot Cakra UM
    100% gratis (Rp0 selamanya, tanpa server/kredit):
    - Model 3D PBR statis bersih (uint16, 0 degenerate tris, 0 orphans): assets/models/cakra-3d-v10.glb
-   - Arsitektur AR 3-Tingkat Otomatis (bebas crash Google Scene Viewer):
+   - Arsitektur AR 4-Tingkat Otomatis (bebas crash Google Scene Viewer):
        1. iPhone/iPad (Safari): Apple AR Quick Look (konversi USDZ otomatis)
        2. Android ber-ARCore (Chrome): WebXR langsung di dalam Chrome
        3. Android tanpa ARCore (Realme 8, Oppo A, Vivo Y, Redmi, Infinix, dll.):
-          Kamera AR Ringan universal (kamera belakang/depan live + Cakra 3D transparan,
-          putar 360°, geser posisi & skala 2 jari, balik kamera, dan tombol foto PNG)
+          8th Wall 6-DoF World-Tracking SLAM (js/ar-slam.js, lazy-loaded) —
+          Cakra benar-benar menempel di lantai/meja, ketuk untuk pindah, 1 jari putar, 2 jari zoom, foto!
+       4. Fallback otomatis ke Kamera AR Ringan bila SLAM tidak tersedia di perangkat lama.
    ============================================================================ */
 (function () {
   "use strict";
@@ -15,6 +16,7 @@
   const MODEL_URL = "assets/models/cakra-3d-v10.glb";
   const POSTER_URL = "assets/img/cakra-3d-poster.webp";
   const MV_CDN = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
+  const SLAM_SCRIPT = "js/ar-slam.js?v=20261230s1";
 
   function detectPlatform() {
     const ua = navigator.userAgent || "";
@@ -54,6 +56,30 @@
     return mvPromise;
   }
 
+  let slamScriptPromise = null;
+  function loadSlamModule() {
+    if (window.UMSlamAR) return Promise.resolve(window.UMSlamAR);
+    if (slamScriptPromise) return slamScriptPromise;
+    slamScriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = SLAM_SCRIPT;
+      s.async = true;
+      s.onload = () => {
+        if (window.UMSlamAR) resolve(window.UMSlamAR);
+        else {
+          slamScriptPromise = null;
+          reject(new Error("Modul SLAM tidak tersedia."));
+        }
+      };
+      s.onerror = () => {
+        slamScriptPromise = null;
+        reject(new Error("Gagal memuat modul AR SLAM."));
+      };
+      document.head.appendChild(s);
+    });
+    return slamScriptPromise;
+  }
+
   function getVisitorName() {
     return (window.UMVisitor && typeof window.UMVisitor.get === "function" && window.UMVisitor.get()) || "";
   }
@@ -72,9 +98,11 @@
       mvMounted: false,
       hasWebXR: false,
       camActive: false,
+      slamActive: false,
+      slamSession: null,
       facing: "environment", /* environment | user */
       stream: null,
-      moveMode: false, /* false = putar 360°, true = geser posisi & cubit ukuran */
+      moveMode: false,
       tx: 0,
       ty: 0,
       scale: 1,
@@ -114,6 +142,11 @@
     }
 
     function exitCameraMode() {
+      if (state.slamSession) {
+        try { state.slamSession.stop(); } catch (e) {}
+        state.slamSession = null;
+      }
+      state.slamActive = false;
       stopCameraStream();
       clearSnap();
       state.camActive = false;
@@ -122,11 +155,15 @@
       state.ty = 0;
       state.scale = 1;
       applyStageTransform();
-      dlg.classList.remove("is-cam-ar");
-      stageEl.classList.remove("is-cam-live", "is-cam-mirror", "is-move-mode");
+      dlg.classList.remove("is-cam-ar", "is-slam-ar");
+      stageEl.classList.remove("is-cam-live", "is-cam-mirror", "is-move-mode", "is-slam-live");
+      if (slamCanvas) slamCanvas.hidden = true;
       if (camHud) camHud.hidden = true;
       if (camDragLayer) camDragLayer.hidden = true;
+      if (flipBtn) flipBtn.hidden = false;
+      if (recenterBtn) recenterBtn.hidden = true;
       if (moveBtn) {
+        moveBtn.hidden = false;
         moveBtn.classList.remove("is-active");
         moveBtn.setAttribute("aria-pressed", "false");
         moveBtn.textContent = "Geser Posisi";
@@ -134,20 +171,20 @@
     }
 
     function closeArDialog() {
-      if (state.camActive) exitCameraMode();
+      if (state.camActive || state.slamActive) exitCameraMode();
       scrim.hidden = true;
       if (dlg.open) dlg.close();
     }
 
     scrim.addEventListener("click", closeArDialog);
     dlg.addEventListener("close", () => {
-      if (state.camActive) exitCameraMode();
+      if (state.camActive || state.slamActive) exitCameraMode();
       scrim.hidden = true;
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && dlg.open) {
         e.preventDefault();
-        if (state.camActive) exitCameraMode();
+        if (state.camActive || state.slamActive) exitCameraMode();
         else closeArDialog();
       }
     });
@@ -162,7 +199,7 @@
         <div class="ar-teaser__inner">
           <div class="ar-teaser__copy">
             <h3>${headline}</h3>
-            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung di mejamu lewat AR Quick Look di iPhone maupun AR &amp; Kamera AR Ringan di semua HP Android!</p>
+            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung menempel di meja atau lantaimu lewat AR Quick Look di iPhone maupun AR 6-DoF di semua HP Android!</p>
             <div class="ar-teaser__actions">
               <button type="button" class="btn btn--accent" data-open-ar>Buka Cakra 3D &amp; AR →</button>
             </div>
@@ -191,10 +228,10 @@
     }
 
     const ctaNoteText = platform.isAndroid
-      ? "Otomatis menyesuaikan HP Android kamu: pakai AR Chrome (WebXR) jika mendukung ARCore, atau Kamera AR Ringan untuk semua tipe HP Android (Realme, Oppo, Vivo, Redmi, dll.)."
+      ? "Menempel langsung di lantai atau meja lewat AR Chrome (WebXR) atau AR 6-DoF SLAM di semua HP Android (Realme, Oppo, Vivo, Redmi, dll.)."
       : platform.isIOS
         ? "Menempel langsung ke lantai atau meja lewat Apple AR Quick Look di Safari iPhone & iPad."
-        : "Berjalan di semua HP: Apple AR Quick Look (iPhone) serta WebXR / Kamera AR Ringan (semua HP Android).";
+        : "Berjalan di semua HP: Apple AR Quick Look (iPhone) serta WebXR & AR 6-DoF SLAM (semua HP Android).";
 
     /* 2. Build Modal Dialog 3D & AR Cakra */
     dlg.innerHTML = `
@@ -209,6 +246,7 @@
         <div class="ar-grid">
           <div class="ar-stage-col">
             <div class="ar-stage is-navy" id="ar-stage">
+              <canvas class="ar-slam-canvas" id="ar-slam-canvas" hidden></canvas>
               <video class="ar-cam-video" id="ar-cam-video" playsinline autoplay muted></video>
               <div class="ar-cam-xform" id="ar-cam-xform">
                 <div class="ar-mv-host" id="ar-mv-host">
@@ -220,6 +258,7 @@
               <div class="ar-cam-hud" id="ar-cam-hud" hidden>
                 <div class="ar-cam-top">
                   <div class="ar-cam-top__left">
+                    <button type="button" class="ar-cam-pill" id="ar-cam-recenter" hidden>Posisikan Ulang</button>
                     <button type="button" class="ar-cam-pill" id="ar-cam-flip">Balik Kamera</button>
                     <button type="button" class="ar-cam-pill" id="ar-cam-reset">Reset</button>
                   </div>
@@ -273,11 +312,13 @@
     `;
 
     const stageEl = $("#ar-stage", dlg);
+    const slamCanvas = $("#ar-slam-canvas", dlg);
     const camVideo = $("#ar-cam-video", dlg);
     const camXform = $("#ar-cam-xform", dlg);
     const camDragLayer = $("#ar-cam-drag", dlg);
     const camHud = $("#ar-cam-hud", dlg);
     const camHint = $("#ar-cam-hint", dlg);
+    const recenterBtn = $("#ar-cam-recenter", dlg);
     const flipBtn = $("#ar-cam-flip", dlg);
     const camResetBtn = $("#ar-cam-reset", dlg);
     const camExitBtn = $("#ar-cam-exit", dlg);
@@ -308,7 +349,7 @@
       camXform.style.transform = `translate3d(${state.tx.toFixed(1)}px, ${state.ty.toFixed(1)}px, 0) scale(${state.scale.toFixed(3)})`;
     }
 
-    /* Deteksi real-time WebXR di Android (info saja — tombol AR otomatis memilih WebXR atau Kamera AR Ringan) */
+    /* Deteksi real-time WebXR di Android + preload otomatis engine 6-DoF SLAM jika HP tanpa ARCore */
     async function probeAndroidWebXR() {
       if (!platform.isAndroid) return;
       let ok = false;
@@ -323,11 +364,67 @@
       if (ctaNoteEl) {
         ctaNoteEl.textContent = state.hasWebXR
           ? "HP ini mendukung AR Chrome (WebXR)! Ketuk tombol di atas agar Cakra langsung menempel di lantai atau meja."
-          : "Mode Kamera AR Ringan siap untuk HP Android ini! Ketuk tombol di atas untuk langsung memunculkan Cakra 3D lewat kamera (bisa putar, geser posisi, & foto).";
+          : "Mode AR 6-DoF SLAM siap untuk HP Android ini (tanpa butuh ARCore)! Ketuk tombol di atas agar Cakra langsung menempel di meja atau lantai.";
+      }
+      if (!state.hasWebXR) {
+        /* Preload diam-diam di background saat modal terbuka agar cepat saat tombol AR diketuk */
+        loadSlamModule().then((m) => m && m.preload && m.preload()).catch(() => {});
       }
     }
 
-    /* Kamera AR Ringan Universal untuk semua HP Android tanpa ARCore (Realme 8, Oppo A, Vivo Y, Redmi, dll.) */
+    /* Mode 3: 8th Wall 6-DoF World-Tracking SLAM untuk HP Android tanpa ARCore (Realme 8, Oppo A, Vivo Y, Redmi, dll.) */
+    async function enterSlamAr() {
+      if (state.slamActive || state.camActive) return;
+      launchBtn.disabled = true;
+      tipEl.textContent = "Menyiapkan AR 6-DoF SLAM (menempel di meja/lantai)… izinkan kamera & sensor gerak jika diminta.";
+      try {
+        const slamApi = await loadSlamModule();
+        dlg.classList.add("is-cam-ar", "is-slam-ar");
+        stageEl.classList.add("is-slam-live");
+        slamCanvas.hidden = false;
+        camHud.hidden = false;
+        camDragLayer.hidden = true;
+        flipBtn.hidden = true;
+        moveBtn.hidden = true;
+        recenterBtn.hidden = false;
+        camHint.textContent = "Menyiapkan pelacakan lantai/meja 6-DoF… arahkan kamera ke meja atau lantai yang terang";
+
+        const absModelUrl = new URL(MODEL_URL, window.location.href).href;
+        const session = await slamApi.startSlamSession({
+          canvas: slamCanvas,
+          modelUrl: absModelUrl,
+          onStatus: (msg) => {
+            if (camHint) camHint.textContent = msg;
+          },
+          onError: () => {
+            /* Jika terjadi kendala runtime di tengah sesi, tetap beri panduan halus */
+            if (camHint) camHint.textContent = "Gerakkan HP perlahan di area terang agar pelacakan lantai stabil.";
+          },
+        });
+
+        state.slamSession = session;
+        state.slamActive = true;
+        launchBtn.disabled = false;
+        if (window.trackEvent) window.trackEvent("ar_cakra_slam_6dof");
+      } catch (err) {
+        exitCameraMode();
+        launchBtn.disabled = false;
+        const msg = err && err.message ? String(err.message) : "";
+        const name = err && err.name ? String(err.name) : "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          tipEl.textContent = "Izin kamera ditolak. Izinkan akses kamera di browser lalu ketuk Lihat di Dunia Nyata (AR) lagi ya.";
+          return;
+        }
+        /* Fallback otomatis ke Kamera AR Ringan jika SLAM gagal inisialisasi pada perangkat lama */
+        if (msg !== "CAMERA_FAILED") {
+          await enterCameraArFallback();
+        } else {
+          await enterCameraArFallback();
+        }
+      }
+    }
+
+    /* Mode 4 (Fallback): Kamera AR Ringan Universal */
     async function startCameraStream(facingMode) {
       stopCameraStream();
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
@@ -344,7 +441,6 @@
           audio: false,
         });
       } catch (firstErr) {
-        /* Fallback universal tanpa constraint resolusi/facing jika driver multi-kamera menolak */
         if (firstErr && (firstErr.name === "NotAllowedError" || firstErr.name === "PermissionDeniedError")) {
           throw firstErr;
         }
@@ -377,18 +473,23 @@
           }
           tipEl.textContent = "Kamera belum bisa dibuka di browser dalam aplikasi ini. Ketuk Buka di Google Chrome di bawah agar Kamera AR berjalan mulus.";
         }
-        if (window.notifyCakra) window.notifyCakra("Izinkan kamera atau buka lewat Google Chrome untuk Kamera AR Ringan!");
+        if (window.notifyCakra) window.notifyCakra("Izinkan kamera atau buka lewat Google Chrome untuk Kamera AR!");
         return;
       }
 
       state.camActive = true;
       state.moveMode = false;
       state.tx = 0;
-      state.ty = 36; /* Posisi natural agak bawah di lantai/meja */
+      state.ty = 36;
       state.scale = 0.88;
       dlg.classList.add("is-cam-ar");
+      dlg.classList.remove("is-slam-ar");
       stageEl.classList.add("is-cam-live");
-      stageEl.classList.remove("is-move-mode");
+      stageEl.classList.remove("is-move-mode", "is-slam-live");
+      slamCanvas.hidden = true;
+      recenterBtn.hidden = true;
+      flipBtn.hidden = false;
+      moveBtn.hidden = false;
       camHud.hidden = false;
       camDragLayer.hidden = true;
       applyStageTransform();
@@ -403,7 +504,7 @@
 
     function showPlatformArHint() {
       if (platform.isAndroid) {
-        enterCameraArFallback();
+        enterSlamAr();
         return;
       }
       if (platform.isIOS) {
@@ -415,7 +516,7 @@
       if (window.notifyCakra) window.notifyCakra("Buka halaman ini di iPhone atau Android untuk melihat Cakra di ruang nyata!");
     }
 
-    /* Touch Drag (1 jari) + Pinch Scale (2 jari) untuk mode Geser Posisi di Kamera AR Ringan */
+    /* Touch Drag (1 jari) + Pinch Scale (2 jari) untuk mode fallback Geser Posisi */
     (function setupDragAndPinch() {
       const pointers = new Map();
       let startTx = 0;
@@ -487,76 +588,84 @@
       camDragLayer.addEventListener("pointercancel", endPtr);
     })();
 
-    /* Ambil Foto Kamera + Cakra 3D Statis (tanpa watermark, komposit akurat via mvEl.toBlob) */
+    /* Ambil Foto (mendukung baik 8th Wall 6-DoF SLAM maupun Kamera AR Ringan, tanpa watermark) */
     async function captureCameraSnapshot() {
-      if (!state.camActive || !mvEl) return;
+      if (!state.camActive && !state.slamActive) return;
       shutterBtn.disabled = true;
       try {
-        const sRect = stageEl.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const cw = Math.max(360, Math.round(sRect.width * dpr));
-        const ch = Math.max(480, Math.round(sRect.height * dpr));
-        const canvas = document.createElement("canvas");
-        canvas.width = cw;
-        canvas.height = ch;
-        const ctx = canvas.getContext("2d");
+        let outBlob = null;
+        let dlName = "cakra-um-ar.png";
 
-        /* 1. Gambar frame kamera sesuai object-fit: cover */
-        const vw = camVideo.videoWidth || 0;
-        const vh = camVideo.videoHeight || 0;
-        if (vw > 0 && vh > 0) {
-          const vRatio = vw / vh;
-          const cRatio = cw / ch;
-          let sx = 0, sy = 0, sw = vw, sh = vh;
-          if (vRatio > cRatio) {
-            sw = vh * cRatio;
-            sx = (vw - sw) * 0.5;
+        if (state.slamActive && state.slamSession) {
+          outBlob = await state.slamSession.takePhotoBlob();
+          dlName = "cakra-um-ar.jpg";
+        } else if (state.camActive && mvEl) {
+          const sRect = stageEl.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cw = Math.max(360, Math.round(sRect.width * dpr));
+          const ch = Math.max(480, Math.round(sRect.height * dpr));
+          const canvas = document.createElement("canvas");
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext("2d");
+
+          const vw = camVideo.videoWidth || 0;
+          const vh = camVideo.videoHeight || 0;
+          if (vw > 0 && vh > 0) {
+            const vRatio = vw / vh;
+            const cRatio = cw / ch;
+            let sx = 0, sy = 0, sw = vw, sh = vh;
+            if (vRatio > cRatio) {
+              sw = vh * cRatio;
+              sx = (vw - sw) * 0.5;
+            } else {
+              sh = vw / cRatio;
+              sy = (vh - sh) * 0.5;
+            }
+            ctx.save();
+            if (state.facing === "user") {
+              ctx.translate(cw, 0);
+              ctx.scale(-1, 1);
+            }
+            ctx.drawImage(camVideo, sx, sy, sw, sh, 0, 0, cw, ch);
+            ctx.restore();
           } else {
-            sh = vw / cRatio;
-            sy = (vh - sh) * 0.5;
+            ctx.fillStyle = "#081633";
+            ctx.fillRect(0, 0, cw, ch);
           }
-          ctx.save();
-          if (state.facing === "user") {
-            ctx.translate(cw, 0);
-            ctx.scale(-1, 1);
+
+          const mvDataUrl = typeof mvEl.toDataURL === "function"
+            ? mvEl.toDataURL("image/png")
+            : URL.createObjectURL(await mvEl.toBlob({ mimeType: "image/png", idealAspect: false }));
+          const isObjectUrl = mvDataUrl.startsWith("blob:");
+          const mvRect = mvHost.getBoundingClientRect();
+          const dx = (mvRect.left - sRect.left) * dpr;
+          const dy = (mvRect.top - sRect.top) * dpr;
+          const dw = mvRect.width * dpr;
+          const dh = mvRect.height * dpr;
+
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.onerror = reject;
+              el.src = mvDataUrl;
+            });
+            ctx.drawImage(img, dx, dy, dw, dh);
+          } finally {
+            if (isObjectUrl) URL.revokeObjectURL(mvDataUrl);
           }
-          ctx.drawImage(camVideo, sx, sy, sw, sh, 0, 0, cw, ch);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = "#081633";
-          ctx.fillRect(0, 0, cw, ch);
+
+          outBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
         }
 
-        /* 2. Gambar Cakra 3D transparan (sudah termasuk bayangan 3D bawaan di bawah sepatu) */
-        const mvDataUrl = typeof mvEl.toDataURL === "function"
-          ? mvEl.toDataURL("image/png")
-          : URL.createObjectURL(await mvEl.toBlob({ mimeType: "image/png", idealAspect: false }));
-        const isObjectUrl = mvDataUrl.startsWith("blob:");
-        const mvRect = mvHost.getBoundingClientRect();
-        const dx = (mvRect.left - sRect.left) * dpr;
-        const dy = (mvRect.top - sRect.top) * dpr;
-        const dw = mvRect.width * dpr;
-        const dh = mvRect.height * dpr;
-
-        try {
-          const img = await new Promise((resolve, reject) => {
-            const el = new Image();
-            el.onload = () => resolve(el);
-            el.onerror = reject;
-            el.src = mvDataUrl;
-          });
-          ctx.drawImage(img, dx, dy, dw, dh);
-        } finally {
-          if (isObjectUrl) URL.revokeObjectURL(mvDataUrl);
-        }
-
-        const outBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
         if (!outBlob) throw new Error("Gagal membuat foto");
         clearSnap();
         state.snapBlob = outBlob;
         state.snapUrl = URL.createObjectURL(outBlob);
         snapThumb.src = state.snapUrl;
         snapDl.href = state.snapUrl;
+        snapDl.download = dlName;
         const canNativeShare = typeof navigator.share === "function" && typeof File === "function";
         snapShare.hidden = !canNativeShare;
         snapBar.hidden = false;
@@ -586,7 +695,7 @@
       mvEl.setAttribute("poster", POSTER_URL);
       mvEl.setAttribute("alt", "Maskot Cakra 3D Universitas Negeri Malang");
       mvEl.setAttribute("ar", "");
-      /* WebXR (Android ber-ARCore) + Apple AR Quick Look (iPhone/iPad); Android non-ARCore jatuh mulus ke Kamera AR Ringan */
+      /* WebXR (Android ber-ARCore) + Apple AR Quick Look (iPhone/iPad); Android non-ARCore otomatis pakai 6-DoF SLAM */
       mvEl.setAttribute("ar-modes", "webxr quick-look");
       mvEl.setAttribute("ar-scale", "auto");
       mvEl.setAttribute("ar-placement", "floor");
@@ -650,8 +759,15 @@
         if (window.trackEvent) window.trackEvent("ar_cakra_native_launch");
         return;
       }
-      /* Di HP Android tanpa ARCore (mis. Realme 8, Oppo A, Vivo Y, Redmi): langsung buka Kamera AR Ringan! */
+      /* Di HP Android tanpa ARCore (Realme 8, Oppo A, Vivo Y, Redmi): langsung luncurkan 8th Wall 6-DoF SLAM! */
       showPlatformArHint();
+    });
+
+    recenterBtn.addEventListener("click", () => {
+      if (state.slamActive && state.slamSession) {
+        state.slamSession.recenter();
+        if (window.UMSfx) window.UMSfx.pop();
+      }
     });
 
     flipBtn.addEventListener("click", async () => {
@@ -666,6 +782,11 @@
     });
 
     camResetBtn.addEventListener("click", () => {
+      if (state.slamActive && state.slamSession) {
+        state.slamSession.resetScale();
+        if (window.UMSfx) window.UMSfx.pop();
+        return;
+      }
       state.tx = 0;
       state.ty = 36;
       state.scale = 0.88;
@@ -704,7 +825,9 @@
     snapShare.addEventListener("click", async () => {
       if (!state.snapBlob || typeof navigator.share !== "function") return;
       try {
-        const file = new File([state.snapBlob], "cakra-um-ar.png", { type: "image/png" });
+        const mime = state.snapBlob.type || "image/png";
+        const ext = mime.includes("jpeg") ? "jpg" : "png";
+        const file = new File([state.snapBlob], `cakra-um-ar.${ext}`, { type: mime });
         if (!navigator.canShare || navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: "Maskot Cakra UM 3D" });
         }

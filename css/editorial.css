@@ -2510,6 +2510,20 @@ body.intro-done .hero__backdrop img.hero__img {
   display: grid;
   place-items: center;
 }
+.ar-slam-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  background: #000000;
+}
+.ar-slam-canvas[hidden] { display: none; }
+.ar-dlg.is-slam-ar .ar-cam-video,
+.ar-dlg.is-slam-ar .ar-cam-xform { display: none !important; }
+.ar-cam-pill[hidden] { display: none; }
 .ar-cam-video {
   position: absolute;
   inset: 0;
