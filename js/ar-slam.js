@@ -449,8 +449,21 @@
       enableLighting: false,
     });
 
+    const threeStateSyncModule = {
+      name: "um-three-state-sync",
+      onRender: () => {
+        try {
+          const xrSc = XR8.Threejs.xrScene();
+          if (xrSc && xrSc.renderer && typeof xrSc.renderer.resetState === "function") {
+            xrSc.renderer.resetState();
+          }
+        } catch (e) {}
+      },
+    };
+
     XR8.addCameraPipelineModules([
       XR8.GlTextureRenderer.pipelineModule(),
+      threeStateSyncModule,
       XR8.Threejs.pipelineModule(),
       XR8.XrController.pipelineModule(),
       XR8.CanvasScreenshot.pipelineModule(),
