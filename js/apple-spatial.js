@@ -11,6 +11,7 @@
 
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const isLite = () => !!(window.UMPerf && window.UMPerf.isLite) || document.documentElement.classList.contains("is-perf-lite");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ==========================================================================
@@ -57,7 +58,7 @@
      #2. ADAPTIVE AMBIENT MESH (Jam Kota Malang WIB & Warna 10 Fakultas)
      ========================================================================== */
   function initAdaptiveAmbientMesh() {
-    if (!document.querySelector(".ambient-mesh")) {
+    if (!isLite() && !document.querySelector(".ambient-mesh")) {
       const mesh = document.createElement("div");
       mesh.className = "ambient-mesh";
       mesh.setAttribute("aria-hidden", "true");
@@ -68,6 +69,10 @@
         <span class="ambient-mesh__fac" id="ambient-mesh-fac"></span>`;
       document.body.insertBefore(mesh, document.body.firstChild);
     }
+    window.addEventListener("um:perf-lite", () => {
+      const m = document.querySelector(".ambient-mesh");
+      if (m) m.remove();
+    }, { once: true });
 
     const MOODS = [
       { id: "pagi",  label: "Pagi Sejuk Malang" },
@@ -263,6 +268,7 @@
     const stepNum = root.querySelector("#ak-step-num");
     let curIdx = -1;
     let ticking = false;
+    let inView = true;
 
     const update = () => {
       ticking = false;
@@ -271,10 +277,11 @@
       const raw = Math.max(0, Math.min(1, -r.top / total));
       const f = raw * (ACTS.length - 1);
       const idx = Math.round(f);
+      const liteNow = isLite();
 
       if (progFill) {
-        const pct = Math.max(8, Math.min(100, raw * 100));
-        progFill.style.width = `${pct.toFixed(1)}%`;
+        const scX = Math.max(0.08, Math.min(1, raw));
+        progFill.style.transform = `scaleX(${scX.toFixed(4)})`;
       }
 
       if (idx !== curIdx) {
@@ -286,10 +293,11 @@
         const dist = f - i;
         const absD = Math.abs(dist);
         const op = Math.max(0, 1 - absD * 1.45);
-        const ty = dist * -34;
-        const sc = 1 - Math.min(0.06, absD * 0.05);
+        const ty = dist * (liteNow ? -18 : -34);
         el.style.opacity = op.toFixed(3);
-        el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+        el.style.transform = liteNow
+          ? `translate3d(0, ${ty.toFixed(1)}px, 0)`
+          : `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${(1 - Math.min(0.06, absD * 0.05)).toFixed(3)})`;
         el.classList.toggle("is-live", absD < 0.45);
       });
 
@@ -297,14 +305,26 @@
         const dist = f - i;
         const absD = Math.abs(dist);
         const op = Math.max(0, 1 - absD * 1.18);
-        const sc = 1.03 + Math.max(0, 1 - absD) * 0.08 + dist * 0.03;
         ph.style.opacity = op.toFixed(3);
-        ph.style.transform = `scale(${sc.toFixed(3)})`;
+        if (!liteNow) {
+          const sc = 1.03 + Math.max(0, 1 - absD) * 0.08 + dist * 0.03;
+          ph.style.transform = `scale(${sc.toFixed(3)})`;
+        } else {
+          ph.style.transform = "none";
+        }
       });
     };
 
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        if (inView && !ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { rootMargin: "240px 0px" });
+      io.observe(root);
+    }
+
     window.addEventListener("scroll", () => {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      if (inView && !ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
     window.addEventListener("resize", () => {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
@@ -410,9 +430,31 @@
       }
     };
 
-    /* Otomatis aktif di Android (yang tidak butuh requestPermission) */
+    /* Otomatis aktif di Android HANYA saat modal KTM/Quiz terbuka (hemat CPU & baterai saat scroll biasa) */
     if (!FINE && typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") {
-      window.addEventListener("deviceorientation", onOrient, { passive: true });
+      let gyroBound = false;
+      const syncGyroBinding = () => {
+        const ktmDlg = document.getElementById("ktm-dialog");
+        const quizDlg = document.getElementById("quiz-dialog");
+        const shouldRun = !!((ktmDlg && ktmDlg.open) || (quizDlg && quizDlg.open));
+        if (shouldRun && !gyroBound) {
+          window.addEventListener("deviceorientation", onOrient, { passive: true });
+          gyroBound = true;
+        } else if (!shouldRun && gyroBound) {
+          window.removeEventListener("deviceorientation", onOrient);
+          gyroBound = false;
+          gyroActive = false;
+        }
+      };
+      const dlgObs = new MutationObserver(syncGyroBinding);
+      ["ktm-dialog", "quiz-dialog"].forEach((id) => {
+        const d = document.getElementById(id);
+        if (d) {
+          dlgObs.observe(d, { attributes: true, attributeFilter: ["open"] });
+          d.addEventListener("close", syncGyroBinding);
+        }
+      });
+      syncGyroBinding();
     }
 
     const scanTargets = () => {
@@ -541,7 +583,7 @@
       if (!target || target.disabled) return;
       glassTap();
       if (navigator.vibrate) { try { navigator.vibrate(6); } catch (_) {} }
-      if (!REDUCED) {
+      if (!REDUCED && !isLite()) {
         const w = document.createElement("span");
         w.className = "glass-press-wave";
         w.style.left = `${e.clientX}px`;

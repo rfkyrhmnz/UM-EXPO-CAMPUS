@@ -10,7 +10,8 @@
   "use strict";
 
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (REDUCED) return;
+  const isLite = () => !!(window.UMPerf && window.UMPerf.isLite) || document.documentElement.classList.contains("is-perf-lite");
+  if (REDUCED || isLite()) return;
 
   const VERT_SRC = `
     attribute vec2 aPos;
@@ -426,7 +427,7 @@
     }, { passive: true });
 
     function stepAndDraw(now) {
-      if (!st.visible || document.hidden || document.documentElement.classList.contains("is-modal-open")) {
+      if (isLite() || !st.visible || document.hidden || document.documentElement.classList.contains("is-modal-open")) {
         st.raf = 0;
         return;
       }
@@ -498,7 +499,7 @@
     }
 
     function kick() {
-      if (st.visible && !st.raf && !document.hidden && !document.documentElement.classList.contains("is-modal-open")) {
+      if (!isLite() && st.visible && !st.raf && !document.hidden && !document.documentElement.classList.contains("is-modal-open")) {
         resize();
         st.raf = requestAnimationFrame(stepAndDraw);
       }
@@ -545,11 +546,26 @@
       introObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
 
+    function destroy() {
+      st.visible = false;
+      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      try {
+        gl.deleteTexture(fboA.tex); gl.deleteFramebuffer(fboA.fb);
+        gl.deleteTexture(fboB.tex); gl.deleteFramebuffer(fboB.fb);
+        const lose = gl.getExtension("WEBGL_lose_context");
+        if (lose) lose.loseContext();
+      } catch (e) {}
+      if (canvasEl && canvasEl.parentNode) canvasEl.remove();
+    }
+
     canvasEl.classList.add("is-fluid-ready");
-    return { kick };
+    return { kick, destroy };
   }
 
   function initFluidRipples() {
+    if (isLite()) return;
+    const instances = [];
+
     /* 1. Hero (#beranda) — Lapisan energi cair biru-emas di atas backdrop kampus */
     const hero = document.getElementById("beranda");
     const heroBackdrop = hero && hero.querySelector(".hero__backdrop");
@@ -558,7 +574,8 @@
       cHero.className = "fluid-canvas fluid-canvas--hero";
       cHero.setAttribute("aria-hidden", "true");
       heroBackdrop.appendChild(cHero);
-      attachFluidSurface(hero, cHero, 0.0);
+      const inst = attachFluidSurface(hero, cHero, 0.0);
+      if (inst) instances.push(inst);
     }
 
     /* 2. Banner Penutup Ajakan UM (.um-invite) — Lautan energi cair biru-emas penuh */
@@ -568,7 +585,17 @@
       cInv.className = "fluid-canvas fluid-canvas--invite";
       cInv.setAttribute("aria-hidden", "true");
       invite.insertBefore(cInv, invite.firstChild);
-      attachFluidSurface(invite, cInv, 1.0);
+      const inst = attachFluidSurface(invite, cInv, 1.0);
+      if (inst) instances.push(inst);
+    }
+
+    if (instances.length) {
+      window.addEventListener("um:perf-lite", () => {
+        while (instances.length) {
+          const inst = instances.pop();
+          if (inst && inst.destroy) inst.destroy();
+        }
+      }, { once: true });
     }
   }
 

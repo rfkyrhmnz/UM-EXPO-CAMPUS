@@ -9,6 +9,7 @@
 
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const isLite = () => !!(window.UMPerf && window.UMPerf.isLite) || document.documentElement.classList.contains("is-perf-lite");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ==========================================================================
@@ -210,7 +211,7 @@
     let useGL = false;
     const texCache = new Map();
 
-    if (!REDUCED) {
+    if (!REDUCED && !isLite()) {
       const opts = { alpha: false, antialias: true, depth: false, stencil: false, powerPreference: "high-performance" };
       gl = canvas.getContext("webgl", opts) || canvas.getContext("experimental-webgl", opts);
       if (gl) {
@@ -612,6 +613,7 @@
      #6 — VOLUMETRIC STAGE LIGHTING & KINETIC METALLIC SHIMMER
      ========================================================================== */
   function initVolumetricStage() {
+    if (isLite()) return;
     const darkStages = document.querySelectorAll(".section--video, .section--showcase, .footer__card");
     darkStages.forEach((sec) => {
       if (sec.querySelector(":scope > .vol-stage")) return;
@@ -621,6 +623,9 @@
       layer.innerHTML = '<span class="vol-beam vol-beam--sapphire"></span><span class="vol-beam vol-beam--gold"></span><span class="vol-pool"></span>';
       sec.insertBefore(layer, sec.firstChild);
     });
+    window.addEventListener("um:perf-lite", () => {
+      document.querySelectorAll(".vol-stage").forEach((el) => el.remove());
+    }, { once: true });
 
     if (REDUCED || !FINE) return;
     let px = 50, py = 35, rafId = 0;
@@ -654,6 +659,8 @@
     let ticking = false;
     const sync = () => {
       ticking = false;
+      /* .topbar hanya tampil pada desktop (>= 960px); lewati kerja DOM pada layar HP */
+      if (window.innerWidth < 960) return;
       const probeY = 48;
       let onDark = false;
       for (let i = 0; i < darkSecs.length; i++) {
@@ -666,7 +673,7 @@
       bar.classList.toggle("is-on-dark", onDark);
     };
     window.addEventListener("scroll", () => {
-      if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+      if (window.innerWidth >= 960 && !ticking) { ticking = true; requestAnimationFrame(sync); }
     }, { passive: true });
     window.addEventListener("resize", () => {
       if (!ticking) { ticking = true; requestAnimationFrame(sync); }

@@ -1,0 +1,196 @@
+/* ============================================================================
+   perf-lite.css — Optimasi Performa Universal + Adaptive Lite Mode (HP Low-Spec)
+   - Bagian 1 (Universal): content-visibility: auto & cleanup will-change mobile.
+     0% perubahan visual di semua perangkat (iPhone, Flagship, Desktop).
+   - Bagian 2 (html.is-perf-lite): HANYA aktif pada HP low-spec yang terdeteksi
+     otomatis oleh perf-adaptive.js. Menjaga tampilan tetap bersih, rapi, dan
+     berkontras tinggi sambil memangkas beban GPU (backdrop-filter & blur besar).
+   ============================================================================ */
+
+/* ---------- 1. OPTIMASI UNIVERSAL (SEMUA PERANGKAT, 0% PERUBAHAN VISUAL) ---------- */
+#video-profil,
+#lokasi,
+#prestasi,
+#jurusan,
+#quiz,
+#daftar,
+#kampus,
+#faq,
+#kontak,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+@media (hover: none) {
+  .btn,
+  .intro__go,
+  .wish-inline,
+  .duel-preset,
+  .footer__top {
+    will-change: auto;
+  }
+}
+
+/* ---------- 2. ADAPTIVE LITE MODE (KHUSUS HP LOW-SPEC: html.is-perf-lite) ---------- */
+html.is-perf-lite {
+  --lg-blur: none;
+  --lg-blur-heavy: none;
+  --lg-frost: rgba(255, 255, 255, .94);
+  --lg-frost-strong: rgba(255, 255, 255, .98);
+  --lg-smoke: rgba(11, 24, 54, .88);
+  --lg-smoke-strong: rgba(9, 20, 46, .95);
+}
+
+/* Matikan seluruh backdrop-filter blur real-time yang memaksa GPU menyalin layar tiap frame */
+html.is-perf-lite *,
+html.is-perf-lite *::before,
+html.is-perf-lite *::after,
+html.is-perf-lite dialog::backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Matikan orb blur 76px, volumetric beam 48px, shader kanvas, & mask-composite rim */
+html.is-perf-lite .ambient-mesh,
+html.is-perf-lite .vol-stage,
+html.is-perf-lite .fluid-canvas,
+html.is-perf-lite .lg-surface::after,
+html.is-perf-lite .fac > .lg-rim,
+html.is-perf-lite .glass-press-wave {
+  display: none !important;
+}
+
+/* Hentikan animasi shimmer/blur berat di background (tetap pertahankan warna & gradien bersih) */
+html.is-perf-lite .intro__sun,
+html.is-perf-lite .intro__aura,
+html.is-perf-lite .intro__photo,
+html.is-perf-lite body.intro-done .hero__backdrop img.hero__img,
+html.is-perf-lite #hero-title span,
+html.is-perf-lite .section--video .sec-head h2,
+html.is-perf-lite .section--showcase .sec-head h2,
+html.is-perf-lite .um-invite__copy h3 {
+  animation: none !important;
+}
+html.is-perf-lite .intro__sun,
+html.is-perf-lite .intro__aura {
+  filter: none !important;
+  opacity: .38;
+}
+
+/* Kompensasi opasitas permukaan kaca agar kontras teks tetap tajam (WCAG AA/AAA) tanpa blur */
+html.is-perf-lite .intro__brand,
+html.is-perf-lite .intro__bubble,
+html.is-perf-lite .hero__brand,
+html.is-perf-lite .hero__aside .cakra-bubble,
+html.is-perf-lite .stats__dock {
+  background: rgba(255, 255, 255, .94) !important;
+}
+html.is-perf-lite .intro__name {
+  background: rgba(8, 20, 48, .80) !important;
+}
+html.is-perf-lite .hero__caption-bar {
+  background: rgba(9, 21, 48, .86) !important;
+}
+html.is-perf-lite .bottom-nav {
+  background: rgba(10, 22, 50, .95) !important;
+}
+html.is-perf-lite .topbar {
+  background: rgba(255, 255, 255, .94) !important;
+}
+html.is-perf-lite .topbar.is-on-dark {
+  background: rgba(10, 22, 50, .92) !important;
+}
+html.is-perf-lite .bgm-fab,
+html.is-perf-lite .wish-fab,
+html.is-perf-lite .cakra-comp__card,
+html.is-perf-lite .cakra-toast {
+  background: rgba(10, 22, 50, .94) !important;
+}
+html.is-perf-lite .exp-card,
+html.is-perf-lite .ach-more__item,
+html.is-perf-lite .ukm-cat {
+  background: rgba(16, 33, 70, .90) !important;
+}
+html.is-perf-lite .ukm-cat:hover,
+html.is-perf-lite .ukm-cat.is-active {
+  background: rgba(24, 46, 94, .95) !important;
+}
+html.is-perf-lite .section:not(.section--video):not(.section--showcase) .card,
+html.is-perf-lite .campus-map-shell,
+html.is-perf-lite .duel-shell,
+html.is-perf-lite .calc-shell,
+html.is-perf-lite .path-panel,
+html.is-perf-lite .ukm-shell,
+html.is-perf-lite .quiz,
+html.is-perf-lite .path-tab:not(.is-active),
+html.is-perf-lite .ug-tab:not(.is-active),
+html.is-perf-lite .schol-tab:not(.is-active),
+html.is-perf-lite .cakra-card,
+html.is-perf-lite .link-tile,
+html.is-perf-lite .duel-row,
+html.is-perf-lite .faq__item.is-open,
+html.is-perf-lite .btn--secondary {
+  background: rgba(255, 255, 255, .96) !important;
+}
+html.is-perf-lite .notice {
+  background: #FFFBEB !important;
+}
+html.is-perf-lite .section--showcase .ach-card,
+html.is-perf-lite .section--showcase .spot {
+  background: rgba(255, 255, 255, .97) !important;
+}
+html.is-perf-lite .footer__card {
+  background: #081534 !important;
+}
+html.is-perf-lite .ak-eyebrow {
+  background: rgba(10, 24, 56, .84) !important;
+}
+html.is-perf-lite .ak-chip {
+  background: rgba(10, 24, 56, .88) !important;
+}
+html.is-perf-lite .btn--glass {
+  background: rgba(255, 255, 255, .20) !important;
+}
+html.is-perf-lite .lgal__tag,
+html.is-perf-lite .lgal__count,
+html.is-perf-lite .lgal__zoom,
+html.is-perf-lite .lgal__arrow {
+  background: rgba(6, 18, 46, .86) !important;
+}
+html.is-perf-lite .finder-dlg__foot {
+  background: rgba(255, 255, 255, .96) !important;
+}
+html.is-perf-lite dialog::backdrop,
+html.is-perf-lite .ar-scrim {
+  background: rgba(6, 14, 34, .72) !important;
+}
+html.is-perf-lite .ar-cam-pill,
+html.is-perf-lite .ar-cam-hint,
+html.is-perf-lite .ar-cam-close {
+  background: rgba(8, 19, 44, .88) !important;
+}
+
+/* Pangkas alokasi layer GPU (will-change) yang membebani HP RAM 3-4 GB */
+html.is-perf-lite .ak-photo,
+html.is-perf-lite .ak-act,
+html.is-perf-lite .ktm-card.is-spatial,
+html.is-perf-lite .bnav__slider {
+  will-change: auto !important;
+}
+html.is-perf-lite .ak-photo img {
+  filter: brightness(.66) !important;
+}
+
+/* Ringankan bayangan berlapis super lebar agar compositor HP entry-level enteng */
+html.is-perf-lite .section:not(.section--video):not(.section--showcase) .card,
+html.is-perf-lite .campus-map-shell,
+html.is-perf-lite .duel-shell,
+html.is-perf-lite .calc-shell,
+html.is-perf-lite .path-panel,
+html.is-perf-lite .ukm-shell,
+html.is-perf-lite .quiz,
+html.is-perf-lite .fac,
+html.is-perf-lite .stats__dock {
+  box-shadow: 0 8px 20px -10px rgba(7, 20, 46, .16) !important;
+}
