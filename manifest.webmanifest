@@ -1,0 +1,77 @@
+{
+  "id": "/",
+  "name": "UM Expo · Panduan Universitas Negeri Malang",
+  "short_name": "UM Expo",
+  "description": "Panduan interaktif Universitas Negeri Malang: 10 fakultas, 80 prodi S1 & D4, quiz jurusan, cek peluang nilai, UKT/IPI resmi, fasilitas, UKM, dan AR Cakra.",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#040E26",
+  "theme_color": "#040E26",
+  "categories": ["education", "reference"],
+  "icons": [
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quiz Minat Prodi",
+      "short_name": "Quiz UM",
+      "description": "Temukan 3 prodi UM paling cocok dengan minatmu",
+      "url": "/#quiz",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "80 Prodi & Fakultas",
+      "short_name": "80 Prodi",
+      "description": "Jelajahi 10 fakultas dan 80 prodi S1 & D4 resmi UM",
+      "url": "/#jurusan",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kalkulator UKT & IPI",
+      "short_name": "Cek UKT",
+      "description": "Cek 7 golongan UKT dan simulasi biaya kuliah UM",
+      "url": "/#biaya",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

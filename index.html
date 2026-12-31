@@ -5,12 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="UM Expo">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Temukan Jalurmu di UM | Expo Pendidikan</title>
-  <meta name="description" content="Kenali Universitas Negeri Malang: quiz jurusan, 80 prodi S1 & D4, jalur masuk, UKT/IPI resmi, UKM, dan beasiswa.">
+  <meta name="description" content="Kenali Universitas Negeri Malang: 10 fakultas & 80 prodi S1/D4, quiz jurusan, cek peluang nilai, jalur masuk, UKT/IPI resmi, fasilitas, UKM, dan AR Cakra.">
+  <link rel="canonical" href="https://um-expo-campus.vercel.app/">
   <meta name="theme-color" content="#040E26">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="UM Expo · Universitas Negeri Malang">
+  <meta property="og:url" content="https://um-expo-campus.vercel.app/">
+  <meta property="og:title" content="Temukan Jalurmu di Universitas Negeri Malang">
+  <meta property="og:description" content="Panduan interaktif UM: 10 fakultas & 80 prodi S1/D4, quiz minat jurusan, cek peluang rapor & UTBK, kalkulator UKT resmi, fasilitas, UKM, dan AR Cakra.">
+  <meta property="og:image" content="https://um-expo-campus.vercel.app/assets/img/og-um-expo.jpg">
+  <meta property="og:image:secure_url" content="https://um-expo-campus.vercel.app/assets/img/og-um-expo.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Universitas Negeri Malang — 10 Fakultas, 80 Prodi S1/D4, Quiz Minat, Cek Peluang, UKT Resmi dan AR Cakra">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Temukan Jalurmu di Universitas Negeri Malang">
+  <meta name="twitter:description" content="Panduan interaktif UM: 10 fakultas & 80 prodi S1/D4, quiz minat jurusan, cek peluang rapor & UTBK, kalkulator UKT resmi, fasilitas, UKM, dan AR Cakra.">
+  <meta name="twitter:image" content="https://um-expo-campus.vercel.app/assets/img/og-um-expo.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/img/logo-um.png">
-  <link rel="apple-touch-icon" href="assets/img/logo-um.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/img/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/img/icon-512.png">
   <link rel="preload" as="image" href="assets/img/cakra-wave.webp">
   <link rel="preload" as="image" href="assets/img/cakra-welcome.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -463,7 +485,10 @@
             <p class="footer__disc">Web panduan mandiri (bukan situs resmi Universitas Negeri Malang maupun panitia expo kampus).</p>
             <p class="footer__upd" id="last-updated"></p>
           </div>
-          <a class="footer__top" href="#beranda">Ke atas ↑</a>
+          <div class="footer__bar-actions">
+            <button type="button" class="footer__top footer__install" id="pwa-install-btn" hidden>Pasang di Layar Utama +</button>
+            <a class="footer__top" href="#beranda">Ke atas ↑</a>
+          </div>
         </div>
       </div>
     </div>
@@ -506,6 +531,7 @@
   <script src="js/visual-craft.js?v=20261230p1" defer></script>
   <script src="js/apple-spatial.js?v=20261230p1" defer></script>
   <script src="js/apple-insights.js?v=20261227g" defer></script>
+  <script src="js/pwa.js?v=20261231a" defer></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     if (location.protocol === "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
