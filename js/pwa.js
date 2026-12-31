@@ -10,11 +10,12 @@
     (location.protocol === "https:" || isLocal);
 
   if (canRegister) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .catch(function () {});
-    });
+    navigator.serviceWorker
+      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .then(function (reg) {
+        if (reg && typeof reg.update === "function") reg.update().catch(function () {});
+      })
+      .catch(function () {});
   }
 
   // Subtle offline / online notification using the existing #cakra-toast pill

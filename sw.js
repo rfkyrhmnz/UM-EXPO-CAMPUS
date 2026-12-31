@@ -1,12 +1,13 @@
-/* UM Expo PWA Service Worker — Fast Offline Shell + Safe Expo Lie-Fi Fallback */
-const CORE_CACHE = "um-expo-core-v1";
-const MEDIA_CACHE = "um-expo-media-v1";
-const FONT_CACHE = "um-expo-fonts-v1";
+/* UM Expo PWA Service Worker v2 — Clean Non-Redirected Offline Shell + Expo Lie-Fi Fallback */
+const CORE_CACHE = "um-expo-core-v2";
+const MEDIA_CACHE = "um-expo-media-v2";
+const FONT_CACHE = "um-expo-fonts-v2";
 const ACTIVE_CACHES = [CORE_CACHE, MEDIA_CACHE, FONT_CACHE];
 
+/* IMPORTANT: Do NOT include "/index.html" here — Vercel cleanUrls 308-redirects it to "/",
+   and serving a redirected cached response for a navigation request fails in Chrome/Safari! */
 const CORE_ASSETS = [
   "/",
-  "/index.html",
   "/manifest.webmanifest",
   "/css/style.css",
   "/css/editorial.css",
@@ -40,17 +41,33 @@ const CORE_ASSETS = [
 
 const MAX_MEDIA_ITEMS = 64;
 
+/* Strip any redirected flag so cached responses are always 100% safe for mode:"navigate" */
+async function toCleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.blob();
+  const headers = new Headers(res.headers);
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: headers
+  });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CORE_CACHE)
       .then((cache) =>
         Promise.allSettled(
-          CORE_ASSETS.map((url) =>
-            fetch(new Request(url, { cache: "reload" }))
-              .then((res) => (res && res.ok ? cache.put(url, res) : null))
-              .catch(() => null)
-          )
+          CORE_ASSETS.map(async (url) => {
+            try {
+              const res = await fetch(new Request(url, { cache: "reload" }));
+              if (res && res.ok) {
+                const clean = await toCleanResponse(res);
+                await cache.put(url, clean);
+              }
+            } catch (_) {}
+          })
         )
       )
       .then(() => self.skipWaiting())
@@ -107,23 +124,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 1. HTML Navigations: Network-First (3.5s lie-fi timeout) -> Instant Offline Shell
+  // 1. HTML Navigations: Network-First (3.0s lie-fi timeout) -> Clean Non-Redirected Offline Shell
   if (req.mode === "navigate" && url.origin === self.location.origin) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CORE_CACHE);
         try {
-          const fresh = await fetchWithTimeout(req, 3500);
-          if (fresh && fresh.ok) {
-            cache.put("/index.html", fresh.clone());
+          const fresh = await fetchWithTimeout(req, 3000);
+          if (fresh && fresh.ok && !fresh.redirected) {
+            cache.put("/", fresh.clone());
             return fresh;
           }
+          if (fresh && fresh.ok) {
+            const clean = await toCleanResponse(fresh);
+            cache.put("/", clean.clone());
+            return clean;
+          }
         } catch (_) {}
-        return (
-          (await cache.match("/index.html")) ||
-          (await cache.match("/")) ||
-          Response.error()
-        );
+        const cached = await cache.match("/");
+        if (cached) return toCleanResponse(cached);
+        return Response.error();
       })()
     );
     return;
@@ -165,8 +185,12 @@ self.addEventListener("fetch", (event) => {
         const key = url.pathname;
         const cached = await cache.match(key);
         const networkPromise = fetch(req)
-          .then((res) => {
-            if (res && res.ok) cache.put(key, res.clone());
+          .then(async (res) => {
+            if (res && res.ok) {
+              const clean = await toCleanResponse(res);
+              cache.put(key, clean.clone());
+              return clean;
+            }
             return res;
           })
           .catch(() => null);
