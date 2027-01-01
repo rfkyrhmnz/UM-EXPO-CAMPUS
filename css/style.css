@@ -46,12 +46,32 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%;
-  background: #040E26; overflow-x: clip;
+  background: #040E26; width: 100%; max-width: 100%; overflow-x: clip;
+  overscroll-behavior-x: none; touch-action: manipulation;
 }
 body {
-  margin: 0; font: 400 1rem/1.6 var(--font-body); color: var(--c-text);
+  position: relative; margin: 0; font: 400 1rem/1.6 var(--font-body); color: var(--c-text);
   background: var(--c-bg); padding-bottom: 0;
+  width: 100%; max-width: 100%; overflow-x: clip;
+  overscroll-behavior-x: none; touch-action: manipulation;
+}
+button, a, input, select, textarea, summary, label, [role="button"], [role="tab"] {
+  touch-action: manipulation;
+}
+.hero, .stats, .section, footer {
+  max-width: 100%;
   overflow-x: clip;
+}
+.spots-grid, .spots-tabs, .ach-grid, .carousel__track, .chips, .duel-presets, .finder-chips, .lgal__strip {
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+@media (max-width: 959px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
 }
 body.is-intro { overflow: hidden; }
 
