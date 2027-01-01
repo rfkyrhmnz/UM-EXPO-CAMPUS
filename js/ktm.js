@@ -743,6 +743,7 @@
                 <button type="button" class="btn btn--accent" id="ktm-download">Unduh PNG</button>
                 <button type="button" class="btn btn--secondary" id="ktm-share">Bagikan</button>
               </div>
+              <p class="offline-lock-note" id="ktm-offline-note" hidden>Mode offline: kamu tetap bisa cek preview KTM, tapi Unduh PNG &amp; Bagikan aktif lagi saat terhubung internet.</p>
               <p class="ktm-privacy">Fotomu diproses langsung di perangkatmu dan tidak dikirim ke server mana pun.</p>
             </div>
           </div>
@@ -767,6 +768,24 @@
       const cropCancel = $("#ktm-crop-cancel", dlg);
       const dlBtn = $("#ktm-download", dlg);
       const shBtn = $("#ktm-share", dlg);
+      const offNote = $("#ktm-offline-note", dlg);
+
+      function syncKtmOffline() {
+        const off = !!(window.UMOffline && window.UMOffline.isOffline());
+        if (dlBtn && !state.exporting) {
+          dlBtn.classList.toggle("is-offline-locked", off);
+          dlBtn.setAttribute("aria-disabled", String(off));
+          dlBtn.textContent = off ? "🔒 Unduh PNG (Online)" : "Unduh PNG";
+        }
+        if (shBtn && !state.exporting) {
+          shBtn.classList.toggle("is-offline-locked", off);
+          shBtn.setAttribute("aria-disabled", String(off));
+          shBtn.textContent = off ? "🔒 Bagikan (Online)" : "Bagikan";
+        }
+        if (offNote) offNote.hidden = !off;
+      }
+      syncKtmOffline();
+      window.addEventListener("um:net-change", syncKtmOffline);
 
       /* --- Logika Cropper 1:1 Presisi --- */
       function clampCrop() {
@@ -1051,6 +1070,7 @@
       }
 
       async function exportPng(tryShare) {
+        if (window.UMOffline && !window.UMOffline.requireOnline(tryShare ? "Bagikan KTM" : "Unduh KTM")) return;
         if (state.exporting) return;
         if (state.cropping) commitCrop();
         state.exporting = true;
@@ -1108,6 +1128,7 @@
           shBtn.disabled = false;
           dlBtn.textContent = origDl;
           shBtn.textContent = origSh;
+          syncKtmOffline();
         }
       }
 
@@ -1116,6 +1137,7 @@
       dlg.addEventListener("click", (e) => { if (e.target === dlg && !state.cropping) dlg.close(); });
 
       dlg._syncInit = (facId, prodiName) => {
+        syncKtmOffline();
         if (facId && facMap.has(facId)) state.fac = facMap.get(facId);
         state.nim = makeUserNim(state.fac.id);
         const globalName = window.UMVisitor ? window.UMVisitor.get() : "";

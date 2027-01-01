@@ -1,4 +1,4 @@
-/* UM Expo PWA Registration, Offline Status Toast, and Discreet Footer Install Button */
+/* UM Expo PWA Controller: Eager SW Registration, Offline Feature Gate & Discreet Install */
 (function () {
   "use strict";
 
@@ -18,7 +18,10 @@
       .catch(function () {});
   }
 
-  // Subtle offline / online notification using the existing #cakra-toast pill
+  function isOffline() {
+    return navigator.onLine === false;
+  }
+
   var toastTimer = null;
   function showNetToast(msg) {
     var toast = document.getElementById("cakra-toast");
@@ -46,17 +49,61 @@
     }, 4200);
   }
 
-  window.addEventListener("offline", function () {
-    document.documentElement.classList.add("is-offline");
-    showNetToast("Mode offline aktif — 80 prodi, Quiz & UKT tetap bisa dibuka!");
-  });
+  function requireOnline(featureName) {
+    if (!isOffline()) return true;
+    var label = featureName || "Fitur ini";
+    showNetToast(label + " terkunci saat offline — sambungkan internet untuk membukanya!");
+    if (window.UMSfx && typeof window.UMSfx.tap === "function") {
+      try { window.UMSfx.tap(); } catch (_) {}
+    }
+    return false;
+  }
 
-  window.addEventListener("online", function () {
-    document.documentElement.classList.remove("is-offline");
-    showNetToast("Koneksi kembali online!");
-  });
+  function ensureOfflinePill() {
+    if (!document.body) return null;
+    var pill = document.getElementById("offline-mode-pill");
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "offline-mode-pill";
+      pill.className = "offline-pill";
+      pill.setAttribute("role", "status");
+      pill.setAttribute("aria-live", "polite");
+      pill.innerHTML =
+        '<span class="offline-pill__dot" aria-hidden="true"></span>' +
+        '<span><strong>Mode Offline</strong> · AR, unduh &amp; bagikan aktif saat online</span>';
+      document.body.appendChild(pill);
+    }
+    pill.hidden = !isOffline();
+    return pill;
+  }
 
-  // Discreet footer install button (only shown when browser supports install prompt)
+  function syncNetState(notify) {
+    var off = isOffline();
+    document.documentElement.classList.toggle("is-offline", off);
+    ensureOfflinePill();
+    window.dispatchEvent(new CustomEvent("um:net-change", { detail: { offline: off } }));
+    if (notify) {
+      if (off) {
+        showNetToast("Mode offline aktif — 80 prodi, Quiz & UKT tetap jalan. AR, unduh & bagikan dikunci dulu.");
+      } else {
+        showNetToast("Koneksi kembali online — AR, unduh & bagikan aktif kembali!");
+      }
+    }
+  }
+
+  window.UMOffline = {
+    isOffline: isOffline,
+    requireOnline: requireOnline,
+    sync: function () { syncNetState(false); }
+  };
+
+  /* Apply class immediately before first paint if opened already offline */
+  document.documentElement.classList.toggle("is-offline", isOffline());
+
+  window.addEventListener("offline", function () { syncNetState(true); });
+  window.addEventListener("online", function () { syncNetState(true); });
+
+  /* Discreet footer install button (only shown when browser supports install prompt) */
   var deferredPrompt = null;
   var isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
@@ -82,16 +129,18 @@
   });
 
   document.addEventListener("DOMContentLoaded", function () {
-    var btn = document.getElementById("pwa-install-btn");
-    if (!btn) return;
+    ensureOfflinePill();
     syncInstallBtn();
-    btn.addEventListener("click", function () {
-      if (!deferredPrompt) return;
-      var promptEvt = deferredPrompt;
-      deferredPrompt = null;
-      syncInstallBtn();
-      promptEvt.prompt();
-      promptEvt.userChoice.catch(function () {});
-    });
+    var btn = document.getElementById("pwa-install-btn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        var promptEvt = deferredPrompt;
+        deferredPrompt = null;
+        syncInstallBtn();
+        promptEvt.prompt();
+        promptEvt.userChoice.catch(function () {});
+      });
+    }
   });
 })();

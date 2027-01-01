@@ -1514,18 +1514,23 @@ window.initInteractive = function () {
               <a class="btn btn--primary" href="#jurusan" data-wish-close>Jelajahi 10 Fakultas ↓</a>
             </div>`}
         </div>
-        ${list.length ? `<div class="wish-dlg__share">
-          <button type="button" class="btn btn--primary wish-dlg__wa" data-wish-wa>Kirim ke WhatsApp ↗</button>
-          <button type="button" class="btn btn--secondary wish-dlg__dl" data-wish-dl>Unduh Kartu Incaran</button>
-        </div>
-        <div class="wish-dlg__foot">
-          ${list.length >= 2 ? `<button type="button" class="btn btn--accent" data-wish-compare>Bandingkan 2 Prodi Teratas →</button>` : `<span class="wish-dlg__hint">Simpan 1 prodi lagi untuk langsung dibandingkan berdampingan.</span>`}
-          <button type="button" class="btn btn--ghost wish-dlg__clear" data-wish-clear>Kosongkan</button>
-        </div>` : ""}`;
+        ${list.length ? (() => {
+          const off = !!(window.UMOffline && window.UMOffline.isOffline());
+          return `<div class="wish-dlg__share">
+            <button type="button" class="btn btn--primary wish-dlg__wa${off ? " is-offline-locked" : ""}" data-wish-wa${off ? ' aria-disabled="true"' : ""}>${off ? "🔒 Kirim ke WhatsApp (Online)" : "Kirim ke WhatsApp ↗"}</button>
+            <button type="button" class="btn btn--secondary wish-dlg__dl${off ? " is-offline-locked" : ""}" data-wish-dl${off ? ' aria-disabled="true"' : ""}>${off ? "🔒 Unduh Kartu (Online)" : "Unduh Kartu Incaran"}</button>
+          </div>
+          ${off ? `<p class="offline-lock-note">Mode offline: daftar incaran tetap tersimpan, tapi Kirim ke WhatsApp &amp; Unduh Kartu aktif saat online.</p>` : ""}
+          <div class="wish-dlg__foot">
+            ${list.length >= 2 ? `<button type="button" class="btn btn--accent" data-wish-compare>Bandingkan 2 Prodi Teratas →</button>` : `<span class="wish-dlg__hint">Simpan 1 prodi lagi untuk langsung dibandingkan berdampingan.</span>`}
+            <button type="button" class="btn btn--ghost wish-dlg__clear" data-wish-clear>Kosongkan</button>
+          </div>`;
+        })() : ""}`;
     };
 
     /* A.4: Kirim ringkasan rapi ke WhatsApp (buat diskusi dengan orang tua / guru BK) */
     const shareWhatsApp = () => {
+      if (window.UMOffline && !window.UMOffline.requireOnline("Kirim ke WhatsApp")) return;
       const list = ids.map((id) => allMap.get(id)).filter(Boolean);
       if (!list.length) return;
       const fmtDec = (n) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -1579,6 +1584,7 @@ window.initInteractive = function () {
 
     let wishExporting = false;
     const exportWishCard = (btn) => {
+      if (window.UMOffline && !window.UMOffline.requireOnline("Unduh Kartu Incaran")) return;
       const list = ids.map((id) => allMap.get(id)).filter(Boolean);
       if (!list.length || wishExporting) return;
       wishExporting = true;
@@ -1868,6 +1874,9 @@ window.initInteractive = function () {
           if (window.notifyCakra) window.notifyCakra("Daftar prodi incaran sudah dikosongkan.");
           trackEvent("wishlist_clear");
         }
+      });
+      window.addEventListener("um:net-change", () => {
+        if (dlg && dlg.open) renderDialog();
       });
     }
 
@@ -2639,6 +2648,7 @@ window.initInteractive = function () {
     const canCopyImage = () => !!(navigator.clipboard && typeof navigator.clipboard.write === "function" && typeof window.ClipboardItem === "function");
 
     window.openShareSheet = function (opts = {}) {
+      if (window.UMOffline && !window.UMOffline.requireOnline(opts.title || "Bagikan")) return;
       revoke();
       curBlob = opts.blob || null;
       curName = opts.filename || "um-expo.png";
@@ -2809,6 +2819,10 @@ window.initInteractive = function () {
   setupFacultyAtmosphere();
   setupMagneticButtons();
   setupShareSheet();
+  window.addEventListener("um:net-change", (e) => {
+    const sd = $("#share-dialog");
+    if (e && e.detail && e.detail.offline && sd && sd.open) sd.close();
+  });
   setupCakraCompanion();
   setupSpotlightHover();
   setupParallax();

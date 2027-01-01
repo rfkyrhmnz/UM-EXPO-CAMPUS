@@ -436,6 +436,7 @@ window.initQuiz = function () {
         <button class="btn btn--secondary" type="button" id="q-dl">Unduh Poster</button>
         <button class="btn btn--ghost" type="button" id="q-redo">Ulangi</button>
       </div>
+      <p class="offline-lock-note" id="q-offline-note" hidden>Mode offline: hasil kecocokan prodi tetap bisa dilihat, tapi Bagikan &amp; Unduh Poster aktif saat online.</p>
       <p class="small quiz-dlg__msg" id="q-msg" role="status"></p>`;
     if (foot) {
       foot.innerHTML = actMarkup;
@@ -505,14 +506,40 @@ window.initQuiz = function () {
       }).catch(() => { if (posterWrap) posterWrap.classList.remove("is-loading"); });
     }
 
+    function syncQuizOffline() {
+      const off = !!(window.UMOffline && window.UMOffline.isOffline());
+      const shEl = $("#q-share", actContainer);
+      const dlEl = $("#q-dl", actContainer);
+      const noteEl = $("#q-offline-note", actContainer);
+      if (shEl) {
+        shEl.classList.toggle("is-offline-locked", off);
+        shEl.setAttribute("aria-disabled", String(off));
+        shEl.textContent = off ? "🔒 Bagikan (Online)" : "Bagikan";
+      }
+      if (dlEl) {
+        dlEl.classList.toggle("is-offline-locked", off);
+        dlEl.setAttribute("aria-disabled", String(off));
+        dlEl.textContent = off ? "🔒 Unduh Poster (Online)" : "Unduh Poster";
+      }
+      if (noteEl) noteEl.hidden = !off;
+    }
+    syncQuizOffline();
+    if (dlg) dlg._syncQuizOffline = syncQuizOffline;
+
     $("#q-redo", actContainer).onclick = () => start(true);
-    $("#q-dl", actContainer).onclick = () => exportCard((b) => {
-      download(b);
-      const msg = $("#q-msg", actContainer);
-      if (msg) msg.textContent = "Poster hasil quiz berhasil diunduh!";
-      if (window.notifyCakra) window.notifyCakra("Poster hasil quizmu berhasil diunduh! Siap masuk Story!", p1 && p1.fac);
-    });
-    $("#q-share", actContainer).onclick = share;
+    $("#q-dl", actContainer).onclick = () => {
+      if (window.UMOffline && !window.UMOffline.requireOnline("Unduh Poster Quiz")) return;
+      exportCard((b) => {
+        download(b);
+        const msg = $("#q-msg", actContainer);
+        if (msg) msg.textContent = "Poster hasil quiz berhasil diunduh!";
+        if (window.notifyCakra) window.notifyCakra("Poster hasil quizmu berhasil diunduh! Siap masuk Story!", p1 && p1.fac);
+      });
+    };
+    $("#q-share", actContainer).onclick = () => {
+      if (window.UMOffline && !window.UMOffline.requireOnline("Bagikan Hasil Quiz")) return;
+      share();
+    };
   }
 
   function dataUrlToBlob(url) {
@@ -1154,6 +1181,7 @@ window.initQuiz = function () {
     x.fillText(line, px, py + n * lh);
   }
   function download(blob) {
+    if (window.UMOffline && !window.UMOffline.requireOnline("Unduh Poster Quiz")) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = "prodi-cocok-um.png"; a.style.display = "none";
@@ -1164,6 +1192,7 @@ window.initQuiz = function () {
     trackEvent("quiz_download");
   }
   function share() {
+    if (window.UMOffline && !window.UMOffline.requireOnline("Bagikan Hasil Quiz")) return;
     exportCard((b) => {
       const res = window.__quizResult;
       const p1 = res && res.ranked && res.ranked[0];
@@ -1217,6 +1246,9 @@ window.initQuiz = function () {
   }
 
   start();
+  window.addEventListener("um:net-change", () => {
+    if (dlg && typeof dlg._syncQuizOffline === "function") dlg._syncQuizOffline();
+  });
   window.addEventListener("um:visitor-name", () => {
     const h = box && box.querySelector(".quiz__intro");
     if (h) {

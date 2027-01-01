@@ -189,25 +189,31 @@
       }
     });
 
-    /* 1. Render Teaser Card (senada dengan KTM Virtual) */
+    /* 1. Render Teaser Card (senada dengan KTM Virtual; terkunci bersih saat offline) */
+    const isOfflineNow = () => !!(window.UMOffline && window.UMOffline.isOffline());
+
     function renderTeaser() {
       const nm = getVisitorName();
+      const offline = isOfflineNow();
       const headline = nm
         ? `Hadirkan Cakra 3D di Mejamu, ${esc(nm)}!`
         : "Hadirkan Maskot Cakra 3D di Mejamu!";
+      teaser.classList.toggle("is-offline-locked-card", offline);
       teaser.innerHTML = `
         <div class="ar-teaser__inner">
           <div class="ar-teaser__copy">
             <h3>${headline}</h3>
-            <p>Putar figurin 3D Cakra 360° dan hadirkan langsung menempel di meja atau lantaimu lewat AR Quick Look di iPhone maupun AR 6-DoF di semua HP Android!</p>
+            <p>${offline
+              ? "Studio 3D &amp; AR Cakra memerlukan koneksi internet untuk memuat model 3D dan pelacakan ruang. Sambungkan jaringan untuk membukanya."
+              : "Putar figurin 3D Cakra 360° dan hadirkan langsung menempel di meja atau lantaimu lewat AR Quick Look di iPhone maupun AR 6-DoF di semua HP Android!"}</p>
             <div class="ar-teaser__actions">
-              <button type="button" class="btn btn--accent" data-open-ar>Buka Cakra 3D &amp; AR →</button>
+              <button type="button" class="btn btn--accent${offline ? " is-offline-locked" : ""}" data-open-ar${offline ? ' aria-disabled="true"' : ""}>${offline ? "🔒 Cakra 3D &amp; AR (Butuh Internet)" : "Buka Cakra 3D &amp; AR →"}</button>
             </div>
           </div>
-          <div class="ar-teaser__mini" aria-hidden="true" data-open-ar>
+          <div class="ar-teaser__mini${offline ? " is-offline-locked" : ""}" aria-hidden="true" data-open-ar>
             <div class="ar-mini-stage">
               <img class="ar-mini-stage__img" src="${POSTER_URL}" alt="" loading="lazy">
-              <span class="ar-mini-stage__pill">3D · AR READY</span>
+              <span class="ar-mini-stage__pill">${offline ? "🔒 BUTUH INTERNET" : "3D · AR READY"}</span>
             </div>
           </div>
         </div>
@@ -215,12 +221,18 @@
     }
     renderTeaser();
     window.addEventListener("um-visitor-change", renderTeaser);
+    window.addEventListener("um:net-change", (e) => {
+      renderTeaser();
+      if (e && e.detail && e.detail.offline && dlg.open) {
+        closeArDialog();
+      }
+    });
 
-    /* Preload ringan saat kartu AR mendekati layar */
+    /* Preload ringan saat kartu AR mendekati layar (hanya saat online) */
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          loadModelViewer().catch(() => {});
+          if (!isOfflineNow()) loadModelViewer().catch(() => {});
           io.disconnect();
         }
       }, { rootMargin: "320px" });
@@ -859,6 +871,7 @@
     });
 
     async function openArCakra() {
+      if (window.UMOffline && !window.UMOffline.requireOnline("Cakra 3D & AR")) return;
       if (window.UMSfx) window.UMSfx.pop();
       scrim.hidden = false;
       if (!dlg.open) {

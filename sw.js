@@ -1,7 +1,7 @@
-/* UM Expo PWA Service Worker v2 — Clean Non-Redirected Offline Shell + Expo Lie-Fi Fallback */
-const CORE_CACHE = "um-expo-core-v2";
-const MEDIA_CACHE = "um-expo-media-v2";
-const FONT_CACHE = "um-expo-fonts-v2";
+/* UM Expo PWA Service Worker v3 — Clean Non-Redirected Offline Shell + Offline Feature Locks */
+const CORE_CACHE = "um-expo-core-v3";
+const MEDIA_CACHE = "um-expo-media-v3";
+const FONT_CACHE = "um-expo-fonts-v3";
 const ACTIVE_CACHES = [CORE_CACHE, MEDIA_CACHE, FONT_CACHE];
 
 /* IMPORTANT: Do NOT include "/index.html" here — Vercel cleanUrls 308-redirects it to "/",

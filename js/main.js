@@ -1151,24 +1151,26 @@
         const thumbMax = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/maxresdefault.jpg`;
         const thumbHq = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
         const embedUrl = ytEmbedUrl(v.id);
+        const off = !!(window.UMOffline && window.UMOffline.isOffline());
+        const showEmbed = autoPlay && !off;
         vBox.innerHTML = `
           <div class="vid-player">
             <div class="vid-screen">
-              ${autoPlay ? `<iframe
+              ${showEmbed ? `<iframe
                 id="um-yt-iframe"
                 src="${embedUrl}"
                 title="${esc(v.title)}"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen
                 referrerpolicy="strict-origin-when-cross-origin"></iframe>` : `
-                <button type="button" class="vid-facade" data-vid-play aria-label="Putar video ${esc(v.title)}">
+                <button type="button" class="vid-facade${off ? " is-offline-locked" : ""}" data-vid-play aria-label="Putar video ${esc(v.title)}"${off ? ' aria-disabled="true"' : ""}>
                   <img src="${thumbMax}" alt="Thumbnail ${esc(v.title)}" loading="lazy" decoding="async"
                     onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${thumbHq}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='assets/img/kampus-udara.jpg';}">
                   <span class="vid-dur">${esc(v.duration)}</span>
                   <span class="vid-play" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
                   </span>
-                  <span class="vid-hint">Ketuk untuk putar video</span>
+                  <span class="vid-hint">${off ? "🔒 Butuh Internet untuk memutar video" : "Ketuk untuk putar video"}</span>
                 </button>`}
             </div>
           </div>
@@ -1187,19 +1189,26 @@
               <p class="vid-bgm-note">Lagu latar Flashmob UM otomatis jeda saat video diputar dan lanjut lagi setelah video selesai.</p>
             </div>
             <div class="vid-actions">
-              ${autoPlay ? "" : `<button type="button" class="btn btn--accent" data-vid-play>Putar Video ▶</button>`}
-              <a class="btn btn--glass" href="${ytUrl}" target="_blank" rel="noopener">Tonton di YouTube ↗</a>
+              ${showEmbed ? "" : `<button type="button" class="btn btn--accent${off ? " is-offline-locked" : ""}" data-vid-play${off ? ' aria-disabled="true"' : ""}>${off ? "🔒 Video (Butuh Internet)" : "Putar Video ▶"}</button>`}
+              <a class="btn btn--glass${off ? " is-offline-locked" : ""}" href="${ytUrl}" target="_blank" rel="noopener"${off ? ' aria-disabled="true"' : ""}>Tonton di YouTube ↗</a>
             </div>
           </div>`;
-        if (autoPlay) bindYtIframe();
+        if (showEmbed) bindYtIframe();
       };
       vBox.addEventListener("click", (e) => {
         const playBtn = e.target.closest("[data-vid-play]");
         if (playBtn) {
+          if (window.UMOffline && !window.UMOffline.requireOnline("Video Profil UM")) return;
           const v = CAMPUS_VIDEOS[vIdx] || CAMPUS_VIDEOS[0];
           if (window.pauseBgmForVideo) window.pauseBgmForVideo();
           drawVid(true);
           trackEvent("campus_video_play", { video: v.id });
+          return;
+        }
+        const ytLink = e.target.closest("a.btn--glass");
+        if (ytLink && window.UMOffline && window.UMOffline.isOffline()) {
+          e.preventDefault();
+          window.UMOffline.requireOnline("YouTube Resmi UM");
           return;
         }
         const tabBtn = e.target.closest("[data-vidx]");
@@ -1213,6 +1222,7 @@
         }
       });
       drawVid(false);
+      window.addEventListener("um:net-change", () => drawVid(false));
     }
     if (typeof CAMPUS_SPOTS !== "undefined" && $("#campus-spots")) {
       const spWrap = $("#campus-spots");
@@ -1759,7 +1769,20 @@
       audio.play().catch(() => {});
     });
 
+    function syncBgmOffline() {
+      const off = !!(window.UMOffline && window.UMOffline.isOffline());
+      btn.classList.toggle("is-offline-locked", off);
+      btn.setAttribute("aria-disabled", String(off));
+      if (off && !audio.paused) {
+        audio.pause();
+        setState("waiting");
+      }
+      if (off) label.textContent = "🔒 Lagu (Online)";
+      else if (audio.paused) setState(userPaused ? "paused" : "waiting");
+    }
+
     btn.addEventListener("click", () => {
+      if (window.UMOffline && !window.UMOffline.requireOnline("Lagu Flashmob UM")) return;
       if (!audio.paused) {
         userPaused = true;
         pausedByVideo = false;
@@ -1775,6 +1798,7 @@
     });
 
     window.unlockBgmFromGesture = () => {
+      if (window.UMOffline && window.UMOffline.isOffline()) return;
       if (!userPaused && !pausedByVideo && audio.paused) tryPlay(true);
     };
     window.pauseBgmForVideo = () => {
@@ -1787,11 +1811,13 @@
     window.resumeBgmFromVideo = () => {
       if (!pausedByVideo) return;
       pausedByVideo = false;
-      if (!userPaused) tryPlay(false);
+      if (!userPaused && !(window.UMOffline && window.UMOffline.isOffline())) tryPlay(false);
     };
 
     /* Tunggu tombol Lanjutkan di intro — tidak memutar saat load atau ketukan layar sembarangan */
     setState("waiting");
+    syncBgmOffline();
+    window.addEventListener("um:net-change", syncBgmOffline);
   }
 
   /* ---------- Intro Animasi Pembuka Cakra (selesai intro selalu mulai di Beranda paling atas) ---------- */
